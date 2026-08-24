@@ -73,6 +73,8 @@ drop into stages (1)–(4) later without the trainer or mesher noticing. The app
 - **Do NOT**: swap COLMAP's per-frame poses into a VGGT reconstruction. `xt2_scan_mcap.py:266-273`
   documents why (pairing VGGT depth with an independently-solved pose set smears the scene into
   disjoint slabs); we move the whole reconstruction rigidly with one similarity instead.
+- **Do NOT**: wire `gsfm.py` into arachnid-flight, the FLOW rail, or `:8797` studio job APIs.
+  Optional sparse-cloud inspection is the stripped Viewer only (`CONTRACT.md` viewer fence).
 
 ## Design
 
@@ -185,7 +187,20 @@ per-frame robust affine fit (46 cm → ≤ 15 cm target). See
 
 ## Interfaces & contract touchpoints
 
-**Writes (of the `poses/` contract, CONTRACT.md):**
+**`poses/` output contract (verbatim from `CONTRACT.md`)** — every front-end emits this
+identical layout; trainer/mesher never care which engine produced it:
+
+```
+<site>/
+  images/
+  sparse/0/{cameras,images,points3D}.bin   # COLMAP binary — LichtFeld loader ingests directly
+  depth/%04d.png     # 16-bit mm, 0=invalid, metric after per-frame affine
+  conf/%04d.png      # 8-bit confidence
+  meta/geo.json      # enu_origin_llh, T_enu_from_model, scale_source: gps|arkit|d455|none, gps_sigma_m
+  meta/frames.json   # per-frame: timestamp, srt gps/baro, depth affine (a,b), pose_source
+```
+
+**Writes (of that contract):**
 
 | Contract path | Written by | Notes |
 |---|---|---|
@@ -194,7 +209,8 @@ per-frame robust affine fit (46 cm → ≤ 15 cm target). See
 | `meta/geo.json` | stage (5) fills `T_enu_from_model`; base from `srt_priors.py:216-225` | `enu_origin_llh`, `scale_source` ∈ `gps\|arkit\|d455\|none`, `gps_sigma_m`, `baro_temp_scale`, `T_enu_from_model` |
 
 **Does NOT write:** `depth/%04d.png`, `conf/%04d.png` — owned by the depth de-bowing stage
-(`docs/20-references/nsl-slam-integration.md`).
+(`docs/20-references/nsl-slam-integration.md`). `images/` is assumed already present from the
+ingest/frame-extract stage upstream of `gsfm.py`.
 
 **gsfm-private (not in the contract):** `windows/NNNN.npz`, `db.db`, `pairs_gps.txt`,
 `geo_refs*.txt`.
@@ -215,6 +231,19 @@ per-frame robust affine fit (46 cm → ≤ 15 cm target). See
 **Drives no LichtFeld flags directly** — the hand-off is the COLMAP model + sidecars the
 trainer already loads (CONTRACT.md; see `docs/10-lichtfeld/io-and-dataset-contract.md`).
 
+### Viewer fence (this unit)
+
+`gsfm.py` ends at the `poses/` layout above. It does **not** graft
+`https://arachnid-flight.vercel.app`, the engine FLOW rail, maps/OSM, telemetry,
+bag/S3, INSPECT PiP, `local-server.mjs` `/api/studio/*`, or Ops v2. If a human
+inspects the sparse cloud after this stage, that surface is the **stripped
+point-cloud / splat Viewer** plus optional THERMAL appearance toggle only
+(`CONTRACT.md` glossary + viewer fence) — cite
+`orin-drone/flight-ui-static/static/scan-viewer.js` /
+`__arachnidSetThermal` as source, do not wire the flight product. Host `:8797`
+only as a local file server for that viewer + pipeline artifacts. Do **not** treat
+`make_splat_sample.py` fake-orbit / CDR-mcap as the long-term viewer contract
+(prior-art fixture glue only).
 ## Gates (pass/fail)
 
 Tighter than the A0 `colmap-tuned` gates (which are reg ≥ 0.90, exactly 1 model, reproj ≤ 1.5 px,
@@ -254,8 +283,8 @@ engine) for that site, so a hard clip never blocks the batch.
 
 ## Citations
 
-- CONTRACT.md — `poses/` output contract, glossary, reference summary #1 (Glob3r), reuse-asset
-  list.
+- CONTRACT.md — `poses/` output contract (verbatim layout above), glossary, Viewer fence,
+  reference summary #1 (Glob3r), reuse-asset list.
 - `docs/20-references/glob3r-approach.md` — the Glob3r approach and released-parts reproduction
   (companion doc).
 - `docs/20-references/nsl-slam-integration.md` — depth de-bowing stage that consumes gsfm's
