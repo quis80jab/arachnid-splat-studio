@@ -2,9 +2,10 @@
 
 How the ARACHNID `poses/` output contract binds to LichtFeld-Studio's real loaders and
 exporters: which loader ingests `sparse/0/*.bin`, how `transforms.json` would drive the
-Blender loader, how the `depth/`/`conf/`/mask/`meta/` sidecars are (and are not) picked up
-as supervision, the `.licht` working container, and the export formats we hand back to the
-:8797 console.
+Blender loader, how the `depth/`/`conf/`/`meta/` sidecars are (and are not) picked up as
+supervision, the `.licht` working container, and the export formats (PLY/SOG/SPZ) we hand
+to the **stripped Viewer** (`scan-viewer.js` / `pc-renderer.js` + THERMAL toggle) — not the
+flight site, FLOW rail, or bag stack.
 
 ## Purpose
 
@@ -13,7 +14,8 @@ The whole point of the `poses/` contract (`CONTRACT.md`) is that any front-end
 ingests it with **zero glue code**. That only works if the layout matches what LichtFeld's
 loaders actually look for on disk — folder names, file names, sentinels, coordinate
 conventions, units. This doc pins each contract field to the exact loader symbol that reads
-it, verified against the fork, so the front-end authors and the console integration
+it, verified against `/Users/ben/dev/arachnid-lichtfeld` (branch `metal-port`), so the
+front-end authors and the Viewer integration
 (`docs/10-lichtfeld/automation-console-integration.md`) never guess. Getting this wrong is a
 silent failure mode: LichtFeld logs "depth maps present but unused" and trains a worse splat
 rather than erroring.
@@ -63,6 +65,10 @@ below). Sidecar discovery uses fixed folder-name arrays
 - depth: `{"depth","depths"}` ext `{".png",".jpg",".jpeg",".tif",".tiff",".depth.png"}` (`:71-83`)
 - normals: `{"normal","normals"}` ext `{".png",".tif",".tiff"}` (`:85-94`)
 
+**No `src/io` loader reads `conf/`.** There is no confidence search-folder array, no
+`ConfDirCache`, and no `LoadOptions` flag for confidence. `conf/%04d.png` is front-end /
+mesher / CoMe only (`docs/20-references/come-integration.md`).
+
 These feed `MaskDirCache`/`DepthDirCache`/`NormalDirCache` (`:326-529`) and the aggregate
 `detect_dataset_info` → `DatasetInfo{sparse_path,masks_path,depths_path,normals_path,has_*}`
 (`:585-638`). Sidecars are matched to each image by basename, and an **ambiguous** match across
@@ -103,12 +109,11 @@ enforced by the loss itself.**
   convention our front-end would have to satisfy exactly (c2w, Y-up/Z-back). Emitting COLMAP
   binary avoids that failure surface. We reserve transforms.json only for external/synthetic
   datasets (atlas-synth) that already speak NeRF.
-- **We rename our contract sidecars to LichtFeld's real folder names at the trainer boundary.**
+- **We keep contract sidecars named as in `CONTRACT.md`; only `depth/` is trainer-visible.**
   The contract writes `depth/%04d.png` — which **already matches** `DEPTH_SEARCH_FOLDERS`
-  ("depth"). But `conf/%04d.png` is **NOT a folder LichtFeld reads** — there is no confidence
-  sidecar family in the tree. Confidence is consumed by our own front-end/mesher
-  (`docs/20-references/come-integration.md`), never by the trainer, and must not be expected to
-  reach LichtFeld. Masks, if used, must live under `masks/` (not `conf/`, not `mask_ignore/`).
+  ("depth"). `conf/%04d.png` is **NOT** read by any `src/io` loader today — confidence is
+  consumed by our front-end/mesher (`docs/20-references/come-integration.md`), never by the
+  trainer. Masks, if used, must live under `masks/` (not `conf/`, not `mask_ignore/`).
 - **We rely on LichtFeld's SSI depth fit, so we do NOT need metric depth for training.** The
   contract's "metric after per-frame affine (a,b)" in `meta/frames.json` is for **meshing/geo**
   (TSDF/occupancy in `docs/30-pipeline/meshing-pipeline.md`), not for the depth loss, which
@@ -117,26 +122,44 @@ enforced by the loss itself.**
   simplification: it means a de-bowed but not perfectly-scaled depth prior
   (`docs/20-references/nsl-slam-integration.md`) still supervises correctly.
 - **We do not author `.licht` by hand.** It is the app's working container, written only by
-  LichtFeld. We treat it as an opaque resumable session and hand the console the one-way export
-  bakes instead.
+  LichtFeld. We treat it as an opaque resumable session and hand the Viewer the one-way export
+  bakes (PLY/SOG/SPZ) instead.
+- **Viewer fence.** Deliverables land in the stripped point-cloud / splat Viewer
+  (`orin-drone/flight-ui-static/static/scan-viewer.js`, engine counterpart `pc-renderer.js`,
+  THERMAL via `__arachnidSetThermal` / scan-inspect thermal-on-geometry). `:8797` is only a
+  local file server for that Viewer + pipeline artifacts. **Deny** grafting
+  `https://arachnid-flight.vercel.app`, Pipeline Studio FLOW, bag/S3 `arachnid-flight-bags`,
+  maps/OSM, telemetry, mesh-worker HTTP, INSPECT PiP, Ops v2, or `local-server.mjs`
+  `/api/studio/*` job APIs (`CONTRACT.md` viewer fence).
 
 ## Design
 
 ### 1. Dataset directory the trainer sees
 
-The front-end writes the contract layout; the trainer is pointed at `<site>/` with
-`--data-path <site> --images images`. Resolution:
+The front-end writes the **`poses/` contract layout verbatim** (`CONTRACT.md`); the trainer is
+pointed at `<site>/` with `--data-path <site> --images images`. Resolution:
 
 ```
-<site>/                         LichtFeld symbol that reads it
+<site>/
+  images/
+  sparse/0/{cameras,images,points3D}.bin   # COLMAP binary — LichtFeld loader ingests directly
+  depth/%04d.png     # 16-bit mm, 0=invalid, metric after per-frame affine
+  conf/%04d.png      # 8-bit confidence
+  meta/geo.json      # enu_origin_llh, T_enu_from_model, scale_source: gps|arkit|d455|none, gps_sigma_m
+  meta/frames.json   # per-frame: timestamp, srt gps/baro, depth affine (a,b), pose_source
+```
+
+LichtFeld symbol that reads each field (or does not):
+
+```
   images/                       LoadOptions.images_folder="images"  (loader.hpp:65)
   sparse/0/cameras.bin          get_colmap_search_paths[0]          (filesystem_utils.hpp:299)
   sparse/0/images.bin           ColmapLoader::load find_file_in_paths (colmap_loader.cpp:62-64)
   sparse/0/points3D.bin         points precedence ply>bin>txt        (colmap_loader.cpp:257-357)
   depth/%04d.png                DepthDirCache / DEPTH_SEARCH_FOLDERS  (filesystem_utils.hpp:71-73,510-518)
-  conf/%04d.png                 (NOT read by LichtFeld — front-end/mesher only)
+  conf/%04d.png                 (NOT read by any src/io loader — front-end/mesher only)
   masks/%04d.png    (optional)  MaskDirCache / MASK_SEARCH_FOLDERS    (filesystem_utils.hpp:57-62,326-339)
-  meta/geo.json                 (NOT read by LichtFeld — georef for mesher/console)
+  meta/geo.json                 (NOT read by LichtFeld — georef for mesher/Viewer)
   meta/frames.json              (NOT read by LichtFeld — affine+provenance for our tools)
 ```
 
@@ -149,7 +172,7 @@ trips the ambiguity error (`colmap.cpp:963-967`).
 ### 2. Flag wiring (front-end contract → trainer flags)
 
 ```
-contract field present     ->  trainer flags the console must add        ->  LoadOptions derived
+contract field present     ->  trainer flags the Viewer host must add    ->  LoadOptions derived
 depth/*.png                    --use-depth-loss [--depth-loss-mode ssi]      load_depths=true
                                  --depth-loss-weight 2.0 (default)            (training_setup.cpp:517)
 masks/*.png                    --mask-mode <ignore|segment|...>              load_masks=true
@@ -164,7 +187,7 @@ CLI bindings verified: `--use-depth-loss`, `--depth-loss-weight`, `--depth-loss-
 `--centralize` (`:399, 411, 415-417`); `-d/--data-path` (`:339`), `--output-path` pairing
 (`:839-859`). There is **no** `conf` flag and **no** metric-depth flag — reinforcing that
 confidence and absolute scale never cross into the trainer. Depth supervision defaults OFF
-(`parameters.hpp:170`), so the console must pass `--use-depth-loss` explicitly whenever
+(`parameters.hpp:170`), so the run must pass `--use-depth-loss` explicitly whenever
 `depth/` is present, or the maps sit unused (`colmap.cpp:887-889`).
 
 ### 3. Coordinate & format conventions our front-end must satisfy
@@ -191,30 +214,30 @@ boundaries (`:40-47, 32-38`). A `CKPT` chapter is resumable **only** while `SCNG
 training node to it (`:54-69`). Grammar is 1.0 on this branch (`:99`).
 
 Our use of `.licht`:
-- The console launches headless training and lets LichtFeld own the `.licht` for that run's
-  scratch dir. We resume with `--headless --resume <run>.licht`; a newer complete autosave is
-  recovered automatically (`licht_format.md:92-97`).
+- Headless training lets LichtFeld own the `.licht` for that run's scratch dir. We resume with
+  `--headless --resume <run>.licht`; a newer complete autosave is recovered automatically
+  (`licht_format.md:92-97`).
 - We treat `.licht` as an internal artifact of a run, **not** a contract deliverable. It is not
   portable across LichtFeld versions (no pre-framed compatibility promise, `:99-100`) and the
   future Metal port must read it as its parity oracle only after we pin a grammar. Nothing in
-  `arachnid-ops` parses `.licht`; the console consumes exports instead (below).
+  `arachnid-ops` parses `.licht`; the Viewer consumes export bakes instead (below).
 
-### 5. Export bakes we hand back to the :8797 console
+### 5. Export bakes into the stripped Viewer
 
 Exports are one-way, never project state (`licht_format.md:10-11`). The canonical export
 surface is the C++ exporter API (`src/io/include/io/exporter.hpp`):
 
-| console needs | exporter symbol | notes |
-|---------------|-----------------|-------|
-| splat for viewer/QA | `save_ply` (`exporter.hpp:59-60`) | binary default; `extra_attributes` can append per-vertex floats (`:32-52`) — our hook for a thermal channel, see `docs/30-pipeline/thermal-ride-along.md` |
+| Viewer needs | exporter symbol | notes |
+|--------------|-----------------|-------|
+| splat for view/QA | `save_ply` (`exporter.hpp:59-60`) | binary default; `extra_attributes` can append per-vertex floats (`:32-52`) — our hook for a thermal channel, see `docs/30-pipeline/thermal-ride-along.md` |
 | compact web splat | `save_sog` (`:80`) | SuperSplat; k-means quantized |
 | Niantic compressed | `save_spz` (`:114`) | v4 zstd (default) / v3 gzip (`:105`) |
-| standalone viewer | `export_html` (`:97`) | self-contained HTML |
-| Omniverse/USD | `save_usd` (`:130`), `save_nurec_usdz` (`:146`) | |
-| streamable LOD | `save_rad` (`:169`) | chunked random-access, `chunk_size` default 65536 (`:154, 160`) |
+| standalone HTML (optional) | `export_html` (`:97`) | self-contained HTML — not required for the stripped Viewer |
+| Omniverse/USD (optional) | `save_usd` (`:130`), `save_nurec_usdz` (`:146`) | out of Viewer scope |
+| streamable LOD (optional) | `save_rad` (`:169`) | chunked random-access, `chunk_size` default 65536 (`:154, 160`) |
 
 Every option struct carries an optional `ProvenanceStamp` written into the format's metadata
-slot (`:51, 73, 90, 107, 123, 139, 162`). The console drives these through the Python wrapper
+slot (`:51, 73, 90, 107, 123, 139, 162`). Exports are driven through the Python wrapper
 `lfs.export_scene(format, path, node_names, sh_degree, ...)`
 (`src/python/lfs/module.cpp:1351-1366`; runtime `python_runtime.cpp:1263-1283`), whose format
 enum is **`0=PLY, 1=SOG, 2=SPZ, 3=HTML, 4=USD, 5=USDZ NuRec, 6=RAD, 7=COLMAP`**
@@ -223,37 +246,49 @@ handing refined poses to the mesher. `--no-provenance` / `include_provenance=fal
 identifying metadata but always leaves a minimal build stamp (`argument_parser.cpp:348`;
 `module.cpp:1365`).
 
-The shipped deliverable to the console is `save_ply` (splat) + a COLMAP re-export of the
-trained/refined poses + our mesh from `docs/30-pipeline/meshing-pipeline.md`.
+**Shipped deliverable to the Viewer:** `save_ply` / `save_sog` / `save_spz` (trained splat) +
+optional mesh from `docs/30-pipeline/meshing-pipeline.md` + real `poses/` for context. The
+Viewer loads those artifacts and toggles THERMAL appearance on the same RGB geometry
+(`scan-viewer.js` / `pc-renderer.js`, `__arachnidSetThermal`). It does **not** depend on
+FLOW, bags, or the flight site.
+
+`make_splat_sample.py` is **prior-art fixture glue only** (fake-orbit / CDR-mcap for old QA) —
+not the long-term Viewer contract (`CONTRACT.md` viewer fence). The product path is real
+`poses/` + exported PLY/SOG/SPZ (+ optional thermal appearance).
 
 ## Interfaces & contract touchpoints
 
 - **Reads** (`poses/` → LichtFeld): `images/` (via `images_folder`), `sparse/0/*.bin` (ColmapLoader),
   `depth/*.png` (DepthDirCache, when `--use-depth-loss`), `masks/*.png` (MaskDirCache, when
   `--mask-mode`), optional `normal/*.png`.
-- **Ignored by LichtFeld** (front-end/mesher/console only): `conf/*.png`, `meta/geo.json`,
-  `meta/frames.json`. The console (`docs/10-lichtfeld/automation-console-integration.md`) is
-  responsible for reading `frames.json` affine + `geo.json` and passing the right flags.
-- **Writes** (LichtFeld → console): `.licht` (internal run state), and export bakes via the
-  exporter API / `lfs.export_scene`.
+- **Ignored by LichtFeld** (front-end/mesher/Viewer only): `conf/*.png` (**no `src/io` reader**),
+  `meta/geo.json`, `meta/frames.json`. Pipeline tooling reads `frames.json` affine + `geo.json`
+  and passes the right trainer flags; the Viewer does not need those files for splat display.
+- **Writes** (LichtFeld → Viewer): `.licht` (internal run state), and export bakes via the
+  exporter API / `lfs.export_scene` — primarily **PLY / SOG / SPZ**.
 - **CLI/params driven**: `-d/--data-path`, `--images`, `--min-track-length`, `--centralize`,
   `--use-depth-loss`, `--depth-loss-weight`, `--depth-loss-mode`, `--use-normal-loss`,
   `--mask-mode`, `--headless --resume`. Loss-hookpoint detail lives in
   `docs/10-lichtfeld/training-losses-hookpoints.md`.
-- **Reused ARACHNID scripts**: the front-ends under
-  `arachnid-ops/apps/engine/scripts/poses/` produce the layout; `make_splat_sample.py` (the
-  :8797 fixture bridge, `CONTRACT.md`) must emit `sparse/0/*.bin` + `depth/` with `0`-sentinel
-  to be trainer-valid. End-to-end flow: `docs/00-overview/pipeline-and-gates.md`.
+- **Viewer (allow)**: cite `orin-drone/flight-ui-static/static/scan-viewer.js` +
+  `pc-renderer.js` + THERMAL (`__arachnidSetThermal`); host on `:8797` as file server only.
+- **Deny**: flight site, FLOW rail, bags/S3, maps, telemetry, INSPECT PiP, Ops v2,
+  `/api/studio/*` — do not specify wiring to those surfaces.
+- **Reused ARACHNID scripts**: front-ends under
+  `arachnid-ops/apps/engine/scripts/poses/` produce the layout; `make_splat_sample.py` remains
+  prior-art fixture glue only (must still emit `sparse/0/*.bin` + `depth/` with `0`-sentinel if
+  used for trainer-valid fixtures). End-to-end flow:
+  `docs/00-overview/pipeline-and-gates.md`.
 
 ## Risks & open questions
 
-- **"Present but unused" silent miss.** If the console forgets `--use-depth-loss` when `depth/`
-  exists, training silently ignores supervision (`colmap.cpp:887-889`). Mitigation: the console
-  must assert flag/sidecar agreement; a gate in `docs/00-overview/pipeline-and-gates.md` should
-  fail the run if `depth/` is non-empty but the flag is off.
-- **`conf/` is a dead drop for the trainer.** Front-end authors may assume confidence supervises
-  the splat; it does not. Confidence only steers our meshing (CoMe) and depth de-bowing. Keep it
-  out of any trainer-facing folder.
+- **"Present but unused" silent miss.** If a run forgets `--use-depth-loss` when `depth/`
+  exists, training silently ignores supervision (`colmap.cpp:887-889`). Mitigation: assert
+  flag/sidecar agreement; a gate in `docs/00-overview/pipeline-and-gates.md` should fail the
+  run if `depth/` is non-empty but the flag is off.
+- **`conf/` is a dead drop for the trainer.** No `src/io` loader reads it. Front-end authors
+  may assume confidence supervises the splat; it does not. Confidence only steers our meshing
+  (CoMe) and depth de-bowing. Keep it out of any trainer-facing folder.
 - **Depth read as [0,1], not mm.** Because OIIO normalizes 16-bit, a naive "write raw mm as
   uint16" works only up to 65.535 m before clipping. Scenes deeper than that must store disparity
   or a scaled depth; the SSI loss doesn't care, but the `meta/frames.json` affine must record the
@@ -263,22 +298,26 @@ trained/refined poses + our mesh from `docs/30-pipeline/meshing-pipeline.md`.
   c2w in OpenGL/Blender axes; emitting COLMAP-convention poses there would be double-flipped and
   silently wrong. COLMAP-binary is the safer default.
 - **`.licht` portability.** No cross-version compatibility promise (`licht_format.md:99-100`);
-  do not archive `.licht` as the durable artifact — archive the PLY/SOG/COLMAP exports.
+  do not archive `.licht` as the durable artifact — archive the PLY/SOG/SPZ/COLMAP exports.
 - **Ambiguous sidecars.** Recursive datasets with images in subdirs need depth in matching
   relative subdirs or unique names, else the ambiguity error aborts the load
   (`colmap.cpp:963-967`). Our flat `%04d` layout avoids this, but nested captures must respect it.
+- **Viewer scope creep.** Any sentence that only makes sense on arachnid-flight / FLOW / bags
+  belongs deleted — keep exports pointed at the stripped Viewer only.
 
 ## Citations
+
+Verified against `/Users/ben/dev/arachnid-lichtfeld` (branch `metal-port`):
 
 - `src/io/loader_service.cpp:32-40` — nine loaders registered (PLY/SOG/SPZ/USD/RAD/Checkpoint/COLMAP/Blender/Mesh)
 - `src/io/loader_service.cpp:157-220` — `LoaderService::load` dispatch + renderer-storage migration
 - `src/io/loader_service.cpp:176-196` — supported-input message (accepted formats)
-- `src/io/loaders/colmap_loader.cpp:31, 92-98, 257-357, 392-394, 417-448, 960-967` — COLMAP dataset load, bin>txt, point precedence, canLoad/priority, ambiguity error
-- `src/io/include/io/filesystem_utils.hpp:57-94` — MASK/DEPTH/NORMAL search folders + extensions
+- `src/io/loaders/colmap_loader.cpp:31, 92-98, 257-357, 392-394, 417-448` — COLMAP dataset load, bin>txt, point precedence, canLoad/priority
+- `src/io/formats/colmap.cpp:765-773, 887-894, 960-967` — mask-ambiguity error, "present but unused" logs, depth ambiguity
+- `src/io/include/io/filesystem_utils.hpp:57-94` — MASK/DEPTH/NORMAL search folders + extensions (**no conf/**)
 - `src/io/include/io/filesystem_utils.hpp:297-303` — `get_colmap_search_paths` (`sparse/0` first)
 - `src/io/include/io/filesystem_utils.hpp:326-529` — Mask/Depth/NormalDirCache, `build_lookup_keys`
 - `src/io/include/io/filesystem_utils.hpp:585-638` — `DatasetInfo` / `detect_dataset_info`
-- `src/io/formats/colmap.cpp:765-773, 887-894, 960-967` — mask-ambiguity error, "present but unused" logs, depth ambiguity
 - `src/io/loaders/blender_loader.cpp:60-70, 235-257, 372-396` — transforms file discovery, mask/depth/normal attach, canLoad/name/priority
 - `src/io/formats/transforms.hpp:16` / `transforms.cpp:87-162, 238-333, 547-572, 819` — transforms parse, intrinsics, OpenGL→COLMAP flip
 - `src/io/include/io/loader.hpp:62-73` — `LoadOptions` (images_folder, load_masks/depths/normals, min_track_length, centralize)
@@ -292,7 +331,10 @@ trained/refined poses + our mesh from `docs/30-pipeline/meshing-pipeline.md`.
 - `src/python/lfs/module.cpp:1351-1366` / `src/python/python_runtime.cpp:1263-1283` — `lfs.export_scene` wrapper + format enum (0=PLY…7=COLMAP)
 - `src/io/loaders/checkpoint_loader.cpp:117, 139-140` — `.resume` checkpoint loader
 - `docs/licht_format.md:1-11, 32-47, 54-69, 71-100` — `.licht` container, SPLT/CKPT chapters, append-only, resume/recovery, grammar 1.0
-- `CONTRACT.md` — `poses/` output contract, glossary, reference summaries
+- `CONTRACT.md` — `poses/` output contract (fields cited verbatim), glossary Viewer, viewer fence allow/deny
+- Viewer sources (cite, do not graft site): `orin-drone/flight-ui-static/static/scan-viewer.js`,
+  `orin-drone/flight-ui-static/static/pc-renderer.js`, THERMAL `__arachnidSetThermal`
 - Cross-refs: `docs/00-overview/pipeline-and-gates.md`, `docs/10-lichtfeld/training-losses-hookpoints.md`,
-  `docs/10-lichtfeld/automation-console-integration.md`, `docs/20-references/come-integration.md` (depth-bridge),
-  `docs/20-references/nsl-slam-integration.md`, `docs/30-pipeline/meshing-pipeline.md`, `docs/30-pipeline/thermal-ride-along.md`
+  `docs/10-lichtfeld/automation-console-integration.md`, `docs/20-references/come-integration.md`,
+  `docs/20-references/nsl-slam-integration.md`, `docs/30-pipeline/meshing-pipeline.md`,
+  `docs/30-pipeline/thermal-ride-along.md`
