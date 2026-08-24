@@ -49,9 +49,10 @@ validated mount extrinsics, not an image-plane H.
 - `fuse_thermal_rgb_cams.py` (CONTRACT "assets to reuse", under
   `arachnid-ops/apps/engine/scripts/segment-align/`) — time-normalizes the thermal and RGB
   camera tracks and solves **Umeyama-with-scale** to place thermal in the raw RGB frame,
-  inferno-tints thermal, concatenates, one crop+level in `make_splat_sample.py`
-  (memory `xt2-splat-workflow.md`: "solves Umeyama-with-scale → thermal in raw RGB frame …
-  residuals 1.5–3% of track span"). This is the non-shared-viewpoint path (iPad + drone).
+  inferno-tints thermal, concatenates; historically one crop+level via `make_splat_sample.py`
+  (prior-art fixture glue only — not the Viewer product UI; memory `xt2-splat-workflow.md`:
+  "solves Umeyama-with-scale → thermal in raw RGB frame … residuals 1.5–3% of track span").
+  This is the non-shared-viewpoint path (iPad + drone).
 - `register_thermal_rgb.py` / `calibrate_thermal.py` / `project_thermal.py` — the infinite-
   homography band calibration and per-gaussian projection with a coarse z-buffer occlusion
   reject and per-gaussian **median** over views (memory `thermal-rgb-band-calibration.md`: "99%
@@ -61,7 +62,7 @@ validated mount extrinsics, not an image-plane H.
 > `arachnid-ops/apps/engine/scripts/segment-align/` tree was not present on this authoring
 > machine (searched `~/dev` and the iCloud Development tree). Their behaviour is taken verbatim
 > from the memory records above, which are ground truth for this corpus. Re-confirm the exact
-> paths on the L4/console host before wiring v0.
+> paths on the L4 / Viewer host before wiring v0.
 
 ### LichtFeld gaussian appearance — what the fork actually supports
 
@@ -134,8 +135,8 @@ boresight extrinsics (R, K_th) ────────────────�
                                          reject @256x192, tol 0.25 m; MEDIAN over views)
                                                         │
                                                         ▼
-                              <site>-THERMAL: mesh v1 + second UV texture (LWIR)
-                                        (viewed in the :8797 console)
+                              <site>-THERMAL: mesh v1 + second appearance (LWIR)
+                                        (Viewer: THERMAL toggle recolors same RGB geom)
 ```
 
 Rules carried verbatim from the proven method:
@@ -148,10 +149,15 @@ Rules carried verbatim from the proven method:
 - **Sync**: all streams share one epoch clock; only pairs within ~35 ms (≈3 cm camera motion)
   of a registered RGB frame are used.
 - Ship geometry once + an n×3 uint8 (or n×1 for scalar temperature) colour array and swap the
-  texture in the viewer, rather than a second full mesh/splat (the "viewer trick").
+  appearance in the Viewer, rather than a second full mesh/splat (the "viewer trick").
 
-v0 outputs a **thermal-painted mesh** fixture the console already understands (the RGB
-`-DUAL`/`-THERMAL` fixture convention, memory `xt2-splat-workflow.md`).
+v0 outputs a **thermal appearance** on the shared RGB mesh/splat. The product UI is the
+existing **THERMAL cloud-recolor toggle only** — cite (do not graft)
+`orin-drone/flight-ui-static/static/scan-viewer.js` and `__arachnidSetThermal` / scan-inspect
+thermal-on-geometry (CONTRACT.md Viewer + viewer fence). Not a live Orin thermal feed, not
+INSPECT PiP, not `https://arachnid-flight.vercel.app`, and not `make_splat_sample.py` as the
+long-term Viewer contract (that script remains prior-art fixture glue only; memory
+`xt2-splat-workflow.md` `-DUAL`/`-THERMAL` naming is historical).
 
 ### v1 — thermal as a second per-gaussian appearance channel (in-studio, gated)
 
@@ -168,7 +174,7 @@ thermal frames  ──▶ [ thermal appearance head ]
                             (bilateral_grid_lr / X/Y/W) absorbs AGC + flat-field drift
                           ▼
         splat with dual appearance: RGB SH (3ch) + thermal SH (1ch)
-        export → console :8797 toggles RGB ⇄ thermal texture on identical geometry
+        export → Viewer THERMAL toggle (__arachnidSetThermal) on identical geometry
 ```
 
 Why this shape:
@@ -213,9 +219,28 @@ poses/ (RGB only) ─▶ LichtFeld trainer (RGB splat) ─▶ meshing-pipeline (
                                           v0 thermal ride-along (offline paint)
                                                               │
                                                               ▼
-                                          :8797 console: RGB ⇄ thermal toggle
+                     stripped Viewer: RGB geom + THERMAL recolor toggle
+                     (scan-viewer.js / __arachnidSetThermal; :8797 = file host only)
    ── (later, gated) ──▶ v1 thermal appearance head inside the trainer ──────────┘
 ```
+
+### Viewer surface (fence)
+
+Per CONTRACT.md glossary **Viewer** and §"Viewer fence": the only operator UI this unit
+specifies is the **stripped point-cloud / splat view** plus the **THERMAL toggle** that
+recolors the same RGB geometry from boresight-warped thermal appearance.
+
+- **Allow (cite as source, do not graft the flight site):**
+  `orin-drone/flight-ui-static/static/scan-viewer.js`, THERMAL control
+  `__arachnidSetThermal` / scan-inspect thermal-on-geometry, engine counterpart
+  `pc-renderer.js`. Host locally on `:8797` only as a file server for that viewer + pipeline
+  artifacts.
+- **Deny:** `https://arachnid-flight.vercel.app` product wiring, iPad/Orin **live** thermal
+  feed, INSPECT PiP, maps/OSM, telemetry, bags/S3, FLOW rail, `local-server.mjs`
+  `/api/studio/*`, Ops v2, and `make_splat_sample.py` fake-orbit / CDR-mcap **as the product
+  UI**.
+
+If a sentence would only make sense on the flight site, delete it.
 
 ## Interfaces & contract touchpoints
 
@@ -242,7 +267,12 @@ Thermal adds a **sidecar**, not a contract field: `meta/thermal.json`
 - `fuse_thermal_rgb_cams.py` — camera-track Umeyama-with-scale (v0 track alignment).
 - `register_thermal_rgb.py` / `calibrate_thermal.py` / `project_thermal.py` — infinite-homography
   band calibration + depth-aware per-point projection with z-buffer + median.
-- `make_splat_sample.py` — `--plainply`, `--no-level`, `level_to_ground` (the one crop+level).
+- `make_splat_sample.py` — prior-art fixture glue only (`--plainply`, `--no-level`,
+  `level_to_ground` crop+level); **not** the long-term Viewer contract. The Viewer loads real
+  `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal appearance
+  (CONTRACT.md viewer fence).
+- Viewer source (cite only): `orin-drone/flight-ui-static/static/scan-viewer.js`,
+  `__arachnidSetThermal` / scan-inspect thermal-on-geometry, `pc-renderer.js`.
 - Mesh target and exit metrics: `meshing-pipeline.md`.
 - Supervision hookpoints and stop-grad mechanics: `training-losses-hookpoints.md`.
 
@@ -250,7 +280,7 @@ Thermal adds a **sidecar**, not a contract field: `meta/thermal.json`
 
 - **Reuse paths unconfirmed on this machine.** `fuse_thermal_rgb_cams.py` and the calibration
   scripts were cited from `CONTRACT.md` + memory but the `segment-align` tree was not found
-  locally. Confirm exact paths on the L4/console host before wiring v0.
+  locally. Confirm exact paths on the L4 / Viewer host before wiring v0.
 - **Homography vs depth-aware projection.** The image-plane `H` is fine for image overlays but
   proven to drift with depth for per-point painting. v0 must use depth-aware projection for the
   mesh; do not "improve" the vertical homography axis from orbit data
@@ -270,7 +300,13 @@ Thermal adds a **sidecar**, not a contract field: `meta/thermal.json`
 
 ## Citations
 
-- `CONTRACT.md` — problem statement, `poses/` output contract, "assets to reuse" list.
+- `CONTRACT.md` — problem statement, `poses/` output contract, "assets to reuse" list;
+  glossary **Viewer** + §"Viewer fence" (THERMAL cloud-recolor only; not arachnid-flight /
+  live Orin feed / INSPECT PiP / `make_splat_sample.py` as product UI).
+- `orin-drone/flight-ui-static/static/scan-viewer.js` — point-cloud / splat view source
+  (cite; do not graft the flight site).
+- `__arachnidSetThermal` / scan-inspect thermal-on-geometry — the only THERMAL UI this unit
+  specifies; engine counterpart `pc-renderer.js`.
 - `docs/30-pipeline/meshing-pipeline.md` — v1 mesh target + exit metrics (referenced by path).
 - `docs/10-lichtfeld/training-losses-hookpoints.md` — supervision hookpoints, stop-grad
   (referenced by path).
@@ -297,6 +333,6 @@ Thermal adds a **sidecar**, not a contract field: `meta/thermal.json`
   values, mismatched-pair control, depth-aware projection for per-point painting, z-buffer +
   median, viewer trick, sync window.
 - Memory `xt2-splat-workflow.md` — `fuse_thermal_rgb_cams.py` Umeyama-with-scale, boresight
-  `H` from VGGT intrinsics/extrinsics, residuals 1.5–3% of track span, `make_splat_sample.py`
-  flags, fixture conventions.
+  `H` from VGGT intrinsics/extrinsics, residuals 1.5–3% of track span; `make_splat_sample.py`
+  flags / `-DUAL`/`-THERMAL` naming as prior-art fixture glue only.
 - Memory `extrinsic-calibration.md` — boresight/mount extrinsics chain (`extrinsic.json`).
