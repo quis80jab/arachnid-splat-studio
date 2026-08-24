@@ -329,7 +329,8 @@ because a depth-less anchored dataset makes the trainer *silently skip* depth lo
 - **`ssi-disparity` double-correction.** If we de-bow to metric and *also* let the trainer run
   `ssi-disparity`, the trainer's own scale-shift fit can re-absorb our metric scale. Rule
   (above): metric depth → `ssi-depth`; only `scale_source=none` uses `ssi-disparity`. Enforce
-  in the console launcher, not by hand.
+  in the `splat_all_v2` train-stage CLI emit, not by hand. This doc stops at contract
+  `depth/`+`conf/`; do not graft flight-site / FLOW / engine-console launchers (viewer fence).
 - **Colored ICP failure on texture-poor / geometry-poor scenes.** A blank wall is degenerate
   for *both* depth-ICP (planar) and SIFT (textureless). Such runs may simply not be
   depth-primary-able; the engine should detect sustained degeneracy and recommend
