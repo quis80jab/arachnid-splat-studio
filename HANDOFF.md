@@ -10,29 +10,31 @@ then build the deltas in §4.
 ## Deployment model (READ THIS FIRST — it defines every node's execution)
 
 The app is **standalone** and runs on the operator's **Mac**, but it is a **thin client for
-compute**: heavy CUDA work is **phoned out to an RTX 2080 GPU box**; the Mac is the UI,
-the graph editor, the artifact viewers, and **small-scale preview/test runs only**.
+compute** with **three switchable targets**. The Mac is the UI/editor/viewers + small preview
+runs; heavy work is dispatched to a GPU box; the operator picks the box per node.
 
-- **RTX 2080 box = the compute backend (primary).** Every heavy CUDA node — LichtFeld
-  **training**, COLMAP/gsfm poses, VGGT depth, GaussianWrapping/CoMe **meshing** — is
-  dispatched to the 2080 over the network (SSH/job-submit + artifact sync back). The app
-  never assumes that compute runs locally on the Mac. RTX 2080 = Turing, **CC 7.5**, which is
-  exactly LichtFeld's minimum (`CMAKE_CUDA_ARCHITECTURES=75`); size batches/tiles for its
-  ~8–11 GB VRAM, well under the L4/data-center envelope the corpus assumed.
-- **Mac = UI + preview + small tests.** The FlowForge graph editor, the per-node pre/post
-  viewers, param panels, and **small/quick preview runs** (a handful of frames, a short
-  training probe, a low-res mesh) run on the Mac so the operator can iterate without
-  round-tripping the 2080. This is where the deferred Metal/MPS preview path
-  (`docs/00-overview/FUTURE-metal-port.md`) eventually plugs in; until then Mac previews use
-  whatever runs on Apple Silicon (frame extraction, VGGT-on-MPS probes, viewers) and the
-  2080 handles anything CUDA-only.
-- **Every node therefore declares a `where:` — `mac` (preview/local) or `rtx2080` (dispatch).**
-  The same node runs a *small* variant on the Mac for tuning and the *full* variant on the
-  2080 for the real output; the pre/post viewer shows whichever ran.
-- **The L4 is NOT this app's backend.** The corpus and the old console pipeline reference the
-  GCP L4 (`34.47.6.187`); for THIS app the compute target is the RTX 2080 box. Treat L4
-  mentions in `docs/` as the earlier cloud plan — substitute the 2080 (and keep the L4 only as
-  an optional overflow/batch target if someone wires it later).
+- **Mac = UI + preview + small tests.** The FlowForge graph editor, per-node pre/post viewers,
+  param panels, and **small/quick preview runs** (a handful of frames, a short training probe,
+  a low-res mesh) run locally so the operator iterates without round-tripping a GPU. The
+  deferred Metal/MPS path (`docs/00-overview/FUTURE-metal-port.md`) eventually widens what
+  previews here; until then Mac previews use whatever runs on Apple Silicon (frame extraction,
+  VGGT-on-MPS probes, all viewers).
+- **RTX 2080 box = the default/cheap compute backend.** Every heavy CUDA node — LichtFeld
+  **training**, COLMAP/gsfm poses, VGGT depth, GaussianWrapping/CoMe **meshing** — dispatches
+  here first because it's **cheap and always available to test against**. RTX 2080 = Turing,
+  **CC 7.5** (LichtFeld's minimum, `CMAKE_CUDA_ARCHITECTURES=75`); size batches/tiles for its
+  ~8–11 GB VRAM.
+- **L4 (GCP mesh worker) = switchable, more-expensive option.** The existing L4 mesh worker
+  (`docs/10-lichtfeld/deploy-lichtfeld-cuda-l4.md`, memory `meshworker-l4-deploy.md`,
+  `34.47.6.187`, cost-stopped) is a **selectable target** for bigger runs and for the
+  **segmentation splatter** (which already lives there — see §2e). It costs more and may need a
+  wake step, so it is opt-in per node, not the default. Same job, same artifacts, bigger box.
+- **Every node declares a switchable `where:` target — `mac` | `2080` | `l4`.** Default is
+  `2080` for heavy nodes and `mac` for light/preview ones; the operator can flip a heavy node
+  to `l4` when scale or the seg-splatter demands it. A node may run a *small* variant on `mac`
+  for tuning and the *full* variant on `2080`/`l4`; the pre/post viewer shows whichever ran and
+  a badge says where. **Design the dispatch layer target-agnostic** (same submit/sync
+  contract for 2080 and L4) so switching is a dropdown, not a code path.
 
 ## 0. What already exists (reuse as libraries/logic — do NOT rebuild)
 
@@ -135,10 +137,41 @@ stays derived from disk (`.done` flags / `gate.json` / progress beats) exactly a
   `studio-graph.json` beside the site; `studioRun` reads it so a tuned re-run is reproducible.
   Keep node *state* derived-from-disk; only the *graph + params* are stored.
 
+### (e) Segmentation splatter  →  it EXISTS; build its interface + back-training loop
+**Do NOT rebuild the splatter.** The segmentation splatter already runs on the **L4 mesh
+worker**: the `modelaseg` service (`:8095`, per-class tiled inference) and `build_mesh.py`'s
+multi-class pass emit `modela.json` (memory `modelaseg-worker-deploy.md`, `meshworker-l4-deploy.md`).
+What's missing is the **studio interface that rides alongside the model** so it can be driven,
+updated, and improved. Build these four things as a `segment` node (target `l4`; falls back to
+`2080` for cheap iteration):
+
+1. **Insert / update the model.** A model slot on the node — pick or upload a segmentation
+   model version, point the `modelaseg` worker at it, re-run. Swapping the model is a param,
+   not a redeploy; the node records which model version produced each result.
+2. **Frames from the different inputs.** A multi-input frame review (RGB / thermal / depth),
+   time-synced, with the model's per-class prediction overlaid — the same 2×2 synced-scrub idea
+   as the model-playground (memory `model-playground-deploy.md`), embedded as this node's
+   pre/post viewer. Pre = raw input frames; post = frames with segmentation overlay.
+3. **Color segmentation on thermal, in 3D POV.** The splatter's real output — per-class color
+   segmentation applied to the **thermal** channel and viewable from a **3D point of view**
+   (the seg painted onto the splat/mesh, not just 2D frames). Reuse the thermal ride-along
+   geometry (`docs/30-pipeline/thermal-ride-along.md`, `thermal-splat`) so seg-color rides the
+   shared RGB geometry; `modela.json` is the per-class source projected into 3D.
+4. **Back-training loop.** From the frame review the operator **corrects/labels** mispredictions
+   → those corrections feed **back into training** to produce an updated model → which reloads
+   in the model slot (step 1). This is the data-centric loop from Model A tuning (memory
+   `modelA-tuning-roboflow.md`, `overnight-modelA-build.md`): label store → retrain (on `l4`
+   or `2080`) → new model version → re-run seg on the same frames to see the delta. The node
+   must show a **before/after the retrain** comparison so the operator can tell the loop worked.
+
+Net: the splatter compute is done; this node is **UI + model-management + label-and-retrain
+plumbing** around it.
+
 ## 3. Per-node tuning surface (from the corpus)
 
-`where`: **mac** = runs locally (preview/small tests), **2080** = dispatched to the RTX 2080,
-**mac→2080** = small variant previews on the Mac, full variant dispatches to the 2080.
+`where` (switchable per node): **mac** = local preview/small test · **2080** = dispatch to the
+cheap default GPU · **l4** = dispatch to the pricier GCP mesh worker · **mac→2080** = small
+variant local, full variant on the 2080. Default shown; operator can flip heavy nodes to `l4`.
 
 | Node | where | Key params | Pre → Post | Gate | Corpus doc |
 |------|-------|-----------|-----------|------|-----------|
@@ -147,24 +180,27 @@ stays derived from disk (`.done` flags / `gate.json` / progress beats) exactly a
 | poses (colmap/gsfm/depthfirst) | mac→2080 | engine, init_min_tri_angle, GPS pairs σ | frames → sparse cloud | reg ≥0.95, 1 model, reproj ≤1.2px | glob3r-approach/integration |
 | georef | mac | ENU anchors σ (GPS/baro/ARKit) | cloud → ENU-aligned | ENU ≤4 m | prism-vo-integration |
 | depth | mac→2080 | debow affine, ssi mode, conf gate | VGGT depth → depth/+conf/ | wall RMS ≤0.15 m | nsl-slam-integration |
-| train (LichtFeld) | 2080 (mac probe) | strategy (mrnf/mcmc), iters, depth/normal/bilateral weights (via config file) | cloud → splat | PSNR, gaussian floor | training-losses-hookpoints, deploy-lichtfeld-cuda-l4 |
-| mesh (GW/CoMe) | 2080 | isosurface τ, FMT vs TSDF, confidence weights | splat → mesh | wall RMS ≤0.10 m, chamfer ≤5 cm | meshing-pipeline, gaussianwrapping/come-integration |
+| train (LichtFeld) | 2080 (mac probe) · l4 optional | strategy (mrnf/mcmc), iters, depth/normal/bilateral weights (via config file) | cloud → splat | PSNR, gaussian floor | training-losses-hookpoints, deploy-lichtfeld-cuda-l4 |
+| mesh (GW/CoMe) | 2080 · l4 optional | isosurface τ, FMT vs TSDF, confidence weights | splat → mesh | wall RMS ≤0.10 m, chamfer ≤5 cm | meshing-pipeline, gaussianwrapping/come-integration |
+| **segment (splatter — exists)** | **l4** · 2080 | **model version/slot**, per-class conf, tile size | input frames → seg overlay + 3D color-seg-on-thermal; **back-training** | class review by operator | §2e; modelaseg/model-playground/thermal-ride-along |
 | thermal | mac | boresight H, bilateral drift | mesh → thermal-painted | — | thermal-ride-along |
 | fixture | mac | — | mesh/splat → app fixture viewer | scale_source≠none | automation-console-integration |
 
 ## 4. Build plan (deltas only)
 
-0. **Standalone app shell + compute dispatch layer (the frame for everything else).** Stand up
-   the standalone Mac app (own window/process; reuse the console's `static/` viewers + FLOW
-   render + `local-server.mjs` logic as bundled libraries, not a hosted web page). Build the
-   **dispatch layer**: a node with `where: 2080` submits its job to the RTX 2080 (SSH/remote
-   exec + artifact sync back into the site dir); `where: mac` runs locally; `mac→2080` runs the
-   small variant locally and the full variant remotely. Node *state* stays derived-from-disk
-   after sync-back, so the rest of the model is unchanged.
-1. **Extend `stage-manifest.js` FLOW** with `mcap-merge`, `video-ingest`, `depth`, and add
-   `train` (LichtFeld) alongside legacy `brush`; wire edges per §1. Add each new node's
-   `state`/`run`/`viewer` **and `where`** (mac | 2080 | mac→2080). (Single source — everything
-   else derives.)
+0. **Standalone app shell + target-agnostic dispatch layer (the frame for everything else).**
+   Stand up the standalone Mac app (own window/process; reuse the console's `static/` viewers +
+   FLOW render + `local-server.mjs` logic as bundled libraries, not a hosted web page). Build
+   the **dispatch layer** with ONE submit/sync contract shared by both GPU targets: a node with
+   `where: 2080` or `where: l4` submits its job to that box (SSH/remote exec + artifact sync
+   back into the site dir); `where: mac` runs locally; `mac→2080` runs the small variant locally
+   and the full variant remotely. Switching 2080↔L4 must be a target dropdown, not a separate
+   code path. Node *state* stays derived-from-disk after sync-back, so the rest of the model is
+   unchanged.
+1. **Extend `stage-manifest.js` FLOW** with `mcap-merge`, `video-ingest`, `depth`, `segment`
+   (the seg splatter, §2e), and add `train` (LichtFeld) alongside legacy `brush`; wire edges per
+   §1. Add each new node's `state`/`run`/`viewer` **and switchable `where`** (mac | 2080 | l4).
+   (Single source — everything else derives.)
 2. **Teach `splat_all_v2.sh`** the new `--redo` stages (`mcap-merge`, `ingest`, `depth`,
    `train`) shelling `merge_aligned.py`, the poses front-end, the depth de-bow, and the
    LichtFeld headless run (config-file emit). Keep the `.done`-flag/gate design. Stages with
@@ -180,6 +216,11 @@ stays derived from disk (`.done` flags / `gate.json` / progress beats) exactly a
    `studio-graph.json`; make the runner honor it.
 6. **MCAP merge node UX**: surface the existing ALIGN mode as this node's tuning surface;
    save to `align-<pair>.json`; bake with `merge_aligned.py` (Mac-local).
+7. **Segment node = interface for the existing splatter (§2e)**: model slot (insert/update +
+   version record) → drive the L4 `modelaseg` worker; multi-input frame review with seg overlay
+   (model-playground-style 2×2); 3D POV of color-seg-on-thermal (thermal-ride-along geometry +
+   `modela.json`); and the **back-training loop** (operator corrections → label store → retrain
+   on `l4`/`2080` → new model version → re-run + before/after compare). Reuse the splatter as-is.
 
 ## 5. Reuse map (exact paths)
 
@@ -188,6 +229,7 @@ stays derived from disk (`.done` flags / `gate.json` / progress beats) exactly a
 - Pipeline: `arachnid-ops/apps/engine/scripts/segment-align/splat_all_v2.sh` (`--only`, `--redo`), `merge_aligned.py`, `make_splat_sample.py`, `poses/`.
 - Node editor: FlowForge scratchpad artifact (memory `flowforge-node-editor.md`).
 - Trainer: `~/dev/arachnid-lichtfeld` + `docs/10-lichtfeld/*` in this repo.
+- Seg splatter (EXISTS — build interface only): `modelaseg` service `:8095` + `build_mesh.py` multi-class → `modela.json` (memory `modelaseg-worker-deploy.md`, `meshworker-l4-deploy.md`); frame-review pattern (memory `model-playground-deploy.md`); back-training/label loop (memory `modelA-tuning-roboflow.md`, `overnight-modelA-build.md`); thermal 3D (memory `thermal-rgb-band-calibration.md` + `docs/30-pipeline/thermal-ride-along.md`).
 - Per-node specs/tunables/gates: this repo's `docs/`.
 
 ## 6. Open decisions (resolve before/at build)
@@ -197,13 +239,19 @@ stays derived from disk (`.done` flags / `gate.json` / progress beats) exactly a
   libraries/helpers inside the app; do not require the operator to open the :8797 web page.
   (Wrapper choice — Electron/Tauri/native — is open; pick whatever bundles the existing JS
   viewers + can SSH to the 2080.)
-- **Compute topology: DECIDED — Mac client, RTX 2080 backend.** Heavy CUDA nodes dispatch to
-  the 2080; Mac does UI + preview + small tests. The dispatch layer (§4.0) is the load-bearing
-  new component. Open sub-question: transport (SSH exec + rsync vs. a small job daemon on the
-  2080) and how artifacts sync back into the site dir so state stays derived-from-disk.
+- **Compute topology: DECIDED — Mac client, switchable 2080/L4 backends.** Mac does UI +
+  preview + small tests; heavy CUDA nodes dispatch to the **2080 (cheap default)** or **L4
+  (pricier, opt-in)** via one target-agnostic dispatch layer (§4.0). The seg splatter lives on
+  the L4. Open sub-question: transport (SSH exec + rsync vs. a small job daemon per box) and how
+  artifacts sync back into the site dir so state stays derived-from-disk.
 - **RTX 2080 reality:** CC 7.5 / ~8–11 GB VRAM — build LichtFeld `CMAKE_CUDA_ARCHITECTURES=75`
   and size batches/tiles to fit; the corpus's L4-scale assumptions (`docs/`) are the ceiling,
-  not the target. Is the 2080 always-on and reachable, or does it need a wake/queue step?
+  not the target. Is the 2080 always-on and reachable? The L4 is cost-stopped and needs a wake
+  step — the L4 target must handle "box asleep" (start, or queue).
+- **Seg splatter back-training loop:** where does the label store live and what retrains the
+  model (Roboflow vs. local YOLO retrain on 2080/L4)? The splatter inference exists; the
+  label→retrain→reload plumbing (§2e.4) is the new code, and the interface must show
+  before/after so the operator can confirm a retrain helped.
 - **Editable scope v1:** param-tuning + re-run per node first; full graph-rewire (add/remove/
   reconnect nodes) second. The graph is currently a fixed derived render; making topology
   user-editable is the larger lift.
