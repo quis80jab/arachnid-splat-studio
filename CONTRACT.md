@@ -43,10 +43,25 @@ trainer/mesher never care which engine produced it:
 - **Trainer** = LichtFeld-Studio, CUDA build, run on the L4 (`atl4s-l4-vm-1`, 34.47.6.187 — reserved static, usually cost-stopped/powered off; the old 35.203.115.55 is dead). NOT Brush.
 - **Front-end** = the pose/depth producer(s) under `arachnid-ops/apps/engine/scripts/poses/`.
 - **Contract** = the `poses/` layout above.
-- **Console** = the engine console at :8797 (fixture bridge `make_splat_sample.py`).
+- **Viewer** = a **stripped point-cloud / splat view plus a THERMAL toggle** that recolors the same RGB geometry from boresight-warped thermal appearance. Source (cite, do not graft the site): `orin-drone/flight-ui-static/static/scan-viewer.js` and the THERMAL control (`__arachnidSetThermal` / scan-inspect thermal-on-geometry); engine counterpart `pc-renderer.js`. Host locally on `:8797` only as a file server for that viewer + pipeline artifacts.
+- **Console** (legacy word in older drafts) = the Viewer. It is **not** `https://arachnid-flight.vercel.app`, not the engine FLOW rail, not maps/OSM, telemetry, bag/S3, INSPECT PiP, iPad/Orin live thermal, or Ops v2.
 - **Fork** = the LichtFeld clone at `~/dev/arachnid-lichtfeld` (branch `metal-port`) — cite `file:line` against THIS.
 - **Gates** = pass/fail thresholds per stage (see `docs/00-overview/pipeline-and-gates.md`).
 - **L4** = the CUDA GPU VM; the trainer and any CUDA meshing run here now.
+
+## Viewer fence — do not drag in arachnid-flight
+
+`https://arachnid-flight.vercel.app` (`orin-drone/flight-ui-static/`) is a full operator console. **This corpus is not that product.**
+
+**Allow (cite as source):**
+- 3D point-cloud / splat viewing
+- The THERMAL toggle that recolors the cloud (RGB geometry stays; thermal is appearance)
+
+**Deny (do not specify wiring, grafting, or depending on):**
+- Map/OSM, fleet/mission UI, telemetry chrome, bag upload/S3 `arachnid-flight-bags`, mesh-worker HTTP, iPad/Orin live thermal feed, INSPECT PiP, Pipeline Studio FLOW rail, `local-server.mjs` `/api/studio/*` job APIs, Ops v2 grafting
+- `make_splat_sample.py` fake-orbit / CDR-mcap **as the long-term viewer contract** — the viewer loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal appearance. Mention `make_splat_sample.py` only as prior-art fixture glue, not as the product UI.
+
+If a sentence would only make sense on the flight site, delete it.
 
 ## Existing ARACHNID assets to reuse (cite these; do not reinvent)
 

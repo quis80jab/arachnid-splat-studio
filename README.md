@@ -5,6 +5,8 @@ failing." Near-term: adopt **LichtFeld-Studio as-is (CUDA, on the L4) as the tra
 (replacing Brush), and build a video→pose front-end, depth-supervision bridge, and meshing
 around it, folding in five research references (Glob3r, NSL-SLAM, PRISM-VO, GaussianWrapping,
 CoMe). The full Metal port is deferred — see `docs/00-overview/FUTURE-metal-port.md`.
+The operator surface is a **stripped point-cloud viewer + thermal toggle**, not
+`arachnid-flight.vercel.app` (see `CONTRACT.md` viewer fence).
 
 Start here: **`CONTRACT.md`** (shared terms + output contract + verified reference
 summaries), then `MANIFEST.md` (all 22 docs), `TEMPLATE.md` (doc structure).

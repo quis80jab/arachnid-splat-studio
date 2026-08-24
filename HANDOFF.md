@@ -4,7 +4,11 @@
 mcaps**, **ingest videos**, **run each pipeline process as a node**, **review pre/post
 outputs at every node**, and **tune each node's parameters** — with LichtFeld (our fork) as
 the trainer. This is not a green-field app: it reuses the pieces in §0 as libraries/logic,
-but ships as its **own app**, not a mode bolted into the :8797 web console. Read §0 first,
+but ships as its **own app**, not a mode bolted into the :8797 web console. **The 22 design
+docs in `docs/` follow `CONTRACT.md`'s viewer fence:** reuse only point-cloud/splat viewing
+and the THERMAL cloud-recolor toggle from flight/engine; do not graft maps, FLOW rail, bags,
+or `local-server.mjs` studio APIs into those docs. This HANDOFF's FlowForge studio-app idea
+is later product work, not the corpus surface. Read §0 first,
 then build the deltas in §4.
 
 ## Deployment model (READ THIS FIRST — it defines every node's execution)
