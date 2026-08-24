@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -10,75 +10,76 @@
   <header class="top">
     <div class="brand">
       <span class="mark">ARACHNID</span>
-      <span class="product">Splat Studio</span>
+      <span class="name">Splat Studio</span>
     </div>
     <div class="meta">
-      <span id="site-path" class="mono"></span>
-      <span id="health" class="pill">…</span>
+      <span id="site-path" class="chip">site: —</span>
+      <span id="health" class="chip">…</span>
     </div>
   </header>
 
   <main class="layout">
     <aside class="rail">
       <h2>Pipeline</h2>
-      <p class="hint">State from disk (.<code>done</code> / artifacts). Params + <code>where</code> are editable.</p>
-      <div id="graph" class="graph"></div>
-      <div class="legend">
-        <span><i class="dot idle"></i>idle</span>
-        <span><i class="dot ready"></i>ready</span>
-        <span><i class="dot done"></i>done</span>
-      </div>
+      <p class="hint">State from disk · where is switchable · corpus-backed params</p>
+      <div id="node-list"></div>
     </aside>
 
-    <section class="center">
-      <div class="panel-head">
-        <h2 id="node-title">Select a node</h2>
-        <div class="actions">
-          <label class="where-label">where
-            <select id="where-select" disabled></select>
-          </label>
-          <button id="run-btn" disabled>Run</button>
-        </div>
-      </div>
-      <div class="split">
-        <div class="pane">
-          <h3>Pre</h3>
-          <div id="pre-view" class="pane-body muted">—</div>
-        </div>
-        <div class="pane">
-          <h3>Post</h3>
-          <div id="post-view" class="pane-body muted">—</div>
-        </div>
-      </div>
-      <div class="params">
-        <h3>Params</h3>
-        <pre id="params-json" class="mono"></pre>
-        <div id="job-log" class="mono log"></div>
+    <section class="canvas-wrap">
+      <canvas id="graph" width="1200" height="520"></canvas>
+      <div class="canvas-legend">
+        <span><i class="swatch mac"></i> mac</span>
+        <span><i class="swatch g2080"></i> 2080</span>
+        <span><i class="swatch l4"></i> l4</span>
       </div>
     </section>
 
-    <section class="viewer-col">
-      <div class="panel-head">
-        <h2>Viewer</h2>
-        <div class="actions">
-          <select id="artifact-select">
-            <option value="">Load artifact…</option>
-          </select>
-          <button id="thermal-btn" type="button" title="Recolor same RGB geometry from thermal appearance">THERMAL</button>
+    <aside class="panel" id="panel">
+      <h2 id="panel-title">Select a node</h2>
+      <div id="panel-body" class="panel-body muted">
+        Click a node to edit <code>where</code>, params, and run (stub dispatch).
+      </div>
+      <div class="split">
+        <div>
+          <h3>Pre</h3>
+          <div id="pre-view" class="slot">—</div>
+        </div>
+        <div>
+          <h3>Post</h3>
+          <div id="post-view" class="slot">—</div>
         </div>
       </div>
-      <div id="viewer" class="viewer-host"></div>
-      <p class="fence">Stripped point-cloud / splat + THERMAL toggle only. Not arachnid-flight / FLOW / bags.</p>
+      <div id="gate-chip" class="gate" hidden></div>
+      <div id="job-log" class="log" hidden></div>
+    </aside>
+
+    <section class="viewer">
+      <div class="viewer-bar">
+        <h2>Viewer</h2>
+        <label class="file">
+          Load PLY/SPZ
+          <input type="file" id="ply-input" accept=".ply,.spz,.sog" />
+        </label>
+        <select id="artifact-select">
+          <option value="">site artifacts…</option>
+        </select>
+        <button type="button" id="thermal-btn" class="therm" title="Recolor same RGB geometry">THERMAL</button>
+      </div>
+      <canvas id="view3d"></canvas>
+      <p class="viewer-note">
+        Stripped point-cloud / splat view + THERMAL toggle only.
+        Not arachnid-flight · no FLOW · no bags/S3.
+      </p>
     </section>
   </main>
 
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }
+  }
   </script>
   <script type="module" src="/studio.js"></script>
 </body>

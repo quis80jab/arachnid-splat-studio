@@ -1,52 +1,43 @@
-# ARACHNID Splat Studio — app shell (v0)
+# ARACHNID Splat Studio — app shell (MVP)
 
-Standalone local studio per `HANDOFF.md` §4.0:
+Standalone Mac-local shell for the pipeline in `HANDOFF.md` / `CONTRACT.md`.
 
-- **Mac UI** with the HANDOFF pipeline node graph
-- **Switchable `where`:** `mac` | `2080` | `l4` | `mac→2080` (one submit/sync contract; remote is stubbed until hosts are set)
-- **Stripped Viewer:** PLY point cloud + **THERMAL** appearance toggle (`window.__arachnidSetThermal`)
-- Node state derived from the site dir (`.done` flags / artifacts) — not stored in the graph
-
-This is **not** `arachnid-flight` / FLOW / `:8797` `/api/studio/*`. See root `CONTRACT.md` viewer fence.
+**This is not arachnid-flight.** Operator surface = node graph + stripped PLY/splat
+viewer + THERMAL appearance toggle. No maps, FLOW rail, bags/S3, or `/api/studio/*`.
 
 ## Run
 
 ```bash
 cd app
 npm start
-# open http://127.0.0.1:8787
+# → http://127.0.0.1:8787
 ```
 
-Point at a site tree (poses/ + trained PLY):
+Optional:
 
 ```bash
-SPLAT_STUDIO_SITE=/path/to/site npm start
+SPLAT_STUDIO_PORT=8787 \
+SPLAT_STUDIO_SITE=/path/to/site \
+SPLAT_STUDIO_2080_HOST=user@2080-box \
+SPLAT_STUDIO_L4_HOST=user@34.47.6.187 \
+npm start
 ```
 
-Optional remote hosts (dispatch stub only until runners land):
+`SPLAT_STUDIO_SITE` defaults to `../samples` (repo `samples/`). Drop `.ply` / `.spz`
+there to appear in the artifact picker. Node status is derived from `.<stage>.done`
+flags and artifact presence (disk-derived, not stored).
 
-```bash
-SPLAT_STUDIO_2080_HOST=user@2080-box
-SPLAT_STUDIO_L4_HOST=user@34.47.6.187
-SPLAT_STUDIO_PORT=8787
-```
+## What's in this MVP
 
-Drop a `.ply` under the site dir (or `samples/`) and pick it in the Viewer artifact menu.
+| Piece | Status |
+|-------|--------|
+| App shell + local file host (`:8787`) | done |
+| Pipeline graph from HANDOFF (ingest → poses → … → viewer) | done |
+| Per-node `where`: mac \| 2080 \| l4 \| mac→2080 | done (UI + stub) |
+| Dispatch submit/sync (one contract for remote targets) | stub |
+| Stripped Three.js PLY viewer + `__arachnidSetThermal` | done |
+| Real LichtFeld / splat_all_v2 / SSH artifact sync | not yet |
+| FlowForge full editor / segment back-training | not yet |
 
-## Layout
-
-```
-app/
-  server.mjs              # UI + /artifacts + /api/dispatch stub
-  graph/default-graph.json
-  dispatch/targets.json
-  public/                 # studio shell + three.js PLY viewer
-```
-
-## Next (HANDOFF §4)
-
-1. Real SSH/rsync (or job daemon) behind `/api/dispatch/submit` for 2080/L4
-2. Teach `splat_all_v2` `--redo train|ingest|depth|mcap-merge` and emit LichtFeld config
-3. Pre/post bindings to real artifacts (depth PNGs, sparse COLMAP, mesh)
-4. Segment node UI against existing L4 `modelaseg`
-5. Optional Electron/Tauri wrapper (shell is browser-local for now)
+Next build steps follow `HANDOFF.md` §4 (dispatch SSH+rsync, `splat_all_v2` train stage,
+config-file emit for LichtFeld, pre/post artifact bindings).

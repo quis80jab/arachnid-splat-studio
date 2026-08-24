@@ -11,6 +11,16 @@ The operator surface is a **stripped point-cloud viewer + thermal toggle**, not
 Start here: **`CONTRACT.md`** (shared terms + output contract + verified reference
 summaries), then `MANIFEST.md` (all 22 docs), `TEMPLATE.md` (doc structure).
 
+## App shell (MVP)
+
+Standalone local UI lives in [`app/`](app/) — node graph + stripped Viewer + THERMAL
+toggle + dispatch stub (`mac` \| `2080` \| `l4`). See [`app/README.md`](app/README.md)
+and `HANDOFF.md`.
+
+```bash
+cd app && npm start   # http://127.0.0.1:8787
+```
+
 ## Status — all 22 docs merged (2026-08-24)
 
 | # | Doc | PR |
