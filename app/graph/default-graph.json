@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "site": null,
+  "nodes": [
+    {
+      "id": "video-ingest",
+      "label": "video-ingest",
+      "where": "mac",
+      "whereOptions": ["mac"],
+      "params": { "fps": 2, "stride": 1, "undistort": true, "maxFrames": 0 },
+      "viewer": { "pre": "video", "post": "frames" },
+      "gate": null,
+      "run": "ingest",
+      "corpus": "docs/20-references/glob3r-integration.md"
+    },
+    {
+      "id": "mcap-merge",
+      "label": "mcap-merge",
+      "where": "mac",
+      "whereOptions": ["mac"],
+      "params": { "alignPair": "", "skipSeed": false },
+      "viewer": { "pre": "clouds-overlay", "post": "mcap-frames" },
+      "gate": "pose-track-continuous",
+      "run": "mcap-merge",
+      "corpus": "HANDOFF.md §2a"
+    },
+    {
+      "id": "poses",
+      "label": "poses",
+      "where": "mac→2080",
+      "whereOptions": ["mac", "2080", "l4", "mac→2080"],
+      "params": {
+        "engine": "colmap-tuned",
+        "initMinTriAngle": 4,
+        "gpsSigmaM": 2.0
+      },
+      "viewer": { "pre": "frames", "post": "sparse-cloud" },
+      "gate": "reg≥0.95 · 1 model · reproj≤1.2px",
+      "run": "poses",
+      "corpus": "docs/20-references/glob3r-integration.md"
+    },
+    {
+      "id": "georef",
+      "label": "georef",
+      "where": "mac",
+      "whereOptions": ["mac"],
+      "params": { "scaleSource": "gps", "gpsSigmaM": 2.0 },
+      "viewer": { "pre": "sparse-cloud", "post": "enu-cloud" },
+      "gate": "ENU ≤4 m",
+      "run": "georef",
+      "corpus": "docs/20-references/prism-vo-integration.md"
+    },
+    {
+      "id": "depth",
+      "label": "depth",
+      "where": "mac→2080",
+      "whereOptions": ["mac", "2080", "l4", "mac→2080"],
+      "params": { "ssiMode": "affine", "confGate": 32 },
+      "viewer": { "pre": "vggt-depth", "post": "depth+conf" },
+      "gate": "wall RMS ≤0.15 m",
+      "run": "depth",
+      "corpus": "docs/20-references/nsl-slam-integration.md"
+    },
+    {
+      "id": "train",
+      "label": "train (LichtFeld)",
+      "where": "2080",
+      "whereOptions": ["mac", "2080", "l4"],
+      "params": {
+        "strategy": "mrnf",
+        "iters": 30000,
+        "useDepthLoss": true,
+        "configFile": "lichtfeld-train.json"
+      },
+      "viewer": { "pre": "cloud", "post": "splat" },
+      "gate": "PSNR · gaussian floor",
+      "run": "train",
+      "corpus": "docs/10-lichtfeld/automation-console-integration.md"
+    },
+    {
+      "id": "mesh",
+      "label": "mesh",
+      "where": "2080",
+      "whereOptions": ["2080", "l4"],
+      "params": { "method": "tsdf-v1", "isosurfaceTau": 0.5 },
+      "viewer": { "pre": "splat", "post": "mesh" },
+      "gate": "wall RMS ≤0.10 m · chamfer ≤5 cm",
+      "run": "mesh",
+      "corpus": "docs/30-pipeline/meshing-pipeline.md"
+    },
+    {
+      "id": "thermal",
+      "label": "thermal",
+      "where": "mac",
+      "whereOptions": ["mac"],
+      "params": { "boresight": true },
+      "viewer": { "pre": "mesh", "post": "thermal-appearance" },
+      "gate": null,
+      "run": "thermal",
+      "corpus": "docs/30-pipeline/thermal-ride-along.md"
+    },
+    {
+      "id": "segment",
+      "label": "segment",
+      "where": "l4",
+      "whereOptions": ["l4", "2080"],
+      "params": { "modelVersion": "", "tileSize": 512 },
+      "viewer": { "pre": "frames", "post": "seg-overlay+3d" },
+      "gate": "operator class review",
+      "run": "segment",
+      "corpus": "HANDOFF.md §2e"
+    },
+    {
+      "id": "viewer",
+      "label": "viewer",
+      "where": "mac",
+      "whereOptions": ["mac"],
+      "params": {},
+      "viewer": { "pre": "splat|mesh", "post": "stripped+THERMAL" },
+      "gate": "scale_source≠none",
+      "run": null,
+      "corpus": "CONTRACT.md Viewer fence"
+    }
+  ],
+  "edges": [
+    ["video-ingest", "poses"],
+    ["mcap-merge", "poses"],
+    ["poses", "georef"],
+    ["poses", "depth"],
+    ["georef", "train"],
+    ["depth", "train"],
+    ["train", "mesh"],
+    ["mesh", "thermal"],
+    ["thermal", "viewer"],
+    ["train", "viewer"],
+    ["mesh", "segment"]
+  ]
+}

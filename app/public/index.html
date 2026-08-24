@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARACHNID Splat Studio</title>
+  <link rel="stylesheet" href="/studio.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark">ARACHNID</span>
+      <span class="product">Splat Studio</span>
+    </div>
+    <div class="meta">
+      <span id="site-path" class="mono"></span>
+      <span id="health" class="pill">…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="rail">
+      <h2>Pipeline</h2>
+      <p class="hint">State from disk (.<code>done</code> / artifacts). Params + <code>where</code> are editable.</p>
+      <div id="graph" class="graph"></div>
+      <div class="legend">
+        <span><i class="dot idle"></i>idle</span>
+        <span><i class="dot ready"></i>ready</span>
+        <span><i class="dot done"></i>done</span>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="panel-head">
+        <h2 id="node-title">Select a node</h2>
+        <div class="actions">
+          <label class="where-label">where
+            <select id="where-select" disabled></select>
+          </label>
+          <button id="run-btn" disabled>Run</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="pane">
+          <h3>Pre</h3>
+          <div id="pre-view" class="pane-body muted">—</div>
+        </div>
+        <div class="pane">
+          <h3>Post</h3>
+          <div id="post-view" class="pane-body muted">—</div>
+        </div>
+      </div>
+      <div class="params">
+        <h3>Params</h3>
+        <pre id="params-json" class="mono"></pre>
+        <div id="job-log" class="mono log"></div>
+      </div>
+    </section>
+
+    <section class="viewer-col">
+      <div class="panel-head">
+        <h2>Viewer</h2>
+        <div class="actions">
+          <select id="artifact-select">
+            <option value="">Load artifact…</option>
+          </select>
+          <button id="thermal-btn" type="button" title="Recolor same RGB geometry from thermal appearance">THERMAL</button>
+        </div>
+      </div>
+      <div id="viewer" class="viewer-host"></div>
+      <p class="fence">Stripped point-cloud / splat + THERMAL toggle only. Not arachnid-flight / FLOW / bags.</p>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="/studio.js"></script>
+</body>
+</html>
