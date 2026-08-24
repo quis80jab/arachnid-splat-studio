@@ -1,3 +1,13 @@
-app/node_modules/
+app/jobs/*.log
+samples/**/.*.done
+samples/train/
+samples/lichtfeld-train.json
+samples/depth/
+samples/conf/
+samples/mesh/
+samples/thermal/
+samples/meta/
+samples/images/
+samples/sparse/
 .DS_Store
-*.log
+node_modules/

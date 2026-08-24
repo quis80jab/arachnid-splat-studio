@@ -6,7 +6,8 @@
   "description": "Standalone ARACHNID Splat Studio shell — node graph + stripped viewer + dispatch stub",
   "scripts": {
     "start": "node server.mjs",
-    "dev": "node server.mjs"
+    "dev": "node server.mjs",
+    "emit-config": "node scripts/emit_lichtfeld_config.mjs"
   },
   "engines": {
     "node": ">=20"

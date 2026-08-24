@@ -70,7 +70,8 @@
         "strategy": "mrnf",
         "iters": 30000,
         "useDepthLoss": true,
-        "configFile": "lichtfeld-train.json"
+        "configFile": "lichtfeld-train.json",
+        "saveProjectAtIter": 7000
       },
       "viewer": { "pre": "cloud", "post": "splat" },
       "gate": "PSNR · gaussian floor",
