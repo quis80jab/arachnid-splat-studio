@@ -102,8 +102,8 @@ the direct antidote to the low-parallax trap: orbit and aerial motion starves *f
 parallax* (~4° real vs COLMAP's 16° `init_min_tri_angle` default, `CONTRACT.md`), which is
 precisely the "degenerate case" a feature-first tracker cannot survive but a depth-first
 tracker rides through — dense geometry aligns frame-to-frame even when triangulation angles
-collapse. The output still lands in the standard `poses/` contract, so the trainer never
-knows a depth-first engine produced it.
+collapse. The output still lands in the standard `poses/` **Contract**, so the **Trainer**
+(LichtFeld CUDA on the L4 — NOT Brush) never knows a depth-first **Front-end** produced it.
 
 **What we deliberately do NOT do:**
 
@@ -117,8 +117,11 @@ knows a depth-first engine produced it.
   replace it. A better feed-forward depth model is a future concern, adjacent to the
   deferred Metal port.
 - **No depth-first path for pure drone video.** With no metric sensor, there is no dense
-  metric signal to track on. Those captures stay on the SfM/GSfM front-ends (Glob3r
+  metric signal to track on. Those captures stay on the SfM/GSfM Front-ends (Glob3r
   approach) and lean on Idea 1 (VGGT de-bow) plus geometric anchoring instead.
+- **No arachnid-flight product UI.** This approach doc does not wire maps/OSM, FLOW rail,
+  telemetry, bags/S3, INSPECT PiP, live Orin thermal, or `local-server.mjs` `/api/studio/*`
+  (`CONTRACT.md` viewer fence). Downstream inspection is the stripped **Viewer** only.
 
 ## Design
 
@@ -191,9 +194,22 @@ On a D455 or iPad capture both run: fuse to get clean metric depth, then track o
 pure drone video, neither depth-first path applies — we keep only the fusion *lesson* (anchor
 the mono prior against whatever geometry SfM can recover) and stay feature-based for pose.
 
+### Where it plugs into the pipeline
+
+Idea 2 is the `depthfirst` choice of the pose **Front-end**
+(`arachnid-ops/apps/engine/scripts/poses/`); Idea 1 fills the Contract's `depth/` + `conf/`
+sidecars. Both emit the identical `poses/` **Contract** so the **Trainer** (LichtFeld CUDA
+on the L4) and mesher never care which engine ran. Downstream is always the same:
+`poses/` → geo/train/mesh → a stripped point-cloud / splat **Viewer** with optional THERMAL
+recolor (`CONTRACT.md` glossary + viewer fence) — not `https://arachnid-flight.vercel.app`,
+the `:8797` engine console, FLOW rail, or `make_splat_sample.py` as the product surface.
+(`make_splat_sample.py` remains prior-art fixture glue only if cited elsewhere.)
+
 ## Interfaces & contract touchpoints
 
 This is the "what it is" doc, so it names the touchpoints; the integration doc drives them.
+Glossary terms from `CONTRACT.md` used verbatim: **Trainer**, **Front-end**, **Contract**,
+**Viewer**, **Gates**, **L4**.
 
 - **Reads** — the monocular VGGT depth field (produced by `vggt_run.py`, reused per
   `CONTRACT.md` "Existing ARACHNID assets"); the metric depth stream from the D455 or
@@ -204,15 +220,16 @@ This is the "what it is" doc, so it names the touchpoints; the integration doc d
   `(a,b)` and `pose_source` in `meta/frames.json`; and, for the depth-first captures, the
   `sparse/0/*.bin` poses (Idea 2 output) — all fields defined in `CONTRACT.md`, "The
   `poses/` output contract."
-- **Front-end selector** — Idea 2 is the `depthfirst` engine named in the contract's
-  front-end list (`colmap-tuned | gsfm | depthfirst`); it emits the identical `poses/`
-  layout so the LichtFeld trainer and mesher stay agnostic to which engine ran.
+- **Front-end selector** — Idea 2 is the `depthfirst` engine in the Front-end set
+  (`colmap-tuned | gsfm | depthfirst`); it emits the identical Contract layout so the
+  Trainer and mesher stay agnostic to which engine ran.
 - **Reused ARACHNID scripts** — `vggt_run.py` (VGGT-1B mono prior), and the verification
-  script `wall_metric.py` for the flat-wall RMS check the integration doc gates on
+  script `wall_metric.py` for the flat-wall RMS check the integration doc **Gates** on
   (`CONTRACT.md`, "Existing ARACHNID assets to reuse").
-- **LichtFeld side** — none directly from this approach doc; depth supervision into the
-  trainer is specified in `docs/10-lichtfeld/training-losses-hookpoints.md`, and this doc's
-  outputs simply populate the loader-visible contract that the trainer already ingests.
+- **Trainer side** — none directly from this approach doc; depth supervision into the
+  Trainer is specified in `docs/10-lichtfeld/training-losses-hookpoints.md`. Outputs populate
+  the loader-visible Contract the Trainer already ingests; trained PLY/splat/mesh (and
+  optional thermal appearance) load in the stripped **Viewer**, not arachnid-flight.
 
 ## Risks & open questions
 
@@ -232,8 +249,8 @@ This is the "what it is" doc, so it names the touchpoints; the integration doc d
   degenerate?" trigger to switch depth-first → feature-fallback. Getting that boundary wrong
   either drops the fallback when it is needed or leans on weak features when depth was fine.
   The detector's definition is deferred to the integration doc.
-- **Lightweight BA vs LichtFeld pose refinement overlap.** NSL-SLAM's BA and any pose
-  refinement inside the trainer could fight or double-correct. Which stage owns final pose
+- **Lightweight BA vs Trainer pose refinement overlap.** NSL-SLAM's BA and any pose
+  refinement inside the Trainer could fight or double-correct. Which stage owns final pose
   cleanup is an open decision, cross-referenced from
   `docs/20-references/prism-vo-integration.md` (photometric pose polish) and
   `docs/00-overview/pipeline-and-gates.md`.
@@ -248,7 +265,11 @@ This is the "what it is" doc, so it names the touchpoints; the integration doc d
 - `CONTRACT.md`, "The problem this whole project solves" — VGGT-1B ~1%-of-range / 46 cm wall
   RMS bow; COLMAP low-parallax trap (~4° real vs 16° `init_min_tri_angle`); GPS/ENU 2.4–4.3 m.
 - `CONTRACT.md`, "The `poses/` output contract" — `depth/`, `conf/`, `meta/geo.json`,
-  `meta/frames.json` fields and the `colmap-tuned | gsfm | depthfirst` front-end set.
+  `meta/frames.json` fields and the `colmap-tuned | gsfm | depthfirst` Front-end set.
+- `CONTRACT.md` glossary — **Trainer** (LichtFeld CUDA on L4, not Brush), **Front-end**,
+  **Contract**, **Viewer**, **Gates**, **L4**.
+- `CONTRACT.md` §"Viewer fence" — stripped point-cloud/splat + THERMAL toggle only; deny
+  arachnid-flight / FLOW / `:8797` console / `make_splat_sample.py` as product UI.
 - `CONTRACT.md`, "Existing ARACHNID assets to reuse" — `vggt_run.py`, `wall_metric.py`.
 - [`nsl-slam-integration.md`](./nsl-slam-integration.md) — companion doc: D455/iPad wiring,
   de-bow affine math, degenerate-case detector, and the 46 cm → ≤15 cm target.
