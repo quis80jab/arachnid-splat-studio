@@ -2,7 +2,9 @@
 
 The top-level orientation for the ARACHNID Splat Studio: a new video→pose→depth→train→mesh
 pipeline that fixes "splats from video keep failing," built by adopting LichtFeld-Studio
-(CUDA, on the L4) as the Trainer in place of Brush.
+(CUDA, on the L4) as the Trainer in place of Brush. Delivery surface is a stripped
+point-cloud / splat Viewer with a THERMAL appearance toggle — not arachnid-flight or the
+engine FLOW console (`CONTRACT.md` Viewer fence).
 
 ## Purpose
 
@@ -10,9 +12,10 @@ Splats reconstructed from ARACHNID drone and handheld **video** fail too often t
 deliverable. The failures are not bad luck — they trace to three measured, structural defects
 in the current pipeline (`splat_all_xt2.sh` → COLMAP 4.1.1 CPU → Brush 0.3): bad **poses**,
 bad **depth**, and an opaque **Trainer**. This doc states the new-version vision, draws the
-full end-to-end block diagram, explains why each root cause happens, and shows how every other
-doc in this corpus hangs off the same skeleton. It is deliberately broad-strokes: it names the
-pieces and how they fit, and defers each subsystem's internals to its own doc.
+full end-to-end block diagram (ending at the stripped Viewer), explains why each root cause
+happens, and shows how every other doc in this corpus hangs off the same skeleton. It is
+deliberately broad-strokes: it names the pieces and how they fit, and defers each subsystem's
+internals to its own doc.
 
 ## Current state
 
@@ -66,10 +69,11 @@ against the Fork at `~/dev/arachnid-lichtfeld`, branch `metal-port`):
   (constants `kStrategyMCMC` / `kStrategyMRNF` / `kStrategyIGSPlus` at
   `src/core/include/core/parameters.hpp:77`, `:78`, `:81`). The default strategy is **mrnf**,
   set at `src/core/include/core/parameters.hpp:159`.
-- The IO service registers loaders (PLY / SOG / SPZ …) at `src/io/loader_service.cpp:32`; the
-  exporter's `save_ply(...)` API is at `src/io/include/io/exporter.hpp:59`.
+- The IO service registers loaders (PLY / SOG / SPZ …) at `src/io/loader_service.cpp:32`;
+  `ColmapLoader` at `:38`. The exporter's `save_ply(...)` API is at
+  `src/io/include/io/exporter.hpp:59`.
 - The tensor library is **in-house** (no libtorch); its `Device` enum at
-  `src/core/include/core/tensor_fwd.hpp:18` has **only `CPU = 0` and `CUDA = 1`** — a concrete
+  `src/core/include/core/tensor_fwd.hpp:17` has **only `CPU = 0` and `CUDA = 1`** — a concrete
   reason the Metal port is a real backend project and is deferred (see doc #5).
 - The Python module `NB_MODULE(lichtfeld, ...)` is defined at `src/python/lfs/module.cpp:686`;
   CLI flags live in `src/core/argument_parser.cpp` (verified to exist); the native MCP server
@@ -90,7 +94,9 @@ camera), **GaussianWrapping** (occupancy-isosurface + PAM watertight meshing), *
 
 ## What we take / change
 
-The near-term decision (2026-08-24, per `CONTRACT.md`):
+The near-term decision (2026-08-24, per `CONTRACT.md`; this corpus **supersedes** the earlier
+Metal-first / Brush-adjacent framing in
+`~/.claude/plans/we-are-having-so-snoopy-alpaca.md`):
 
 - **Retire Brush.** Brush 0.3 is removed from the pipeline entirely. It is the single largest
   source of un-debuggable failure and blocks every geometry-prior we need to add.
@@ -106,14 +112,23 @@ The near-term decision (2026-08-24, per `CONTRACT.md`):
   training-time pose polish anchored to real metric scale (docs #14–15).
 - **Build meshing around the Trainer** — GaussianWrapping occupancy/PAM (docs #16–17) unified
   with CoMe confidence + FMT (docs #18–19) into one Mesher (doc #20), CUDA on the L4.
+- **Ship a stripped Viewer** — point-cloud / splat view plus a THERMAL toggle that recolors
+  the same RGB geometry from boresight-warped thermal appearance. Cite as source (do not graft
+  the flight product): `orin-drone/flight-ui-static/static/scan-viewer.js`,
+  `__arachnidSetThermal`, and the engine counterpart `pc-renderer.js`. Host locally on `:8797`
+  **only as a file server** for that Viewer + pipeline artifacts. Not
+  `https://arachnid-flight.vercel.app`, not FLOW / maps / telemetry / bags / studio job APIs
+  (`CONTRACT.md` Viewer fence).
 - **Defer the complete Metal port.** It is dropped for now and captured only in
   `docs/00-overview/FUTURE-metal-port.md` (doc #5). The CUDA-on-L4 Trainer we ship becomes
   that future port's **parity oracle** (golden runs it must reproduce bit-for-bit).
 
-What we deliberately do **not** do now: no Metal/MoltenVK backend, no desktop-studio
-packaging, no rewrite of LichtFeld internals, no plenoptic capture. We reuse existing ARACHNID
+What we deliberately do **not** do now: no Metal/MoltenVK backend, no rewrite of LichtFeld
+internals, no plenoptic capture, and **no** grafting of arachnid-flight / Ops v2 / FLOW /
+INSPECT PiP / `/api/studio` / `studioRun` as the product surface. We reuse existing ARACHNID
 scripts wherever they already work (VGGT depth, GPS/ENU georef, thermal boresight,
-verification, the fixture bridge) rather than reinventing them.
+verification) rather than reinventing them. `make_splat_sample.py` stays prior-art fixture
+glue only — not the long-term Viewer contract.
 
 ## Design
 
@@ -133,13 +148,17 @@ seam that lets us swap pose engines without touching the Trainer or Mesher:
   meta/frames.json   # per-frame: timestamp, srt gps/baro, depth affine (a,b), pose_source
 ```
 
-Because `sparse/0/*.bin` is plain COLMAP binary, LichtFeld's loader service ingests it
-directly (`src/io/loader_service.cpp:32`) — no new importer needed. The `depth/` + `conf/`
+Because `sparse/0/*.bin` is plain COLMAP binary, LichtFeld's `ColmapLoader` ingests it
+directly (`src/io/loader_service.cpp:38`) — no new importer needed. The `depth/` + `conf/`
 sidecars are what the depth-supervision bridge feeds into the depth loss. `meta/geo.json` and
 `meta/frames.json` carry the metric-scale anchor and per-frame provenance the Mesher and
 verification need.
 
 ### End-to-end block diagram
+
+Pipeline ends at the stripped Viewer (point-cloud / splat + THERMAL toggle). It does **not**
+end at an engine console, FLOW rail, arachnid-flight, or `make_splat_sample` CDR bridge as
+product UI.
 
 ```mermaid
 flowchart TD
@@ -172,8 +191,8 @@ flowchart TD
         THX["LWIR as appearance on RGB geometry · doc 21"]
     end
 
-    subgraph CO["Console :8797 + verification"]
-        C8797["engine console (make_splat_sample.py bridge)<br/>gates · wall_metric · mesh_chamfer<br/>e2e proof · parity oracle · docs 04,22"]
+    subgraph VW["Viewer (stripped) + verification"]
+        VIEW["point-cloud / splat + THERMAL toggle<br/>source: scan-viewer.js / __arachnidSetThermal / pc-renderer.js<br/>:8797 file-serves viewer + artifacts only<br/>gates · wall_metric · mesh_chamfer · parity · docs 04,22"]
     end
 
     VID --> FE1 & FE2 & FE3
@@ -183,9 +202,10 @@ flowchart TD
     LF --> MSH
     LF --> THX
     MSH --> THX
-    MSH --> C8797
-    LF --> C8797
-    POSES -. gates .-> C8797
+    MSH --> VIEW
+    LF --> VIEW
+    THX --> VIEW
+    POSES -. gates .-> VIEW
 ```
 
 ASCII fallback (same flow, left→right):
@@ -207,8 +227,10 @@ VIDEO (+srt GPS/baro, ARKit, D455)
                                      │                              │               ▼
                                      └──────────────┬──────────────┘        thermal ride-along
                                                     ▼                            [doc 21]
-                                        Console :8797 + gates + verification
-                                        (wall_metric, mesh_chamfer, parity)  [docs 04,22]
+                              Viewer: point-cloud / splat + THERMAL toggle
+                              (scan-viewer.js / __arachnidSetThermal / pc-renderer.js)
+                              :8797 = file server for viewer + artifacts only
+                              + gates / verification / parity oracle   [docs 04,22]
 ```
 
 ### How the pieces fit (walkthrough)
@@ -236,10 +258,16 @@ VIDEO (+srt GPS/baro, ARKit, D455)
 5. **Thermal ride-along.** LWIR is carried as appearance on the RGB geometry (v0 offline
    projection, v1 gaussian channel) — geometry is never driven by thermal.
 
-6. **Console + verification.** The :8797 engine console (fixture bridge `make_splat_sample.py`)
-   surfaces every stage; gates and the verification suite (`wall_metric.py`, mesh chamfer,
-   geo report) decide pass/fail and produce the e2e proof. The same golden runs are the future
-   Metal port's parity oracle.
+6. **Viewer + verification.** The pipeline delivers into a **stripped point-cloud / splat
+   Viewer** with a THERMAL toggle that recolors the same RGB geometry (source:
+   `orin-drone/flight-ui-static/static/scan-viewer.js`, `__arachnidSetThermal`, engine
+   `pc-renderer.js`). The Viewer loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and
+   optional thermal appearance. `:8797` may **file-serve** that Viewer plus artifacts — it is
+   not an engine console, FLOW rail, or studio job API. Gates and the verification suite
+   (`wall_metric.py`, mesh chamfer, geo report) decide pass/fail and produce the e2e proof;
+   the same golden runs are the future Metal port's parity oracle.
+   `make_splat_sample.py` is prior-art fixture glue only (fake-orbit / CDR-mcap samples), not
+   the product UI.
 
 ### Where each doc lives on this skeleton
 
@@ -258,19 +286,22 @@ VIDEO (+srt GPS/baro, ARKit, D455)
 - **LichtFeld anchors referenced (verified against the Fork):** train loop
   `src/training/trainer.cpp:7540`; step `:5456`; rasterizer branch `:5915`; strategy registry
   `src/training/strategies/strategy_factory.cpp:31`; default mrnf
-  `src/core/include/core/parameters.hpp:159`; loader service `src/io/loader_service.cpp:32`;
-  exporter `src/io/include/io/exporter.hpp:59`; Device enum `src/core/include/core/tensor_fwd.hpp:18`;
-  Python module `src/python/lfs/module.cpp:686`; MCP port 45677 `src/core/user_paths.cpp:282`;
-  CLI `src/core/argument_parser.cpp`.
+  `src/core/include/core/parameters.hpp:159`; loader service `src/io/loader_service.cpp:32`
+  (`ColmapLoader` `:38`); exporter `src/io/include/io/exporter.hpp:59`; Device enum
+  `src/core/include/core/tensor_fwd.hpp:17`; Python module `src/python/lfs/module.cpp:686`;
+  MCP port 45677 `src/core/user_paths.cpp:282`; CLI `src/core/argument_parser.cpp`.
 - **Existing ARACHNID scripts reused (cited, not reinvented):**
   `arachnid-ops/apps/engine/scripts/segment-align/splat_all_xt2.sh` (scaffold to evolve into
   `splat_all_v2`), `.../vggt_run.py` (VGGT depth — actual path
   `orin-drone/recon/vggt_run.py`), `.../colmap_pairs_geo.sh` (GPS/ENU georef),
   `.../fuse_thermal_rgb_cams.py`, `.../tsdf_fuse.py`, `.../wall_metric.py`,
-  `.../make_splat_sample.py` (:8797 fixture bridge), `.../local-server.mjs` (console server),
   and `/Users/ben/Downloads/arachnid-thermal/scripts/slam_aerial.sh` (low-parallax params).
-- **Console:** the engine console at :8797 (server `local-server.mjs`, bridge
-  `make_splat_sample.py`) is the surface every stage reports through.
+  `make_splat_sample.py` — prior-art fixture glue only, not Viewer UI.
+- **Viewer:** stripped point-cloud / splat + THERMAL toggle. Source (cite, do not graft):
+  `orin-drone/flight-ui-static/static/scan-viewer.js`, `__arachnidSetThermal`,
+  `arachnid-ops/apps/engine/static/pc-renderer.js`. `:8797` file-serves Viewer + artifacts
+  only. Denied as product surface: arachnid-flight, FLOW, maps/OSM, telemetry, bags/S3,
+  INSPECT PiP, `/api/studio/*`, `studioRun`, Ops v2 (`CONTRACT.md` Viewer fence).
 
 ## Risks & open questions
 
@@ -286,31 +317,37 @@ VIDEO (+srt GPS/baro, ARKit, D455)
   to serve as a parity oracle (doc #5, #22); if golden runs drift, the oracle weakens.
 - **L4 as a single point.** Trainer and Mesher both run on one VM; capacity/availability of
   `atl4s-l4-vm-1` bounds throughput (doc #9).
+- **Viewer scope creep.** Temptation to pull flight-console chrome (maps, FLOW, bags, live
+  Orin thermal) back into the delivery surface — blocked by the Viewer fence; keep the
+  surface to cloud/splat + THERMAL appearance only.
 
 ## Citations
 
 - `CONTRACT.md` — problem statement, three root causes, near-term decision, `poses/` contract,
-  glossary, verified reference summaries, LichtFeld anchor list.
+  glossary (**Viewer** / Viewer fence), verified reference summaries, LichtFeld anchor list.
 - `MANIFEST.md`, `TEMPLATE.md`, `README.md` — corpus structure and cross-references.
-- Fork `~/dev/arachnid-lichtfeld` (branch `metal-port`), verified:
+- Fork `~/dev/arachnid-lichtfeld` (branch `metal-port`), verified 2026-08-24:
   - `src/training/trainer.cpp` — 8493 lines; `Trainer::train` @ `:7540`; `train_step` @ `:5456`;
     `if (params_.optimization.gut)` @ `:5915`; FastGS path `!gut` @ `:5596`.
   - `src/training/strategies/strategy_factory.cpp:31` — `register_builtins()` (mcmc/mrnf/igs+).
   - `src/core/include/core/parameters.hpp:77,78,81` — strategy name constants; `:159` — default mrnf.
-  - `src/io/loader_service.cpp:32` — loader registration (PLY/SOG/SPZ).
+  - `src/io/loader_service.cpp:32` — loader registration (PLY/SOG/SPZ); `:38` — `ColmapLoader`.
   - `src/io/include/io/exporter.hpp:59` — `save_ply(...)`.
-  - `src/core/include/core/tensor_fwd.hpp:18` — `Device { CPU=0, CUDA=1 }`.
+  - `src/core/include/core/tensor_fwd.hpp:17` — `Device { CPU=0, CUDA=1 }`.
   - `src/python/lfs/module.cpp:686` — `NB_MODULE(lichtfeld, ...)`.
   - `src/core/user_paths.cpp:282` — MCP HTTP port 45677.
   - `src/core/argument_parser.cpp` — CLI flags (file exists).
 - ARACHNID reuse (verified paths):
   - `/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/arachnid-ops/apps/engine/scripts/segment-align/`
     — `splat_all_xt2.sh`, `colmap_pairs_geo.sh`, `fuse_thermal_rgb_cams.py`, `tsdf_fuse.py`,
-    `wall_metric.py`, `make_splat_sample.py`, `local-server.mjs`.
+    `wall_metric.py`; `make_splat_sample.py` as prior-art fixture glue only.
   - `/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/orin-drone/recon/vggt_run.py`.
   - `/Users/ben/Downloads/arachnid-thermal/scripts/slam_aerial.sh` — low-parallax COLMAP params.
-- Prior art (cited, not re-derived): `~/.claude/plans/we-are-having-so-snoopy-alpaca.md`;
-  memory `lichtfeld-studio-design.md`.
+  - Viewer source (cite, do not graft): `orin-drone/flight-ui-static/static/scan-viewer.js`,
+    `__arachnidSetThermal` (THERMAL control in flight-ui-static),
+    `arachnid-ops/apps/engine/static/pc-renderer.js`.
+- Prior art (cited, not re-derived; **corpus supersedes** its Metal-first / Brush framing):
+  `~/.claude/plans/we-are-having-so-snoopy-alpaca.md`.
 - Reference URLs (from `CONTRACT.md`): Glob3r https://junyuandeng.github.io/Glob3r/ ·
   NSL-SLAM arXiv 2607.24495 · PRISM-VO https://prism-vo.github.io ·
   GaussianWrapping github.com/diego1401/GaussianWrapping · CoMe github.com/r4dl/CoMe.
