@@ -1,0 +1,31 @@
+{
+  "targets": {
+    "mac": {
+      "id": "mac",
+      "label": "Mac (UI + preview)",
+      "kind": "local",
+      "note": "Frame extract, small probes, all viewers. Default for light nodes."
+    },
+    "2080": {
+      "id": "2080",
+      "label": "RTX 2080 (default GPU)",
+      "kind": "remote",
+      "host": null,
+      "arch": "75",
+      "note": "Cheap default for train / poses / depth / mesh. Set SPLAT_STUDIO_2080_HOST."
+    },
+    "l4": {
+      "id": "l4",
+      "label": "L4 GCP (opt-in)",
+      "kind": "remote",
+      "host": "34.47.6.187",
+      "arch": "89",
+      "note": "Cost-stopped. Bigger runs + modelaseg. Set SPLAT_STUDIO_L4_HOST to override."
+    }
+  },
+  "contract": {
+    "submit": "POST /api/dispatch/submit { nodeId, where, site, params }",
+    "sync": "GET /api/dispatch/job/:id — state derived from site dir after artifact sync",
+    "note": "One submit/sync shape for 2080 and L4. Switching is a dropdown, not a code path."
+  }
+}

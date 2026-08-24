@@ -86,3 +86,13 @@ fence PRs below supersede console/FLOW/`make_splat_sample`-as-product language.
   `trainer.cpp:7540`, `Trainer::train_step` = `:5456`.
 - `come-integration.md`: clarified that the depth-loss `pixel_weight` slot exists but no
   loader reads a `conf/` folder today — routing confidence in is new front-end wiring.
+
+## App shell (v0)
+
+Standalone local studio lives in [`app/`](./app/) — node graph + dispatch stub + stripped
+PLY viewer with THERMAL toggle. See [`app/README.md`](./app/README.md).
+
+```bash
+cd app && npm start   # http://127.0.0.1:8787
+```
+

@@ -1,0 +1,14 @@
+{
+  "name": "arachnid-splat-studio-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone ARACHNID Splat Studio shell — node graph + stripped viewer + dispatch stub",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
