@@ -1,7 +1,9 @@
 # End-to-end pipeline & gates
 
-`splat_all_v2.sh` — the resumable video→pose→geo→depth→train→mesh→console pipeline,
-its `poses/` output contract, and the pass/fail gate at every stage.
+`splat_all_v2.sh` — the resumable video→pose→geo→depth→train→mesh→viewer pipeline,
+its `poses/` output contract, and the pass/fail gate at every stage. Product end is the
+**stripped viewer** (PLY/splat/mesh + THERMAL toggle), not the arachnid-flight operator
+console.
 
 ## Purpose
 
@@ -12,10 +14,15 @@ as a silent black-box trainer. This doc specifies the successor, `splat_all_v2.s
 same `.done`-flag/gate discipline, but with a swappable pose front-end
 (`ENGINE=colmap-tuned|gsfm|depthfirst`), an explicit geo and depth-export stage that
 writes the shared `poses/` contract, **LichtFeld-Studio CUDA on the L4 as the trainer**
-(Brush retired), and a meshing stage. It is deliberately broad-strokes: each stage's
-internals live in a dedicated doc, referenced by path. What this doc owns is the stage
-graph, the resume/re-run model, and the gate that each stage must clear before the next
-runs.
+(Brush retired), a meshing stage, and a final **viewer** stage that serves real pipeline
+artifacts into the stripped point-cloud / splat view. It is deliberately broad-strokes:
+each stage's internals live in a dedicated doc, referenced by path. What this doc owns is
+the stage graph, the resume/re-run model, and the gate that each stage must clear before
+the next runs.
+
+Per `CONTRACT.md` Viewer fence: this corpus is **not** `https://arachnid-flight.vercel.app`,
+not the FLOW rail, not `/api/studio/*`, and not Ops v2 grafting. `:8797` is a **local file
+server** for the stripped viewer + artifacts only.
 
 ## Current state
 
@@ -24,7 +31,8 @@ already gets the *shape* right and is the scaffold `splat_all_v2.sh` evolves fro
 
 - **Stages as `.done` files.** Four stages `frames colmap brush fixture`, each guarded by
   a `"$W/.<stage>.done"` sentinel; a stage runs only if its flag is absent
-  (`splat_all_xt2.sh:112,121,166,212`). Re-runs skip completed work.
+  (`splat_all_xt2.sh:112,121,166,212`). Re-runs skip completed work. v2 renames the last
+  stage from `fixture` → `viewer` (product path below).
 - **`--redo <stage>` clears that stage and every later stage**, because later stages
   consume earlier output (`splat_all_xt2.sh:100-107`). `--only <site>` restricts to one
   flight (`:79,95`).
@@ -53,8 +61,9 @@ Verification tooling already exists and is reused verbatim (no reinvention):
   added — which averaging cannot fix).
 - `colmap_geo_report.py` — read `sparse/0` and `sparse_geo` `images.bin`, report recovered
   model→ENU scale, heading, and camera altitudes for cross-check vs telemetry.
-- `make_splat_sample.py` — the console fixture bridge (`.ply` + `points3D.bin` → viewer
-  `scan-preview.mcap`).
+- `make_splat_sample.py` — **prior-art fixture glue only** (fake-orbit / CDR-mcap). **Not**
+  the long-term viewer contract (`CONTRACT.md` Viewer fence): the stripped viewer loads real
+  `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal appearance.
 
 ## What we take / change
 
@@ -62,17 +71,19 @@ We keep the scaffold and swap the guts.
 
 | Kept from `splat_all_xt2.sh` | Changed for `splat_all_v2.sh` |
 |---|---|
-| `.done`-flag resume, `--redo`/`--only`, preflight, gate-before-install | Stage list becomes `frames poses geo depth train mesh fixture` |
+| `.done`-flag resume, `--redo`/`--only`, preflight, gate-before-install | Stage list becomes `frames poses geo depth train mesh viewer` |
 | Best-model-by-registered-images selection | Pose stage is pluggable: `ENGINE=colmap-tuned\|gsfm\|depthfirst` |
 | `MIN_REG_FRAC` / `MIN_GAUSSIANS` gates | COLMAP CPU → tuned low-parallax params / Glob3r / depth-first |
-| `wall_metric.py`/`wall_nframes.py`/`colmap_geo_report.py`/`make_splat_sample.py` | Brush 0.3 → **LichtFeld CUDA on L4** (logs, depth supervision, pose refine) |
+| `wall_metric.py`/`wall_nframes.py`/`colmap_geo_report.py` | Brush 0.3 → **LichtFeld CUDA on L4** (logs, depth supervision, pose refine) |
 | Growth-curve `gs-<iter>.ply` checkpoints | Explicit `geo` + `depth` stages emit the `poses/` contract |
 | — | New `mesh` stage (GaussianWrapping + CoMe, CUDA on L4) |
+| `make_splat_sample.py` cited as prior-art only | Last stage `fixture` → **`viewer`**: load real PLY/splat/mesh + THERMAL toggle; `:8797` = file server only |
 
 We **do not** port anything to Metal in this pipeline — the CUDA-on-L4 trainer is what we
 ship, and it becomes the parity oracle for the future port
 (`docs/00-overview/FUTURE-metal-port.md`). We do **not** re-derive pose/depth/mesh
-internals here; those are owned by the docs referenced per stage below.
+internals here; those are owned by the docs referenced per stage below. We do **not** wire
+FLOW, `/api/studio/*`, maps/OSM, bag/S3, INSPECT PiP, or arachnid-flight into this pipeline.
 
 ## Design
 
@@ -95,10 +106,13 @@ internals here; those are owned by the docs referenced per stage below.
                                                                        │
                                                                   <site>.mesh.ply
                                                                        │
-                                              fixture (make_splat_sample) ──► :8797 console + snapshots
+                                              viewer ──► stripped viewer loads
+                                                         poses/ + PLY/splat/mesh
+                                                         + THERMAL toggle
+                                                         (:8797 = local file server only)
 ```
 
-Stages, in order: `frames poses geo depth train mesh fixture`. Each writes a
+Stages, in order: `frames poses geo depth train mesh viewer`. Each writes a
 `"$W/.<stage>.done"` sentinel and is skipped if the flag exists. `--redo <stage>` clears
 that stage's flag **and every later stage's flag**, since later stages consume earlier
 output — identical to `splat_all_xt2.sh:100-107`, extended to the new stage list.
@@ -141,10 +155,15 @@ output — identical to `splat_all_xt2.sh:100-107`, extended to the new stage li
 6. **`mesh`** — occupancy-isosurface + confidence meshing (GaussianWrapping + CoMe), CUDA
    on the L4. See `docs/30-pipeline/meshing-pipeline.md`. Emits `<site>.mesh.ply`.
 
-7. **`fixture`** — `make_splat_sample.py` (`--points3d sparse/0/points3D.bin`) → viewer
-   `scan-preview.mcap` for the :8797 console, then snapshots — as
-   `splat_all_xt2.sh:212-222`. Thermal appearance rides along here
-   (`docs/30-pipeline/thermal-ride-along.md`).
+7. **`viewer`** — open the **stripped viewer** on the site tree: real `poses/` + trained
+   splat/mesh (PLY/SOG/SPZ) and the THERMAL toggle that recolors the same RGB geometry
+   from boresight-warped thermal appearance. Source cite (do not graft the flight site):
+   `orin-drone/flight-ui-static/static/scan-viewer.js` (`__arachnidSetThermal` /
+   scan-inspect thermal-on-geometry); engine counterpart `pc-renderer.js`. Host locally on
+   `:8797` **only as a file server** for that viewer + pipeline artifacts. Thermal
+   appearance detail: `docs/30-pipeline/thermal-ride-along.md`.
+   `make_splat_sample.py` is **not** this stage's product path — prior-art fixture glue
+   only (`CONTRACT.md` Viewer fence).
 
 ### The `poses/` output contract (single source of truth downstream)
 
@@ -199,6 +218,11 @@ Tunables are environment overrides, mirroring `splat_all_xt2.sh:34-36`
 (default `colmap-tuned`), `MAX_REPROJ_PX` (1.0), `MAX_GEO_RESID_M` (1.0),
 `MAX_WALL_RMS_DEPTH_M` (0.15), `MAX_WALL_RMS_MESH_M` (0.10), `MAX_CHAMFER_M` (0.05).
 
+The `viewer` stage has no numeric gate: it is loadability of gated artifacts into the
+stripped viewer (PLY/splat/mesh present under the site tree, THERMAL toggle wired to
+appearance only). End-to-end proof:
+`docs/30-pipeline/parity-and-e2e-verification.md`.
+
 ### Resumability & the `.done`-flag philosophy
 
 The pipeline is a chain of idempotent stages, each with one sentinel file. The invariants:
@@ -211,9 +235,9 @@ The pipeline is a chain of idempotent stages, each with one sentinel file. The i
 2. **Each stage is independently re-runnable** via `--redo <stage>`, which clears that
    stage's flag *and every later stage's flag*, because output flows forward
    (`splat_all_xt2.sh:100-107`). For `splat_all_v2.sh` the cascade is:
-   `frames → poses → geo → depth → train → mesh → fixture`. Re-running `poses` therefore
-   invalidates `geo`, `depth`, `train`, `mesh`, and `fixture`; re-running `train` leaves
-   `poses/geo/depth` intact and only re-does `train`+`mesh`+`fixture`. This is what lets an
+   `frames → poses → geo → depth → train → mesh → viewer`. Re-running `poses` therefore
+   invalidates `geo`, `depth`, `train`, `mesh`, and `viewer`; re-running `train` leaves
+   `poses/geo/depth` intact and only re-does `train`+`mesh`+`viewer`. This is what lets an
    operator swap `ENGINE` and re-pose without re-extracting frames, or re-mesh without
    re-training.
 
@@ -242,7 +266,8 @@ floor/no-shrink logic but now also has a log to read (see
   `depth` → `depth/%04d.png`, `conf/%04d.png`, and `(a,b)` + `pose_source` +
   `timestamp` + `srt gps/baro` into `meta/frames.json`.
 - **Reads the contract**: `train` (LichtFeld COLMAP loader ingests `sparse/0/*.bin`;
-  depth/conf feed the depth-loss hook), `mesh`, `fixture`.
+  depth/conf feed the depth-loss hook), `mesh`, `viewer` (loads `poses/` + export
+  PLY/splat/mesh directly).
 - **LichtFeld drivers**: strategy `mrnf` default (`parameters.hpp:159`); train entry
   `trainer.cpp:7542`; strategy registry `strategy_factory.cpp:31`. Flags/hooks detailed in
   `docs/10-lichtfeld/automation-console-integration.md` and
@@ -250,12 +275,14 @@ floor/no-shrink logic but now also has a log to read (see
 - **Reused ARACHNID scripts** (all under
   `arachnid-ops/apps/engine/scripts/segment-align/` unless noted):
   `splat_all_xt2.sh` (scaffold), `vggt_run.py` (depth base), `colmap_pairs_geo.sh` (geo),
-  `wall_metric.py`, `wall_nframes.py`, `colmap_geo_report.py` (gates),
-  `make_splat_sample.py` (fixture/console);
+  `wall_metric.py`, `wall_nframes.py`, `colmap_geo_report.py` (gates);
+  `make_splat_sample.py` (prior-art fixture glue only — not the viewer load path);
   `/Users/ben/Downloads/arachnid-thermal/scripts/slam_aerial.sh` (low-parallax COLMAP
   params for `colmap-tuned`).
-- **Console**: fixtures land in the :8797 engine console via `make_splat_sample.py`;
-  end-to-end proof owned by `docs/30-pipeline/parity-and-e2e-verification.md`.
+- **Viewer (not flight console)**: stripped point-cloud / splat view + THERMAL toggle;
+  `:8797` hosts files only. Deny: FLOW rail, `local-server.mjs` `/api/studio/*`, maps/OSM,
+  bag/S3, INSPECT PiP, Ops v2, `https://arachnid-flight.vercel.app` as product UI.
+  End-to-end proof: `docs/30-pipeline/parity-and-e2e-verification.md`.
 
 ## Risks & open questions
 
@@ -276,6 +303,9 @@ floor/no-shrink logic but now also has a log to read (see
   per-view bias; if de-bowing only reduces per-pixel RMS but leaves per-view bias, the
   0.15 m gate can pass while geometry is still wrong. Read both numbers, not just the
   aggregate.
+- **Viewer fence drift.** Any sentence that only makes sense on the flight site (FLOW,
+  `/api/studio`, map chrome) is out of scope for this corpus — delete it; do not extend
+  `viewer` toward arachnid-flight.
 
 ## Citations
 
@@ -284,19 +314,23 @@ floor/no-shrink logic but now also has a log to read (see
   `--only` `:79,95`; preflight `:70-91`; `regcount` `:68`; `plycount` `:61-65`;
   best-model selection `:136-154`; reg-fraction gate `:156-162`; gaussian gate
   `:198-207`; failure handling `:57-58,227-233`; tunables `:34-36`; frames `:112-117`;
-  fixture/snapshots `:212-222`; Brush-silent note `:18-20,186-195`.
+  prior `fixture`/snapshots stage `:212-222` (v2 replaces with stripped `viewer`);
+  Brush-silent note `:18-20,186-195`.
 - `arachnid-ops/apps/engine/scripts/segment-align/wall_metric.py` — vertical-plane wall RMS.
 - `arachnid-ops/apps/engine/scripts/segment-align/wall_nframes.py` — per-pixel vs per-view attribution.
 - `arachnid-ops/apps/engine/scripts/segment-align/colmap_geo_report.py` — model→ENU scale + camera ENU.
-- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — console fixture bridge.
+- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — prior-art fixture
+  glue only (not the viewer contract).
 - `arachnid-ops/apps/engine/scripts/segment-align/vggt_run.py` — VGGT depth base.
 - `arachnid-ops/apps/engine/scripts/segment-align/colmap_pairs_geo.sh` — GPS/ENU georef.
 - `/Users/ben/Downloads/arachnid-thermal/scripts/slam_aerial.sh` — low-parallax COLMAP params.
+- `orin-drone/flight-ui-static/static/scan-viewer.js` — stripped viewer + THERMAL toggle
+  source cite only (`__arachnidSetThermal`); do not graft arachnid-flight.
 - Fork `~/dev/arachnid-lichtfeld` (branch `metal-port`): `src/training/trainer.cpp:7542`
   (`Trainer::train`); `src/training/strategies/strategy_factory.cpp:31`
   (`register_builtins`); `src/core/include/core/parameters.hpp:159` (default strategy
   `mrnf`); `src/io/loader_service.cpp:32` (COLMAP/PLY loader registration).
-- `CONTRACT.md` — `poses/` output contract, glossary, verified reference summaries.
+- `CONTRACT.md` — `poses/` output contract, glossary, Viewer fence, verified reference summaries.
 - `~/.claude/plans/we-are-having-so-snoopy-alpaca.md` — program plan / prior art.
 - Sibling docs: `docs/10-lichtfeld/deploy-lichtfeld-cuda-l4.md`,
   `docs/10-lichtfeld/training-losses-hookpoints.md`,
