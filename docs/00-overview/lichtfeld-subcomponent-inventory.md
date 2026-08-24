@@ -28,11 +28,11 @@ shader sources; `find`+`wc` verified 2026-08-24):
 
 | Module | Files | ~Lines | Primary CMake target(s) | Compute |
 |---|---|---|---|---|
-| `core` | 218 | ~83k | `lfs_core` (SHARED), `lfs_core_cuda`, `lfs_tensor_kernels`, `lfs_logger`, `lfs_event_bridge` | CPU + CUDA (tensor lib) |
-| `training` | 180 | ~65k | `lfs_training`, `lfs_training_kernels`, `fastlfs_backend`, `gsplat_backend_lfs`, `edge_compute_backend`, `lfs_depth_anchor` | Mostly CUDA (58 `.cu`) |
-| `rendering` | 72 | ~27k | `lfs_rendering` (INTERFACE), `lfs_rendering_tensor`, `lfs_vulkan_rasterizer` | Vulkan + CUDA interop |
-| `visualizer` | 382 | ~180k | `lfs_visualizer` | CPU/Vulkan (host GUI) |
-| `io` | 117 | ~64k code (+vendored hdrs) | `lfs_io`, `lfs_io_cuda`, `lfs_io_rad_quant_cuda`, `spz_lib`, `lfs_video` | CPU + some CUDA |
+| `core` | 218 | ~83k | `lfs_core` (SHARED), `lfs_core_cuda`, `lfs_tensor_kernels`, `lfs_logger`, `lfs_event_bridge` | CPU + CUDA (18 `.cu`) |
+| `training` | 180 | ~65k | `lfs_training`, `lfs_training_kernels`, `fastlfs_backend`, `gsplat_backend_lfs`, `edge_compute_backend`, `lfs_depth_anchor` | Mostly CUDA (37 `.cu`) |
+| `rendering` | 73 | ~27k | `lfs_rendering` (INTERFACE), `lfs_rendering_tensor`, `lfs_vulkan_rasterizer` | Vulkan + CUDA interop (4 `.cu`) |
+| `visualizer` | 382 | ~180k | `lfs_visualizer` | CPU/Vulkan (host GUI; 2 `.cu`) |
+| `io` | 117 | ~64k code (+vendored hdrs) | `lfs_io`, `lfs_io_cuda`, `lfs_io_rad_quant_cuda`, `spz_lib`, `lfs_video` | CPU + some CUDA (5 `.cu`) |
 | `python` | 114 | ~47k | `lfs_py` (nanobind), `lfs_python_runtime`, `lfs_python_utils` | CPU (C++ ↔ CPython) |
 | `mcp` | 15 | ~3.7k | `lfs_mcp` (SHARED) | CPU (HTTP server) |
 | `app` | 22 | ~13k | part of `${PROJECT_NAME}` exe | CPU |
@@ -62,15 +62,21 @@ below and specified in sibling docs:
 2. **`training` losses/strategies** — drive depth/normal/mask supervision through existing loss
    hookpoints and CLI flags; pick the strategy. No new kernels near-term.
    (See `docs/10-lichtfeld/training-losses-hookpoints.md`.)
-3. **`python` + `mcp`** — automation into the :8797 console via nanobind ControlHooks and the
-   native MCP server. (See `docs/10-lichtfeld/automation-console-integration.md`.)
-4. **`io` exporters** — consume `.ply/.spz` output for our meshing stage.
+3. **`python` + `mcp`** — headless automation / stage control via nanobind ControlHooks and the
+   native MCP server (`:45677`). Driven by `splat_all_v2` / the L4 job runner — **not** by
+   arachnid-flight, FLOW, or `:8797` `/api/studio/*` job APIs. (See
+   `docs/10-lichtfeld/automation-console-integration.md`; must respect the same Viewer fence.)
+4. **`io` exporters** — consume `.ply/.spz` output for our meshing stage and for the stripped
+   Viewer (real trained splat/mesh, not a CDR fixture).
 
 Everything Vulkan/`visualizer`/`sequencer` we use only as-is (or headless-skip). The `rendering`
-Vulkan rasterizer and the `visualizer` GUI are **not** on the near-term critical path — training
-uses the CUDA `fastgs`/`gsplat` backends, not the Vulkan viewport renderer. They are flagged here
-because they are the largest single Metal-port items (`vksplat_viewport_renderer.cpp` alone is
-9219 lines).
+Vulkan rasterizer and the LichtFeld `visualizer` GUI are **not** on the near-term critical path —
+training uses the CUDA `fastgs`/`gsplat` backends, not the Vulkan viewport renderer. They are
+flagged here because they are the largest single Metal-port items
+(`vksplat_viewport_renderer.cpp` alone is 9219 lines). Our operator surface is a separate
+**stripped point-cloud / splat Viewer + THERMAL toggle** (cite
+`orin-drone/flight-ui-static/static/scan-viewer.js` / `__arachnidSetThermal`; do not graft the
+flight site) — see Viewer fence below.
 
 ## Design
 
@@ -81,7 +87,7 @@ Vulkan split.
 
 **Responsibility.** The foundation everything links: the in-house tensor library (no libtorch),
 the `SplatData` model container, the parameter/argument system, camera/scene types, LOD, error
-and crash handling, image I/O helpers. Size ~83k lines over 218 files; 24 `.cu`.
+and crash handling, image I/O helpers. Size ~83k lines over 218 files; **18 `.cu`** (verified).
 
 Sub-targets: `lfs_core` (SHARED, `core/CMakeLists.txt`), the CUDA static libs `lfs_core_cuda`
 (`core/cuda/CMakeLists.txt:20`) and `lfs_tensor_kernels` (`core/tensor/CMakeLists.txt:24`), plus
@@ -109,8 +115,8 @@ Sub-targets: `lfs_core` (SHARED, `core/CMakeLists.txt`), the CUDA static libs `l
 ### `training` — the trainer, strategies, losses, all training CUDA
 
 **Responsibility.** Owns the optimization loop and every training-time kernel. ~65k lines, 180
-files, 58 `.cu` — the most CUDA-dense module. Subdirs: `components/`, `control/`, `depth_anchor/`,
-`kernels/`, `losses/`, `metrics/`, `optimizer/`, `rasterization/`, `strategies/`.
+files, **37 `.cu`** (verified) — the most CUDA-dense module. Subdirs: `components/`, `control/`,
+`depth_anchor/`, `kernels/`, `losses/`, `metrics/`, `optimizer/`, `rasterization/`, `strategies/`.
 
 Targets: `lfs_training` (STATIC), `lfs_training_kernels` (STATIC CUDA), plus three rasterizer
 backends and `lfs_depth_anchor`.
@@ -147,7 +153,7 @@ backends and `lfs_depth_anchor`.
   priors; the natural home for our metric-depth sidecars.
 - **Control API** (`training/control/`): `command_api.hpp` defines the training `TrainingPhase`
   enum (`Idle, IterationStart, Forward, Backward, OptimizerStep, SafeControl`,
-  `command_api.hpp:42`) and `control_boundary.cpp` — the safe-mutation boundary the Python
+  `command_api.hpp:40`) and `control_boundary.cpp` — the safe-mutation boundary the Python
   ControlHooks and MCP tools sit behind.
 - **Optimizer / metrics / components**: `optimizer/adam_optimizer.cpp` (1858, host-side wrapper),
   `metrics/`, `components/ppisp.cpp` (1377), snapshotting (`training_snapshot_service.cpp` 2379),
@@ -155,8 +161,9 @@ backends and `lfs_depth_anchor`.
 
 ### `rendering` — Vulkan splat rasterizer + CUDA↔Vulkan interop
 
-**Responsibility.** The **viewer/preview** rasterizer (distinct from the training backends). ~27k
-lines, 72 files, 6 `.cu`. Targets: `lfs_rendering` (INTERFACE), `lfs_rendering_tensor` (STATIC),
+**Responsibility.** The **LichtFeld desktop viewer/preview** rasterizer (distinct from the
+training backends and from our ARACHNID stripped Viewer). ~27k lines, 73 files, **4 `.cu`**.
+Targets: `lfs_rendering` (INTERFACE), `lfs_rendering_tensor` (STATIC),
 `lfs_vulkan_rasterizer` (STATIC).
 
 - **Interop**: `cuda_vulkan_interop.{cpp,cu,hpp}` (1108 cpp) — external memory + timeline
@@ -172,18 +179,21 @@ lines, 72 files, 6 `.cu`. Targets: `lfs_rendering` (INTERFACE), `lfs_rendering_t
 **Not on the near-term critical path** (training does not use it), but the biggest Vulkan surface
 for the future port.
 
-### `visualizer` — the desktop GUI
+### `visualizer` — LichtFeld's desktop GUI (not our ARACHNID Viewer)
 
-**Responsibility.** The interactive workstation UI. Largest module by far: ~180k lines, 382 files.
-Target `lfs_visualizer`. Subdirs: `core/`, `gui/`, `input/`, `internal/`, `ipc/`, `operation/`,
-`operator/`, `project/`, `rendering/`, `scene/`, `selection/`, `sequencer/`, `theme/`, `tools/`,
-`training/`, `window/`. Biggest files: `rendering/vksplat_viewport_renderer.cpp` (**9219 — biggest
-file in the repo**), `gui/gui_manager.cpp` (7032), `project/project_lifecycle.cpp` (6472),
-`scene/scene_manager.cpp` (5473), `window/vulkan_context.cpp` (5098).
+**Responsibility.** The interactive workstation UI shipped with LichtFeld. Largest module by far:
+~180k lines, 382 files. Target `lfs_visualizer`. Subdirs: `core/`, `gui/`, `input/`, `internal/`,
+`ipc/`, `operation/`, `operator/`, `project/`, `rendering/`, `scene/`, `selection/`, `sequencer/`,
+`theme/`, `tools/`, `training/`, `window/`. Biggest files: `rendering/vksplat_viewport_renderer.cpp`
+(**9219 — biggest file in the repo**), `gui/gui_manager.cpp` (7032),
+`project/project_lifecycle.cpp` (6472), `scene/scene_manager.cpp` (5473),
+`window/vulkan_context.cpp` (5098).
 
 For our purposes the load-bearing piece is `visualizer/training/` (`training_manager.cpp`,
 `training_state.cpp`) — the GUI↔trainer bridge — but we run **headless** on the L4, so this whole
 module is used minimally near-term. It is the dominant Metal-port cost (SDL3 + Vulkan + RmlUi).
+**Do not confuse with the ARACHNID stripped Viewer** (scan-viewer + THERMAL); that is outside
+this `src/` tree.
 
 ### `io` — loaders, exporters, `.licht` project, video
 
@@ -262,10 +272,10 @@ implementations: `mcp_gui_tools.cpp` (285 KB), `mcp_runtime_tools.cpp` (60 KB),
 
 ### `tcp` — ZMQ event server
 
-**Responsibility.** External event/telemetry over ZeroMQ. 6 files, ~0.9k lines. Target `lfs_tcp`.
+**Responsibility.** External event pub/sub over ZeroMQ. 6 files, ~0.9k lines. Target `lfs_tcp`.
 `tcp_responder.cpp` (request/reply) + `tcp_publisher.cpp` (pub/sub) + `tcp_server.cpp`; depends on
-`cppzmq` (`tcp/CMakeLists.txt:15`). A possible alternative telemetry tap for the console alongside
-MCP.
+`cppzmq` (`tcp/CMakeLists.txt:15`). Optional side channel for training progress alongside MCP;
+not wired into arachnid-flight or any FLOW / studio job API.
 
 ### `preprocessing` — ONNX depth/normal priors
 
@@ -305,7 +315,7 @@ Every anchor below was re-verified against the Fork at head `02f40876` on 2026-0
 | Tensor `Device` enum | `src/core/include/core/tensor_fwd.hpp:17` (`enum class Device {CPU,CUDA}`) |
 | Fused Adam (in rasterizer) | `src/training/rasterization/fastgs/optimizer/src/adam_api.cu` |
 | Depth prior type enum | `src/training/kernels/depth_loss.hpp:12` (`DepthPriorType`) |
-| Training phase enum | `src/training/control/command_api.hpp:42` (`TrainingPhase`) |
+| Training phase enum | `src/training/control/command_api.hpp:40` (`TrainingPhase`) |
 | Loader registration | `src/io/loader_service.cpp:32` (first `registerLoader`, PLY…Colmap) |
 | Export API | `src/io/include/io/exporter.hpp:59` (`save_ply`, +sog/html/spz/usd/rad) |
 | `.licht` block magics | `src/io/project/project_writer.cpp:39` |
@@ -318,18 +328,36 @@ Every anchor below was re-verified against the Fork at head `02f40876` on 2026-0
 
 ## Compute split (CUDA vs CPU vs Vulkan)
 
-- **CUDA (near-term, on L4).** `training` (58 `.cu`; fastgs + gsplat + edge backends, all
-  losses/densification/pruning, fused Adam), `core` tensor kernels (24 `.cu`), `io` CUDA
-  (`lfs_io_cuda`, rad quant, video color-convert), plus CUDA↔Vulkan interop in `rendering`. This
-  is what we run.
+- **CUDA (near-term, on L4).** `training` (37 `.cu`; fastgs + gsplat + edge backends, all
+  losses/densification/pruning, fused Adam), `core` tensor/cuda helpers (18 `.cu`), `io` CUDA
+  (`lfs_io_cuda`, rad quant, video color-convert; 5 `.cu`), plus CUDA↔Vulkan interop in
+  `rendering` (4 `.cu`). This is what we run.
 - **Vulkan.** `rendering` viewer rasterizer (Slang forward shaders + GLSL radix sort; backward
-  not compiled) and `visualizer` (SDL3 + Vulkan + RmlUi). **Not used by headless training** —
-  flagged as the dominant future-port surface, not a near-term dependency.
+  not compiled) and LichtFeld `visualizer` (SDL3 + Vulkan + RmlUi). **Not used by headless
+  training** — flagged as the dominant future-port surface, not a near-term dependency. Distinct
+  from our ARACHNID stripped Viewer.
 - **CPU.** `geometry`, `sequencer`, `tcp`, `diagnostics`, `mcp`, `app`, `python` glue, most of
   `io` (loaders/formats/project), and the host halves of `core`/`training`.
 
 The near-term "adopt as-is on CUDA/L4" plan touches only the CUDA + CPU columns. The Vulkan column
 is the deferred Metal-port scope (`docs/00-overview/FUTURE-metal-port.md`).
+
+### Viewer fence (this unit)
+
+This inventory catalogs **LichtFeld `src/`** only. The ARACHNID operator surface is **not**
+LichtFeld's `visualizer/` GUI and **not** `https://arachnid-flight.vercel.app`.
+
+**Allow (cite as source):** stripped 3D point-cloud / splat viewing + the THERMAL toggle that
+recolors the same RGB geometry (`orin-drone/flight-ui-static/static/scan-viewer.js`,
+`__arachnidSetThermal` / scan-inspect thermal-on-geometry; engine counterpart `pc-renderer.js`).
+Host `:8797` **only as a file server** for that Viewer + pipeline artifacts (`poses/`, trained
+PLY/SOG/SPZ, optional thermal appearance).
+
+**Deny:** Map/OSM, fleet/mission UI, telemetry chrome, bag/S3, mesh-worker HTTP, iPad/Orin live
+thermal feed, INSPECT PiP, Pipeline Studio FLOW rail, `local-server.mjs` `/api/studio/*` job
+APIs, Ops v2 grafting, `studioRun`. `make_splat_sample.py` fake-orbit / CDR-mcap is prior-art
+fixture glue only — not the long-term Viewer contract (Viewer loads real `poses/` + trained
+splat/mesh).
 
 ## Interfaces & contract touchpoints
 
@@ -338,16 +366,20 @@ is the deferred Metal-port scope (`docs/00-overview/FUTURE-metal-port.md`).
   feed the depth-supervision path through `training/kernels/depth_loss.*` and
   `training/depth_anchor/`.
 - **CLI flags** (`core/argument_parser.cpp`, `parameters.hpp`) — strategy select (`kStrategyMRNF`
-  default), `--headless`, depth/normal/mask loss toggles: the surface `splat_all_v2` scripts drive.
-- **Python hooks** (`module.cpp:744`) — `on_post_step` / `on_iteration_start` for console
-  progress + gate checks.
-- **MCP tools** (`lfs_mcp`, port 45677; resources `lichtfeld://…`) — alternative control/telemetry
-  path for the :8797 Console.
+  default), `--headless`, depth/normal/mask loss toggles: the surface `splat_all_v2` / L4 job
+  runner drives.
+- **Python hooks** (`module.cpp:744`) — `on_post_step` / `on_iteration_start` for progress +
+  gate checks in the headless runner (not arachnid-flight / FLOW).
+- **MCP tools** (`lfs_mcp`, port 45677; resources `lichtfeld://…`) — alternative control /
+  progress path for the L4 runner. Not a `:8797` studio POST API.
 - **Exporters** (`exporter.hpp:59`+) — `save_ply`/`save_spz` output consumed by the meshing stage
-  (`docs/30-pipeline/meshing-pipeline.md`).
+  (`docs/30-pipeline/meshing-pipeline.md`) and by the stripped Viewer.
+- **Viewer** — loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal
+  appearance; THERMAL toggle only. Cite scan-viewer source; do not graft the flight product.
 - **Reuses (ARACHNID side, do not reinvent):** `arachnid-ops/apps/engine/scripts/segment-align/`
-  (`make_splat_sample.py`, `vggt_run.py`, `colmap_pairs_geo.sh`) already produce COLMAP models —
-  they conform to the loader above.
+  (`vggt_run.py`, `colmap_pairs_geo.sh`, and related) already produce COLMAP models that conform
+  to the loader above. `make_splat_sample.py` is prior-art fixture glue only (`CONTRACT.md`
+  Viewer fence) — not the product Viewer UI.
 
 ## Risks & open questions
 
@@ -380,7 +412,7 @@ Fork = `~/dev/arachnid-lichtfeld`, branch `metal-port`, head `02f40876` (#1676),
 - `src/core/include/core/tensor_fwd.hpp:17` — `enum class Device {CPU,CUDA}`
 - `src/training/rasterization/fastgs/optimizer/src/adam_api.cu` — fused Adam (194 lines)
 - `src/training/kernels/depth_loss.hpp:12` — `DepthPriorType`
-- `src/training/control/command_api.hpp:42` — `TrainingPhase`
+- `src/training/control/command_api.hpp:40` — `TrainingPhase`
 - `src/io/loader_service.cpp:32` — loader registration (PLY, Sog, Spz, USD, Rad, Checkpoint, Colmap, Blender, Mesh)
 - `src/io/include/io/exporter.hpp:59`, `:80`, `:97`, `:114`, `:130`, `:146`, `:169` — export API
 - `src/io/project/project_writer.cpp:39` — `.licht` block magics
@@ -394,6 +426,7 @@ Fork = `~/dev/arachnid-lichtfeld`, branch `metal-port`, head `02f40876` (#1676),
 - `src/visualizer/CMakeLists.txt:286` — `lfs_shader_compiler` (EXCLUDE_FROM_ALL)
 - `src/preprocessing/preprocess.cpp:61-63` — ONNX MoGe-2 depth/normal prior
 - `src/tcp/CMakeLists.txt:15` — `cppzmq` dependency
-- `CONTRACT.md` — `poses/` output contract, glossary, reference summaries
+- `CONTRACT.md` — `poses/` output contract, glossary, Viewer fence, reference summaries
+- `orin-drone/flight-ui-static/static/scan-viewer.js` — Viewer + THERMAL toggle source (cite, do not graft)
 - `~/.claude/projects/…/memory/lichtfeld-studio-design.md` — prior architecture sketch
 - `~/.claude/plans/we-are-having-so-snoopy-alpaca.md` — program plan (prior art)
