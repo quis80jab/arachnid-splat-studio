@@ -3,7 +3,8 @@
 The single verification strategy for the whole `splat_all_v2` system: a per-stage **gates
 table** every run must clear, a **golden-fixture harness** on the L4 CUDA trainer that is the
 parity oracle for the future Metal port, and one **end-to-end proof** command that takes an
-XT2 `.mov`+`.srt` to a mesh and splat in the :8797 console.
+XT2 `.mov`+`.srt` to a mesh and splat **visible in the stripped Viewer** with THERMAL on/off
+(`CONTRACT.md` glossary + Viewer fence — not the flight site or a CDR-mcap console path).
 
 ## Purpose
 
@@ -40,10 +41,11 @@ when its stage clears its gate here.
   `arachnid-ops/apps/engine/scripts/segment-align/`: `wall_metric.py` (RANSAC the dominant
   vertical plane, report its thickness), `wall_nframes.py` (wall RMS vs frame count, to tell
   per-pixel noise from per-view bias), `colmap_geo_report.py` (model→ENU scale + registered
-  count + camera ENU extent), `tsdf_fuse.py` (multi-view depth → fused PLY + optional mesh),
-  and `make_splat_sample.py` (splat PLY → console CDR mcap, refuses `scale_source == "none"`).
-  There is **no chamfer tool yet** — `mesh_chamfer.py` is new here.
-- The console fixture bridge is `make_splat_sample.py` at :8797 (see `CONTRACT.md`).
+  count + camera ENU extent), and `tsdf_fuse.py` (multi-view depth → fused PLY + optional
+  mesh). There is **no chamfer tool yet** — `mesh_chamfer.py` is new here.
+- `make_splat_sample.py` is **prior-art fixture glue only** (fake-orbit / CDR-mcap samples);
+  it is **not** the long-term Viewer contract (`CONTRACT.md` Viewer fence). The Viewer loads
+  real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal appearance.
 
 ## What we take / change
 
@@ -173,8 +175,11 @@ run-to-run noise. This is the only part of the harness that gates a present-day 
 
 ### 3. The E2E PROOF
 
-One command, run in / driven by the :8797 console, taking raw drone video to both a mesh and
-a splat, with the mesh gated at wall RMS ≤ 0.10 m:
+One command — `splat_all_v2` on the L4 (or a thin L4 job runner), **not** kicked from
+`https://arachnid-flight.vercel.app`, FLOW studio APIs, or `:8797` `/api/studio/*` — taking
+raw XT2 `.mov`+`.srt` to both a mesh and a splat, with the mesh gated at wall RMS ≤ 0.10 m.
+**Human-visible proof** is the artifacts loaded in the **stripped Viewer** (point-cloud /
+splat + THERMAL toggle), with thermal appearance on and off on the same RGB geometry:
 
 ```
 splat_all_v2.sh <site> <flight.mov> <flight.srt>
@@ -182,13 +187,15 @@ splat_all_v2.sh <site> <flight.mov> <flight.srt>
   → depth/   (mono prior + de-bow + affine metric fit)        [gate  G-DEPTH-CORR]
   → train    (LichtFeld CUDA on L4, mrnf strategy)            [gate  G-TRAIN-CONVERGE]
   → mesh     (v1 TSDF → v2 occupancy+FMT+PAM)                 [gates G-MESH-WALL, G-MESH-CHAMFER]
-  → console  (make_splat_sample.py --geo meta/geo.json → CDR mcap at :8797)
+  → Viewer   (load real poses/ + trained splat/mesh PLY/SOG/SPZ;
+              THERMAL on/off via __arachnidSetThermal — cite scan-viewer.js, do not graft)
 ```
 
-The `--srt` carries the DJI GPS/baro telemetry that anchors metric scale (so
-`make_splat_sample.py` never has to guess and never hits its `scale_source == "none"`
-refusal). The console step is the human-visible proof: the splat and mesh appear in the same
-:8797 viewport at the georeferenced scale.
+The `.srt` carries the DJI GPS/baro telemetry that anchors metric scale into `meta/geo.json`
+(`scale_source: gps`, `T_enu_from_model`). Host locally on `:8797` **only as a file server**
+for that Viewer + pipeline artifacts — never as an engine console that POSTs jobs or as a
+CDR-mcap product path. `make_splat_sample.py` may still appear in prior-art fixture glue for
+golden datasets; it is **not** this e2e product path.
 
 **The corpus is `splat_all_v2` running green on all four XT2 flights:**
 
@@ -210,7 +217,8 @@ to go green and is where the front-end doc's parallax handling earns its keep.
 The gates are useless if a human has to eyeball five script outputs. A thin wrapper,
 `run_gates.py` (segment-align dir, alongside the tools it calls), runs every applicable gate
 for a `<site>` in table order, stops at the first blocking failure, and emits one machine- and
-human-readable summary the console can render:
+human-readable summary (served beside the artifacts on the `:8797` file server if useful —
+not a flight-site / FLOW UI surface):
 
 ```
 run_gates.py <site> [--from poses|geo|depth|train|mesh] [--report <site>/gates.json]
@@ -244,18 +252,23 @@ later manual audit.
 - **Reads** every field of the `poses/` contract: `sparse/0/{cameras,images,points3D}.bin`
   (`G-POSE-*`), `depth/%04d.png` + `conf/%04d.png` + `meta/frames.json` affine `(a,b)`
   (`G-DEPTH-*`), `meta/geo.json` (`enu_origin_llh`, `T_enu_from_model`, `scale_source`,
-  `gps_sigma_m`) for `G-GEO-ENU` and for the console scale.
+  `gps_sigma_m`) for `G-GEO-ENU` and for Viewer georeference.
 - **LichtFeld surfaces driven:** golden params from `tests/data/param_json_golden/mrnf.json`;
   strategy pinned via `strategy_factory.cpp:31`; SSIM term `parameters.hpp:137`
   (`lambda_dssim`); the new `LFS_FIXTURE_DUMP` env gate on the trainer; fixture artifacts
   under `tests/cuda_fixtures/golden/` (the not-in-SOURCES dir, `tests/CMakeLists.txt:1070`).
 - **ARACHNID scripts reused (cite, do not reinvent):**
   `arachnid-ops/apps/engine/scripts/segment-align/wall_metric.py`,
-  `.../wall_nframes.py`, `.../colmap_geo_report.py`, `.../tsdf_fuse.py`,
-  `.../make_splat_sample.py`.
+  `.../wall_nframes.py`, `.../colmap_geo_report.py`, `.../tsdf_fuse.py`.
+  `make_splat_sample.py` only as prior-art fixture glue for golden datasets — not Viewer UI.
 - **New tools authored here:** `mesh_chamfer.py` (same segment-align dir, open3d dependency
   shared with `tsdf_fuse.py`) and `run_gates.py` (dispatcher over the reused scripts, emits
   `<site>/gates.json`).
+- **Viewer touchpoint (e2e proof):** loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ)
+  and optional thermal appearance; THERMAL on/off on the same geometry. Cite
+  `orin-drone/flight-ui-static/static/scan-viewer.js` / `__arachnidSetThermal` — do not graft
+  arachnid-flight, FLOW, bag/S3, or `:8797` studio job APIs. `:8797` = local file server for
+  Viewer + artifacts only (`CONTRACT.md` Viewer fence).
 - **Sibling docs:** stage targets from `docs/00-overview/pipeline-and-gates.md`; the trainer
   build/run and golden-run production from `docs/10-lichtfeld/deploy-lichtfeld-cuda-l4.md`;
   the mesh v1→v2 path the mesh gates score from `docs/30-pipeline/meshing-pipeline.md`; the
@@ -288,11 +301,14 @@ later manual audit.
 
 ## Citations
 
-- `CONTRACT.md` — output contract, glossary, stage targets, reference summaries (this repo).
+- `CONTRACT.md` — output contract, glossary (Trainer/Viewer/L4), Viewer fence, stage targets,
+  reference summaries (this repo).
 - `docs/00-overview/pipeline-and-gates.md` — canonical gate targets (this repo).
 - `docs/00-overview/FUTURE-metal-port.md` — parity comparator scope (this repo).
 - `docs/10-lichtfeld/deploy-lichtfeld-cuda-l4.md` — trainer build/run + golden-run production (this repo).
 - `docs/30-pipeline/meshing-pipeline.md` — mesh v1→v2 the mesh gates score (this repo).
+- `orin-drone/flight-ui-static/static/scan-viewer.js` — Viewer + THERMAL toggle source
+  (cite only; do not graft the flight site).
 - Fork `~/dev/arachnid-lichtfeld` (branch `metal-port`):
   - `src/core/include/core/parameters.hpp:137` — `float lambda_dssim = 0.2f` (SSIM tier).
   - `src/training/trainer.cpp` — 8493-line trainer (dump-mode host).
@@ -302,6 +318,7 @@ later manual audit.
   - `tests/CMakeLists.txt:1070`–`1075` — cuda_fixtures excluded from target SOURCES; host gtest asserts presence.
 - ARACHNID reuse (all verified present) under
   `/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/arachnid-ops/apps/engine/scripts/segment-align/`:
-  `wall_metric.py`, `wall_nframes.py`, `colmap_geo_report.py`, `tsdf_fuse.py`,
-  `make_splat_sample.py`. New: `mesh_chamfer.py` (to be added same dir).
+  `wall_metric.py`, `wall_nframes.py`, `colmap_geo_report.py`, `tsdf_fuse.py`.
+  `make_splat_sample.py` as prior-art fixture glue only. New: `mesh_chamfer.py` (to be added
+  same dir).
 - `~/.claude/plans/we-are-having-so-snoopy-alpaca.md` — program plan / prior art.
