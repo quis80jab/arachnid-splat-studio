@@ -27,20 +27,25 @@ confidence-based mesh-extraction method built on 3D Gaussian Splatting:
   **dynamically balance photometric vs geometric losses** during optimization —
   high-confidence regions emphasize geometry, low-confidence regions rely on photometric
   supervision.
-- **Auxiliary variance losses.** A **color-variance** loss (`lambda_variance`) and a
-  **normal-variance** loss (`lambda_normal_variance`), **activated at ~iteration 15k**.
-- **Extraction backends.** **Fast Marching Tetrahedra (FMT)** for unbounded real-world
-  scenes (evaluated on Tanks & Temples / ScanNet++); **TSDF** for synthetic scenes. Opacity
-  cutoffs prune geometric redundancy before extraction.
+- **Auxiliary variance losses.** A **color-variance** loss (`lambda_variance`,
+  `variance_from_iter=15000`) and a **normal-variance** loss (`lambda_normal_variance`,
+  `normal_variance_from_iter=15000`), both declared in `arguments/__init__.py` and activated
+  in `train.py` at ~iteration 15k.
+- **Extraction backends.** **Fast Marching Tetrahedra (FMT)** via `extract_mesh_tets.py` for
+  unbounded real-world scenes (Tanks & Temples / ScanNet++); **TSDF** via
+  `extract_mesh_tsdf.py` for synthetic/single-object scenes (e.g. DTU). Opacity cutoffs
+  (`--opacity_cutoff_tetra`, default `0.0039`) prune geometric redundancy before extraction.
 - **Stack.** PyTorch + CUDA 12.1, with `decoupled-fused-ssim` and a `tetra-triangulation`
   dependency for the tetrahedral backend.
 - **Entry points.** `train.py`, `extract_mesh_tsdf.py`, `extract_mesh_tets.py`,
   `arguments/__init__.py` (where `lambda_variance` / `lambda_normal_variance` and related
   flags are declared).
 
-Released-code status: the repository is public (github.com/r4dl/CoMe); the CONTRACT lists the
-four entry points above as the interface we design against. Inputs are a trained/COLMAP-style
-3DGS dataset; output is an extracted surface mesh.
+Released-code status: the repository is public (github.com/r4dl/CoMe); entry points and
+param names above were re-checked against a checkout (2026-08-24). Inputs are a
+trained/COLMAP-style 3DGS dataset; output is an extracted surface mesh. CoMe ships its own
+`mesh_viewer.py` / `splatviz` for author demos — those are **not** the ARACHNID Viewer
+(`CONTRACT.md` glossary + viewer fence).
 
 For contrast, the two extraction primitives already in the ARACHNID tree are unweighted:
 `arachnid-ops/apps/engine/scripts/segment-align/tsdf_fuse.py` fuses a rendered depth map with
@@ -161,15 +166,19 @@ supplies the complementary watertight occupancy/PAM backend; the two are unified
 
 ```
 poses/ contract  ->  LichtFeld trainer (L4, CUDA)  ->  mesh extraction (L4, CUDA)  ->  mesh v2
-                          ^                                    ^
-             confidence-weighted losses +            FMT (unbounded) / TSDF (bounded)
-             variance regularizers @~15k             + opacity cutoffs
-             [CoMe ideas 1 & 2]                       [CoMe idea 3]
+                          ^                                    ^                          |
+             confidence-weighted losses +            FMT (unbounded) / TSDF (bounded)     |
+             variance regularizers @~15k             + opacity cutoffs                    v
+             [CoMe ideas 1 & 2]                       [CoMe idea 3]          stripped Viewer
+                                                                         (splat/mesh + THERMAL)
 ```
 
 The confidence framework and variance losses attach at LichtFeld's training loop (loss
 hookpoints; see `docs/10-lichtfeld/training-losses-hookpoints.md`). The extraction backends
-attach as an L4-side post-training stage (see `docs/30-pipeline/meshing-pipeline.md`).
+attach as an L4-side post-training stage (see `docs/30-pipeline/meshing-pipeline.md`). The
+mesh lands in the site tree and loads in the **Viewer** (`CONTRACT.md` glossary): a stripped
+point-cloud / splat view plus optional THERMAL recolor of the same RGB geometry — not
+arachnid-flight, FLOW, Ops v2, or CoMe's own `mesh_viewer.py` / `splatviz` as product UI.
 
 ## Why confidence weighting is exactly right for drone data
 
@@ -200,34 +209,41 @@ re-introducing floaters.
 
 ## Interfaces & contract touchpoints
 
-- **Reads `conf/%04d.png`** (contract `poses/` layout, `CONTRACT.md`) as an *input prior* to
-  CoMe's rendering-derived confidence — the pose/depth front-end's confidence seeds the
+- **Reads `conf/%04d.png`** (Contract `poses/` layout, `CONTRACT.md`) as an *input prior* to
+  CoMe's rendering-derived confidence — the pose/depth Front-end's confidence seeds the
   meshing-stage confidence rather than being recomputed from scratch. (Fusion rule detailed in
   `come-integration.md`.)
 - **Reads `depth/%04d.png`** (16-bit mm, metric after per-frame affine) as the geometric
   supervision the high-confidence branch emphasizes.
-- **LichtFeld losses.** The confidence framework and the `lambda_variance` /
+- **Trainer (LichtFeld CUDA on L4).** The confidence framework and the `lambda_variance` /
   `lambda_normal_variance` regularizers are expressed as LichtFeld training loss hookpoints,
   not a separate optimizer — see `docs/10-lichtfeld/training-losses-hookpoints.md` for the
-  hookpoint inventory and `come-integration.md` for the scheduling/accumulators.
-- **CoMe entry points designed against.** `train.py` (loss wiring model),
+  hookpoint inventory and `come-integration.md` for the scheduling/accumulators. NOT Brush;
+  NOT CoMe's own `train.py` as the runtime trainer.
+- **CoMe entry points designed against.** `train.py` (loss wiring *model*),
   `extract_mesh_tets.py` (FMT backend), `extract_mesh_tsdf.py` (TSDF backend),
-  `arguments/__init__.py` (`lambda_variance`, `lambda_normal_variance`, opacity-cutoff and
-  isosurface flags).
+  `arguments/__init__.py` (`lambda_variance`, `lambda_normal_variance`,
+  `variance_from_iter` / `normal_variance_from_iter` ≈ 15000, opacity-cutoff flags). CoMe's
+  `mesh_viewer.py` / `splatviz` are **not** our Viewer.
 - **Reused ARACHNID scripts.** `arachnid-ops/apps/engine/scripts/segment-align/tsdf_fuse.py`
   (existing TSDF fuse we extend into the confidence-weighted / bounded backend);
   `wall_metric.py` (bowing/RMS verification the variance losses are meant to move). Cited, not
-  reinvented.
-- **Downstream.** Emits the extracted mesh consumed by `docs/30-pipeline/meshing-pipeline.md`
-  (mesh v2) and verified by `docs/30-pipeline/parity-and-e2e-verification.md`.
+  reinvented. `make_splat_sample.py` is prior-art fixture glue only — not the Viewer contract.
+- **Downstream / Viewer.** Emits the extracted mesh consumed by
+  `docs/30-pipeline/meshing-pipeline.md` (mesh v2) and verified by
+  `docs/30-pipeline/parity-and-e2e-verification.md`. Load path is `poses/` + trained
+  splat/mesh (PLY/SOG/SPZ) into the stripped Viewer with optional THERMAL recolor
+  (`CONTRACT.md` glossary + viewer fence) — host `:8797` only as a local file server for that
+  Viewer + artifacts. Deny arachnid-flight, FLOW rail, maps/OSM, Ops v2, bag/S3, and
+  `local-server.mjs` `/api/studio/*` as product UI for this corpus.
 
 ## Risks & open questions
 
-- **CoMe API surface unverified against a checkout.** The entry points and param names come
-  from the CONTRACT's verified summary; the exact signatures in `arguments/__init__.py` (units
-  and defaults of `lambda_variance` / `lambda_normal_variance`, the opacity-cutoff threshold,
-  the FMT tet-grid resolution controls) must be confirmed against a real clone before
-  integration. Treat all names here as the interface we *design toward*, not verified `file:line`.
+- **CoMe API surface.** Entry points and param names (`lambda_variance`,
+  `lambda_normal_variance`, `variance_from_iter` / `normal_variance_from_iter`,
+  `--opacity_cutoff_tetra`) were re-checked against github.com/r4dl/CoMe; defaults and
+  FMT tet-grid resolution controls still need a tuning pass on our data before integration
+  treats them as locked.
 - **Confidence is defined against CoMe's own optimizer.** We are re-expressing it on
   LichtFeld's loss stack, whose renderer and normal/depth semantics differ. The mapping from
   "CoMe rendering quality" to a LichtFeld-computable confidence is the main integration risk —
@@ -247,17 +263,22 @@ re-introducing floaters.
 
 ## Citations
 
-- `CONTRACT.md` — reference summary #5 (CoMe), the `poses/` output contract (`conf/%04d.png`,
-  `depth/%04d.png`), glossary (Trainer = LichtFeld CUDA on L4, not Brush), fetched 2026-08-24.
-- CoMe — github.com/r4dl/CoMe (ECCV 2026). Entry points `train.py`, `extract_mesh_tsdf.py`,
-  `extract_mesh_tets.py`, `arguments/__init__.py`; params `lambda_variance`,
-  `lambda_normal_variance` (~iter 15k); FMT (unbounded) / TSDF (bounded); opacity cutoffs;
-  PyTorch + CUDA 12.1, decoupled-fused-ssim, tetra-triangulation. (Per CONTRACT verified
-  summary; API to be re-verified against a checkout before integration.)
+- `CONTRACT.md` — reference summary #5 (CoMe), the `poses/` output Contract (`conf/%04d.png`,
+  `depth/%04d.png`); glossary (**Trainer** = LichtFeld CUDA on L4, not Brush; **Front-end**;
+  **Contract**; **Viewer** = stripped point-cloud/splat + THERMAL toggle; **L4**; **Gates**);
+  **Viewer fence** (allow cloud/splat + THERMAL recolor; deny arachnid-flight / FLOW /
+  `:8797` engine console / `make_splat_sample.py` as product UI); fetched 2026-08-24.
+- CoMe — github.com/r4dl/CoMe (ECCV 2026; arXiv 2603.24725). Entry points `train.py`,
+  `extract_mesh_tsdf.py`, `extract_mesh_tets.py`, `arguments/__init__.py`; params
+  `lambda_variance` / `variance_from_iter=15000`, `lambda_normal_variance` /
+  `normal_variance_from_iter=15000`; color-confidence loss in `train.py`; FMT via
+  `extract_mesh_tets.py` (unbounded) / TSDF via `extract_mesh_tsdf.py` (bounded/synthetic);
+  opacity cutoffs; PyTorch + CUDA 12.1, decoupled-fused-ssim, tetra-triangulation. CoMe
+  `mesh_viewer.py` / `splatviz` are reference tooling only — not the ARACHNID Viewer.
 - `docs/20-references/come-integration.md` — in-pipeline scheduling, per-gaussian
   color/normal-variance accumulators, confidence fusion, FMT-vs-TSDF wiring (sibling doc).
 - `docs/30-pipeline/meshing-pipeline.md` — meshing v1 TSDF → v2 occupancy + FMT + PAM;
-  unifies CoMe with GaussianWrapping.
+  unifies CoMe with GaussianWrapping; stripped-viewer load path for mesh artifacts.
 - `docs/10-lichtfeld/training-losses-hookpoints.md` — LichtFeld loss hookpoints the confidence
   framework and variance losses attach to.
 - `docs/00-overview/FUTURE-metal-port.md` — deferred Metal reimplementation of the confidence
@@ -267,4 +288,5 @@ re-introducing floaters.
   scheduling with per-pixel local confidence arbitration, per-gaussian variance accumulators
   as a Metal-port item.
 - `arachnid-ops/apps/engine/scripts/segment-align/tsdf_fuse.py`, `.../wall_metric.py` —
-  existing ARACHNID extraction/verification scripts reused (per `CONTRACT.md` reuse list).
+  existing ARACHNID extraction/verification scripts reused (per `CONTRACT.md` reuse list);
+  `make_splat_sample.py` prior-art fixture glue only.
