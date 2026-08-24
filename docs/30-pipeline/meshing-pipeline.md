@@ -8,20 +8,22 @@ Gaussian-occupancy isosurface with Fast Marching Tetrahedra and Primal Adaptive 
 ## Purpose
 
 A splat is a cloud of oriented Gaussians; downstream ARACHNID work (wall metrics, thermal
-projection, NDT overlays, the operator's mesh view) needs a *surface*. "Video splats keep
-failing" does not stop at training: even a clean splat produces a smeared or bowed surface if
-the mesher trusts every pixel equally. The current cloud-and-Poisson habit inherits VGGT's
-~1%-of-range depth error (46 cm wall RMS, bowed surfaces per `CONTRACT.md`) straight into the
-mesh. This doc specifies **one** mesher with two implementations that share the same
-confidence signal, the same georeferenced frame, the same gates, and the same console entry
-point, so v1 ships now on the CUDA-on-L4 trainer and v2 slots in without changing the
-contract.
+appearance on geometry, NDT overlays, the operator's mesh view) needs a *surface*. "Video
+splats keep failing" does not stop at training: even a clean splat produces a smeared or bowed
+surface if the mesher trusts every pixel equally. The current cloud-and-Poisson habit inherits
+VGGT's ~1%-of-range depth error (46 cm wall RMS, bowed surfaces per `CONTRACT.md`) straight
+into the mesh. This doc specifies **one** mesher with two implementations that share the same
+confidence signal, the same georeferenced frame, the same gates, and the same **stripped
+viewer** load path, so v1 ships now on the CUDA-on-L4 trainer and v2 slots in without changing
+the contract. Meshing CUDA runs on the L4 now; the Metal port is deferred
+(`docs/00-overview/FUTURE-metal-port.md`).
 
 This is the **synthesis** doc. The per-reference detail lives in
 `docs/20-references/gaussianwrapping-integration.md` (occupancy isosurface, spatial hash, PAM
 descent) and `docs/20-references/come-integration.md` (confidence accumulators, color/normal
 variance losses, FMT vs TSDF). Read those two for the mechanics of each mesher; read this for
-how they combine into the two-stage plan and how the output reaches the `:8797` console.
+how they combine into the two-stage plan and how the mesh reaches the stripped viewer (hosted
+locally on `:8797` as a file server only — see Viewer fence in `CONTRACT.md`).
 
 ## Current state
 
@@ -42,8 +44,10 @@ how they combine into the two-stage plan and how the output reaches the `:8797` 
   with `abs(n[1]) > 0.25`) and reports **thickness RMS** = `res.std()*100` cm plus p90
   deviation (`wall_metric.py:58-60`). Today it consumes a **cloud reconstructed per-frame
   from depth+pose** (`wall_metric.py:28-42`) — it has no notion of a mesh.
-- **`make_splat_sample.py`** (same dir) — the fixture bridge the `:8797` console already
-  drives to stage splat samples.
+- **`make_splat_sample.py`** (same dir) — prior-art fixture glue for fake-orbit / CDR-mcap
+  samples only. **Not** the long-term viewer contract (`CONTRACT.md` Viewer fence): the
+  stripped viewer loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal
+  appearance.
 
 ### What LichtFeld gives the mesher
 
@@ -148,7 +152,8 @@ trained splat (.ply, from LichtFeld export, exporter.hpp:59)
  gates (wall RMS ≤0.10 m, chamfer ≤5 cm median, single component)
    │
    ▼
- :8797 console  (make_splat_sample.py bridge)
+ stripped viewer  (loads <site>/mesh/{v1,v2}.ply + poses/ + splat;
+                   :8797 = local file server only)
 ```
 
 ### v1 — confidence-weighted TSDF (ships first)
@@ -251,7 +256,7 @@ run trained that way. Cross-checking both modes against the D455 TSDF ground tru
 
 ### Exit metrics (gates)
 
-All three must pass for a mesh to be marked `.done` and surfaced in the console:
+All three must pass for a mesh to be marked `.done` and loadable in the stripped viewer:
 
 1. **Mesh wall RMS ≤ 0.10 m** — via a **mesh-adapted `wall_metric.py`**. The original
    (`wall_metric.py:47-60`) RANSACs the dominant vertical plane in a *point cloud* rebuilt
@@ -272,23 +277,31 @@ All three must pass for a mesh to be marked `.done` and surfaced in the console:
 `docs/30-pipeline/parity-and-e2e-verification.md` owns the full gate table and the e2e proof;
 this doc owns the mesh-stage thresholds above.
 
-### How mesh outputs reach the :8797 console
+### How mesh outputs reach the stripped viewer
 
-The console (`make_splat_sample.py`, `CONTRACT.md` glossary) already bridges splat samples
-into `:8797`. The mesher plugs in as a stage that follows training in `splat_all_v2`:
+Per `CONTRACT.md`, **Viewer** = a stripped point-cloud / splat view plus a THERMAL toggle
+that recolors the same RGB geometry from boresight-warped thermal appearance (source cite:
+`orin-drone/flight-ui-static/static/scan-viewer.js` / `__arachnidSetThermal`; engine
+counterpart `pc-renderer.js`). Host `:8797` only as a **local file server** for that viewer +
+pipeline artifacts — not the arachnid-flight operator console, maps/OSM, FLOW rail, or Ops v2.
 
-1. Mesher writes `<site>/mesh/{v1,v2}.ply` + `<site>/mesh/*.meta.json` into the same site
-   tree the console reads, and drops a `<site>/mesh/v1.done` flag on gate pass (the
-   `.done`-flag/gate idiom from `splat_all_xt2.sh`, cited in `CONTRACT.md`).
+The mesher plugs in as a stage that follows training in `splat_all_v2`:
+
+1. Mesher writes `<site>/mesh/{v1,v2}.ply` + `<site>/mesh/*.meta.json` into the site tree, and
+   drops a `<site>/mesh/v1.done` flag on gate pass (the `.done`-flag/gate idiom from
+   `splat_all_xt2.sh`, cited in `CONTRACT.md`).
 2. The gate report (wall RMS, chamfer median, component count) is written as
-   `<site>/mesh/gates.json` so the console shows pass/fail per metric, not just a boolean.
-3. `make_splat_sample.py` is extended to register the mesh artifact alongside the splat so the
-   console viewer can toggle splat ↔ mesh overlay. The mesh inherits the georeferenced ENU
-   frame from `meta/geo.json`, so it drops straight onto the existing map/thermal overlays
-   with no re-alignment.
+   `<site>/mesh/gates.json` so the viewer (or a thin status panel beside it) can show
+   pass/fail per metric, not just a boolean.
+3. The stripped viewer **loads the mesh directly** from `<site>/mesh/{v1,v2}.ply` alongside
+   `poses/` and the trained splat (PLY/SOG/SPZ), with an optional splat ↔ mesh overlay toggle
+   and the THERMAL appearance toggle on the same geometry. The mesh inherits the georeferenced
+   ENU frame from `meta/geo.json` — no re-alignment. `make_splat_sample.py` remains prior-art
+   fixture glue only; it is **not** the product load path.
 
-No new service: meshing is a stage in the existing L4 pipeline, its output a file in the site
-tree, its status a `.done` flag and a `gates.json` the console already knows how to poll.
+No new service and no flight-UI graft: meshing is a CUDA stage on the L4, its output a file in
+the site tree, its status a `.done` flag and a `gates.json` the local `:8797` file server
+exposes to the stripped viewer.
 
 ## Interfaces & contract touchpoints
 
@@ -317,8 +330,8 @@ tree, its status a `.done` flag and a `gates.json` the console already knows how
   produces the D455 chamfer ground truth.
 - `arachnid-ops/apps/engine/scripts/segment-align/wall_metric.py` — vertical-plane RANSAC +
   thickness RMS (`:47-60`); mesh-adapted to sample the mesh surface for gate 1.
-- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — console bridge,
-  extended to register the mesh artifact.
+- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — prior-art fixture
+  glue only (fake-orbit / CDR-mcap); not the stripped-viewer load path.
 - Prior art (do not re-derive): `~/.claude/plans/we-are-having-so-snoopy-alpaca.md`.
 
 **Cross-references:**
@@ -327,7 +340,7 @@ tree, its status a `.done` flag and a `gates.json` the console already knows how
 - `docs/20-references/come-integration.md` — confidence accumulators, color/normal variance
   losses, FMT vs TSDF selection.
 - `docs/30-pipeline/parity-and-e2e-verification.md` — full gate table, chamfer harness, e2e
-  console proof.
+  stripped-viewer proof.
 
 ## Risks & open questions
 
@@ -349,7 +362,7 @@ tree, its status a `.done` flag and a `gates.json` the console already knows how
   camera hull until measured.
 - **512³ ceiling on aerial.** v1 tiles large scenes and stitches, risking seams at tile
   borders. v2's FMT is the real fix; until then, aerial meshes are v1-tiled and flagged
-  lower-confidence in the console.
+  lower-confidence in the viewer status / `gates.json`.
 - **Chamfer ground-truth availability.** Gate 2 needs a D455 capture of the same scene. For
   aerial-only sites there is no D455 pass — gate 2 is then N/A and the mesh ships on gates 1+3
   only, flagged as un-chamfered.
@@ -366,8 +379,8 @@ tree, its status a `.done` flag and a `gates.json` the console already knows how
 - `arachnid-ops/apps/engine/scripts/segment-align/wall_metric.py` — `:44-46` (scene-centre
   crop), `:47-56` (vertical-plane RANSAC), `:53` (`abs(n[1])>0.25` rejection), `:58-60`
   (thickness RMS `res.std()*100`). Verified present.
-- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — console fixture
-  bridge. Verified present.
+- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — prior-art fixture
+  glue only (not the viewer contract). Verified present.
 - `~/dev/arachnid-lichtfeld/src/rendering/include/rendering/rendering.hpp:39` — `MeshLayer.view_depth`,
   "positive linear view depth or +INF." Verified against fork.
 - `~/dev/arachnid-lichtfeld/src/io/include/io/exporter.hpp:59` — `save_ply` export API.
