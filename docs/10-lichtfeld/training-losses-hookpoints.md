@@ -2,7 +2,8 @@
 
 How we drive LichtFeld-Studio's existing loss/regularizer surface — as-is on CUDA on the L4 —
 as the supervision layer for drone/handheld video splats, and which `poses/` contract fields
-and CLI/config/Python knobs turn each one on.
+and CLI/config/Python knobs turn each one on. **Trainer-side only** — no Viewer grafting and
+no flight-site wiring (see `CONTRACT.md` Viewer fence).
 
 ## Purpose
 
@@ -38,10 +39,17 @@ The loss families, as they exist in the fork today:
   SSIM kernels: `src/training/kernels/ssim.cu`, `l1_loss.cu`. Always on.
 - **Depth** — `src/training/kernels/depth_loss.cu` / `.hpp`. Scale-shift-invariant (SSI):
   per-camera affine of the prior against sparse anchor points is fitted once at startup
-  (`fit_depth_anchor`, `depth_loss.hpp:73`; cache in `src/training/depth_anchor/`), then a
+  (`fit_depth_anchor`, `depth_loss.hpp:74`; cache in `src/training/depth_anchor/`), then a
   Geman-McClure robust residual is applied (`kDepthLossResidualScale = 2.0f`,
-  `depth_loss.hpp:38`). Modes map `ssi→Auto`, `ssi-disparity→Disparity`, `ssi-depth→Depth`
+  `depth_loss.hpp:39`). Modes map `ssi→Auto`, `ssi-disparity→Disparity`, `ssi-depth→Depth`
   (`trainer.cpp:425`). Weight decays over training (below).
+  `launch_depth_loss` takes an optional trailing `const float* pixel_weight`
+  (`depth_loss.hpp:126–141`). Today the trainer fills that slot from the ROI weight map
+  (`roi_weight_map_`, `trainer.hpp:785`; built at `trainer.cpp:6067`; passed as
+  `depth_pixel_weight` at `trainer.cpp:6483–6501`) — **not** from `conf/`. No `src/io`
+  loader searches or reads a `conf/` folder (no `CONF_SEARCH_*` in
+  `filesystem_utils.hpp`; verified 2026-08-24). Soft `conf/`→`pixel_weight` wiring is
+  specified in `docs/20-references/come-integration.md`.
 - **Mask** — `src/training/losses/mask_loss.cpp`, preprocess `kernels/mask_preprocess.cu`.
   Five `MaskMode`s: `None, Segment, Ignore, SegmentAndIgnore, AlphaConsistent`
   (`parameters.hpp:26`).
@@ -71,12 +79,13 @@ which knobs we set. Decisions:
   default because our depth (VGGT / D455 / iPad) is metrically imperfect (VGGT ~1%-of-range,
   46 cm wall RMS) but locally consistent; SSI re-fits per camera against the SfM points, so a
   bowed or scale-off prior still helps without dragging the model to a wrong absolute depth.
-- **Do NOT rely on LichtFeld for per-pixel confidence weighting** — the depth/normal losses
-  read no `conf/` map (grepped: no confidence term in `depth_loss.cu`/`normal_loss.cu`). We
-  bake confidence into the sidecar upstream (invalid→0 in `depth/`) and, for graded
-  weighting, defer the per-gaussian confidence accumulator to
+- **Do NOT rely on LichtFeld for per-pixel confidence weighting today** — the depth/normal
+  kernels accept `pixel_weight`, but **no `src/io` loader reads `conf/`** into that slot
+  (grepped: no confidence folder in `filesystem_utils.hpp`; trainer passes ROI weight only).
+  We bake confidence into the sidecar upstream (invalid→0 in `depth/`) and, for graded
+  weighting, defer soft `conf/`→`pixel_weight` to
   `docs/20-references/come-integration.md`. This is the one place our contract's `conf/` field
-  is a **front-end responsibility, not a trainer input**.
+  is a **front-end responsibility, not a trainer input** (until that loader lands).
 - **Use masks for moving/sky/operator rejection**, not object isolation — `Ignore` /
   `SegmentAndIgnore`, sourced from our `masks/` sidecar.
 - **Keep the default `mrnf` strategy for scene/aerial reconstruction; switch to `mcmc` only
@@ -85,6 +94,9 @@ which knobs we set. Decisions:
   revisit only if radiometric drift shows up in thermal ride-along.
 - Loss/kernel **porting is out of scope** — the CUDA-on-L4 trainer is the parity oracle for the
   future Metal port (`docs/00-overview/FUTURE-metal-port.md`).
+- **Viewer fence.** This doc does not specify Viewer UI, thermal appearance, or any
+  `arachnid-flight` surface. Automation that emits CLI/config for these knobs lives in
+  `docs/10-lichtfeld/automation-console-integration.md` (stripped Viewer load only).
 
 ## Design
 
@@ -95,8 +107,9 @@ poses/<site>/
   images/                     → photometric L1+DSSIM (always)          [always on]
   sparse/0/*.bin              → depth SSI anchor fit (points3D)         [fit_depth_anchor]
   depth/%04d.png  (16-bit)    → depth loss target; 0 = invalid          [use_depth_loss]
-  conf/%04d.png   (8-bit)     → NOT read by trainer; front-end folds    [→ come-integration]
-                                into depth/ (invalid) + come accumulator
+  conf/%04d.png   (8-bit)     → NOT read by any src/io loader today;    [→ come-integration]
+                                front-end folds hard gate into depth/
+                                (soft path: pixel_weight slot, unwired)
   (normals, if produced)      → normal + normal-consistency losses      [use_normal_loss]
   masks/  or  segmentation/   → mask loss (reject dynamics/sky)          [mask_mode]
   meta/geo.json, frames.json  → scale/gauge; not a loss input directly
@@ -121,18 +134,20 @@ requirement of the loss. What matters is that 0 marks invalid and relative struc
 | Normal-consistency | `normal_consistency_weight>0` | `normal_consistency_weight=0.05` | **CLI**, config, Python | `trainer.cpp:6690`; `normal_consistency_loss.cu` |
 | Bilateral grid | `use_bilateral_grid` | `bilateral_grid_{X,Y,W}=16,16,8`, `bilateral_grid_lr=2e-3`, `tv_loss_weight=10` | **CLI** (`--bilateral-grid`); TV weight config-only | `parameters.hpp:190`; `trainer.cpp:7075` |
 | Scale reg | `scale_reg>0` | `scale_reg` (base `0.01`; **mrnf sets `0.0`**) | config-only | `regularization.hpp:22`; `trainer.cpp:1866` |
-| Opacity reg | `opacity_reg>0` | `opacity_reg` (base `0.01`; **mrnf sets `0.0`**) | config-only | `regularization.hpp:56`; `trainer.cpp:1875` |
-| MCMC noise | strategy=`mcmc` | `NOISE_LR=5e5` (constant) | strategy choice | `mcmc.hpp:93`; `mcmc.cpp:697` |
+| Opacity reg | `opacity_reg>0` | `opacity_reg` (base `0.01`; **mrnf sets `0.0`**) | config-only | `regularization.hpp:54`; `trainer.cpp:1875` |
+| MCMC noise | strategy=`mcmc` | `NOISE_LR=5e5` (constant) | strategy choice | `mcmc.hpp:93`; `mcmc.cpp:695` |
 | MRNF noise | strategy=`mrnf` | `means_noise_weight=50.0` | config-only | `parameters.hpp:222`; `mrnf.cpp:1610` |
 
 **Verified: these have NO CLI flag** — `lambda_dssim`, `tv_loss_weight`, `opacity_reg`,
 `scale_reg`, `means_noise_weight` (not in `OPTIMIZATION_CLI_BINDINGS`). Of those, only
 `lambda_dssim` is Python-exposed (`py_params.cpp:875`); `tv_loss_weight`, `opacity_reg`,
 `scale_reg`, `means_noise_weight` are **config-JSON / GUI only** (registered as properties in
-`optimization_properties.cpp:149,157,372,457` but absent from `py_params.cpp`). Our console
+`optimization_properties.cpp:149,157,372,457` but absent from `py_params.cpp`). Automation
 therefore writes a `<site>.licht`/config JSON for these, and may use `--use-depth-loss
 --depth-loss-weight/--depth-loss-mode --mask-mode --use-normal-loss ... --bilateral-grid` on
-the command line. See `docs/10-lichtfeld/automation-console-integration.md` for the emit path.
+the command line. Emit path:
+`docs/10-lichtfeld/automation-console-integration.md` (Viewer = stripped splat/thermal
+view only; not the flight operator surface).
 
 ### Depth-weight schedule (why it decays)
 
@@ -151,16 +166,19 @@ add supervision, not weight.
 
 ### How confidence enters (the boundary)
 
-Native LichtFeld: **none**. Our two-tier plan:
+Native LichtFeld soft path: **slot exists, loader missing.**
 
 1. **Hard gate (v1, this doc).** Front-end writes `depth/%04d.png` with `0` at every pixel
    whose `conf/` is below threshold; the SSI fit and residual already skip zero/floor pixels
-   (`depth_loss.cu:133,196` weight-zero paths; softening floor `kDepthLossFloorFraction=0.05`,
-   `depth_loss.hpp:35`). Cheap, needs no fork change.
-2. **Soft weighting (v2).** Confidence-scheduled geometry vs photometric balance and
-   per-gaussian confidence accumulators are specified in
-   `docs/20-references/come-integration.md`; they may require a small kernel add there, kept
-   out of this as-is layer.
+   (`depth_loss.cu:132,195` weight-zero paths; softening floor `kDepthLossFloorFraction=0.05`,
+   `depth_loss.hpp:36`). Cheap, needs no fork change. This is what we ship first.
+2. **Soft weighting (v2).** `launch_depth_loss(..., pixel_weight)`
+   (`depth_loss.hpp:141`) already accepts a per-pixel weight; the trainer currently passes
+   ROI weight (`trainer.cpp:6483–6501`), not `conf/`. **No `src/io` loader reads `conf/`**
+   into that argument. Confidence-scheduled geometry vs photometric balance and per-gaussian
+   accumulators are specified in `docs/20-references/come-integration.md`; they require
+   front-end/loader wiring (and may add a small kernel path there), kept out of this as-is
+   layer.
 
 ### Strategy choice: `mrnf` (default) vs `mcmc`
 
@@ -185,7 +203,7 @@ Rule of thumb: **aerial / walk-around inspection → `mrnf`; single-object bench
 Starting point (aerial/facade video, `mrnf`), to be tuned against `wall_metric.py`:
 
 ```
---strategy mrnf                       # default; explicit for the console log
+--strategy mrnf                       # default; explicit for the run log
 --use-depth-loss                      # inject VGGT/D455/iPad geometry
 --depth-loss-weight 2.0               # default; decays to 0.04 effective
 --depth-loss-mode ssi                 # auto disparity/depth anchor per camera
@@ -206,8 +224,11 @@ correct but easy to misread as "normals are helping."
 
 - **Reads (contract):** `images/` (photometric), `sparse/0/*.bin` (depth anchor fit),
   `depth/%04d.png` (depth loss), `masks/` (mask loss), `normals/` (normal losses).
-- **Does not read:** `conf/%04d.png` (front-end folds it into `depth/` invalids per above),
-  `meta/geo.json`/`meta/frames.json` (scale/gauge, consumed by the pose front-end, not a loss).
+- **Does not read:** `conf/%04d.png` — **pixel_weight slot exists** on
+  `launch_depth_loss` / normal losses, but **no `src/io` loader** maps `conf/` into it
+  today; front-end hard-gates into `depth/` invalids until
+  `docs/20-references/come-integration.md` lands soft wiring. Also not a loss input:
+  `meta/geo.json` / `meta/frames.json` (scale/gauge, consumed by the pose front-end).
 - **LichtFeld knobs driven:** CLI `--use-depth-loss --depth-loss-weight --depth-loss-mode
   --mask-mode --use-normal-loss --normal-loss-weight --normal-consistency-weight
   --normal-flatten-weight --normal-loss-space --bilateral-grid --strategy`
@@ -218,9 +239,9 @@ correct but easy to misread as "normals are helping."
   (`py_params.cpp:875–1061`).
 - **Downstream docs that key off this spec:** the depth de-bowing / 46 cm→≤15 cm path in
   `docs/20-references/nsl-slam-integration.md`; confidence weighting and per-gaussian
-  accumulators in `docs/20-references/come-integration.md`; console emit of CLI+config in
-  `docs/10-lichtfeld/automation-console-integration.md`; how sidecars are laid on disk in
-  `docs/10-lichtfeld/io-and-dataset-contract.md`; gates in
+  accumulators in `docs/20-references/come-integration.md`; automation emit of CLI+config in
+  `docs/10-lichtfeld/automation-console-integration.md` (stripped Viewer only); how sidecars
+  are laid on disk in `docs/10-lichtfeld/io-and-dataset-contract.md`; gates in
   `docs/00-overview/pipeline-and-gates.md`.
 - **Existing ARACHNID scripts reused:** `vggt_run.py` (depth prior source),
   `colmap_pairs_geo.sh` (the `sparse/0` the anchor fits against),
@@ -230,8 +251,8 @@ correct but easy to misread as "normals are helping."
 ## Risks & open questions
 
 - **Confidence stays a hard gate in v1.** Zeroing low-confidence depth pixels loses graded
-  information; if inspection surfaces need it, the soft path in `come-integration.md` must land,
-  possibly with a kernel change there. Open: threshold value for the gate.
+  information; the soft path needs a `conf/`→`pixel_weight` loader (slot already on
+  `launch_depth_loss`) per `come-integration.md`. Open: threshold value for the gate.
 - **SSI hides absolute scale errors from the loss.** Good for robustness, but it means depth
   supervision will NOT fix a globally wrong scale — that is the pose front-end's job via
   `meta/geo.json`. Do not expect `depth_loss_mode=ssi-depth` to enforce metric scale; it only
@@ -240,11 +261,11 @@ correct but easy to misread as "normals are helping."
   contract; `use_normal_loss` is inert until one exists. Normal-consistency (depth-derived)
   works without a `normals/` folder and is the safer first regularizer.
 - **Anchor fit needs sufficient sparse points in view.** `fit_depth_anchor` rejects flat priors
-  (`kDepthLossFlatPriorVar`, `depth_loss.hpp:44`); on frames with few `points3D` the depth loss
+  (`kDepthLossFlatPriorVar`, `depth_loss.hpp:45`); on frames with few `points3D` the depth loss
   can silently no-op. Verify anchor sample counts in the trainer log during golden runs.
 - **Config-JSON-only knobs are a footgun.** `tv_loss_weight`, `opacity_reg`, `scale_reg`,
-  `means_noise_weight` cannot be set on the command line; a CLI-only console invocation will
-  silently use defaults. The console must emit the config file.
+  `means_noise_weight` cannot be set on the command line; a CLI-only invocation will
+  silently use defaults. Automation must emit the config file.
 
 ## Citations
 
@@ -261,18 +282,21 @@ correct but easy to misread as "normals are helping."
 - `src/python/lfs/py_params.cpp:875` (lambda_dssim), `:1036`–`:1046` (use_depth_loss/weight/
   mode), `:890,940,1021,1051,1061` (strategy/bilateral/mask/normal).
 - `src/training/losses/photometric_loss.hpp:17` (L1+DSSIM formula); `mask_loss.cpp`;
-  `regularization.hpp:22,56` (scale/opacity reg).
-- `src/training/kernels/depth_loss.hpp:11` (DepthPriorType), `:35` (floor fraction), `:38`
-  (residual scale), `:44` (flat-prior reject), `:73` (fit_depth_anchor); `depth_loss.cu:133,196`
-  (weight-zero paths), `:333` (residual weight).
+  `regularization.hpp:22,54` (scale/opacity reg).
+- `src/training/kernels/depth_loss.hpp:12` (DepthPriorType), `:36` (floor fraction), `:39`
+  (residual scale), `:45` (flat-prior reject), `:74` (fit_depth_anchor), `:126–141`
+  (`launch_depth_loss` + `pixel_weight` slot); `depth_loss.cu:132,195` (weight-zero paths),
+  `:333` (residual weight).
 - `src/training/trainer.cpp:418` (kDepthLossFinalScale=0.02), `:425` (depth mode map), `:1677`
-  (photometric), `:1866`/`:1875` (scale/opacity reg), `:5456` (train_step), `:6386`/`:6459`
-  (depth loss + decay), `:6514`/`:6690` (normal/consistency), `:7075` (bilateral TV), `:7540`
-  (train outer loop).
+  (photometric), `:1866`/`:1875` (scale/opacity reg), `:5456` (train_step), `:6067`
+  (launch_roi_weight_map), `:6386`/`:6459` (depth loss + decay), `:6483–6501`
+  (depth_pixel_weight = ROI, not conf/), `:6514`/`:6690` (normal/consistency), `:7075`
+  (bilateral TV), `:7540` (train outer loop); `trainer.hpp:785` (roi_weight_map_).
 - `src/training/strategies/strategy_factory.cpp:31` (registry); `mcmc.hpp:93` (NOISE_LR),
-  `mcmc.cpp:697,797` (inject_noise); `mrnf.cpp:1592,1610` (means_noise_weight noise).
-- `src/io/include/io/filesystem_utils.hpp:57,71,85` (mask/depth/normal folders);
+  `mcmc.cpp:695,797` (inject_noise); `mrnf.cpp:1592,1610` (means_noise_weight noise).
+- `src/io/include/io/filesystem_utils.hpp:57,71,85` (mask/depth/normal folders — **no conf/**);
   `src/core/camera.cpp:600` (high-bit-depth depth load).
 - References: Glob3r https://junyuandeng.github.io/Glob3r/ ; NSL-SLAM arXiv 2607.24495 ;
   PRISM-VO https://prism-vo.github.io ; GaussianWrapping github.com/diego1401/GaussianWrapping ;
   CoMe github.com/r4dl/CoMe . Prior art: `~/.claude/plans/we-are-having-so-snoopy-alpaca.md`.
+  Viewer fence: `CONTRACT.md` (Viewer = stripped splat + THERMAL toggle; deny flight graft).
