@@ -2,7 +2,10 @@
 
 Wire PRISM-VO's two load-bearing ideas — **metric-scale anchoring** and **photometric
 pose refinement** — into the ARACHNID front-end and (later) the trainer, substituting our
-GPS/ARKit/D455 anchors for the plenoptic camera we do not own.
+GPS/ARKit/D455 anchors for the plenoptic camera we do not own. **Product handoff is the
+`poses/` contract** (sparse COLMAP + depth/conf + meta) consumed by LichtFeld and the
+mesher — not `make_splat_sample.py`, not a `:8797` console fixture, and not arachnid-flight
+(see Viewer fence in `CONTRACT.md`).
 
 ## Purpose
 
@@ -201,9 +204,10 @@ poses/sparse/0  ─▶  pose_polish.py  ─▶  poses/sparse/0  (refined extrins
 **What gets written back.** Refined **extrinsics only**, in place, to
 `poses/sparse/0/{cameras,images,points3D}.bin` — the exact `poses/` contract layout, so the
 LichtFeld loader ingests it directly and neither the trainer nor the mesher knows a polish
-happened. Intrinsics and points3D are untouched (points may be re-triangulated by a later
-front-end pass, out of scope here). `meta/frames.json` gets a `pose_source` bump to record
-that the polish ran (e.g. `gsfm+polish`).
+happened. That contract write **is** the stage exit; there is no fixture/console handoff.
+Intrinsics and points3D are untouched (points may be re-triangulated by a later front-end
+pass, out of scope here). `meta/frames.json` gets a `pose_source` bump to record that the
+polish ran (e.g. `gsfm+polish`).
 
 **The gate.** Polish is accepted only if it **improves mean reprojection error** on the held
 tracks **without** pushing ENU drift past the contract bound: **reproj must not increase, and
@@ -254,18 +258,24 @@ backward path (not present; deferred to `docs/00-overview/FUTURE-metal-port.md`)
 **Front-end touchpoints:** A is `gsfm.py` **step 4** (`ba_priors.py`, post-GLOMAP,
 pre-Umeyama); B-now is a new `pose_polish.py` stage between the front-end and the trainer.
 Both feed the same `poses/` layout consumed by `docs/20-references/glob3r-integration.md`.
+Downstream product path: trainer + mesher read `poses/`; optional inspection uses the
+**stripped viewer** (point-cloud/splat + THERMAL toggle only — `CONTRACT.md`). Host `:8797`
+only as a local file server for that viewer + artifacts. Do **not** treat
+`make_splat_sample.py` / CDR-mcap / arachnid-flight FLOW rails as the handoff.
 
 **Existing ARACHNID scripts reused (cite; do not reinvent):**
 - `orin-drone/recon/vggt_run.py` — VGGT depth feeding the photometric warp (present in tree).
-- `orin-drone/flight-ui-static/scripts/segment-align/make_splat_sample.py` — console fixture
-  bridge for e2e verification (present in tree).
+- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — **prior-art fixture
+  glue only** (fake-orbit / CDR-mcap). **Not** the long-term viewer contract; the stripped
+  viewer loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal
+  appearance (`CONTRACT.md` Viewer fence).
 - `srt_priors.py` — baro temperature correction + landed-tail strip; `ba_priors.py` consumes
   its `meta/geo.json` output (memory `dji-baro-temp-scale.md`).
 - `xt2_scan_mcap.py` (Umeyama ENU similarity) and `colmap_pairs_geo.sh` (GPS-nearest pairs) —
   referenced by `CONTRACT.md` and the program plan as the georef/anchor prior art; **not
-  present in the locally-synced working tree** (the engine console moved to
-  `arachnid-ops/apps/engine`, which is not in this checkout — likely on the L4). Treat as the
-  reuse target for step 5 and pairing, to be pulled from the engine repo at build time.
+  present in the locally-synced working tree** (live under `arachnid-ops/apps/engine`, which
+  is not in this checkout — likely on the L4). Treat as the reuse target for step 5 and
+  pairing, to be pulled from the engine repo at build time.
 
 ## Risks & open questions
 
@@ -311,8 +321,9 @@ Both feed the same `poses/` layout consumed by `docs/20-references/glob3r-integr
   - `src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh:306` —
     Gaussian-mean camera-space gradient (not a pose gradient).
   - `src/training/trainer.cpp` (8493 lines); `src/training/strategies/strategy_factory.cpp:31`.
-- `orin-drone/recon/vggt_run.py`, `orin-drone/flight-ui-static/scripts/segment-align/make_splat_sample.py`
-  — present in the Development tree (reused).
+- `orin-drone/recon/vggt_run.py` — VGGT depth for the photometric warp (reused).
+- `arachnid-ops/apps/engine/scripts/segment-align/make_splat_sample.py` — prior-art fixture
+  glue only; not the product handoff (`CONTRACT.md` Viewer fence).
 - Memory `dji-baro-temp-scale.md` — the ~6% Miami-summer baro under-read, `srt_priors.py`
   correction, `BARO_TEMP_C`/`BARO_DEWPOINT_C` knobs, verified compound numbers.
 - Memory `extrinsic-calibration.md` — D455↔ARKit extrinsic + gravity vector for the gravity prior.
