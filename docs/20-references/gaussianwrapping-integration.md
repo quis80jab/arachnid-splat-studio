@@ -81,7 +81,7 @@ scatter → sort) that LichtFeld already uses for screen tiles.
    called the Metal occupancy kernel "the real new work"). The complete Metal port is dropped
    (`docs/00-overview/FUTURE-metal-port.md`). So mesh v2 ships as GaussianWrapping's existing
    PyTorch+CUDA, adapted to ingest our LichtFeld PLY and run on `atl4s-l4-vm-1`
-   (35.203.115.55) — the same L4 that runs the trainer. See the NOW-vs-LATER split below.
+   (34.47.6.187) — the same L4 that runs the trainer. See the NOW-vs-LATER split below.
 
 5. **Confidence-weighted `O(x)`.** We fold in per-gaussian confidence from the CoMe bridge
    (`docs/20-references/come-integration.md`): each α_i is scaled by confidence so
@@ -215,7 +215,7 @@ this doc owns only the v2 stage internals.
 | | NOW (this doc) | LATER (`docs/00-overview/FUTURE-metal-port.md`) |
 |---|---|---|
 | O(x)+∇O(x) kernel | GaussianWrapping PyTorch+CUDA, adapted | hand-written Metal analytic-gradient kernel |
-| Runs on | L4 (`atl4s-l4-vm-1`, 35.203.115.55), CUDA | Apple Silicon, in-studio |
+| Runs on | L4 (`atl4s-l4-vm-1`, 34.47.6.187), CUDA | Apple Silicon, in-studio |
 | Splat source | LichtFeld PLY (`exporter.hpp:59`) | same |
 | Binning | 3D spatial hash mirroring `IntersectTile.cu` | Metal-native, same layout |
 | Role | ships mesh v2 | must match L4 chamfer = parity oracle |

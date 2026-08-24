@@ -95,7 +95,7 @@ The near-term decision (2026-08-24, per `CONTRACT.md`):
 - **Retire Brush.** Brush 0.3 is removed from the pipeline entirely. It is the single largest
   source of un-debuggable failure and blocks every geometry-prior we need to add.
 - **Adopt LichtFeld-Studio as-is as the Trainer** — the **CUDA build, run on the L4 GPU VM**
-  (`atl4s-l4-vm-1`, 35.203.115.55). We do not modify LichtFeld's core; we drive it through its
+  (`atl4s-l4-vm-1`, 34.47.6.187). We do not modify LichtFeld's core; we drive it through its
   existing CLI, loaders, loss params, Python hooks, and MCP. Deploy is doc #9.
 - **Build a new video→pose Front-end** that emits the `poses/` output Contract (below), so the
   Trainer and Mesher never care which pose engine produced a scan. Three interchangeable

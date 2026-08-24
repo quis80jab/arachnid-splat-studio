@@ -130,7 +130,7 @@ output — identical to `splat_all_xt2.sh:100-107`, extended to the new stage li
    `arachnid-ops/apps/engine/scripts/segment-align/vggt_run.py`.
 
 5. **`train`** — **LichtFeld-Studio, CUDA build, on the L4** (`atl4s-l4-vm-1`,
-   35.203.115.55). Ingests `sparse/0/*.bin` directly via the COLMAP loader; depth/conf
+   34.47.6.187). Ingests `sparse/0/*.bin` directly via the COLMAP loader; depth/conf
    supervise via the depth-loss hookpoint. Strategy defaults to `mrnf`
    (`src/core/include/core/parameters.hpp:159` in the fork). Outer train loop at
    `src/training/trainer.cpp:7542` (`Trainer::train`); strategy registry at

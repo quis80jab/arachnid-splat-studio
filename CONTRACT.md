@@ -40,7 +40,7 @@ trainer/mesher never care which engine produced it:
 
 ## Glossary
 
-- **Trainer** = LichtFeld-Studio, CUDA build, run on the L4 (`atl4s-l4-vm-1`, 35.203.115.55). NOT Brush.
+- **Trainer** = LichtFeld-Studio, CUDA build, run on the L4 (`atl4s-l4-vm-1`, 34.47.6.187 — reserved static, usually cost-stopped/powered off; the old 35.203.115.55 is dead). NOT Brush.
 - **Front-end** = the pose/depth producer(s) under `arachnid-ops/apps/engine/scripts/poses/`.
 - **Contract** = the `poses/` layout above.
 - **Console** = the engine console at :8797 (fixture bridge `make_splat_sample.py`).

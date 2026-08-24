@@ -57,7 +57,7 @@ What LichtFeld already gives us (verified against the fork, branch `metal-port`)
 - **A per-pixel weight already flows into the loss** — the ROI weight map
   (`roi_weight_map_`, `src/training/trainer.hpp:785`; built by `launch_roi_weight_map`,
   `src/training/trainer.cpp:6067`; passed as `depth_pixel_weight` at
-  `src/training/trainer.cpp:6489`). This is the exact slot our `conf/` map plugs into.
+  `src/training/trainer.cpp:6489`). This is the exact slot our `conf/` map plugs into, but note **no `src/io` loader reads a `conf/` folder today** (verified 2026-08-24) — so routing it in is new front-end/loader wiring, not automatic.
 - **Normal supervision.** `parameters.hpp:174-179`: `use_normal_loss=false`,
   `normal_loss_weight=0.05f`, `normal_consistency_weight=0.05f`, `normal_flatten_weight=1.0f`,
   `normal_loss_space`. Activated at `normal_start_iter = kNormalSupervisionStartFraction *

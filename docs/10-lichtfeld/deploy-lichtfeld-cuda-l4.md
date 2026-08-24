@@ -64,8 +64,8 @@ and visualizes. The relevant build facts, verified against the fork
   `lichtfeld-studio --headless --resume session.licht`
   (`src/core/argument_parser.cpp:309`), and there is an `app/headless_run_coordinator.hpp`
   plus `tests/test_headless_run_coordinator.cpp`. The outer train loop is
-  `Trainer::train(std::stop_token)` at `src/training/trainer.cpp:5456`; a single optimization
-  step is `Trainer::train_step` at `src/training/trainer.cpp:7540`.
+  `Trainer::train(std::stop_token)` at `src/training/trainer.cpp:7540`; a single optimization
+  step is `Trainer::train_step` at `src/training/trainer.cpp:5456`.
 - **Outputs**: PLY export via `save_ply(...)` (`src/io/include/io/exporter.hpp:59`), default
   stem `splat_<ITER>.ply` (`--output-name` overrides it,
   `src/core/argument_parser.cpp:341`); `.licht` project snapshot via `--save-project-at-iter`
@@ -107,7 +107,7 @@ ship here is precisely the reference the Metal port will be graded against.
 
 ## Design
 
-### 1. Build box provisioning (L4 = `atl4s-l4-vm-1`, 35.203.115.55)
+### 1. Build box provisioning (L4 = `atl4s-l4-vm-1`, 34.47.6.187)
 
 Mirror the Dockerfile package set (`docker/Dockerfile:8-56`) and the CI apt list
 (`docs/building_and_distribution.md:52-58`):
@@ -319,7 +319,7 @@ the Metal port inventory (`docs/00-overview/FUTURE-metal-port.md`) must enumerat
   LibTorch is required **only** to configure the *test* build (it is the numeric oracle,
   `docs/building_and_distribution.md:100-120`), not the trainer — do not install it on the
   production trainer box unless we also want to run the C++ test suite there.
-- **L4 operational reality.** `CONTRACT.md` names the L4 `atl4s-l4-vm-1` / 35.203.115.55; the
+- **L4 operational reality.** `CONTRACT.md` names the L4 `atl4s-l4-vm-1` / 34.47.6.187; the
   live ops details (current static IP, SSH key, recurring cost-stop that leaves the VM
   powered off, read-only deploy key) live in the `meshworker-l4-deploy` memory and differ from
   the contract's placeholder address — reconcile against that memory before an actual deploy.
@@ -346,7 +346,7 @@ the Metal port inventory (`docs/00-overview/FUTURE-metal-port.md`) must enumerat
     `:342` `--config`; `:343` `--init`; `:370` `--iter`; `:476-477` `--eval`/eval images;
     `:480-487` `--save-project-at-iter`/path.
   - `src/core/include/core/parameters.hpp:125` default iterations 30000; `:159` default strategy mrnf.
-  - `src/training/trainer.cpp:5456` `Trainer::train`; `:7540` `Trainer::train_step`.
+  - `src/training/trainer.cpp:7540` `Trainer::train`; `:5456` `Trainer::train_step`.
   - `src/training/strategies/strategy_factory.cpp:31` strategy registry.
   - `src/io/include/io/exporter.hpp:59` `save_ply`.
   - `src/io/loader_service.cpp:32` loader registration (COLMAP ingest).
