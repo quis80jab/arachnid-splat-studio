@@ -184,12 +184,16 @@ This is a "what it is" doc, so it names touchpoints; the integration doc binds t
 - **Writes** back into the same contract: refined `sparse/0/images.bin` (poses), refined/
   densified `depth/%04d.png` + `conf/%04d.png`, and per-frame `pose_source` in
   `meta/frames.json` updated to reflect the photometric-BA refinement.
-- **LichtFeld / console:** none directly from this approach doc — the refined `poses/` is
-  consumed by the trainer (LichtFeld CUDA on L4) exactly as any other front-end output;
-  the wiring into `splat_all_v2` and the :8797 console is in the integration doc.
+- **LichtFeld / Viewer:** none directly from this approach doc — the refined `poses/` is
+  consumed by the trainer (LichtFeld CUDA on L4) exactly as any other front-end output.
+  Downstream is `poses/` → train/mesh → a **stripped point-cloud / splat Viewer** with
+  optional THERMAL recolor (`CONTRACT.md` glossary + viewer fence) — not the `:8797`
+  engine console, FLOW rail, arachnid-flight, or `make_splat_sample.py` CDR bridge as the
+  product surface. Stage wiring lives in [`prism-vo-integration.md`](./prism-vo-integration.md).
 - **Reuse (named in CONTRACT, bound in integration doc):** the feature-SfM front-ends
   (`colmap-tuned` | `gsfm`) that provide the initialization, and the georef/verification
-  scripts under `arachnid-ops/apps/engine/scripts/segment-align/`.
+  scripts under `arachnid-ops/apps/engine/scripts/segment-align/`. Mention
+  `make_splat_sample.py` only as prior-art fixture glue, not as the Viewer contract.
 
 ## Risks & open questions
 
@@ -227,7 +231,9 @@ This is a "what it is" doc, so it names touchpoints; the integration doc binds t
 - `CONTRACT.md` — "The problem this whole project solves" (low-parallax trap ~4° vs 16°
   `init_min_tri_angle`; GPS/ENU 2.4–4.3 m); the `poses/` output contract
   (`sparse/0/*.bin`, `depth/%04d.png`, `conf/%04d.png`, `meta/geo.json`, `meta/frames.json`);
-  glossary (Trainer = LichtFeld CUDA on L4; Front-end; Contract); "Existing ARACHNID assets
-  to reuse."
+  glossary (Trainer = LichtFeld CUDA on L4; Front-end; Contract; **Viewer** = stripped
+  point-cloud/splat + THERMAL toggle); "Existing ARACHNID assets to reuse"; **Viewer fence**
+  (allow cloud/splat + THERMAL recolor; deny arachnid-flight / FLOW / `:8797` console /
+  `make_splat_sample.py` as product UI).
 - [`prism-vo-integration.md`](./prism-vo-integration.md) — companion doc: in-pipeline wiring,
   stage names, gauge held by GPS/ARKit priors, metric anchoring (this repo).
