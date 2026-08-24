@@ -57,7 +57,9 @@ What LichtFeld already gives us (verified against the fork, branch `metal-port`)
 - **A per-pixel weight already flows into the loss** — the ROI weight map
   (`roi_weight_map_`, `src/training/trainer.hpp:785`; built by `launch_roi_weight_map`,
   `src/training/trainer.cpp:6067`; passed as `depth_pixel_weight` at
-  `src/training/trainer.cpp:6489`). This is the exact slot our `conf/` map plugs into, but note **no `src/io` loader reads a `conf/` folder today** (verified 2026-08-24) — so routing it in is new front-end/loader wiring, not automatic.
+  `src/training/trainer.cpp:6489`). **`pixel_weight` exists on the kernel today; no
+  `src/io` loader reads a `conf/` folder yet** (verified 2026-08-24) — so plugging
+  `conf/%04d.png` into that slot is new front-end/loader wiring, not automatic.
 - **Normal supervision.** `parameters.hpp:174-179`: `use_normal_loss=false`,
   `normal_loss_weight=0.05f`, `normal_consistency_weight=0.05f`, `normal_flatten_weight=1.0f`,
   `normal_loss_space`. Activated at `normal_start_iter = kNormalSupervisionStartFraction *
@@ -114,6 +116,14 @@ We deliberately do **not** re-derive CoMe's confidence-from-rendering-quality ne
 confidence is the closed-form `f(opacity, color_var, normal_var, depth_consistency)` the plan
 already specifies (`~/.claude/plans/we-are-having-so-snoopy-alpaca.md:263-268`), computed from
 running accumulators — cheaper, and it survives densification.
+
+**Do NOT:** graft this unit into `https://arachnid-flight.vercel.app`, the engine FLOW rail,
+maps/OSM, telemetry chrome, bag/S3, INSPECT PiP, `local-server.mjs` `/api/studio/*` job APIs,
+or Ops v2 (`CONTRACT.md` Viewer fence). Confidence scheduling + accumulators + FMT/TSDF
+selection end at the trainer/mesher and the confidence-tagged PLY. Optional human inspection
+of that PLY/mesh is the **stripped point-cloud / splat Viewer** plus THERMAL appearance
+toggle only — cite `orin-drone/flight-ui-static/static/scan-viewer.js` /
+`__arachnidSetThermal` as source; do not wire the flight product.
 
 ## Design
 
@@ -296,15 +306,42 @@ Two conditions, both measured:
 
 ## Interfaces & contract touchpoints
 
-Reads from the `poses/` contract (`CONTRACT.md`):
+**`poses/` output contract (verbatim from `CONTRACT.md`)** — this unit reads depth/conf/
+meta sidecars from that layout; it does not invent a parallel schema:
+
+```
+<site>/
+  images/
+  sparse/0/{cameras,images,points3D}.bin   # COLMAP binary — LichtFeld loader ingests directly
+  depth/%04d.png     # 16-bit mm, 0=invalid, metric after per-frame affine
+  conf/%04d.png      # 8-bit confidence
+  meta/geo.json      # enu_origin_llh, T_enu_from_model, scale_source: gps|arkit|d455|none, gps_sigma_m
+  meta/frames.json   # per-frame: timestamp, srt gps/baro, depth affine (a,b), pose_source
+```
+
+**Reads (of that contract):**
 - `depth/%04d.png` — 16-bit mm, `0=invalid` → `target_depth`.
-- `conf/%04d.png` — 8-bit → `pixel_weight` for `launch_depth_loss`.
+- `conf/%04d.png` — 8-bit → `pixel_weight` for `launch_depth_loss` (kernel slot exists;
+  **no loader reads `conf/` yet** — new wiring).
 - `meta/frames.json` — per-frame `depth affine (a,b)` (relative→metric), `pose_source`.
 - `meta/geo.json` — `scale_source ∈ {gps,arkit,d455,none}` → depth-mode policy; `enu_origin_llh`
   / `T_enu_from_model` extent → FMT/TSDF switch.
 
-Writes (to the exported gaussian `.ply`, consumed by the mesher): extra columns
+**Writes** (to the exported gaussian `.ply`, consumed by the mesher): extra columns
 `arachnid_conf`, `arachnid_color_var`, `arachnid_normal_var`, `arachnid_depth_consist`.
+
+### Viewer fence (this unit)
+
+Confidence-weighted depth scheduling, per-gaussian accumulators, and FMT vs TSDF selection
+stop at LichtFeld training + the mesher. This unit does **not** graft
+`https://arachnid-flight.vercel.app`, the engine FLOW rail, maps/OSM, telemetry, bag/S3,
+INSPECT PiP, `local-server.mjs` `/api/studio/*`, or Ops v2. If a human inspects the
+confidence-tagged PLY or meshed result, that surface is the **stripped point-cloud / splat
+Viewer** plus optional THERMAL appearance toggle only (`CONTRACT.md` glossary + Viewer
+fence) — cite `orin-drone/flight-ui-static/static/scan-viewer.js` / `__arachnidSetThermal`
+as source, do not wire the flight product. Host `:8797` only as a local file server for that
+Viewer + pipeline artifacts. Do **not** treat `make_splat_sample.py` fake-orbit / CDR-mcap
+as the long-term viewer contract (prior-art fixture glue only).
 
 LichtFeld surfaces driven:
 - CLI flags: `--use-depth-loss`, `--depth-loss-weight`, `--depth-loss-mode`,
@@ -325,7 +362,8 @@ LichtFeld surfaces driven:
 
 Existing ARACHNID scripts reused: `tsdf_fuse.py` (TSDF logic),
 `wall_metric.py`/`wall_nframes.py` (depth exit gate) in
-`arachnid-ops/apps/engine/scripts/segment-align/`. Cross-refs:
+`arachnid-ops/apps/engine/scripts/segment-align/`. `make_splat_sample.py` only as prior-art
+fixture glue — not Viewer UI. Cross-refs:
 `docs/10-lichtfeld/training-losses-hookpoints.md` (the loss/hook catalogue this doc leans on),
 `docs/20-references/come-approach.md`, `docs/20-references/gaussianwrapping-integration.md`
 (occupancy meshing that reads our confidence), `docs/30-pipeline/meshing-pipeline.md` (FMT/TSDF
@@ -407,4 +445,7 @@ References & prior art:
 - GaussianWrapping — https://github.com/diego1401/GaussianWrapping (occupancy field consumer).
 - Program plan — `~/.claude/plans/we-are-having-so-snoopy-alpaca.md:253-273` (depth bridge +
   per-gaussian accumulators + FMT/TSDF).
-- Contract — `CONTRACT.md` (`poses/` layout; root causes; verified reference summaries).
+- Contract — `CONTRACT.md` (`poses/` layout verbatim above; root causes; glossary **Viewer**;
+  Viewer fence; verified reference summary #5 CoMe).
+- Viewer source (cite only; do not graft) —
+  `orin-drone/flight-ui-static/static/scan-viewer.js` / `__arachnidSetThermal`.
