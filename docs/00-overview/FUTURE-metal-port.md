@@ -13,10 +13,16 @@
 
 The trainer we ship (LichtFeld CUDA on the L4) fixes "video splats keep failing" without any
 Metal work. But ARACHNID's edit/review surface is Apple hardware, and running the studio
-natively on a Mac (unified memory, no L4 round-trip, live viewer on MoltenVK) is a real future
-want. This doc records *how* the port would be done and *what blocks it on day 1*, so a later
-effort starts from measured facts rather than re-auditing 630k lines of C++/CUDA. It is a
-pointer and a warning label, nothing more.
+natively on a Mac (unified memory, no L4 round-trip, LichtFeld's own Vulkan visualizer on
+MoltenVK) is a real future want. This doc records *how* the port would be done and *what
+blocks it on day 1*, so a later effort starts from measured facts rather than re-auditing
+630k lines of C++/CUDA. It is a pointer and a warning label, nothing more.
+
+**Viewer fence** (see `CONTRACT.md`): any "viewer" / MoltenVK / live-view language in this
+doc means LichtFeld's in-process Vulkan/Slang splat visualizer under `src/visualizer/` —
+orbit an L4-trained PLY, copy- or zero-copy splat snapshots. It is **not**
+`https://arachnid-flight.vercel.app`, not the engine FLOW rail, maps/OSM, telemetry, or Ops
+v2. The corpus Viewer (stripped point-cloud / splat + THERMAL toggle) is a separate surface.
 
 ## Current state
 
@@ -26,11 +32,12 @@ rasterizer with a fused Adam *inside* the rasterizer backend, and a **Vulkan/Sla
 renderer whose forward path is already CUDA-free — CUDA only *produces* the splat data the
 viewer consumes. Full subsystem map: `docs/00-overview/lichtfeld-subcomponent-inventory.md`.
 
-The fork (`~/dev/arachnid-lichtfeld`, branch `metal-port`) already carries **uncommitted**
-working-tree edits that begin the port scaffolding (the `LFS_BACKEND` CMake switch, the
-`project()` METAL language branch, the MoltenVK portability fix, the Apple-clang arch-flag
-fix). As of inspection (2026-08-24) these are working-tree changes, not commits, and **no
-`.metal`/`.mm`/MSL code exists yet** — the scaffolding is real, the backend is not.
+The fork (`/Users/ben/dev/arachnid-lichtfeld`, branch `metal-port`) already carries
+**uncommitted** working-tree edits that begin the port scaffolding (the `LFS_BACKEND` CMake
+switch, the `project()` METAL language branch, the MoltenVK portability fix, the Apple-clang
+arch-flag fix, ffmpeg `nvcodec` gated off on osx). As of re-inspection (2026-08-24) these are
+working-tree changes, not commits, and **no `.metal` / `.mm` / MSL code exists yet** — the
+scaffolding is real, the backend is not.
 
 Because the working tree moves, several blockers the original plan listed as "day-1" are
 **already partially addressed** in the fork. This doc flags each as [STILL OPEN] or
@@ -53,7 +60,9 @@ smaller surface than porting every raster kernel to MSL.
 
 **Do NOT do (deliberately deferred):** any `.metal`/MSL kernels, MPS/MPSGraph shims,
 AVFoundation ingest, CoreML masking EP, zero-copy `VK_EXT_metal_objects` interop, native Metal
-viewer. All of this lives past M0 and is out of scope until the port is greenlit.
+replacement for LichtFeld's visualizer. All of this lives past M0 and is out of scope until
+the port is greenlit. (Corpus Viewer / arachnid-flight are out of scope for this doc entirely
+— see viewer fence above.)
 
 ## Design (condensed)
 
@@ -123,7 +132,7 @@ biggest reason the port is deferred and the trainer is adopted as-is.
 | 6 | `-march=native` breaks Apple clang on arm64 | [ADDRESSED IN FORK] — `APPLE` branch now uses `-mcpu=native` | `src/core/CMakeLists.txt:173-178` |
 | 7 | `libsystemd` overlay port is **Linux-only** | [STILL OPEN] | `.github/overlays/libsystemd` |
 | 8 | **ONNXRuntime hard-required** by preprocessing (masking) | [STILL OPEN] | `src/preprocessing/preprocess.cpp` |
-| 9 | ffmpeg vcpkg feature **`nvcodec`** (NVIDIA video decode) | [STILL OPEN] | `vcpkg.json:16` |
+| 9 | ffmpeg vcpkg feature **`nvcodec`** (NVIDIA video decode) | [ADDRESSED IN FORK] — gated `platform: "!osx"` | `vcpkg.json` ffmpeg features (was `:16`; now an object with `platform`) |
 | 10 | `project(... LANGUAGES CUDA ...)` + `find_package(CUDAToolkit 12.8 REQUIRED)` force CUDA at configure time | [PARTIALLY ADDRESSED] — METAL branch drops CUDA from `project()`; CUDAToolkit still required on the CUDA path | `CMakeLists.txt:118` (CUDA) / `:121` (METAL) / `:479` |
 
 Strategic finding restated: because the Vulkan/Slang **backward** shaders already exist on disk
@@ -178,8 +187,10 @@ live contract is the **parity oracle**: the CUDA-on-L4 trainer shipped now
 - Prior art (full detail — read these, do not re-derive here):
   - `~/.claude/plans/we-are-having-so-snoopy-alpaca.md` — the 364-line program plan (two seams,
     device layer, M0–M5, week-1 audit, parity strategy).
-  - `~/.claude/projects/.../memory/lichtfeld-studio-design.md` — upstream architecture sketch.
-- LichtFeld fork anchors (verified 2026-08-24 at `~/dev/arachnid-lichtfeld`, branch `metal-port`):
+  - `~/.claude/projects/-Users-ben-Library-Mobile-Documents-com-apple-CloudDocs-ARACHNID-Development/memory/lichtfeld-studio-design.md`
+    — upstream architecture sketch (also cited from `CONTRACT.md`).
+- LichtFeld fork anchors (re-verified 2026-08-24 at `/Users/ben/dev/arachnid-lichtfeld`,
+  branch `metal-port`; **zero `.metal` / `.mm` kernel files on disk** — scaffolding only):
   - `src/core/include/core/tensor_fwd.hpp:17` — `enum class Device : uint8_t { CPU, CUDA }`.
   - `src/core/CMakeLists.txt:127` — `CUDA::cudart` / `CUDA::curand` PUBLIC on `lfs_core`.
   - `src/core/CMakeLists.txt:173-178` — `-march=native` guarded to `-mcpu=native` under `APPLE`.
@@ -190,10 +201,12 @@ live contract is the **parity oracle**: the CUDA-on-L4 trainer shipped now
   - `src/visualizer/window/vulkan_context.cpp:2135` — `VK_KHR_portability_enumeration` now enabled.
   - `CMakeLists.txt:97-104` — `LFS_BACKEND` cache var + validation; `:118` CUDA `project()`,
     `:121` METAL `project()`; `:479` `find_package(CUDAToolkit 12.8 REQUIRED)`.
-  - `vcpkg.json:16` — ffmpeg `nvcodec` feature.
+  - `vcpkg.json` ffmpeg features — `nvcodec` gated `platform: "!osx"` (fork working tree).
   - `src/preprocessing/preprocess.cpp` — ONNXRuntime dependency for masking.
   - `.github/overlays/libsystemd` — Linux-only vcpkg overlay port.
+  - `docs/METAL-PORT.md` — fork-local working notes (same strategy; status log).
 - Upstream roadmap referenced by the plan: `docs/development/vulkan-elite-roadmap.md` Phase 6
   (Vulkan-native training on macOS via MoltenVK).
 - Sibling docs: `docs/00-overview/lichtfeld-subcomponent-inventory.md` (subsystem map),
   `docs/10-lichtfeld/deploy-lichtfeld-cuda-l4.md` (the CUDA trainer = this port's parity oracle).
+- `CONTRACT.md` — near-term decision (Metal DROPPED), glossary Viewer, viewer fence.
