@@ -1,9 +1,10 @@
 # How the five references fit together
 
 The five research references (Glob3r, NSL-SLAM, PRISM-VO, GaussianWrapping, CoMe) each own
-one job in the new video→splat→mesh pipeline, and they compose into a single flow through two
-shared seams — the `poses/` output contract and a per-Gaussian confidence accumulator — with
-no functional overlap.
+one job in the new video→pose→depth→train→mesh pipeline, and they compose into a single flow
+through two shared seams — the `poses/` output contract and a per-Gaussian confidence
+accumulator — ending at a **stripped point-cloud / splat Viewer** plus THERMAL toggle, with
+no functional overlap and no flight-console / FLOW graft.
 
 ## Purpose
 
@@ -12,8 +13,10 @@ trainer — see `CONTRACT.md`). No single reference fixes all three, and naively
 five on would double up the pose stage and fight over the mesh stage. This doc is the map:
 which reference solves which measured failure, where it plugs in, and how the outputs hand off
 so the LichtFeld trainer and the mesher never have to know which engine produced their input.
-Per-reference internals live in the dedicated approach/integration docs under
-`docs/20-references/`; this is the "how they fit together" synthesis the whole corpus hangs on.
+The composed pipeline's human-visible end is the stripped Viewer (real `poses/` + trained
+splat/mesh PLY/SOG/SPZ, optional THERMAL recolor) — not arachnid-flight, the FLOW rail, or
+`make_splat_sample.py` CDR as product UI (`CONTRACT.md` viewer fence). Per-reference
+internals live under `docs/20-references/`; this is the "how they fit together" synthesis.
 
 ## Current state
 
@@ -77,7 +80,9 @@ cleanly — the two groups meet only at the trainer, through the contract. Concr
 
 Deliberate non-goals: we do not run more than one pose engine per site (they are selectable,
 not stacked — see the seam below); we do not use PRISM-VO's plenoptic path; we do not block on
-Glob3r's or the SLAM/VO code releases; and everything Metal is deferred to
+Glob3r's or the SLAM/VO code releases; we do not graft `https://arachnid-flight.vercel.app`,
+Pipeline Studio FLOW, maps/OSM, telemetry, bag/S3, INSPECT PiP, or `:8797` `/api/studio/*`
+job APIs as the product surface; and everything Metal is deferred to
 `docs/00-overview/FUTURE-metal-port.md`.
 
 ## Design
@@ -116,21 +121,28 @@ Glob3r's or the SLAM/VO code releases; and everything Metal is deferred to
  │  CoMe FMT (unbounded) / TSDF (synthetic)      ◄── CoMe            │
  │  both consume the shared per-Gaussian confidence                  │
  └──────────────────────────────────────┬─────────────────────────────┘
+                                         │  mesh .ply + trained splat (PLY/SOG/SPZ)
                                          ▼
-                             watertight textured mesh (.ply)
+ ┌─────────────── STRIPPED VIEWER (not flight console) ──────────────┐
+ │  point-cloud / splat view + THERMAL toggle on same RGB geometry   │
+ │  cite: scan-viewer.js / __arachnidSetThermal; pc-renderer.js      │
+ │  :8797 = local file server for viewer + artifacts only            │
+ └───────────────────────────────────────────────────────────────────┘
 ```
 
 Read top to bottom, the failure→fix chain is: Glob3r kills pose fragmentation; NSL-SLAM
 supplies metric depth and de-bows it; PRISM-VO polishes the residual pose error and pins the
 scale; the LichtFeld trainer turns that into a splat under CoMe-style confidence-weighted
-supervision; GaussianWrapping + CoMe turn the splat into a watertight mesh.
+supervision; GaussianWrapping + CoMe turn the splat into a watertight mesh; the stripped
+Viewer loads real `poses/` + splat/mesh and toggles THERMAL appearance — not the flight
+operator console.
 
 ### The three seams that make them compose
 
 **Seam 1 — the `poses/` output contract (pose stage → trainer).** This is the single source
-of truth downstream. Every pose front-end — whether `colmap-tuned`, `gsfm` (Glob3r), or
-`depthfirst` (NSL-SLAM) — emits the identical layout, so the trainer and mesher never care
-which engine produced it:
+of truth downstream (verbatim from `CONTRACT.md`). Every pose front-end — whether
+`colmap-tuned`, `gsfm` (Glob3r), or `depthfirst` (NSL-SLAM) — emits the identical layout, so
+the trainer and mesher never care which engine produced it:
 
 ```
 <site>/
@@ -204,7 +216,7 @@ role, not by luck:
 
 ## Interfaces & contract touchpoints
 
-- **`poses/` contract (Seam 1):** all three pose references write
+- **`poses/` contract (Seam 1, verbatim from `CONTRACT.md`):** all three pose references write
   `sparse/0/{cameras,images,points3D}.bin`, `meta/geo.json`, `meta/frames.json`. PRISM-VO
   rewrites `sparse/0` in place and updates `pose_source`. NSL-SLAM additionally writes
   `depth/*.png` + `conf/*.png` (Seam 2).
@@ -214,22 +226,34 @@ role, not by luck:
   `src/training/strategies/strategy_factory.cpp:31` (default `mrnf`,
   `src/core/include/core/parameters.hpp:159`). Loss hookpoints: `docs/10-lichtfeld/training-losses-hookpoints.md`.
 - **Per-Gaussian confidence (Seam 3):** accumulated during training, consumed by both mesher
-  extractors; the final splat is exported via `save_ply` (`src/io/include/io/exporter.hpp:59`).
+  extractors; the final splat is exported via `save_ply` (`src/io/include/io/exporter.hpp:59`)
+  (and sibling SOG/SPZ exports) for the stripped Viewer.
+- **Viewer (allow):** cite `orin-drone/flight-ui-static/static/scan-viewer.js` + engine
+  counterpart `pc-renderer.js` + THERMAL (`__arachnidSetThermal` / scan-inspect
+  thermal-on-geometry). Host `:8797` only as a local file server for that Viewer + pipeline
+  artifacts. The Viewer loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional
+  thermal appearance (`docs/30-pipeline/thermal-ride-along.md`).
+- **Viewer fence (deny):** do not specify wiring, grafting, or depending on
+  `https://arachnid-flight.vercel.app`, maps/OSM, fleet/mission UI, telemetry, bag/S3
+  `arachnid-flight-bags`, mesh-worker HTTP, iPad/Orin live thermal feed, INSPECT PiP,
+  Pipeline Studio FLOW rail, `local-server.mjs` `/api/studio/*` job APIs, or Ops v2. If a
+  sentence would only make sense on the flight site, delete it (`CONTRACT.md` viewer fence).
 - **Existing ARACHNID assets reused (cite, do not reinvent — from `CONTRACT.md`):**
   `arachnid-ops/apps/engine/scripts/segment-align/` (`splat_all_xt2.sh` scaffold with
   `.done`/gates, `vggt_run.py` for the Glob3r foundation prior, `colmap_pairs_geo.sh` for
   GPS/ENU georef, `fuse_thermal_rgb_cams.py`, `tsdf_fuse.py`, verification
-  `wall_metric.py`/`colmap_geo_report.py`, `make_splat_sample.py`); the pose engines land in
+  `wall_metric.py`/`colmap_geo_report.py`); the pose engines land in
   `arachnid-ops/apps/engine/scripts/poses/`; `slam_aerial.sh`
   (`/Users/ben/Downloads/arachnid-thermal/scripts/slam_aerial.sh`) supplies proven
-  low-parallax COLMAP params for the `colmap-tuned` fallback. Console at :8797
-  (`make_splat_sample.py` fixture bridge).
+  low-parallax COLMAP params for the `colmap-tuned` fallback. `make_splat_sample.py` is
+  **prior-art fixture glue only** (fake-orbit / CDR-mcap for old QA) — not the long-term
+  Viewer contract.
 - **Dedicated docs (per-reference internals live here, not in this overview):**
   `docs/20-references/glob3r-approach.md`, `glob3r-integration.md`, `nsl-slam-approach.md`,
   `nsl-slam-integration.md`, `prism-vo-approach.md`, `prism-vo-integration.md`,
   `gaussianwrapping-approach.md`, `gaussianwrapping-integration.md`, `come-approach.md`,
-  `come-integration.md`; unifying flow in `docs/30-pipeline/meshing-pipeline.md` and
-  `docs/00-overview/pipeline-and-gates.md`.
+  `come-integration.md`; unifying flow in `docs/30-pipeline/meshing-pipeline.md`,
+  `docs/30-pipeline/thermal-ride-along.md`, and `docs/00-overview/pipeline-and-gates.md`.
 
 ## Risks & open questions
 
@@ -253,11 +277,18 @@ role, not by luck:
   kernels (different toolkit expectations — CoMe pins CUDA 12.1); co-installing both on the L4
   alongside the LichtFeld CUDA-12.8 trainer is a build/ABI risk tracked in
   `docs/10-lichtfeld/deploy-lichtfeld-cuda-l4.md`.
+- **Viewer scope creep.** Any sentence that only makes sense on arachnid-flight / FLOW / bags
+  belongs deleted — keep the composition pointed at the stripped Viewer + THERMAL toggle only
+  (`CONTRACT.md` viewer fence).
 
 ## Citations
 
 - `CONTRACT.md` — verified reference summaries (Glob3r, NSL-SLAM, PRISM-VO, GaussianWrapping,
-  CoMe), the `poses/` output contract, glossary, measured root causes, reusable ARACHNID assets.
+  CoMe), the `poses/` output contract (fields cited verbatim), glossary **Viewer**, viewer
+  fence allow/deny, measured root causes, reusable ARACHNID assets (`make_splat_sample.py` as
+  prior-art fixture glue only).
+- Viewer sources (cite, do not graft site): `orin-drone/flight-ui-static/static/scan-viewer.js`,
+  engine counterpart `pc-renderer.js`, THERMAL `__arachnidSetThermal`.
 - Glob3r — https://junyuandeng.github.io/Glob3r/ (repo https://github.com/aigc3d/Glob3R).
 - NSL-SLAM — arXiv 2607.24495.
 - PRISM-VO — https://prism-vo.github.io.
@@ -276,4 +307,4 @@ role, not by luck:
   `docs/00-overview/FUTURE-metal-port.md`, `docs/10-lichtfeld/training-losses-hookpoints.md`,
   `docs/10-lichtfeld/io-and-dataset-contract.md`,
   `docs/10-lichtfeld/deploy-lichtfeld-cuda-l4.md`, and all ten `docs/20-references/*` plus
-  `docs/30-pipeline/meshing-pipeline.md`.
+  `docs/30-pipeline/meshing-pipeline.md`, `docs/30-pipeline/thermal-ride-along.md`.
