@@ -54,7 +54,7 @@ yet cloned/built it, so exact flag surfaces and kernel names beyond `--isosurfac
 No `file:line` claims are made against a local checkout in this doc for that reason; the
 citations below are the repo and the CONTRACT summary.
 
-## The meshing math
+## Design
 
 This is the heart of the doc. Three pieces: the occupancy field, the isosurface, and PAM.
 

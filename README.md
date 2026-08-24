@@ -38,6 +38,46 @@ summaries), then `MANIFEST.md` (all 22 docs), `TEMPLATE.md` (doc structure).
 | 21 | thermal-ride-along | [#22](https://github.com/quis80jab/arachnid-splat-studio/pull/22) |
 | 22 | parity-and-e2e-verification | [#20](https://github.com/quis80jab/arachnid-splat-studio/pull/20) |
 
+
+## Viewer-fence pass (2026-08-24)
+
+All 22 docs re-patched so the operator surface is the **stripped Viewer + THERMAL toggle**
+only (`CONTRACT.md` viewer fence). Original unit PRs (#1–#22) remain the content baseline;
+fence PRs below supersede console/FLOW/`make_splat_sample`-as-product language.
+
+| # | Doc | Fence PR |
+|---|-----|----------|
+| 1 | vision-and-architecture | [#42](https://github.com/quis80jab/arachnid-splat-studio/pull/42) |
+| 2 | lichtfeld-subcomponent-inventory | [#44](https://github.com/quis80jab/arachnid-splat-studio/pull/44) |
+| 3 | how-the-five-references-fit | [#43](https://github.com/quis80jab/arachnid-splat-studio/pull/43) |
+| 4 | pipeline-and-gates | [#39](https://github.com/quis80jab/arachnid-splat-studio/pull/39) |
+| 5 | FUTURE-metal-port | [#31](https://github.com/quis80jab/arachnid-splat-studio/pull/31) |
+| 6 | training-losses-hookpoints | [#28](https://github.com/quis80jab/arachnid-splat-studio/pull/28) |
+| 7 | io-and-dataset-contract | [#27](https://github.com/quis80jab/arachnid-splat-studio/pull/27) |
+| 8 | automation-console-integration | [#40](https://github.com/quis80jab/arachnid-splat-studio/pull/40) |
+| 9 | deploy-lichtfeld-cuda-l4 | [#24](https://github.com/quis80jab/arachnid-splat-studio/pull/24) |
+| 10 | glob3r-approach | [#25](https://github.com/quis80jab/arachnid-splat-studio/pull/25) |
+| 11 | glob3r-integration | [#23](https://github.com/quis80jab/arachnid-splat-studio/pull/23) |
+| 12 | nsl-slam-approach | [#37](https://github.com/quis80jab/arachnid-splat-studio/pull/37) |
+| 13 | nsl-slam-integration | [#29](https://github.com/quis80jab/arachnid-splat-studio/pull/29) |
+| 14 | prism-vo-approach | [#30](https://github.com/quis80jab/arachnid-splat-studio/pull/30) |
+| 15 | prism-vo-integration | [#38](https://github.com/quis80jab/arachnid-splat-studio/pull/38) |
+| 16 | gaussianwrapping-approach | [#33](https://github.com/quis80jab/arachnid-splat-studio/pull/33) |
+| 17 | gaussianwrapping-integration | [#32](https://github.com/quis80jab/arachnid-splat-studio/pull/32) |
+| 18 | come-approach | [#41](https://github.com/quis80jab/arachnid-splat-studio/pull/41) |
+| 19 | come-integration | [#36](https://github.com/quis80jab/arachnid-splat-studio/pull/36) |
+| 20 | meshing-pipeline | [#26](https://github.com/quis80jab/arachnid-splat-studio/pull/26) |
+| 21 | thermal-ride-along | [#35](https://github.com/quis80jab/arachnid-splat-studio/pull/35) |
+| 22 | parity-and-e2e-verification | [#34](https://github.com/quis80jab/arachnid-splat-studio/pull/34) |
+
+### Cross-read notes (coordinator)
+
+- Product-path scan: no `studioRun(` / `POST /api/studio` / `:8797 engine console` product wiring left in `docs/`.
+- Metal mentions in units 6–22 are deferred/oracle language only (CUDA-on-L4 ships now).
+- Flight mentions are cite-as-source or Deny lists; Viewer = scan-viewer.js + `__arachnidSetThermal`.
+- LichtFeld anchors re-checked on `~/dev/arachnid-lichtfeld` (`metal-port`): `Trainer::train_step` @ `trainer.cpp:5456`, `Trainer::train` @ `:7540`, default strategy `mrnf` @ `parameters.hpp:159`; **0** `.metal` kernels.
+- TEMPLATE: renamed `## The meshing math` → `## Design` in `gaussianwrapping-approach.md`.
+
 ## Post-merge corrections (2026-08-24 cross-read)
 
 - L4 address corrected to `34.47.6.187` (reserved static, usually cost-stopped); old
