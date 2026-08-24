@@ -169,7 +169,7 @@ points), which is why a single fused O+∇O pass matters.
    component (matching v1's "single main component" gate), Laplacian-lite smoothing that
    respects the trust attribute.
 6. **Trust attribute.** Confidence carried through as a per-vertex `trust` scalar (mean
-   confidence of the gaussians dominating `O` at that vertex) so the inspection UI can grey
+   confidence of the gaussians dominating `O` at that vertex) so the stripped viewer can grey
    out low-trust geometry rather than silently trusting it.
 
 ### Parameters
@@ -201,14 +201,24 @@ frames → poses → geo → depth-export → TRAIN (LichtFeld CUDA on L4)
                                        O(x)/∇O grid + tets + PAM → mesh_v2.ply  (+ trust)
                                           │
                                           ▼
-                                    gate: mesh_chamfer.py vs D455 GT → :8797 console fixture
+                                    gate: mesh_chamfer.py vs D455 GT
+                                          │
+                                          ▼
+                                    stripped viewer  (loads mesh_v{1,2}.ply + splat + poses/;
+                                                     optional THERMAL appearance toggle)
 ```
 
 Because both TRAIN and MESH v2 run CUDA on the same L4, mesh v2 needs no extra host — it reads
-`splat.ply` off L4 disk in place. The console (`make_splat_sample.py` bridge, :8797) treats
-`mesh_v2.ply` as just another artifact in the fixture, so the operator sees v1 and v2 side by
-side with their chamfer numbers. Orchestration ownership is `docs/30-pipeline/meshing-pipeline.md`;
-this doc owns only the v2 stage internals.
+`splat.ply` off L4 disk in place. The product handoff is the **stripped viewer** (`CONTRACT.md`
+glossary): point-cloud / splat / mesh load from real `poses/` + trained artifacts (PLY/SOG/SPZ),
+plus the optional THERMAL appearance toggle. Cite as source (do not graft the flight site):
+`orin-drone/flight-ui-static/static/scan-viewer.js` and `__arachnidSetThermal` / scan-inspect
+thermal-on-geometry; engine counterpart `pc-renderer.js`. Host locally on `:8797` only as a
+file server for that viewer + pipeline artifacts — **not** the engine FLOW rail, not
+`local-server.mjs` `/api/studio/*`, not `arachnid-flight.vercel.app`. `make_splat_sample.py` is
+prior-art fixture glue only (fake-orbit / CDR-mcap), not the long-term viewer contract.
+Orchestration ownership is `docs/30-pipeline/meshing-pipeline.md`; this doc owns only the v2
+stage internals.
 
 ### NOW vs LATER (explicit)
 
@@ -236,12 +246,14 @@ to re-verify.
 
 **Writes (outputs):**
 - Watertight `mesh.ply` with per-vertex `trust` attribute.
-- Consumed by `docs/30-pipeline/meshing-pipeline.md` (mesh v2 stage) and the :8797 console
-  fixture bridge.
+- Consumed by `docs/30-pipeline/meshing-pipeline.md` (mesh v2 stage) and loaded into the
+  stripped viewer (mesh/splat PLY + optional thermal appearance). `:8797` may serve those
+  files; it is not a job API or FLOW console.
 
 **Does NOT touch:** the LichtFeld trainer's C++/CUDA (no meshing added there), the `poses/`
-`images|sparse|depth|conf` producers (front-end concern), or any LichtFeld CLI training flag.
-It reads only the exported PLY and the CoMe confidence sidecar.
+`images|sparse|depth|conf` producers (front-end concern), any LichtFeld CLI training flag, or
+any arachnid-flight / FLOW / `make_splat_sample` product UI. It reads only the exported PLY
+and the CoMe confidence sidecar.
 
 **Reuses (cite):**
 - `arachnid-ops/apps/engine/scripts/segment-align/tsdf_fuse.py` — v1 baseline + PLY-writer
@@ -279,8 +291,12 @@ the L4. Manifold, single main component (inherited from v1's gate). Full gate wi
 
 ## Citations
 
-- `CONTRACT.md` — problem statement, output contract, reference summary #4 (GaussianWrapping),
-  #5 (CoMe), L4 identity, LichtFeld architecture anchors.
+- `CONTRACT.md` — problem statement, output contract, viewer fence / Viewer glossary,
+  reference summary #4 (GaussianWrapping), #5 (CoMe), L4 identity, LichtFeld architecture
+  anchors.
+- Viewer source (cite, do not graft): `orin-drone/flight-ui-static/static/scan-viewer.js`,
+  `__arachnidSetThermal` / scan-inspect thermal-on-geometry; engine `pc-renderer.js`.
+- `make_splat_sample.py` — prior-art fixture glue only (not the product viewer path).
 - Fork branch `metal-port` at `~/dev/arachnid-lichtfeld`:
   - `src/io/include/io/exporter.hpp:59` — `save_ply(const SplatData&, const PlySaveOptions&)`.
   - `src/io/include/io/exporter.hpp:62` — `get_ply_attribute_names`.
