@@ -147,7 +147,7 @@ short surface-refinement training and for seeding candidates). GaussianWrapping 
 | Rasterizer | Character | When to pick |
 |---|---|---|
 | **median-depth ("ours")** | Depth = the splat's median-transmittance depth per ray. **Faster, better quantitative metrics** (Chamfer / F-score). Slightly sharper, can be locally noisier. | Default. Inspection where metric accuracy is the deliverable — measuring a defect. Matches our `wall_metric.py` / `mesh_chamfer` gates. |
-| **RaDeGS** | Ray-distance / regularized depth-Gaussian rasterization. **Smoother** surfaces, better visual continuity, marginally worse on hard metrics. | When the mesh is for viewing/appearance (thermal ride-along texture, hero renders) and smoothness beats last-millimeter accuracy. |
+| **RaDeGS** | Ray-distance / regularized depth-Gaussian rasterization. **Smoother** surfaces, better visual continuity, marginally worse on hard metrics. | When the mesh is for Viewer appearance (THERMAL recolor on the same RGB geometry, hero renders) and smoothness beats last-millimeter accuracy. |
 
 The trade is metrics vs smoothness, entry-point-selected:
 `train_and_extract_gw_ours.py` vs `train_and_extract_gw_radegs.py`. Our default is **"ours"**
@@ -173,7 +173,7 @@ GaussianWrapping is in the corpus at all.
 - **Take: PAM** as the refinement that buys thin-structure fidelity and watertightness over
   plain marching-cubes/TSDF. This is the differentiator vs our v1 TSDF fallback.
 - **Take: the median-depth "ours" rasterizer as the default**, RaDeGS reserved for the
-  appearance/thermal path. Decisive: metrics first.
+  Viewer appearance / THERMAL path. Decisive: metrics first.
 - **Adapt: the input path.** GaussianWrapping ingests a COLMAP dataset and trains its *own*
   surface-style splat. In our pipeline the trainer is **LichtFeld on the L4**, fed by the
   `poses/` contract. The integration doc decides whether we (a) run GaussianWrapping's own
@@ -192,6 +192,13 @@ GaussianWrapping is in the corpus at all.
   and CoMe (confidence-weighted losses + FMT for unbounded scenes) are complementary; how
   they unify into one v2 mesher is `docs/30-pipeline/meshing-pipeline.md`'s job, not this
   doc's.
+- **Do NOT: graft the flight operator console.** Mesh delivery is the **stripped
+  point-cloud / splat Viewer** plus optional THERMAL recolor only (`CONTRACT.md` glossary +
+  viewer fence) — cite `orin-drone/flight-ui-static/static/scan-viewer.js` /
+  `__arachnidSetThermal` as source, do not wire arachnid-flight, the FLOW rail, maps/OSM,
+  telemetry, bag/S3, INSPECT PiP, or `:8797` `/api/studio/*` job APIs. Host `:8797` only as
+  a local file server for that Viewer + pipeline artifacts. `make_splat_sample.py` is
+  prior-art fixture glue only, not the product Viewer UI.
 
 ## Interfaces & contract touchpoints
 
@@ -208,14 +215,18 @@ Touchpoints it implies:
   `src/io/include/io/exporter.hpp:59` per `CONTRACT.md` §LichtFeld architecture (re-verify
   against the fork before citing).
 - **Writes:** a watertight textured `.ply` — the v2 mesh artifact that
-  `docs/30-pipeline/meshing-pipeline.md` gates and `docs/30-pipeline/thermal-ride-along.md`
-  paints thermal onto.
+  `docs/30-pipeline/meshing-pipeline.md` gates. Downstream inspection is the stripped
+  Viewer with optional THERMAL appearance (`docs/30-pipeline/thermal-ride-along.md`), not
+  the `:8797` engine console / FLOW / arachnid-flight as product. The Viewer loads real
+  `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal appearance.
 - **Reference entry points (upstream):** `train_and_extract_gw_ours.py`,
   `train_and_extract_gw_radegs.py`, `primal_adaptive_meshing_extraction.py`; the sole
   confirmed flag is `--isosurface_value` (τ, default 0.5).
 - **Reuses (ARACHNID):** verification `wall_metric.py` / `mesh_chamfer` for the metrics that
   justify the "ours" rasterizer default; `tsdf_fuse.py` is the v1 fallback this v2 approach
-  supersedes (both cited in `CONTRACT.md` §Existing assets).
+  supersedes (both cited in `CONTRACT.md` §Existing assets). `make_splat_sample.py` —
+  prior-art fixture glue only (fake-orbit / CDR-mcap samples); not the long-term Viewer
+  contract.
 
 ## Risks & open questions
 
@@ -244,9 +255,9 @@ Touchpoints it implies:
 ## Citations
 
 - `CONTRACT.md` §"Verified reference summaries" #4 (GaussianWrapping), §"The `poses/` output
-  contract", §"Glossary" (Trainer / L4), §"LichtFeld architecture" (export API
-  `src/io/include/io/exporter.hpp:59`, CUDA-12.8), §"Existing ARACHNID assets"
-  (`tsdf_fuse.py`, `wall_metric.py`, `make_splat_sample.py`).
+  contract", §"Glossary" (Trainer / Viewer / L4), §"Viewer fence", §"LichtFeld architecture"
+  (export API `src/io/include/io/exporter.hpp:59`, CUDA-12.8), §"Existing ARACHNID assets"
+  (`tsdf_fuse.py`, `wall_metric.py`; `make_splat_sample.py` as prior-art fixture glue only).
 - **github.com/diego1401/GaussianWrapping** — entry points `train_and_extract_gw_ours.py`,
   `train_and_extract_gw_radegs.py`, `primal_adaptive_meshing_extraction.py`; flag
   `--isosurface_value` (τ=0.5); PyTorch + custom CUDA (GGGS/SOF lineage).
@@ -254,7 +265,9 @@ Touchpoints it implies:
   PAM descent implementation, mesh v2 (companion doc, by path).
 - `docs/30-pipeline/meshing-pipeline.md` — unifies GaussianWrapping + CoMe; v1 TSDF → v2
   occupancy+FMT+PAM; exit metrics (by path).
-- `docs/30-pipeline/thermal-ride-along.md` — thermal appearance painted onto this mesh (by
-  path).
+- `docs/30-pipeline/thermal-ride-along.md` — THERMAL appearance on this mesh for the
+  stripped Viewer (by path); not flight-console grafting.
 - `docs/00-overview/FUTURE-metal-port.md` — deferred Metal-analytic-gradient port; CUDA-on-L4
   is its parity oracle (by path).
+- `orin-drone/flight-ui-static/static/scan-viewer.js` — Viewer + THERMAL toggle source
+  (cite only; do not graft the flight site).
