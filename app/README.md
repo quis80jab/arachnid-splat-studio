@@ -1,52 +1,57 @@
-# ARACHNID Splat Studio — app shell (v0)
+# ARACHNID Splat Studio — app shell
 
-Standalone local studio per `HANDOFF.md` §4.0:
+Standalone local studio per `HANDOFF.md` §4:
 
-- **Mac UI** with the HANDOFF pipeline node graph
-- **Switchable `where`:** `mac` | `2080` | `l4` | `mac→2080` (one submit/sync contract; remote is stubbed until hosts are set)
-- **Stripped Viewer:** PLY point cloud + **THERMAL** appearance toggle (`window.__arachnidSetThermal`)
-- Node state derived from the site dir (`.done` flags / artifacts) — not stored in the graph
+- **Mac UI** — pipeline node graph, params, `where` toggle
+- **Runners** — local ffmpeg ingest, LichtFeld config emit + train CLI, depth/mesh scaffolds
+- **Dispatch** — one submit/sync contract; `2080` / `l4` use SSH + rsync when host env is set
+- **Viewer** — PLY + THERMAL (`window.__arachnidSetThermal`); pre/post artifact bindings from disk
+- Node state derived from `.<stage>.done` + artifacts
 
-This is **not** `arachnid-flight` / FLOW / `:8797` `/api/studio/*`. See root `CONTRACT.md` viewer fence.
+Not arachnid-flight / FLOW / `:8797` `/api/studio/*`. See root `CONTRACT.md`.
 
 ## Run
 
 ```bash
 cd app
 npm start
-# open http://127.0.0.1:8787
+# http://127.0.0.1:8787
 ```
-
-Point at a site tree (poses/ + trained PLY):
 
 ```bash
-SPLAT_STUDIO_SITE=/path/to/site npm start
+SPLAT_STUDIO_SITE=/path/to/site \
+SPLAT_STUDIO_2080_HOST=user@2080-box \
+SPLAT_STUDIO_L4_HOST=user@34.47.6.187 \
+LICHTFELD_BIN=/path/to/lichtfeld-studio \
+SPLAT_STUDIO_DRY_RUN=0 \
+npm start
 ```
 
-Optional remote hosts (dispatch stub only until runners land):
+- Without `LICHTFELD_BIN` on PATH, **train** emits `lichtfeld-train.json` + CLI line and marks `.train.done` (Mac probe / dry path).
+- Set `SPLAT_STUDIO_USE_SPLAT_ALL=1` to shell `splat_all_v2.sh --redo frames|colmap|geo` for poses/georef/ingest (uses hardcoded flight table in that script — site name must match).
+- Remote: rsync site → host → run → rsync back (same code path for 2080 and L4).
+
+Emit config only:
 
 ```bash
-SPLAT_STUDIO_2080_HOST=user@2080-box
-SPLAT_STUDIO_L4_HOST=user@34.47.6.187
-SPLAT_STUDIO_PORT=8787
+node scripts/emit_lichtfeld_config.mjs /path/to/site --iters 30000 --strategy mrnf
 ```
-
-Drop a `.ply` under the site dir (or `samples/`) and pick it in the Viewer artifact menu.
 
 ## Layout
 
 ```
 app/
-  server.mjs              # UI + /artifacts + /api/dispatch stub
+  server.mjs
+  lib/runners.mjs         # stages + SSH/rsync + LichtFeld emit
+  scripts/emit_lichtfeld_config.mjs
   graph/default-graph.json
   dispatch/targets.json
-  public/                 # studio shell + three.js PLY viewer
+  public/                 # UI + Three.js viewer
+  jobs/                   # per-job logs
 ```
 
-## Next (HANDOFF §4)
+## Next
 
-1. Real SSH/rsync (or job daemon) behind `/api/dispatch/submit` for 2080/L4
-2. Teach `splat_all_v2` `--redo train|ingest|depth|mcap-merge` and emit LichtFeld config
-3. Pre/post bindings to real artifacts (depth PNGs, sparse COLMAP, mesh)
-4. Segment node UI against existing L4 `modelaseg`
-5. Optional Electron/Tauri wrapper (shell is browser-local for now)
+1. Wire VGGT / NSL depth + `tsdf_fuse` mesh for real post artifacts
+2. Teach `splat_all_v2` a first-class `train` stage (replace `brush`) in arachnid-ops
+3. Segment node → modelaseg on L4 + back-training UI

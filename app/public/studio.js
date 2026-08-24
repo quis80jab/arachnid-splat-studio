@@ -168,13 +168,48 @@ function renderGraph() {
   }
 }
 
+function listHtml(paths, emptyHint) {
+  if (!paths?.length) return `<span class="muted">${emptyHint}</span>`;
+  return paths
+    .slice(0, 24)
+    .map((p) => {
+      const loadable = /\.ply$/i.test(p);
+      return loadable
+        ? `<a href="#" data-art="${p}" class="art-link">${p}</a>`
+        : `<code>${p}</code>`;
+    })
+    .join("<br>");
+}
+
 function selectNode(id) {
   const n = state.graph.nodes.find((x) => x.id === id);
   if (!n) return;
   state.selected = n;
   $("#node-title").textContent = n.label;
-  $("#pre-view").textContent = n.viewer?.pre || "—";
-  $("#post-view").textContent = n.viewer?.post || "—";
+
+  const ns = state.nodeState.find((x) => x.id === id);
+  const bind = ns?.bindings || { pre: [], post: [], patterns: n.viewer };
+  const preEl = $("#pre-view");
+  const postEl = $("#post-view");
+  preEl.classList.remove("muted");
+  postEl.classList.remove("muted");
+  preEl.innerHTML =
+    `<div class="bind-label">${n.viewer?.pre || "pre"}</div>` + listHtml(bind.pre, "no matching inputs yet");
+  postEl.innerHTML =
+    `<div class="bind-label">${n.viewer?.post || "post"}</div>` + listHtml(bind.post, "no matching outputs yet");
+  preEl.querySelectorAll("[data-art]").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      loadPly(`/artifacts/${a.dataset.art}`);
+    })
+  );
+  postEl.querySelectorAll("[data-art]").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      loadPly(`/artifacts/${a.dataset.art}`);
+    })
+  );
+
   $("#params-json").textContent = JSON.stringify(n.params, null, 2);
 
   const sel = $("#where-select");
@@ -193,8 +228,10 @@ function selectNode(id) {
   };
 
   $("#run-btn").disabled = !n.run;
-  $("#job-log").textContent = n.corpus ? `Corpus: ${n.corpus}` : "";
-  if (n.gate) $("#job-log").textContent += `\nGate: ${n.gate}`;
+  let intro = n.corpus ? `Corpus: ${n.corpus}` : "";
+  if (n.gate) intro += `\nGate: ${n.gate}`;
+  if (ns?.status) intro += `\nStatus: ${ns.status}`;
+  $("#job-log").textContent = intro;
   renderGraph();
 }
 
@@ -219,7 +256,7 @@ async function runSelected() {
   const n = state.selected;
   if (!n?.run) return;
   const log = $("#job-log");
-  log.textContent = `Submitting ${n.id} → where=${n.where}…`;
+  log.textContent = `Submitting ${n.id} → where=${n.where}…\n`;
   const res = await fetch("/api/dispatch/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -229,15 +266,24 @@ async function runSelected() {
       params: n.params,
     }),
   }).then((r) => r.json());
-  log.textContent = JSON.stringify(res, null, 2);
+  if (res.error || res.status === "failed") {
+    log.textContent += JSON.stringify(res, null, 2);
+    return;
+  }
+  log.textContent += `job ${res.id} · ${res.status} · target=${res.target?.id}${res.target?.host ? "@" + res.target.host : ""}\n`;
   const poll = async () => {
     const j = await fetch(`/api/dispatch/job/${res.id}`).then((r) => r.json());
-    log.textContent = JSON.stringify(j, null, 2);
-    if (j.status !== "stub-complete" && j.status !== "error") {
-      setTimeout(poll, 300);
-    } else {
-      refreshState();
+    const tail = (j.logTail || []).join("\n");
+    log.textContent =
+      `job ${j.id} · ${j.status}` +
+      (j.error ? `\nERROR: ${j.error}` : "") +
+      (tail ? `\n---\n${tail}` : "");
+    if (j.status === "complete" || j.status === "failed") {
+      await refreshState();
+      if (state.selected) selectNode(state.selected.id);
+      return;
     }
+    setTimeout(poll, 400);
   };
   poll();
 }

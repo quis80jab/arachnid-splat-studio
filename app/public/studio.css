@@ -89,6 +89,11 @@ h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing
 .dot.done { background: var(--done); }
 .dot.ready { background: var(--ready); }
 .dot.idle { background: var(--idle); }
+.dot.running { background: #5b8fd9; box-shadow: 0 0 0 3px rgba(91,143,217,0.25); }
+.bind-label { font-size: 0.68rem; color: var(--muted); margin-bottom: 0.35rem; }
+.art-link { color: var(--accent, #c4a35a); text-decoration: none; font-size: 0.75rem; }
+.art-link:hover { text-decoration: underline; }
+.pane-body code { font-size: 0.72rem; }
 .legend { display: flex; gap: 12px; margin-top: 14px; color: var(--muted); font-size: 11px; }
 .legend span { display: flex; gap: 6px; align-items: center; }
 
