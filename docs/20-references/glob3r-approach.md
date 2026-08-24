@@ -216,9 +216,12 @@ NSL-SLAM/`nsl-slam-integration.md`'s job, not this stage's.)
 
 Glob3r is the `gsfm` choice of the pose front-end, living under
 `arachnid-ops/apps/engine/scripts/poses/` and emitting the `poses/` contract that the
-LichtFeld trainer ingests. It sits at the same slot as `colmap-tuned` and `depthfirst`; the
-console (`make_splat_sample.py`, :8797) and `splat_all_v2` select among them. Downstream never
-changes: LichtFeld's `ColmapLoader` reads `sparse/0/*.bin` directly
+LichtFeld trainer ingests. It sits at the same slot as `colmap-tuned` and `depthfirst`;
+`splat_all_v2` (or the operator) selects among them. Downstream is always the same: the
+`poses/` contract → depth/geo/train/mesh stages → a **stripped point-cloud / splat Viewer**
+with optional THERMAL recolor (CONTRACT.md glossary + viewer fence) — not the `:8797`
+engine console, FLOW rail, or `make_splat_sample.py` CDR bridge as the product surface.
+LichtFeld's `ColmapLoader` reads `sparse/0/*.bin` directly
 (`src/io/loader_service.cpp:38`).
 
 ## Interfaces & contract touchpoints
@@ -247,7 +250,9 @@ ARACHNID assets to reuse"):
   chain, reused for the `meta/geo.json` anchoring.
 - verification `wall_metric.py` / `wall_nframes.py` / `colmap_geo_report.py` — gate the
   output (flatness RMS, per-wall frame counts, georef residual).
-- `make_splat_sample.py` — the :8797 console fixture bridge that runs the front-end.
+- `make_splat_sample.py` — prior-art fixture glue only (fake-orbit / CDR-mcap samples); not
+  the long-term Viewer contract. The Viewer loads real `poses/` + trained splat/mesh
+  (PLY/SOG/SPZ) and optional thermal appearance (CONTRACT.md viewer fence).
 
 **LichtFeld touchpoints:** none beyond the loader — Glob3r produces a standard COLMAP
 dataset, so no trainer-side flags are required for ingest. Depth-supervision flags that
@@ -289,7 +294,10 @@ Concrete stage wiring (`gsfm.py`, RoMa v2 invocation, GLOMAP/Instant-SfM DB sche
   status, released-parts reproduction: VGGT/Pi3 + RoMa v2 + GLOMAP/Instant-SfM).
 - CONTRACT.md §"The `poses/` output contract" (output layout this front-end writes).
 - CONTRACT.md §"Existing ARACHNID assets to reuse" (`vggt_run.py`, `colmap_pairs_geo.sh`,
-  `wall_metric.py`, `wall_nframes.py`, `colmap_geo_report.py`, `make_splat_sample.py`).
+  `wall_metric.py`, `wall_nframes.py`, `colmap_geo_report.py`; `make_splat_sample.py` as
+  prior-art fixture glue only).
+- CONTRACT.md §"Viewer fence" + glossary **Viewer** (stripped point-cloud/splat + THERMAL
+  toggle; not `:8797` console / FLOW / arachnid-flight as product).
 - LichtFeld fork (`~/dev/arachnid-lichtfeld`, branch `metal-port`),
   `src/io/loader_service.cpp:38` — `ColmapLoader` registration (verified).
 - Memory `vggt-thermal-reconstruction.md` — VGGT-1B as the parallax-free geometry engine;
