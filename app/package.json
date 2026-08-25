@@ -3,13 +3,56 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Standalone ARACHNID Splat Studio shell — node graph + stripped viewer + dispatch stub",
+  "main": "electron-main.mjs",
+  "description": "Standalone ARACHNID Splat Studio desktop app",
   "scripts": {
-    "start": "node server.mjs",
-    "dev": "node server.mjs",
-    "emit-config": "node scripts/emit_lichtfeld_config.mjs"
+    "start": "electron .",
+    "dev": "electron .",
+    "start:server": "node server.mjs",
+    "emit-config": "node scripts/emit_lichtfeld_config.mjs",
+    "vendor:mcap": "node scripts/vendor_mcap_reader.mjs",
+    "vendor:three": "node scripts/vendor_three_addons.mjs",
+    "test": "node --test",
+    "pack": "npm run vendor:three && electron-builder --dir",
+    "dist": "npm run vendor:three && electron-builder --mac"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "electron": "^43.4.1",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.arachnid.splat-studio",
+    "productName": "ARACHNID Splat Studio",
+    "artifactName": "ARACHNID-Splat-Studio-${version}-${arch}.${ext}",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "dispatch/**/*",
+      "electron-main.mjs",
+      "preload.cjs",
+      "graph/**/*",
+      "lib/**/*",
+      "public/**/*",
+      "scripts/**/*",
+      "server.mjs",
+      "package.json",
+      "node_modules/three/build/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "identity": null,
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
   }
 }

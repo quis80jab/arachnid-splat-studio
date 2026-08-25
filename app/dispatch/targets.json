@@ -21,11 +21,19 @@
       "host": "34.47.6.187",
       "arch": "89",
       "note": "Cost-stopped. Bigger runs + modelaseg. Set SPLAT_STUDIO_L4_HOST to override."
+    },
+    "hostinger": {
+      "id": "hostinger",
+      "label": "Hostinger GPU",
+      "kind": "remote",
+      "host": "hostinger-gpu",
+      "arch": "100",
+      "note": "NVIDIA B200 target at ubuntu@4.71.129.63:30906 via hostinger-gpu and ~/.ssh/hostinger_gpu_ed25519. Set SPLAT_STUDIO_HOSTINGER_HOST to override."
     }
   },
   "contract": {
     "submit": "POST /api/dispatch/submit { nodeId, where, site, params }",
     "sync": "GET /api/dispatch/job/:id — state derived from site dir after artifact sync",
-    "note": "One submit/sync shape for 2080 and L4. Switching is a dropdown, not a code path."
+    "note": "One submit/sync shape for 2080, L4, and Hostinger. Switching is a dropdown, not a code path."
   }
 }

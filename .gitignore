@@ -11,3 +11,4 @@ samples/images/
 samples/sparse/
 .DS_Store
 node_modules/
+app/dist/

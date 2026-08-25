@@ -3,10 +3,19 @@
  * One submit/sync contract for mac | 2080 | l4 (HANDOFF §4.0).
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { execFile as execFileCb } from "node:child_process";
+import { parseSrtMetadata } from "../public/srt-metadata.js";
+import {
+  defaultCatalogRoot,
+  discoverClips,
+  findCaptureDay,
+  groupClips,
+  materializeGroup,
+} from "./ingest-groups.mjs";
 
 const execFile = promisify(execFileCb);
 
@@ -24,11 +33,11 @@ export const ENV = {
 /** Artifact globs / paths relative to site dir — pre/post bindings. */
 export const ARTIFACT_BINDINGS = {
   "video-ingest": {
-    pre: ["*.mov", "*.mp4", "*.srt"],
+    pre: ["*.mov", "*.mp4", "*.m4v", "*.webm", "*.srt", "inputs/*.mov", "inputs/*.mp4", "inputs/*.m4v", "inputs/*.webm", "inputs/*.srt"],
     post: ["images/**", "meta/frames.json"],
   },
   "mcap-merge": {
-    pre: ["*.mcap", "align-*.json"],
+    pre: ["*.mcap", "inputs/*.mcap", "align-*.json"],
     post: ["scan-preview.mcap", "merged.mcap"],
   },
   poses: {
@@ -155,47 +164,241 @@ function spawnLogged(cmd, args, opts, onLine) {
   });
 }
 
-async function runFfmpegIngest(siteDir, params, log) {
-  const videos = fs
-    .readdirSync(siteDir)
-    .filter((f) => /\.(mov|mp4)$/i.test(f))
-    .map((f) => path.join(siteDir, f));
-  if (!videos.length) throw new Error("no .mov/.mp4 in site dir for video-ingest");
-  const video = videos[0];
-  const images = path.join(siteDir, "images");
-  fs.mkdirSync(images, { recursive: true });
-  const fps = params.fps ?? 2;
+const VIDEO_EXT = /\.(mov|mp4|m4v|webm)$/i;
+
+function siteRel(siteDir, abs) {
+  const relative = path.relative(siteDir, abs);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw new Error(`path escapes site directory: ${abs}`);
+  }
+  return relative.split(path.sep).join("/");
+}
+
+function listSiteVideos(siteDir) {
+  return [siteDir, path.join(siteDir, "inputs")]
+    .filter((dir) => fs.existsSync(dir))
+    .flatMap((dir) =>
+      fs.readdirSync(dir)
+        .filter((file) => VIDEO_EXT.test(file))
+        .map((file) => path.join(dir, file))
+    )
+    .sort();
+}
+
+export function resolveIngestInputs(siteDir, params = {}) {
+  let video = null;
+  if (params.input) {
+    video = path.resolve(siteDir, params.input);
+    siteRel(siteDir, video);
+    if (!VIDEO_EXT.test(video)) throw new Error(`configured video input is not a supported video: ${params.input}`);
+    if (!fs.existsSync(video)) throw new Error(`configured video missing: ${params.input}`);
+  } else {
+    const videos = listSiteVideos(siteDir);
+    if (!videos.length) throw new Error("no .mov/.mp4 in site dir for video-ingest");
+    if (videos.length > 1) {
+      throw new Error(
+        `video-ingest needs params.input — ${videos.length} videos: ${videos.map((v) => path.basename(v)).join(", ")}`
+      );
+    }
+    video = videos[0];
+  }
+
+  let srt = null;
+  if (params.metadata) {
+    srt = path.resolve(siteDir, params.metadata);
+    siteRel(siteDir, srt);
+    if (!fs.existsSync(srt)) throw new Error(`configured metadata missing: ${params.metadata}`);
+  } else {
+    const sibling = video.replace(VIDEO_EXT, ".srt");
+    if (fs.existsSync(sibling)) srt = sibling;
+  }
+
+  const extras = {};
+  for (const role of ["thermal", "z30"]) {
+    if (!params[role]) continue;
+    const full = path.resolve(siteDir, params[role]);
+    siteRel(siteDir, full);
+    if (!fs.existsSync(full)) throw new Error(`configured ${role} missing: ${params[role]}`);
+    extras[role] = full;
+  }
+  return { video, srt, ...extras };
+}
+
+function cueAt(cues, t) {
+  if (!cues.length) return null;
+  const covering = cues.find((cue, i) => {
+    const last = i === cues.length - 1;
+    return last ? t >= cue.start && t <= cue.end : t >= cue.start && t < cue.end;
+  });
+  if (covering) return covering;
+  return cues.reduce((best, cue) => {
+    const mid = (cue.start + cue.end) / 2;
+    const bestMid = (best.start + best.end) / 2;
+    return Math.abs(mid - t) < Math.abs(bestMid - t) ? cue : best;
+  });
+}
+
+export function buildFramesManifest({ siteDir, video, srt, files, params }) {
+  const fps = Number(params.fps ?? 2);
+  const stride = Math.max(1, Number(params.stride ?? 1));
+  const startSec = Number(params.startSec ?? 0);
+  const dt = stride / fps;
+  const cues = srt && fs.existsSync(srt) ? parseSrtMetadata(fs.readFileSync(srt, "utf8")) : [];
+  const frames = files.map((file, i) => {
+    const t = startSec + i * dt;
+    const cue = cueAt(cues, t);
+    const hasGps = Boolean(cue?.latitude != null && cue?.longitude != null);
+    return {
+      id: i + 1,
+      name: file,
+      file: `images/${file}`,
+      t,
+      timestamp: t,
+      lat: cue?.latitude ?? null,
+      lon: cue?.longitude ?? null,
+      baro: cue?.barometer ?? cue?.altitude ?? null,
+      pose: cue?.pose ?? null,
+      pose_source: hasGps ? "srt-gps" : "none",
+    };
+  });
+  const posed = frames.filter((frame) => frame.pose_source === "srt-gps").length;
+  const recordedAt = cues.find((cue) => cue.recordedAt)?.recordedAt || null;
+  return {
+    source_video: siteRel(siteDir, video),
+    srt: srt ? siteRel(siteDir, srt) : null,
+    recorded_at: recordedAt,
+    fps,
+    stride,
+    start_sec: startSec,
+    count: frames.length,
+    pose_source: posed ? "srt-gps" : recordedAt ? "srt-time" : "none",
+    undistort: params.undistort === true ? "deferred-to-train" : false,
+    frames: frames.map((frame) => ({
+      ...frame,
+      recorded_at: cueAt(cues, frame.t)?.recordedAt ?? recordedAt,
+    })),
+  };
+}
+
+function driveRoot() {
+  return process.env.SPLAT_STUDIO_GDRIVE_ROOT
+    || path.join(os.homedir(), "Library/CloudStorage/GoogleDrive-ben@arachnidsys.com/My Drive");
+}
+
+function resolveOriginalPath(siteDir, filePath) {
+  const sidecar = `${filePath}.source.json`;
+  if (!fs.existsSync(sidecar)) return filePath;
+  try {
+    const provenance = JSON.parse(fs.readFileSync(sidecar, "utf8"));
+    if (provenance.provider === "gdrive" && provenance.sourceId) {
+      const full = path.join(driveRoot(), provenance.sourceId);
+      if (fs.existsSync(full)) return full;
+    }
+    if (provenance.provider === "local" && provenance.sourceId && provenance.sourceId.startsWith("/") && fs.existsSync(provenance.sourceId)) {
+      return provenance.sourceId;
+    }
+  } catch {
+    // keep imported copy
+  }
+  return filePath;
+}
+
+async function extractVideoFrames(video, destDir, params, log) {
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const name of fs.readdirSync(destDir)) {
+    if (/\.(jpg|jpeg|png)$/i.test(name)) fs.unlinkSync(path.join(destDir, name));
+  }
+  const fps = Number(params.fps ?? 2);
+  const stride = Math.max(1, Number(params.stride ?? 1));
   const maxFrames = Number(params.maxFrames || 0);
-  const args = ["-y", "-i", video, "-vf", `fps=${fps}`, path.join(images, "%04d.png")];
-  if (maxFrames > 0) args.splice(1, 0, "-frames:v", String(maxFrames));
-  log(`ffmpeg ingest ${path.basename(video)} fps=${fps}`);
-  await spawnLogged("ffmpeg", args, { cwd: siteDir }, log);
-  const frames = fs.readdirSync(images).filter((f) => /\.png$/i.test(f));
+  const maxWidth = Number(params.maxWidth || 1280);
+  const startSec = Number(params.startSec ?? 0);
+  const stopSec = params.stopSec != null ? Number(params.stopSec) : null;
+  const filters = [`fps=${fps}`, `scale='min(${maxWidth},iw)':-2`];
+  if (stride > 1) filters.push(`select='not(mod(n\\,${stride}))'`);
+  const args = ["-nostdin", "-hide_banner", "-loglevel", "error", "-y"];
+  if (startSec > 0) args.push("-ss", String(startSec));
+  if (stopSec != null) args.push("-to", String(stopSec));
+  args.push("-i", video, "-vf", filters.join(","));
+  if (maxFrames > 0) args.push("-frames:v", String(maxFrames));
+  args.push("-q:v", "3", path.join(destDir, "%05d.jpg"));
+  log(`ffmpeg ingest ${path.basename(video)} fps=${fps} stride=${stride} maxw=${maxWidth}`);
+  await spawnLogged("ffmpeg", args, {}, log);
+  return fs.readdirSync(destDir).filter((name) => /\.jpe?g$/i.test(name)).sort();
+}
+
+async function ingestGroupedTake(siteDir, originalVideo, params, log) {
+  const dayDir = params.captureRoot && fs.existsSync(params.captureRoot)
+    ? findCaptureDay(params.captureRoot) || params.captureRoot
+    : findCaptureDay(originalVideo);
+  if (!dayDir) return null;
+  const clips = await discoverClips(dayDir);
+  const groups = groupClips(clips);
+  const group = groups.find((entry) => entry.members.some((clip) => clip.video === originalVideo))
+    || groups.find((entry) => entry.members.some((clip) => path.basename(clip.video) === path.basename(originalVideo)));
+  if (!group) return null;
+  const catalogRoot = params.catalogRoot || defaultCatalogRoot(driveRoot());
+  const placed = await materializeGroup(dayDir, group, { catalogRoot, log, area: params.area });
+  const cameras = [];
+  for (const clip of group.members) {
+    const dest = path.join(placed.groupDir, "images", clip.camera);
+    const files = await extractVideoFrames(clip.video, dest, params, log);
+    const manifest = buildFramesManifest({
+      siteDir: placed.groupDir,
+      video: clip.video,
+      srt: clip.srt,
+      files,
+      params,
+    });
+    fs.mkdirSync(path.join(placed.groupDir, "meta"), { recursive: true });
+    fs.writeFileSync(path.join(placed.groupDir, "meta", `frames-${clip.camera}-${clip.stem}.json`), JSON.stringify(manifest, null, 2));
+    cameras.push({ camera: clip.camera, stem: clip.stem, frames: files.length });
+  }
+  const siteOut = path.join(siteDir, "outputs", path.basename(placed.groupDir));
+  fs.mkdirSync(path.dirname(siteOut), { recursive: true });
+  fs.rmSync(siteOut, { force: true });
+  try { fs.symlinkSync(placed.groupDir, siteOut); } catch { /* already linked */ }
+  return { ...placed, cameras };
+}
+
+export async function runFfmpegIngest(siteDir, params, log) {
+  const { video, srt, thermal, z30 } = resolveIngestInputs(siteDir, params);
+  const original = resolveOriginalPath(siteDir, video);
+  if (params.undistort) log("undistort deferred to LichtFeld --undistort (needs COLMAP camera model)");
+
+  const grouped = await ingestGroupedTake(siteDir, original, params, log).catch((error) => {
+    log(`group ingest skipped: ${error.message}`);
+    return null;
+  });
+
+  const files = await extractVideoFrames(video, path.join(siteDir, "images"), params, log);
+  if (!files.length) throw new Error(`ffmpeg produced no JPEGs from ${path.basename(video)}`);
+  const manifest = buildFramesManifest({
+    siteDir,
+    video,
+    srt,
+    files,
+    params: { ...params, fps: Number(params.fps ?? 2), stride: Math.max(1, Number(params.stride ?? 1)), startSec: Number(params.startSec ?? 0) },
+  });
+  const cameras = grouped?.cameras ? [...grouped.cameras] : [];
+  for (const [camera, file] of [["thermal", thermal], ["z30", z30]]) {
+    if (!file || file === video || (grouped && cameras.some((entry) => entry.camera === camera))) continue;
+    const extracted = await extractVideoFrames(file, path.join(siteDir, "images", camera), params, log);
+    cameras.push({ camera, stem: path.basename(file, path.extname(file)), frames: extracted.length });
+  }
+  if (grouped) {
+    manifest.group = grouped.title;
+    manifest.group_dir = grouped.groupDir;
+    manifest.catalog = grouped.catalogDir;
+  }
+  if (cameras.length) manifest.cameras = cameras;
   const metaDir = path.join(siteDir, "meta");
   fs.mkdirSync(metaDir, { recursive: true });
-  const srt = videos[0].replace(/\.(mov|mp4)$/i, ".srt");
-  fs.writeFileSync(
-    path.join(metaDir, "frames.json"),
-    JSON.stringify(
-      {
-        source_video: path.basename(video),
-        srt: fs.existsSync(srt) ? path.basename(srt) : null,
-        fps,
-        count: frames.length,
-        pose_source: "pending",
-        frames: frames.map((f, i) => ({
-          id: i + 1,
-          file: `images/${f}`,
-          timestamp: null,
-        })),
-      },
-      null,
-      2
-    )
-  );
+  fs.writeFileSync(path.join(metaDir, "frames.json"), JSON.stringify(manifest, null, 2));
   touchDone(siteDir, "ingest");
   touchDone(siteDir, "frames");
-  return { frames: frames.length };
+  log(`wrote ${files.length} JPEGs · pose_source=${manifest.pose_source}${cameras.length ? ` · ${cameras.map((c) => c.camera).join("+")}` : ""}`);
+  return { frames: files.length, pose_source: manifest.pose_source, group: grouped, cameras };
 }
 
 async function runSplatAllStage(siteName, stage, log) {

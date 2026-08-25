@@ -9,75 +9,151 @@
 <body>
   <header class="top">
     <div class="brand">
-      <span class="mark">ARACHNID</span>
-      <span class="product">Splat Studio</span>
+      <span class="dotmark" aria-hidden="true"><i></i><i></i><i class="off"></i><i></i><i></i><i></i><i class="off"></i><i></i><i></i></span>
+      <span><b>ARACHNID</b><small>SPLAT STUDIO</small></span>
     </div>
-    <div class="meta">
-      <span id="site-path" class="mono"></span>
-      <span id="health" class="pill">…</span>
+    <div class="toolbar">
+      <button id="mode-btn" class="tool active" type="button">EDIT</button>
+      <button id="fit-btn" class="tool" type="button">FIT</button>
+      <button id="feeds-btn" class="tool" type="button" aria-expanded="true">FEEDS</button>
+      <button id="save-btn" class="tool" type="button">SAVE GRAPH</button>
+      <button id="run-btn" class="tool primary" type="button" disabled>▶ RUN</button>
+    </div>
+    <div class="meta mono">
+      <span id="site-path"></span>
+      <span id="health">CONNECTING</span>
     </div>
   </header>
 
-  <main class="layout">
-    <aside class="rail">
-      <h2>Pipeline</h2>
-      <p class="hint">State from disk (.<code>done</code> / artifacts). Params + <code>where</code> are editable.</p>
-      <div id="graph" class="graph"></div>
+  <main class="workspace">
+    <aside class="library">
+      <div class="section-label">PIPELINE NODES</div>
+      <input id="node-search" type="search" placeholder="FILTER STAGES…" autocomplete="off" />
+      <div id="node-library"></div>
       <div class="legend">
-        <span><i class="dot idle"></i>idle</span>
-        <span><i class="dot ready"></i>ready</span>
-        <span><i class="dot running"></i>running</span>
-        <span><i class="dot done"></i>done</span>
+        <span><i class="status-dot idle"></i>IDLE</span>
+        <span><i class="status-dot ready"></i>READY</span>
+        <span><i class="status-dot running"></i>RUNNING</span>
+        <span><i class="status-dot done"></i>DONE</span>
       </div>
     </aside>
 
-    <section class="center">
-      <div class="panel-head">
-        <h2 id="node-title">Select a node</h2>
-        <div class="actions">
-          <label class="where-label">where
-            <select id="where-select" disabled></select>
-          </label>
-          <button id="run-btn" disabled>Run</button>
-        </div>
+    <section id="graph-canvas" class="graph-canvas" aria-label="Editable pipeline graph">
+      <div id="graph-world" class="graph-world">
+        <svg id="edge-layer" class="edge-layer" aria-hidden="true">
+          <g id="edges"></g>
+          <path id="wire-preview"></path>
+        </svg>
+        <div id="graph"></div>
       </div>
-      <div class="split">
-        <div class="pane">
-          <h3>Pre</h3>
-          <div id="pre-view" class="pane-body muted">—</div>
-        </div>
-        <div class="pane">
-          <h3>Post</h3>
-          <div id="post-view" class="pane-body muted">—</div>
-        </div>
-      </div>
-      <div class="params">
-        <h3>Params</h3>
-        <pre id="params-json" class="mono"></pre>
-        <div id="job-log" class="mono log"></div>
-      </div>
+      <div class="canvas-help mono">PAN · DRAG CANVAS &nbsp; ZOOM · WHEEL &nbsp; LINK · DRAG NODE PORT &nbsp; DELETE LINK · DOUBLE-CLICK</div>
     </section>
 
-    <section class="viewer-col">
-      <div class="panel-head">
-        <h2>Viewer</h2>
-        <div class="actions">
+    <aside class="inspector">
+      <div class="inspector-head">
+        <div>
+          <span class="section-label">SELECTED NODE</span>
+          <h1 id="node-title">NO SELECTION</h1>
+        </div>
+        <label class="where-label">WHERE
+          <select id="where-select" disabled></select>
+        </label>
+      </div>
+
+      <section class="inspect-section">
+        <div class="section-label">INPUT → OUTPUT</div>
+        <div class="prepost">
+          <div class="artifact-pane">
+            <h2>PRE</h2>
+            <div id="pre-view" class="pane-body muted">—</div>
+          </div>
+          <div class="artifact-pane">
+            <h2>POST</h2>
+            <div id="post-view" class="pane-body muted">—</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="inspect-section viewer-section">
+        <div class="section-row">
+          <span class="section-label">ARTIFACT VIEWER</span>
           <select id="artifact-select">
             <option value="">Load artifact…</option>
           </select>
           <button id="thermal-btn" type="button" title="Recolor same RGB geometry from thermal appearance">THERMAL</button>
         </div>
-      </div>
-      <div id="viewer" class="viewer-host"></div>
-      <p class="fence">Stripped point-cloud / splat + THERMAL toggle only. Not arachnid-flight / FLOW / bags.</p>
-    </section>
+        <div id="viewer" class="viewer-host"></div>
+      </section>
+
+      <section class="inspect-section">
+        <div class="section-label">PARAMETERS</div>
+        <div id="params-form" class="params-form"></div>
+      </section>
+
+      <section class="inspect-section log-section">
+        <div class="section-label">RUN LOG</div>
+        <div id="job-log" class="mono log">Select a node to inspect its execution contract.</div>
+      </section>
+    </aside>
   </main>
+
+  <section id="feeds-drawer" class="feeds-drawer open" aria-label="Capture source browser">
+    <header class="feeds-head">
+      <div>
+        <span class="section-label">CAPTURE SOURCES</span>
+        <strong id="source-status" class="mono">CHECKING PROVIDERS</strong>
+      </div>
+      <nav id="provider-tabs" class="provider-tabs" aria-label="Source provider">
+        <button type="button" data-provider="local">LOCAL</button>
+        <button type="button" data-provider="gdrive">GDRIVE</button>
+        <button type="button" data-provider="s3">S3</button>
+        <button type="button" data-provider="gcs">GCLOUD</button>
+      </nav>
+      <button id="feeds-close" class="drawer-close" type="button" aria-label="Close feeds">×</button>
+    </header>
+    <div class="feeds-body">
+      <section class="source-browser">
+        <div class="source-tools">
+          <button id="source-up" type="button" title="Parent folder">↑</button>
+          <input id="source-search" type="search" placeholder="SEARCH CAPTURES…" autocomplete="off" />
+          <button id="local-pick" type="button">CHOOSE FILE</button>
+          <input id="local-upload" type="file" accept=".mcap,.mov,.mp4,.m4v,.webm,.srt,video/*,application/octet-stream" multiple hidden />
+        </div>
+        <div id="source-path" class="source-path mono">/</div>
+        <div id="source-list" class="source-list" role="listbox"></div>
+      </section>
+      <section class="feed-preview">
+        <div class="feed-preview-head">
+          <div>
+            <span class="section-label">CAPTURE FEEDS</span>
+            <strong id="capture-title">SELECT AN MCAP</strong>
+          </div>
+          <button id="use-source" class="tool primary" type="button" disabled>USE IN PROJECT</button>
+        </div>
+        <div class="take-area">
+          <label class="section-label" for="take-area">AREA</label>
+          <input id="take-area" type="text" placeholder="garage, tank farm…" autocomplete="off" />
+          <button id="rename-area" class="tool" type="button" disabled>RENAME FOLDER</button>
+        </div>
+        <div id="transfer-state" class="transfer-state mono">NO TRANSFER</div>
+        <div id="feed-strip" class="feed-strip">
+          <div class="feed-empty mono">TOPICS AND FIRST FRAMES APPEAR HERE</div>
+        </div>
+        <input id="feed-timeline" class="feed-timeline" type="range" min="0" max="0" value="0" disabled aria-label="Source timeline" />
+        <div id="feed-meta" class="feed-meta mono"></div>
+      </section>
+      <aside class="recent-inputs">
+        <span class="section-label">RECENT INPUTS</span>
+        <div id="recent-input-list" class="recent-input-list mono">NONE</div>
+      </aside>
+    </div>
+  </section>
 
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/three-addons/"
       }
     }
   </script>

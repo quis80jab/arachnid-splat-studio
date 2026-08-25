@@ -44,7 +44,7 @@ trainer/mesher never care which engine produced it:
 - **Front-end** = the pose/depth producer(s) under `arachnid-ops/apps/engine/scripts/poses/`.
 - **Contract** = the `poses/` layout above.
 - **Viewer** = a **stripped point-cloud / splat view plus a THERMAL toggle** that recolors the same RGB geometry from boresight-warped thermal appearance. Source (cite, do not graft the site): `orin-drone/flight-ui-static/static/scan-viewer.js` and the THERMAL control (`__arachnidSetThermal` / scan-inspect thermal-on-geometry); engine counterpart `pc-renderer.js`. Host locally on `:8797` only as a file server for that viewer + pipeline artifacts.
-- **Console** (legacy word in older drafts) = the Viewer. It is **not** `https://arachnid-flight.vercel.app`, not the engine FLOW rail, not maps/OSM, telemetry, bag/S3, INSPECT PiP, iPad/Orin live thermal, or Ops v2.
+- **Console** (legacy word in older drafts) = the Viewer. It is **not** `https://arachnid-flight.vercel.app`, not the engine FLOW rail, not maps/OSM, telemetry, INSPECT PiP, iPad/Orin live thermal, or Ops v2. Splat Studio may browse and cache capture source files (MCAP, video, and SRT metadata) from local storage, synced Drive, GCS, or S3 through the existing presign broker; this is input selection, not flight-console functionality.
 - **Fork** = the LichtFeld clone at `~/dev/arachnid-lichtfeld` (branch `metal-port`) — cite `file:line` against THIS.
 - **Gates** = pass/fail thresholds per stage (see `docs/00-overview/pipeline-and-gates.md`).
 - **L4** = the CUDA GPU VM; the trainer and any CUDA meshing run here now.
@@ -56,9 +56,10 @@ trainer/mesher never care which engine produced it:
 **Allow (cite as source):**
 - 3D point-cloud / splat viewing
 - The THERMAL toggle that recolors the cloud (RGB geometry stays; thermal is appearance)
+- Source-only capture browsing, indexed MCAP preview, synchronized video/SRT preview, and import through credential-free provider adapters
 
 **Deny (do not specify wiring, grafting, or depending on):**
-- Map/OSM, fleet/mission UI, telemetry chrome, bag upload/S3 `arachnid-flight-bags`, mesh-worker HTTP, iPad/Orin live thermal feed, INSPECT PiP, Pipeline Studio FLOW rail, `local-server.mjs` `/api/studio/*` job APIs, Ops v2 grafting
+- Map/OSM, fleet/mission UI, telemetry chrome, flight-site upload/admin UI, embedded cloud credentials, mesh-worker HTTP, iPad/Orin live thermal feed, INSPECT PiP, Pipeline Studio FLOW rail, `local-server.mjs` `/api/studio/*` job APIs, Ops v2 grafting
 - `make_splat_sample.py` fake-orbit / CDR-mcap **as the long-term viewer contract** — the viewer loads real `poses/` + trained splat/mesh (PLY/SOG/SPZ) and optional thermal appearance. Mention `make_splat_sample.py` only as prior-art fixture glue, not as the product UI.
 
 If a sentence would only make sense on the flight site, delete it.

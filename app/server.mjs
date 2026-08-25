@@ -7,6 +7,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import {
@@ -15,13 +16,18 @@ import {
   runNodeJob,
   emitLichtfeldConfig,
 } from "./lib/runners.mjs";
+import { createSourceRegistry } from "./lib/sources.mjs";
+import { fetchOsmTile, reverseGeocodeArea } from "./lib/geo.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, "public");
-const GRAPH = path.join(ROOT, "graph", "default-graph.json");
+const THREE_ROOT = path.join(ROOT, "node_modules", "three");
+const DEFAULT_GRAPH = path.join(ROOT, "graph", "default-graph.json");
 const TARGETS = path.join(ROOT, "dispatch", "targets.json");
-const JOBDIR = path.join(ROOT, "jobs");
+const JOBDIR = process.env.SPLAT_STUDIO_JOB_DIR
+  ? path.resolve(process.env.SPLAT_STUDIO_JOB_DIR)
+  : path.join(ROOT, "jobs");
 const PORT = Number(process.env.SPLAT_STUDIO_PORT || 8787);
 const SITE = process.env.SPLAT_STUDIO_SITE
   ? path.resolve(process.env.SPLAT_STUDIO_SITE)
@@ -30,9 +36,83 @@ const SITE = process.env.SPLAT_STUDIO_SITE
 fs.mkdirSync(JOBDIR, { recursive: true });
 
 const jobs = new Map();
+const sources = createSourceRegistry({ siteDir: SITE });
 
 function readJson(p) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
+}
+
+function projectGraphPath() {
+  return path.join(SITE, "studio-graph.json");
+}
+
+function readGraph() {
+  const saved = projectGraphPath();
+  return readJson(fs.existsSync(saved) ? saved : DEFAULT_GRAPH);
+}
+
+function saveGraph(input) {
+  const defaults = readJson(DEFAULT_GRAPH);
+  if (!input || !Array.isArray(input.nodes) || !Array.isArray(input.edges)) {
+    throw new Error("graph requires nodes[] and edges[]");
+  }
+
+  const submitted = new Map(input.nodes.map((node) => [node?.id, node]));
+  const allowedIds = new Set(defaults.nodes.map((node) => node.id));
+  const nodes = defaults.nodes.map((base) => {
+    const edit = submitted.get(base.id) || {};
+    const where = base.whereOptions?.includes(edit.where) ? edit.where : base.where;
+    const position =
+      Number.isFinite(edit.position?.x) && Number.isFinite(edit.position?.y)
+        ? { x: edit.position.x, y: edit.position.y }
+        : base.position;
+    return {
+      ...base,
+      label: typeof edit.label === "string" && edit.label.trim() ? edit.label.trim() : base.label,
+      where,
+      params:
+        edit.params && typeof edit.params === "object" && !Array.isArray(edit.params)
+          ? { ...base.params, ...edit.params }
+          : base.params,
+      ...(position ? { position } : {}),
+    };
+  });
+
+  const seen = new Set();
+  const edges = input.edges
+    .filter(
+      (edge) =>
+        Array.isArray(edge) &&
+        edge.length === 2 &&
+        allowedIds.has(edge[0]) &&
+        allowedIds.has(edge[1]) &&
+        edge[0] !== edge[1]
+    )
+    .filter((edge) => {
+      const key = `${edge[0]}\0${edge[1]}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  const inputs = Array.isArray(input.inputs)
+    ? input.inputs.slice(0, 100).map((entry) => ({
+        relativePath: String(entry?.relativePath || "").replace(/^\/+/, ""),
+        provider: String(entry?.provider || ""),
+        sourceId: String(entry?.sourceId || ""),
+        importedAt: String(entry?.importedAt || ""),
+        bytes: Number(entry?.bytes) || 0,
+        camera: String(entry?.camera || ""),
+        boundNode: allowedIds.has(entry?.boundNode) ? entry.boundNode : "video-ingest",
+      })).filter((entry) => entry.relativePath.startsWith("inputs/") && !entry.relativePath.includes(".."))
+    : [];
+  const graph = { ...defaults, version: Math.max(1, Number(defaults.version) || 1), nodes, edges, inputs };
+  fs.mkdirSync(SITE, { recursive: true });
+  const destination = projectGraphPath();
+  const temporary = `${destination}.tmp`;
+  fs.writeFileSync(temporary, JSON.stringify(graph, null, 2) + "\n");
+  fs.renameSync(temporary, destination);
+  return graph;
 }
 
 function mime(p) {
@@ -43,6 +123,7 @@ function mime(p) {
       ".js": "text/javascript; charset=utf-8",
       ".css": "text/css; charset=utf-8",
       ".json": "application/json; charset=utf-8",
+      ".mcap": "application/octet-stream",
       ".ply": "application/octet-stream",
       ".spz": "application/octet-stream",
       ".sog": "application/octet-stream",
@@ -50,6 +131,8 @@ function mime(p) {
       ".jpg": "image/jpeg",
       ".mov": "video/quicktime",
       ".mp4": "video/mp4",
+      ".m4v": "video/x-m4v",
+      ".webm": "video/webm",
       ".srt": "application/x-subrip",
       ".txt": "text/plain; charset=utf-8",
       ".log": "text/plain; charset=utf-8",
@@ -64,8 +147,10 @@ function send(res, code, body, type = "application/json; charset=utf-8") {
 }
 
 function safeJoin(root, rel) {
-  const full = path.resolve(root, rel.replace(/^\/+/, ""));
-  if (!full.startsWith(path.resolve(root))) return null;
+  const base = path.resolve(root);
+  const full = path.resolve(base, rel.replace(/^\/+/, ""));
+  const fromBase = path.relative(base, full);
+  if (fromBase.startsWith("..") || path.isAbsolute(fromBase)) return null;
   return full;
 }
 
@@ -79,7 +164,7 @@ function listArtifacts(siteDir) {
       const rel = prefix ? `${prefix}/${name}` : name;
       const st = fs.statSync(full);
       if (st.isDirectory()) walk(full, rel);
-      else if (/\.(ply|spz|sog|png|json|bin|licht|txt|log|mov|mp4|srt)$/i.test(name)) {
+      else if (/\.(ply|spz|sog|png|json|bin|licht|txt|log|mcap|mov|mp4|m4v|webm|srt)$/i.test(name)) {
         out.push({ path: rel, bytes: st.size, mtime: st.mtime.toISOString() });
       }
     }
@@ -122,9 +207,43 @@ function deriveNodeState(graph, siteDir) {
 
 async function readBody(req) {
   const chunks = [];
-  for await (const c of req) chunks.push(c);
+  let bytes = 0;
+  for await (const c of req) {
+    bytes += c.length;
+    if (bytes > 1024 * 1024) throw new Error("request body too large");
+    chunks.push(c);
+  }
   if (!chunks.length) return {};
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+function sendFileRange(req, res, filePath, size) {
+  const range = req.headers.range;
+  if (!range) {
+    res.writeHead(200, {
+      "Content-Type": mime(filePath),
+      "Content-Length": size,
+      "Accept-Ranges": "bytes",
+      "Cache-Control": "no-store",
+    });
+    fs.createReadStream(filePath).pipe(res);
+    return;
+  }
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (!match) return send(res, 416, { error: "invalid byte range" });
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2] || 0));
+  const end = match[2] && match[1] ? Math.min(size - 1, Number(match[2])) : size - 1;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start > end || start >= size) {
+    return send(res, 416, { error: "range outside file" });
+  }
+  res.writeHead(206, {
+    "Content-Type": mime(filePath),
+    "Content-Length": end - start + 1,
+    "Content-Range": `bytes ${start}-${end}/${size}`,
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "no-store",
+  });
+  fs.createReadStream(filePath, { start, end }).pipe(res);
 }
 
 function resolveWhere(where, targets) {
@@ -136,6 +255,9 @@ function resolveWhere(where, targets) {
   }
   if (key === "l4" && process.env.SPLAT_STUDIO_L4_HOST) {
     return { ...t, host: process.env.SPLAT_STUDIO_L4_HOST };
+  }
+  if (key === "hostinger" && process.env.SPLAT_STUDIO_HOSTINGER_HOST) {
+    return { ...t, host: process.env.SPLAT_STUDIO_HOSTINGER_HOST };
   }
   return t;
 }
@@ -180,17 +302,24 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (pathname === "/api/health") {
+      const address = server.address();
       return send(res, 200, {
         ok: true,
         site: SITE,
-        port: PORT,
+        port: typeof address === "object" && address ? address.port : PORT,
         bindings: Object.keys(ARTIFACT_BINDINGS),
         dryRun: process.env.SPLAT_STUDIO_DRY_RUN === "1",
       });
     }
 
     if (pathname === "/api/graph") {
-      const graph = readJson(GRAPH);
+      if (req.method === "PUT") {
+        const graph = saveGraph(await readBody(req));
+        graph.site = SITE;
+        graph.bindings = ARTIFACT_BINDINGS;
+        return send(res, 200, graph);
+      }
+      const graph = readGraph();
       graph.site = SITE;
       graph.bindings = ARTIFACT_BINDINGS;
       return send(res, 200, graph);
@@ -198,8 +327,117 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/targets") return send(res, 200, readJson(TARGETS));
 
+    if (pathname === "/api/sources" && req.method === "GET") {
+      return send(res, 200, { providers: await sources.statuses() });
+    }
+
+    const sourceItemsMatch = /^\/api\/sources\/([^/]+)\/items$/.exec(pathname);
+    if (sourceItemsMatch && req.method === "GET") {
+      try {
+        const items = await sources.list(sourceItemsMatch[1], {
+          prefix: url.searchParams.get("prefix") || "",
+          query: url.searchParams.get("q") || "",
+        });
+        return send(res, 200, { provider: sourceItemsMatch[1], items });
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    const sourceRelatedMatch = /^\/api\/sources\/([^/]+)\/related$/.exec(pathname);
+    if (sourceRelatedMatch && req.method === "GET") {
+      try {
+        const provider = sourceRelatedMatch[1];
+        const id = url.searchParams.get("id") || "";
+        const items = await sources.related(provider, id);
+        const take = await sources.takeFor(provider, id).catch(() => null);
+        return send(res, 200, { provider, items, take });
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/takes/area" && req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        return send(res, 200, await sources.renameTakeArea(body.provider, body.id, body.area));
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/geo/area" && req.method === "GET") {
+      try {
+        return send(res, 200, await reverseGeocodeArea(url.searchParams.get("lat"), url.searchParams.get("lon")));
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    const tileMatch = /^\/api\/geo\/tile\/(\d+)\/(\d+)\/(\d+)$/.exec(pathname);
+    if (tileMatch && req.method === "GET") {
+      try {
+        const tile = await fetchOsmTile(tileMatch[1], tileMatch[2], tileMatch[3]);
+        res.writeHead(200, {
+          "Content-Type": tile.type,
+          "Cache-Control": "public, max-age=86400",
+        });
+        res.end(tile.bytes);
+        return;
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    const sourceContentMatch = /^\/api\/sources\/([^/]+)\/content$/.exec(pathname);
+    if (sourceContentMatch && req.method === "GET") {
+      try {
+        const source = await sources.content(
+          sourceContentMatch[1],
+          url.searchParams.get("id") || "",
+          req.headers.range
+        );
+        if (source.kind === "file") return sendFileRange(req, res, source.path, source.size);
+        const upstream = source.response;
+        if (!upstream.ok || !upstream.body) {
+          return send(res, upstream.status || 502, { error: `source read failed: HTTP ${upstream.status}` });
+        }
+        const headers = {
+          "Content-Type": upstream.headers.get("content-type") || "application/octet-stream",
+          "Cache-Control": "no-store",
+          "Accept-Ranges": upstream.headers.get("accept-ranges") || "bytes",
+        };
+        for (const header of ["content-length", "content-range"]) {
+          const value = upstream.headers.get(header);
+          if (value) headers[header] = value;
+        }
+        res.writeHead(upstream.status, headers);
+        Readable.fromWeb(upstream.body).pipe(res);
+        return;
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/sources/import" && req.method === "POST") {
+      try {
+        return send(res, 201, await sources.importSource(await readBody(req)));
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/sources/upload" && req.method === "POST") {
+      try {
+        const name = url.searchParams.get("name") || "";
+        return send(res, 201, await sources.uploadSource(name, req));
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
     if (pathname === "/api/state") {
-      const graph = readJson(GRAPH);
+      const graph = readGraph();
       return send(res, 200, {
         site: SITE,
         nodes: deriveNodeState(graph, SITE),
@@ -216,7 +454,7 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/dispatch/submit" && req.method === "POST") {
       const body = await readBody(req);
-      const graph = readJson(GRAPH);
+      const graph = readGraph();
       const graphNode = graph.nodes.find((n) => n.id === body.nodeId);
       if (!graphNode) return send(res, 400, { error: `unknown node ${body.nodeId}` });
       if (!graphNode.run && body.nodeId !== "viewer") {
@@ -242,7 +480,7 @@ const server = http.createServer(async (req, res) => {
         logFile,
         note:
           target.kind === "remote" && !target.host
-            ? "Remote host unset. Set SPLAT_STUDIO_2080_HOST or SPLAT_STUDIO_L4_HOST."
+            ? `Remote host unset. Set SPLAT_STUDIO_${String(target.id).toUpperCase()}_HOST.`
             : null,
       };
       fs.writeFileSync(logFile, "");
@@ -305,6 +543,17 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (pathname.startsWith("/vendor/three/")) {
+      const rel = pathname.slice("/vendor/three/".length);
+      const full = safeJoin(THREE_ROOT, rel);
+      if (!full || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+        return send(res, 404, { error: "not found" });
+      }
+      res.writeHead(200, { "Content-Type": mime(full), "Cache-Control": "public, max-age=31536000" });
+      fs.createReadStream(full).pipe(res);
+      return;
+    }
+
     let rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     const full = safeJoin(PUBLIC, rel);
     if (!full || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
@@ -317,9 +566,19 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`Splat Studio  http://127.0.0.1:${PORT}`);
-  console.log(`Site dir      ${SITE}`);
-  console.log(`Dispatch      mac runners | 2080/l4 SSH+rsync when host set`);
-  console.log(`LichtFeld     LICHTFELD_BIN=${process.env.LICHTFELD_BIN || "lichtfeld-studio"}`);
+export const ready = new Promise((resolve, reject) => {
+  server.once("error", reject);
+  server.listen(PORT, "127.0.0.1", () => {
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : PORT;
+    const url = `http://127.0.0.1:${port}`;
+    console.log(`Splat Studio  ${url}`);
+    console.log(`Site dir      ${SITE}`);
+    console.log(`Dispatch      mac runners | 2080/l4/hostinger SSH+rsync when host set`);
+    console.log(`LichtFeld     LICHTFELD_BIN=${process.env.LICHTFELD_BIN || "lichtfeld-studio"}`);
+    resolve({ port, url, site: SITE });
+  });
 });
+
+export const authorizeLocalSource = (selectedPath) => sources.authorizeLocalPath(selectedPath);
+export { server };
