@@ -47,8 +47,36 @@ function projectGraphPath() {
 }
 
 function readGraph() {
+  const defaults = readJson(DEFAULT_GRAPH);
   const saved = projectGraphPath();
-  return readJson(fs.existsSync(saved) ? saved : DEFAULT_GRAPH);
+  if (!fs.existsSync(saved)) return defaults;
+  const current = readJson(saved);
+  const submitted = new Map((current.nodes || []).map((node) => [node?.id, node]));
+  const nodes = defaults.nodes.map((base) => {
+    const edit = submitted.get(base.id) || {};
+    const where = base.whereOptions?.includes(edit.where) ? edit.where : base.where;
+    const position =
+      Number.isFinite(edit.position?.x) && Number.isFinite(edit.position?.y)
+        ? { x: edit.position.x, y: edit.position.y }
+        : base.position;
+    return {
+      ...base,
+      label: typeof edit.label === "string" && edit.label.trim() ? edit.label.trim() : base.label,
+      where,
+      params:
+        edit.params && typeof edit.params === "object" && !Array.isArray(edit.params)
+          ? { ...base.params, ...edit.params }
+          : base.params,
+      ...(position ? { position } : {}),
+    };
+  });
+  return {
+    ...defaults,
+    ...current,
+    nodes,
+    edges: Array.isArray(current.edges) ? current.edges : defaults.edges,
+    inputs: current.inputs || [],
+  };
 }
 
 function saveGraph(input) {

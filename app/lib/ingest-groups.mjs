@@ -133,16 +133,92 @@ export function findSrtForVideo(dayDir, videoPath) {
   return null;
 }
 
-export function srtWindow(srtPath) {
-  const cues = parseSrtMetadata(fs.readFileSync(srtPath, "utf8"));
-  const timed = cues.filter((cue) => cue.recordedAt);
-  if (!timed.length) {
-    return { startMs: null, endMs: null, recordedAt: null, cues };
+const MEDIA_EXT = /\.(mov|mp4|m4v|webm|srt|mcap|bag)$/i;
+const THERMAL_BIN = /(^|[._-])thermal\.bin$/i;
+
+export function listDayMedia(dayDir, { maxFiles = 400, maxDepth = 4 } = {}) {
+  const out = [];
+  const walk = (dir, depth) => {
+    if (!dir || depth > maxDepth || out.length >= maxFiles) return;
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (out.length >= maxFiles) return;
+      if (entry.name.startsWith(".") || entry.name.includes("Rendered")) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!SKIP_DIR.has(entry.name.toLowerCase())) walk(full, depth + 1);
+        continue;
+      }
+      if (MEDIA_EXT.test(entry.name) || THERMAL_BIN.test(entry.name)) out.push(full);
+    }
+  };
+  walk(dayDir, 0);
+  return out;
+}
+
+export function takeForFile(filePath) {
+  const dayDir = findCaptureDay(filePath);
+  if (!dayDir) return null;
+  const stem = path.basename(filePath, path.extname(filePath));
+  const family = djiFamily(stem);
+  const outputs = path.join(dayDir, "outputs");
+  if (fs.existsSync(outputs)) {
+    for (const name of fs.readdirSync(outputs)) {
+      const groupDir = path.join(outputs, name);
+      const jsonPath = path.join(groupDir, "group.json");
+      if (!fs.existsSync(jsonPath)) continue;
+      let data;
+      try {
+        data = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+      } catch {
+        continue;
+      }
+      const stems = (data.clips || []).map((clip) => clip.stem);
+      if (!stems.includes(stem) && !(family && stems.some((value) => djiFamily(value) === family))) continue;
+      return {
+        dayDir,
+        groupDir,
+        stamp: data.stamp || null,
+        area: data.area || slugArea(path.basename(dayDir)),
+        title: data.title || name,
+        cameras: (data.clips || []).map((clip) => clip.camera),
+        stems,
+      };
+    }
   }
-  const startMs = Date.parse(timed[0].recordedAt);
-  const last = timed[timed.length - 1];
-  const endMs = Date.parse(last.recordedAt) + Math.round((last.end - last.start) * 1000);
-  return { startMs, endMs, recordedAt: timed[0].recordedAt, cues };
+  return {
+    dayDir,
+    groupDir: null,
+    stamp: null,
+    area: slugArea(path.basename(dayDir)),
+    title: null,
+    cameras: [],
+    stems: [stem],
+  };
+}
+
+export function srtWindow(srtPath) {
+  const handle = fs.openSync(srtPath, "r");
+  try {
+    const buf = Buffer.alloc(12_288);
+    const bytes = fs.readSync(handle, buf, 0, buf.length, 0);
+    const cues = parseSrtMetadata(buf.subarray(0, bytes).toString("utf8"));
+    const timed = cues.filter((cue) => cue.recordedAt);
+    if (!timed.length) {
+      return { startMs: null, endMs: null, recordedAt: null, cues };
+    }
+    const startMs = Date.parse(timed[0].recordedAt);
+    const last = timed[timed.length - 1];
+    const endMs = Date.parse(last.recordedAt) + Math.round((last.end - last.start) * 1000);
+    return { startMs, endMs, recordedAt: timed[0].recordedAt, cues };
+  } finally {
+    fs.closeSync(handle);
+  }
 }
 
 function spawnText(cmd, args) {

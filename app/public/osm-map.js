@@ -3,10 +3,16 @@ const tileImages = new Map();
 const pendingDraw = new WeakMap();
 const lastDraw = new WeakMap();
 
-export function gpsPoints(cues) {
-  return (cues || []).filter((cue) => (
+export function gpsPoints(cues, { max = 400 } = {}) {
+  const points = (cues || []).filter((cue) => (
     Number.isFinite(cue?.latitude) && Number.isFinite(cue?.longitude)
   ));
+  if (points.length <= max) return points;
+  const step = Math.ceil(points.length / max);
+  const sampled = points.filter((_, index) => index % step === 0);
+  const last = points[points.length - 1];
+  if (sampled[sampled.length - 1] !== last) sampled.push(last);
+  return sampled;
 }
 
 export function lonToTileX(lon, z) {

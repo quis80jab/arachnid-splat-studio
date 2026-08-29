@@ -71,7 +71,8 @@
         "iters": 30000,
         "useDepthLoss": true,
         "configFile": "lichtfeld-train.json",
-        "saveProjectAtIter": 7000
+        "saveProjectAtIter": 7000,
+        "resplatPass": true
       },
       "viewer": { "pre": "cloud", "post": "splat" },
       "gate": "PSNR · gaussian floor",
@@ -81,9 +82,9 @@
     {
       "id": "mesh",
       "label": "mesh",
-      "where": "2080",
-      "whereOptions": ["2080", "l4", "hostinger"],
-      "params": { "method": "tsdf-v1", "isosurfaceTau": 0.5 },
+      "where": "mac",
+      "whereOptions": ["mac", "2080", "l4", "hostinger"],
+      "params": { "method": "tsdf-v1", "isosurfaceTau": 0.5, "pointStride": 8, "maxPoints": 80000 },
       "viewer": { "pre": "splat", "post": "mesh" },
       "gate": "wall RMS ≤0.10 m · chamfer ≤5 cm",
       "run": "mesh",
@@ -103,10 +104,10 @@
     {
       "id": "segment",
       "label": "segment",
-      "where": "l4",
-      "whereOptions": ["l4", "2080", "hostinger"],
+      "where": "mac",
+      "whereOptions": ["mac", "l4", "2080", "hostinger"],
       "params": { "modelVersion": "", "tileSize": 512 },
-      "viewer": { "pre": "frames", "post": "seg-overlay+3d" },
+      "viewer": { "pre": "frames", "post": "seg-overlay" },
       "gate": "operator class review",
       "run": "segment",
       "corpus": "HANDOFF.md §2e"
@@ -130,10 +131,13 @@
     ["poses", "depth"],
     ["georef", "train"],
     ["depth", "train"],
+    ["mcap-merge", "segment"],
+    ["video-ingest", "segment"],
+    ["depth", "segment"],
+    ["thermal", "segment"],
     ["train", "mesh"],
     ["mesh", "thermal"],
     ["thermal", "viewer"],
-    ["train", "viewer"],
-    ["mesh", "segment"]
+    ["train", "viewer"]
   ]
 }

@@ -2,11 +2,22 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import {
+  MAX_FEED_THUMBS,
   decodeFeedFrame,
   openMcapFeed,
   paintDepth,
+  paintModelOverlay,
   paintRgb,
+  thumbnailForFeed,
 } from "./mcap-feeds.js";
+import { firstAth1Frame, isThermalBinName } from "./ath1.js";
+import {
+  boundInputs,
+  imageArtifacts,
+  inspectorFrameSet,
+  inspectorKind,
+  plyArtifacts,
+} from "./node-frames.js";
 import { parseSrtMetadata } from "./srt-metadata.js";
 import { drawOsmTrack, gpsPoints } from "./osm-map.js";
 
@@ -18,9 +29,12 @@ const state = {
   nodeState: [],
   selected: null,
   thermalOn: false,
+  appearance: "rgb",
   points: null,
   rgbColors: null,
   thermalColors: null,
+  depthColors: null,
+  inspector: { nodeId: null, gen: 0, session: null, images: { pre: [], post: [] }, overlay: false, index: 0 },
   editorMode: "edit",
   dirty: false,
   view: { x: 60, y: 60, k: 1 },
@@ -41,6 +55,8 @@ const state = {
     areaTouched: false,
     video: null,
     videos: [],
+    previewGen: 0,
+    previewAbort: null,
   },
 };
 
@@ -74,6 +90,9 @@ function initViewer() {
 
   const light = new THREE.AmbientLight(0xffffff, 0.85);
   scene.add(light);
+  const key = new THREE.DirectionalLight(0xffffff, 0.55);
+  key.position.set(2, 4, 3);
+  scene.add(key);
   const grid = new THREE.GridHelper(4, 16, 0x2a323a, 0x1a222a);
   grid.position.y = -0.01;
   scene.add(grid);
@@ -111,6 +130,7 @@ function clearCloud() {
   state.points = null;
   state.rgbColors = null;
   state.thermalColors = null;
+  state.depthColors = null;
 }
 
 function buildThermalColors(rgb) {
@@ -126,15 +146,47 @@ function buildThermalColors(rgb) {
   return out;
 }
 
-function applyThermal(on) {
-  state.thermalOn = on;
-  $("#thermal-btn").classList.toggle("on", on);
-  $("#thermal-btn").textContent = on ? "THERMAL ✓" : "THERMAL";
+function buildDepthColors(geom) {
+  const pos = geom.getAttribute("position");
+  const out = new Float32Array(pos.count * 3);
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const span = Math.max(1e-6, maxY - minY);
+  for (let i = 0; i < pos.count; i++) {
+    const t = (pos.getY(i) - minY) / span;
+    out[i * 3] = t;
+    out[i * 3 + 1] = 0.25 + (1 - t) * 0.45;
+    out[i * 3 + 2] = 1 - t * 0.85;
+  }
+  return out;
+}
+
+function applyAppearance(mode) {
+  const next = mode === "thermal" || mode === "depth" ? mode : "rgb";
+  state.appearance = next;
+  state.thermalOn = next === "thermal";
+  $("#thermal-btn").classList.toggle("on", next === "thermal");
+  $("#thermal-btn").textContent = next === "thermal" ? "THERMAL ✓" : "THERMAL";
+  const depthBtn = $("#depth-btn");
+  if (depthBtn) {
+    depthBtn.classList.toggle("on", next === "depth");
+    depthBtn.textContent = next === "depth" ? "DEPTH ✓" : "DEPTH";
+  }
   if (!state.points || !state.rgbColors) return;
   const attr = state.points.geometry.getAttribute("color");
-  const src = on ? state.thermalColors : state.rgbColors;
+  const src = next === "thermal" ? state.thermalColors : next === "depth" ? state.depthColors : state.rgbColors;
+  if (!src) return;
   attr.array.set(src);
   attr.needsUpdate = true;
+}
+
+function applyThermal(on) {
+  applyAppearance(on ? "thermal" : "rgb");
 }
 
 window.__arachnidSetThermal = (on) => applyThermal(!!on);
@@ -158,13 +210,17 @@ async function loadPly(url) {
   }
   state.rgbColors = new Float32Array(colors.array);
   state.thermalColors = buildThermalColors(state.rgbColors);
+  state.depthColors = buildDepthColors(geom);
 
-  const mat = new THREE.PointsMaterial({
-    size: 0.012,
-    vertexColors: true,
-    sizeAttenuation: true,
-  });
-  const pts = new THREE.Points(geom, mat);
+  const hasFaces = Boolean(geom.index && geom.index.count > 0);
+  const mat = hasFaces
+    ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.04, side: THREE.DoubleSide })
+    : new THREE.PointsMaterial({
+      size: 0.012,
+      vertexColors: true,
+      sizeAttenuation: true,
+    });
+  const pts = hasFaces ? new THREE.Mesh(geom, mat) : new THREE.Points(geom, mat);
   geom.computeBoundingBox();
   const box = geom.boundingBox;
   const center = new THREE.Vector3();
@@ -178,7 +234,7 @@ async function loadPly(url) {
 
   viewer.root.add(pts);
   state.points = pts;
-  applyThermal(state.thermalOn);
+  applyAppearance(state.appearance);
   viewer.camera.position.set(2.2, 1.4, 2.8);
   viewer.controls.target.set(0, 0, 0);
   viewer.controls.update();
@@ -340,6 +396,9 @@ function startWire(node, event) {
       state.graph.edges.push([node.id, target]);
       renderEdges();
       setDirty();
+      if (target === "segment" || state.selected?.id === "segment") {
+        selectNode(state.selected?.id === "segment" ? "segment" : target);
+      }
     }
     state.wiring = null;
   };
@@ -457,6 +516,253 @@ function listHtml(paths, emptyHint) {
     .join("<br>");
 }
 
+function paneShell(label) {
+  const wrap = document.createElement("div");
+  wrap.className = "inspector-pane";
+  wrap.innerHTML =
+    `<div class="bind-label">${label}</div>` +
+    `<div class="inspector-strip" data-inspector-strip></div>` +
+    `<canvas class="inspector-frame" data-inspector-frame hidden></canvas>` +
+    `<input type="range" class="inspector-scrub" min="0" max="0" value="0" disabled />` +
+    `<div class="inspector-meta muted" data-inspector-meta></div>` +
+    `<div class="inspector-files" data-inspector-files></div>`;
+  return wrap;
+}
+
+function setPaneFiles(pane, paths, empty) {
+  const host = pane.querySelector("[data-inspector-files]");
+  host.innerHTML = listHtml(paths, empty);
+  host.querySelectorAll("[data-art]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      loadPly(`/artifacts/${a.dataset.art}`);
+    });
+  });
+}
+
+function setPaneImages(pane, paths, side) {
+  const strip = pane.querySelector("[data-inspector-strip]");
+  strip.innerHTML = "";
+  const images = imageArtifacts(paths);
+  images.slice(0, 24).forEach((rel, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "inspector-thumb";
+    btn.dataset.idx = String(i);
+    btn.dataset.side = side;
+    const img = document.createElement("img");
+    img.src = `/artifacts/${rel}`;
+    img.alt = rel;
+    btn.appendChild(img);
+    btn.onclick = () => paintInspectorIndex(i);
+    strip.appendChild(btn);
+  });
+  return images;
+}
+
+function bindInspectorScrub(pane, max) {
+  const scrub = pane.querySelector(".inspector-scrub");
+  scrub.max = String(Math.max(0, max));
+  scrub.value = "0";
+  scrub.disabled = max < 1;
+  scrub.oninput = (event) => paintInspectorIndex(Number(event.target.value));
+  return scrub;
+}
+
+function highlightInspectorThumbs(index) {
+  document.querySelectorAll(".inspector-thumb").forEach((btn) => {
+    btn.classList.toggle("selected", Number(btn.dataset.idx) === index);
+  });
+}
+
+async function paintInspectorIndex(index) {
+  state.inspector.index = Number(index) || 0;
+  const session = state.inspector.session;
+  const images = state.inspector.images || { pre: [], post: [] };
+  const preCanvas = $("#pre-view [data-inspector-frame]");
+  const postCanvas = $("#post-view [data-inspector-frame]");
+  if (session) {
+    const decoded = await decodeFeedFrame(session, state.inspector.index);
+    if (decoded.color) paintRgb(preCanvas, decoded.color);
+    else if (decoded.depth) paintDepth(preCanvas, decoded.depth);
+    if (state.inspector.overlay) {
+      if (decoded.color) paintModelOverlay(postCanvas, decoded.color);
+      else if (decoded.depth) paintDepth(postCanvas, decoded.depth);
+    } else if (decoded.depth) paintDepth(postCanvas, decoded.depth);
+    else if (decoded.color) paintRgb(postCanvas, decoded.color);
+    const meta = `FRAME ${decoded.index + 1}/${session.frameCount || 0}`;
+    const preMeta = $("#pre-view [data-inspector-meta]");
+    const postMeta = $("#post-view [data-inspector-meta]");
+    if (preMeta) preMeta.textContent = meta;
+    if (postMeta) postMeta.textContent = state.inspector.overlay ? `${meta} · MODEL STUB` : meta;
+    document.querySelectorAll(".inspector-scrub").forEach((el) => {
+      el.value = String(decoded.index);
+    });
+    const timeline = $("#feed-timeline");
+    if (timeline && !timeline.disabled) timeline.value = String(decoded.index);
+    return;
+  }
+  const count = Math.max(images.pre.length, images.post.length);
+  if (!count) return;
+  const clamped = Math.max(0, Math.min(count - 1, state.inspector.index));
+  highlightInspectorThumbs(clamped);
+  document.querySelectorAll(".inspector-scrub").forEach((el) => {
+    el.value = String(clamped);
+  });
+  if (state.inspector.overlay && images.pre[clamped] && postCanvas) {
+    const img = new Image();
+    img.src = `/artifacts/${images.pre[clamped]}`;
+    try {
+      await img.decode();
+      postCanvas.hidden = false;
+      postCanvas.width = img.width;
+      postCanvas.height = img.height;
+      const ctx = postCanvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      ctx.fillStyle = "rgba(255, 48, 0, 0.28)";
+      ctx.fillRect(0, 0, postCanvas.width, postCanvas.height);
+    } catch {
+      /* overlay is best-effort */
+    }
+  }
+}
+
+async function mountCaptureSession(url, gen, overlay) {
+  const session = await openMcapFeed(url);
+  if (state.inspector.gen !== gen) return null;
+  if (session.deferred) return session;
+  state.inspector.session = session;
+  state.inspector.overlay = overlay;
+  const preCanvas = $("#pre-view [data-inspector-frame]");
+  const postCanvas = $("#post-view [data-inspector-frame]");
+  if (preCanvas) preCanvas.hidden = false;
+  if (postCanvas) postCanvas.hidden = false;
+  const max = Math.max(0, (session.frameCount || 1) - 1);
+  bindInspectorScrub($("#pre-view .inspector-pane") || $("#pre-view"), max);
+  bindInspectorScrub($("#post-view .inspector-pane") || $("#post-view"), max);
+  const timeline = $("#feed-timeline");
+  if (timeline) {
+    timeline.max = String(max);
+    timeline.value = "0";
+    timeline.disabled = max < 1;
+  }
+  await paintInspectorIndex(0);
+  return session;
+}
+
+async function mountInspector(node, bind) {
+  const gen = ++state.inspector.gen;
+  state.inspector = {
+    ...state.inspector,
+    gen,
+    nodeId: node.id,
+    session: null,
+    images: { pre: [], post: [] },
+    overlay: inspectorKind(node.id) === "model",
+    index: 0,
+  };
+  const frames = inspectorFrameSet(state.graph, node.id, bind);
+  const preEl = $("#pre-view");
+  const postEl = $("#post-view");
+  preEl.classList.remove("muted");
+  postEl.classList.remove("muted");
+  preEl.innerHTML = "";
+  postEl.innerHTML = "";
+  const prePane = paneShell(node.viewer?.pre || "pre");
+  const postPane = paneShell(node.viewer?.post || "post");
+  preEl.appendChild(prePane);
+  postEl.appendChild(postPane);
+  setPaneFiles(prePane, bind.pre, "no matching inputs yet");
+  setPaneFiles(postPane, bind.post, "no matching outputs yet");
+
+  if (node.id === "viewer") {
+    prePane.querySelector("[data-inspector-meta]").textContent = "artifact viewer only";
+    return;
+  }
+
+  if (node.id === "mesh" || node.id === "train") {
+    const ply = frames.postPly || frames.prePly;
+    if (ply) loadPly(`/artifacts/${ply}`).catch(() => {});
+    return;
+  }
+
+  if (node.id === "poses" || node.id === "georef") {
+    state.inspector.images.pre = setPaneImages(prePane, bind.pre, "pre");
+    const ply = frames.postPly;
+    if (ply) loadPly(`/artifacts/${ply}`).catch(() => {});
+    return;
+  }
+
+  if (node.id === "video-ingest") {
+    const videos = boundInputs(state.graph, node.id).filter((input) => /\.(mov|mp4|m4v|webm)$/i.test(input.relativePath));
+    if (videos[0]) {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.src = sourceUrl("project", videos[0].relativePath);
+      prePane.querySelector("[data-inspector-strip]").appendChild(video);
+    }
+    state.inspector.images.post = setPaneImages(postPane, bind.post, "post");
+    bindInspectorScrub(postPane, Math.max(0, state.inspector.images.post.length - 1));
+    return;
+  }
+
+  const sourceNode = node.id === "segment" ? (frames.modelSource || node.id) : node.id;
+  const sourceBind = node.id === "segment"
+    ? (state.nodeState.find((entry) => entry.id === sourceNode)?.bindings || bind)
+    : bind;
+  if (node.id === "depth" || node.id === "thermal") {
+    state.inspector.images.pre = setPaneImages(prePane, sourceBind.pre, "pre");
+    state.inspector.images.post = setPaneImages(postPane, bind.post, "post");
+    const count = Math.max(state.inspector.images.pre.length, state.inspector.images.post.length);
+    bindInspectorScrub(prePane, Math.max(0, count - 1));
+    bindInspectorScrub(postPane, Math.max(0, count - 1));
+  }
+
+  if (frames.sourcePath && frames.deferred === "thermal") {
+    prePane.querySelector("[data-inspector-meta]").textContent = "THERMAL.BIN · ATH1 SIDECAR · DECODED OUT OF PROCESS";
+    try {
+      const frame = await firstAth1Frame(sourceUrl("project", frames.sourcePath));
+      if (state.inspector.gen !== gen) return;
+      if (frame?.jpeg) {
+        const img = document.createElement("img");
+        img.className = "inspector-ath1";
+        img.src = URL.createObjectURL(new Blob([frame.jpeg], { type: "image/jpeg" }));
+        prePane.querySelector("[data-inspector-strip]").appendChild(img);
+      }
+    } catch {
+      /* first ATH1 jpeg is optional */
+    }
+    return;
+  }
+  if (frames.sourcePath && frames.deferred === "bag") {
+    prePane.querySelector("[data-inspector-meta]").textContent = "BAG · IMPORT TO PROJECT · DECODED OUT OF PROCESS";
+    return;
+  }
+  if (frames.sourcePath) {
+    const session = await mountCaptureSession(sourceUrl("project", frames.sourcePath), gen, node.id === "segment");
+    if (state.inspector.gen !== gen) return;
+    if (session?.deferred) {
+      prePane.querySelector("[data-inspector-meta]").textContent =
+        session.deferred === "no-index"
+          ? "NO RANGE INDEX · WILL NOT DOWNLOAD THE FILE INTO THE UI"
+          : `${String(session.deferred).toUpperCase()} · DECODED OUT OF PROCESS`;
+    }
+    return;
+  }
+
+  if (node.id === "segment") {
+    const srcImages = imageArtifacts(sourceBind.post).length ? sourceBind.post : sourceBind.pre;
+    state.inspector.images.pre = setPaneImages(prePane, srcImages, "pre");
+    state.inspector.images.post = setPaneImages(postPane, bind.post, "post");
+    const count = Math.max(state.inspector.images.pre.length, 1);
+    bindInspectorScrub(prePane, count - 1);
+    bindInspectorScrub(postPane, count - 1);
+    await paintInspectorIndex(0);
+  }
+}
+
 function selectNode(id) {
   const n = state.graph.nodes.find((x) => x.id === id);
   if (!n) return;
@@ -465,26 +771,9 @@ function selectNode(id) {
 
   const ns = state.nodeState.find((x) => x.id === id);
   const bind = ns?.bindings || { pre: [], post: [], patterns: n.viewer };
-  const preEl = $("#pre-view");
-  const postEl = $("#post-view");
-  preEl.classList.remove("muted");
-  postEl.classList.remove("muted");
-  preEl.innerHTML =
-    `<div class="bind-label">${n.viewer?.pre || "pre"}</div>` + listHtml(bind.pre, "no matching inputs yet");
-  postEl.innerHTML =
-    `<div class="bind-label">${n.viewer?.post || "post"}</div>` + listHtml(bind.post, "no matching outputs yet");
-  preEl.querySelectorAll("[data-art]").forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      loadPly(`/artifacts/${a.dataset.art}`);
-    })
-  );
-  postEl.querySelectorAll("[data-art]").forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      loadPly(`/artifacts/${a.dataset.art}`);
-    })
-  );
+  mountInspector(n, bind).catch((error) => {
+    $("#job-log").textContent = `Inspector failed: ${error.message || error}`;
+  });
 
   renderParams(n);
 
@@ -558,6 +847,19 @@ async function runSelected() {
     if (j.status === "complete" || j.status === "failed") {
       await refreshState();
       if (state.selected) selectNode(state.selected.id);
+      if (j.status === "complete" && n.id === "mesh") {
+        const bind = state.nodeState.find((entry) => entry.id === "mesh")?.bindings;
+        const ply = plyArtifacts(bind?.post || []).find((path) => /preview\.ply$/i.test(path))
+          || plyArtifacts(bind?.post || [])[0];
+        if (ply) {
+          try {
+            await loadPly(`/artifacts/${ply}`);
+            log.textContent += `\nloaded ${ply}`;
+          } catch (error) {
+            log.textContent += `\nPLY load failed: ${error.message}`;
+          }
+        }
+      }
       return;
     }
     setTimeout(poll, 400);
@@ -640,6 +942,8 @@ function renderSourceList() {
     icon.textContent = item.kind === "folder" ? "□" :
       itemSourceType(item) === "video" ? "▶" :
       itemSourceType(item) === "metadata" ? "≡" :
+      itemSourceType(item) === "thermal" ? "T" :
+      itemSourceType(item) === "bag" ? "■" :
       itemSourceType(item) === "mcap" ? "●" : "·";
     const name = document.createElement("span");
     name.textContent = item.name;
@@ -691,9 +995,12 @@ function renderRecentInputs() {
     return;
   }
   host.innerHTML = "";
+  const active = state.source.selected?.cached?.relativePath || state.source.selected?.id;
   for (const input of inputs.slice().reverse().slice(0, 12)) {
-    const row = document.createElement("div");
-    row.className = "recent-input";
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "recent-input" + (input.relativePath === active ? " selected" : "");
+    row.title = "Open this capture in FEEDS";
     const name = document.createElement("b");
     name.textContent = input.relativePath;
     const meta = document.createElement("span");
@@ -701,8 +1008,27 @@ function renderRecentInputs() {
       .filter(Boolean)
       .join(" → ");
     row.append(name, meta);
+    row.onclick = () => selectRecentInput(input).catch((error) => setTransfer(error.message, true));
     host.appendChild(row);
   }
+}
+
+async function selectRecentInput(input) {
+  if (!input?.relativePath) return;
+  const item = {
+    provider: "project",
+    id: input.relativePath,
+    name: input.relativePath.split("/").pop(),
+    kind: "file",
+    sourceType: itemSourceType({ name: input.relativePath }),
+    camera: input.camera,
+    cached: input,
+  };
+  $("#feeds-drawer")?.classList.add("open");
+  $("#feeds-btn")?.classList.add("active");
+  $("#feeds-btn")?.setAttribute("aria-expanded", "true");
+  await previewSource(item, sourceUrl("project", input.relativePath));
+  renderRecentInputs();
 }
 
 function renderFeedCards(feeds) {
@@ -712,6 +1038,7 @@ function renderFeedCards(feeds) {
     host.innerHTML = `<div class="feed-empty mono">NO CANONICAL CAMERA FEEDS IN INDEX</div>`;
     return;
   }
+  let thumbs = 0;
   for (const feed of feeds) {
     const card = document.createElement("article");
     card.className = "feed-card";
@@ -723,9 +1050,14 @@ function renderFeedCards(feeds) {
     const count = document.createElement("small");
     count.textContent = `${feed.family} · ${feed.frameCount} messages`;
     header.append(topic, count);
-    if (feed.kind === "depth" || feed.kind === "color" || feed.kind === "thermal") {
+    const canThumb = (feed.kind === "depth" || feed.kind === "color" || feed.kind === "thermal") && thumbs < MAX_FEED_THUMBS;
+    if (canThumb) {
+      thumbs += 1;
       const canvas = document.createElement("canvas");
       canvas.dataset.feedCanvas = feed.kind;
+      canvas.dataset.feedKind = feed.kind;
+      canvas.dataset.family = feed.family || "";
+      canvas.dataset.feedChannel = String(feed.channelId ?? feed.topic);
       card.append(header, canvas);
     } else {
       const placeholder = document.createElement("div");
@@ -737,9 +1069,15 @@ function renderFeedCards(feeds) {
   }
 }
 
+function isCaptureMode(mode = state.source.mode) {
+  return mode === "mcap" || mode === "bag" || mode === "thermal";
+}
+
 function itemSourceType(item) {
   if (item?.sourceType) return item.sourceType;
   if (/\.mcap$/i.test(item?.name || "")) return "mcap";
+  if (/\.bag$/i.test(item?.name || "")) return "bag";
+  if (isThermalBinName(item?.name || "")) return "thermal";
   if (/\.(mov|mp4|m4v|webm)$/i.test(item?.name || "")) return "video";
   if (/\.srt$/i.test(item?.name || "")) return "metadata";
   return "other";
@@ -827,6 +1165,8 @@ function cameraRole(item) {
   if (item?.camera && item.camera !== "video") return item.camera;
   if (itemSourceType(item) === "metadata") return "srt";
   if (itemSourceType(item) === "mcap") return "mcap";
+  if (itemSourceType(item) === "bag") return "bag";
+  if (itemSourceType(item) === "thermal") return "thermal";
   return item?.camera || "video";
 }
 
@@ -908,7 +1248,9 @@ async function previewMediaSource(item, previewUrl) {
     const metadataUrl = srtItem.id === item.id ? previewUrl : sourceUrl(srtItem.provider, srtItem.id);
     const response = await fetch(metadataUrl);
     if (!response.ok) throw new Error(`metadata read failed: HTTP ${response.status}`);
-    metadata = parseSrtMetadata(await response.text());
+    let text = await response.text();
+    if (text.length > 400_000) text = `${text.slice(0, 300_000)}\n\n${text.slice(-80_000)}`;
+    metadata = parseSrtMetadata(text);
   }
   state.source.metadata = metadata;
   state.source.mode = itemSourceType(item);
@@ -921,12 +1263,13 @@ async function previewMediaSource(item, previewUrl) {
     const role = cameraRole(videoItem).toUpperCase();
     const card = mediaCard(videoItem.name, role, videos.length === 1 ? "wide" : "");
     const video = document.createElement("video");
-    video.src = videoItem.id === item.id ? previewUrl : sourceUrl(videoItem.provider, videoItem.id);
     video.controls = true;
     video.muted = true;
     video.playsInline = true;
-    video.preload = "metadata";
     video.dataset.camera = cameraRole(videoItem);
+    const url = videoItem.id === item.id ? previewUrl : sourceUrl(videoItem.provider, videoItem.id);
+    const isPrimary = videoItem.id === item.id || (itemSourceType(item) !== "video" && videoItem === videos[0]);
+    video.preload = isPrimary ? "metadata" : "none";
     video.onloadedmetadata = () => {
       $("#feed-timeline").disabled = !(video.duration > 0);
       if (video === state.source.video) updateMediaScrub(video.currentTime);
@@ -934,10 +1277,17 @@ async function previewMediaSource(item, previewUrl) {
     video.ontimeupdate = () => {
       if (video === state.source.video) updateMediaScrub(video.currentTime);
     };
+    if (isPrimary) {
+      video.src = url;
+    } else {
+      const attach = () => { if (!video.getAttribute("src")) video.src = url; };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(attach, { timeout: 2500 });
+      else setTimeout(attach, 1200);
+    }
     card.appendChild(video);
     host.appendChild(card);
     state.source.videos.push(video);
-    if (!state.source.video || videoItem.id === item.id) state.source.video = video;
+    if (!state.source.video || isPrimary) state.source.video = video;
   }
 
   if (gpsPoints(metadata).length) {
@@ -982,23 +1332,88 @@ async function previewMediaSource(item, previewUrl) {
   setTransfer(`READY · ${[...new Set(cameras)].join(" + ") || itemSourceType(item).toUpperCase()}` +
     (metadata.length ? ` · ${metadata.length} SRT CUES` : ""));
   $("#use-source").textContent = takeMembers(item).length > 1 ? "USE TAKE" : "USE IN PROJECT";
-  await suggestTakeArea(metadata);
+  suggestTakeArea(metadata).catch(() => {});
+}
+
+async function paintFeedThumbnails(session, gen = state.source.previewGen) {
+  let painted = 0;
+  for (const feed of session.feeds || []) {
+    if (gen !== state.source.previewGen) return;
+    if (painted >= MAX_FEED_THUMBS) break;
+    if (feed.kind !== "depth" && feed.kind !== "color" && feed.kind !== "thermal") continue;
+    const canvas = document.querySelector(`[data-feed-channel="${CSS.escape(String(feed.channelId ?? feed.topic))}"]`);
+    if (!canvas) continue;
+    painted += 1;
+    try {
+      const thumb = await thumbnailForFeed(session, feed);
+      if (gen !== state.source.previewGen) return;
+      if (thumb?.color) paintRgb(canvas, thumb.color);
+      else if (thumb?.depth) paintDepth(canvas, thumb.depth);
+    } catch {
+      /* topic thumbnail is best-effort */
+    }
+  }
 }
 
 async function paintCurrentFeedFrame(index) {
   const session = state.source.session;
   if (!session) return;
   const decoded = await decodeFeedFrame(session, index);
-  document.querySelectorAll('[data-feed-canvas="color"]').forEach((canvas) => paintRgb(canvas, decoded.color));
-  document.querySelectorAll('[data-feed-canvas="thermal"]').forEach((canvas) => paintRgb(canvas, decoded.color));
-  document.querySelectorAll('[data-feed-canvas="depth"]').forEach((canvas) => paintDepth(canvas, decoded.depth));
+  const families = new Set(["d455", "realsense", "ipad-lidar"]);
+  document.querySelectorAll("[data-feed-kind='color']").forEach((canvas) => {
+    if (families.has(canvas.dataset.family)) paintRgb(canvas, decoded.color);
+  });
+  document.querySelectorAll("[data-feed-kind='thermal']").forEach((canvas) => {
+    if (canvas.dataset.family === "d455") paintRgb(canvas, decoded.color);
+  });
+  document.querySelectorAll("[data-feed-kind='depth']").forEach((canvas) => {
+    if (families.has(canvas.dataset.family)) paintDepth(canvas, decoded.depth);
+  });
   $("#feed-meta").textContent =
     `FRAME ${decoded.index + 1}/${session.frameCount || 0}` +
     (decoded.timestampMs ? ` · ${new Date(decoded.timestampMs).toISOString()}` : "") +
-    ` · ${session.requestLog.length} RANGE REQUESTS`;
+    ` · ${(session.requestLog || []).length} RANGE REQUESTS`;
+}
+
+async function previewDeferredCapture(item, previewUrl, session) {
+  const host = $("#feed-strip");
+  host.innerHTML = "";
+  const kind = session.deferred === "bag" ? "BAG"
+    : session.deferred === "thermal" || state.source.mode === "thermal" ? "THERMAL.BIN"
+    : "MCAP";
+  const card = mediaCard(item.name, `${kind} · IMPORT TO PROJECT`);
+  const note = document.createElement("div");
+  note.className = "feed-placeholder";
+  note.textContent = session.deferred === "no-index"
+    ? "NO RANGE INDEX · WILL NOT DOWNLOAD THE FILE INTO THE UI"
+    : `${kind} · USE IN PROJECT · DECODED OUT OF PROCESS`;
+  card.appendChild(note);
+  if (kind === "THERMAL.BIN") {
+    try {
+      const frame = await firstAth1Frame(previewUrl);
+      if (frame?.jpeg) {
+        const img = document.createElement("img");
+        img.alt = "ATH1 first frame";
+        img.src = URL.createObjectURL(new Blob([frame.jpeg], { type: "image/jpeg" }));
+        card.appendChild(img);
+      }
+    } catch {
+      /* first ATH1 jpeg is optional */
+    }
+  }
+  host.appendChild(card);
+  const timeline = $("#feed-timeline");
+  timeline.disabled = true;
+  $("#use-source").disabled = false;
+  $("#use-source").textContent = takeMembers(item).length > 1 ? "USE TAKE" : "USE IN PROJECT";
+  setTransfer(`READY · ${kind} · DECODED OUT OF PROCESS`);
 }
 
 async function previewSource(item, urlOverride) {
+  state.source.previewAbort?.abort();
+  const abort = new AbortController();
+  state.source.previewAbort = abort;
+  const gen = (state.source.previewGen += 1);
   state.source.selected = item;
   state.source.video?.pause?.();
   (state.source.videos || []).forEach((video) => video.pause?.());
@@ -1021,6 +1436,7 @@ async function previewSource(item, urlOverride) {
     if (item.provider && item.id && item.kind !== "folder") {
       try {
         const related = await apiJson(`/api/sources/${encodeURIComponent(item.provider)}/related?id=${encodeURIComponent(item.id)}`);
+        if (gen !== state.source.previewGen) return;
         state.source.related = (related.items || []).filter((entry) => entry.id !== item.id);
         state.source.take = related.take || null;
         if (state.source.take?.area) $("#take-area").value = state.source.take.area;
@@ -1036,27 +1452,36 @@ async function previewSource(item, urlOverride) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ provider: "gcs", id: item.id, name: item.name, camera: cameraRole(item) }),
       });
+      if (gen !== state.source.previewGen) return;
       item.cached = cached;
       previewUrl = sourceUrl("project", cached.relativePath);
     }
     state.source.previewUrl = previewUrl;
-    if (state.source.mode !== "mcap") {
+    if (!isCaptureMode()) {
       await previewMediaSource(item, previewUrl);
       return;
     }
-    const session = await openMcapFeed(previewUrl, { onProgress: setTransfer });
+    const session = await openMcapFeed(previewUrl, { onProgress: setTransfer, signal: abort.signal });
+    if (gen !== state.source.previewGen) return;
     state.source.session = session;
+    if (session.deferred) {
+      await previewDeferredCapture(item, previewUrl, session);
+      return;
+    }
     renderFeedCards(session.feeds);
     const timeline = $("#feed-timeline");
     timeline.max = String(Math.max(0, session.frameCount - 1));
     timeline.value = "0";
     timeline.disabled = session.frameCount < 2;
+    await paintFeedThumbnails(session, gen);
+    if (gen !== state.source.previewGen) return;
     await paintCurrentFeedFrame(0);
     $("#use-source").disabled = false;
     const models = [...new Set(session.feeds.map((feed) => feed.family).filter(Boolean))];
-    setTransfer(`READY · ${formatBytes(session.fileSize)} · ${models.join(" + ") || "MCAP"} · ${session.chunkCount} CHUNKS`);
-    await suggestTakeArea([]);
+    setTransfer(`READY · ${formatBytes(session.fileSize) || session.format?.toUpperCase() || "CAPTURE"} · ${models.join(" + ") || session.format?.toUpperCase()} · ${session.feeds.length} TOPICS`);
+    suggestTakeArea([]).catch(() => {});
   } catch (error) {
+    if (gen !== state.source.previewGen) return;
     state.source.session = null;
     renderFeedCards([]);
     setTransfer(`PREVIEW FAILED · ${error.message}`, true);
@@ -1102,7 +1527,7 @@ async function cachePickedLocals(selections) {
   state.source.items = items;
   renderSourceList();
   const primary = items.find((item) => item.sourceType === "video") ||
-    items.find((item) => item.sourceType === "mcap") ||
+    items.find((item) => item.sourceType === "mcap" || item.sourceType === "bag") ||
     items[0];
   if (primary) await previewSource(primary, sourceUrl("project", primary.cached.relativePath));
 }
@@ -1131,8 +1556,10 @@ async function useSelectedSource() {
       added.push({ ...provenance, camera: provenance.camera || cameraRole(item) });
     }
     const byRole = Object.fromEntries(added.map((entry) => [entry.camera || cameraRole({ name: entry.relativePath }), entry]));
-    const hasMcap = added.some((entry) => /\.mcap$/i.test(entry.relativePath));
-    const boundNode = hasMcap && !added.some((entry) => /\.(mov|mp4|m4v|webm)$/i.test(entry.relativePath))
+    const hasCapture = added.some((entry) =>
+      /\.(mcap|bag)$/i.test(entry.relativePath) || /thermal\.bin$/i.test(entry.relativePath)
+    );
+    const boundNode = hasCapture && !added.some((entry) => /\.(mov|mp4|m4v|webm)$/i.test(entry.relativePath))
       ? "mcap-merge"
       : "video-ingest";
     const node = state.graph.nodes.find((entry) => entry.id === boundNode);
@@ -1146,9 +1573,11 @@ async function useSelectedSource() {
       ...(currentArea() ? { area: currentArea() } : {}),
     };
     if (boundNode === "mcap-merge") {
-      const mcaps = added.filter((entry) => /\.mcap$/i.test(entry.relativePath)).map((entry) => entry.relativePath);
-      node.params.input = mcaps[0] || node.params.input;
-      if (mcaps.length > 1) node.params.alignPair = mcaps.join(",");
+      const captures = added.filter((entry) => /\.(mcap|bag)$/i.test(entry.relativePath)).map((entry) => entry.relativePath);
+      node.params.input = captures[0] || node.params.input;
+      if (captures.length > 1) node.params.alignPair = captures.join(",");
+      const thermal = added.find((entry) => /thermal\.bin$/i.test(entry.relativePath));
+      if (thermal) node.params.thermal = thermal.relativePath;
     }
     const addedPaths = new Set(added.map((entry) => entry.relativePath));
     state.graph.inputs = (state.graph.inputs || []).filter((input) => !addedPaths.has(input.relativePath));
@@ -1238,7 +1667,7 @@ function bindFeeds() {
       state.source.items = items;
       renderSourceList();
       const primary = items.find((item) => item.sourceType === "video") ||
-        items.find((item) => item.sourceType === "mcap") || items[0];
+        items.find((item) => item.sourceType === "mcap" || item.sourceType === "bag" || item.sourceType === "thermal") || items[0];
       await previewSource(primary, sourceUrl("project", primary.cached.relativePath));
     } catch (error) {
       setTransfer(error.message, true);
@@ -1247,8 +1676,12 @@ function bindFeeds() {
     }
   };
   $("#feed-timeline").oninput = (event) => {
-    if (state.source.mode === "mcap") {
-      paintCurrentFeedFrame(Number(event.target.value)).catch((error) => setTransfer(error.message, true));
+    const index = Number(event.target.value);
+    if (state.inspector?.session) {
+      paintInspectorIndex(index).catch((error) => setTransfer(error.message, true));
+    }
+    if (isCaptureMode() && state.source.session && !state.source.session.deferred) {
+      paintCurrentFeedFrame(index).catch((error) => setTransfer(error.message, true));
       return;
     }
     const duration = state.source.video?.duration || state.source.metadata.at(-1)?.end || 0;
@@ -1358,7 +1791,8 @@ async function boot() {
   requestAnimationFrame(fitGraph);
 
   $("#run-btn").onclick = runSelected;
-  $("#thermal-btn").onclick = () => window.__arachnidSetThermal(!state.thermalOn);
+  $("#thermal-btn").onclick = () => applyAppearance(state.appearance === "thermal" ? "rgb" : "thermal");
+  $("#depth-btn").onclick = () => applyAppearance(state.appearance === "depth" ? "rgb" : "depth");
   $("#artifact-select").onchange = async (e) => {
     const p = e.target.value;
     if (!p) return;

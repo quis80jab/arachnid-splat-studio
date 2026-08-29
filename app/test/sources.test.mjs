@@ -18,6 +18,15 @@ before(() => {
   for (const root of [siteDir, localRoot, driveRoot, gcsRoot]) fs.mkdirSync(root, { recursive: true });
   fs.mkdirSync(path.join(driveRoot, "captures"), { recursive: true });
   fs.copyFileSync(fixture, path.join(localRoot, "local-capture.mcap"));
+  fs.writeFileSync(path.join(localRoot, "scan.bag"), Buffer.from("#ROSBAG V2.0\n"));
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  const ath1 = Buffer.alloc(16 + jpeg.length);
+  ath1.write("ATH1", 0);
+  ath1.writeDoubleLE(12.5, 4);
+  ath1.writeUInt32LE(jpeg.length, 12);
+  jpeg.copy(ath1, 16);
+  fs.writeFileSync(path.join(localRoot, "thermal.bin"), ath1);
+  fs.writeFileSync(path.join(localRoot, "weights.bin"), Buffer.from("not-ath1"));
   fs.writeFileSync(path.join(localRoot, "flight.mp4"), Buffer.from("fixture-video"));
   fs.writeFileSync(path.join(localRoot, "flight.srt"), "1\n00:00:00,000 --> 00:00:01,000\nGPS(37,-122,10M) BAROMETER:5M\n");
   fs.copyFileSync(fixture, path.join(driveRoot, "captures", "drive-capture.mcap"));
@@ -39,6 +48,8 @@ before(() => {
           ts: "2026-08-24T12:00:00Z",
           parts: [
             { part: "scan.mcap", size: fixtureBytes.length },
+            { part: "scan.bag", size: 2048 },
+            { part: "thermal.bin", size: 4096 },
             { part: "DJI_0006.mp4", size: 1234 },
             { part: "DJI_0005.mov", size: 2345 },
             { part: "DJI_0006.srt", size: 456 },
@@ -104,8 +115,11 @@ test("normalizes provider health and local/Drive browsing", async () => {
   assert.equal(statuses.every((status) => status.ready), true);
 
   const local = await registry.list("local");
-  assert.deepEqual(local.map((item) => item.sourceType).sort(), ["mcap", "metadata", "video"]);
+  assert.deepEqual(local.map((item) => item.sourceType).sort(), ["bag", "mcap", "metadata", "thermal", "video"]);
   assert.equal(local.every((item) => item.previewable), true);
+  assert.equal(local.find((item) => item.sourceType === "bag").camera, "bag");
+  assert.equal(local.find((item) => item.sourceType === "thermal").camera, "thermal");
+  assert.equal(local.some((item) => item.name === "weights.bin"), false);
 
   const driveFolders = await registry.list("gdrive");
   assert.equal(driveFolders[0].id, "captures");
@@ -120,11 +134,18 @@ test("rejects traversal and proxies S3 range reads", async () => {
   const scans = await registry.list("s3", { prefix: "tank" });
   assert.equal(scans[0].id, "tank/ipad-pro-m4-001");
   const parts = await registry.list("s3", { prefix: scans[0].id });
-  assert.deepEqual(parts.map((item) => item.sourceType).sort(), ["mcap", "metadata", "video", "video"]);
+  assert.deepEqual(parts.map((item) => item.sourceType).sort(), ["bag", "mcap", "metadata", "thermal", "video", "video"]);
   assert.equal(parts.some((item) => item.name === "report.pdf"), false);
   assert.equal(parts.find((item) => item.name === "DJI_0005.mov").camera, "thermal");
+  assert.equal(parts.find((item) => item.name === "scan.bag").previewable, true);
+  assert.equal(parts.find((item) => item.name === "scan.bag").unsupported, undefined);
+  assert.equal(parts.find((item) => item.name === "thermal.bin").sourceType, "thermal");
   const related = await registry.related("s3", parts.find((item) => item.name === "DJI_0006.mp4").id);
-  assert.deepEqual(related.map((item) => item.name).sort(), ["DJI_0005.mov", "DJI_0006.mp4", "DJI_0006.srt", "scan.mcap"]);
+  assert.deepEqual(related.map((item) => item.name).sort(), ["DJI_0005.mov", "DJI_0006.mp4", "DJI_0006.srt", "scan.bag", "scan.mcap", "thermal.bin"]);
+  const relatedBag = await registry.related("s3", parts.find((item) => item.name === "scan.bag").id);
+  assert.ok(relatedBag.some((item) => item.name === "thermal.bin" && item.sourceType === "thermal"));
+  const localBag = await registry.related("local", "scan.bag");
+  assert.ok(localBag.some((item) => item.name === "thermal.bin" && item.sourceType === "thermal"));
   const mcap = parts.find((item) => item.sourceType === "mcap");
   const content = await registry.content("s3", mcap.id, "bytes=0-7");
   assert.equal(content.response.status, 206);
@@ -141,6 +162,14 @@ test("caches Local and GCS sources with provenance", async () => {
   });
   assert.equal(local.relativePath, "inputs/local-copy.mcap");
   assert.equal(fs.existsSync(path.join(siteDir, `${local.relativePath}.source.json`)), true);
+
+  const bag = await registry.importSource({ provider: "local", id: "scan.bag", name: "scan.bag" });
+  assert.equal(bag.relativePath, "inputs/scan.bag");
+  assert.equal(bag.camera, "bag");
+
+  const thermal = await registry.importSource({ provider: "local", id: "thermal.bin", name: "thermal.bin" });
+  assert.equal(thermal.relativePath, "inputs/thermal.bin");
+  assert.equal(thermal.camera, "thermal");
 
   const video = await registry.importSource({ provider: "local", id: "flight.mp4", name: "flight.mp4" });
   const metadata = await registry.importSource({ provider: "local", id: "flight.srt", name: "flight.srt" });

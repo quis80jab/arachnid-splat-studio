@@ -28,6 +28,7 @@ export async function reverseGeocodeArea(lat, lon, { fetchImpl = fetch } = {}) {
   const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&zoom=16&addressdetails=1`;
   const response = await fetchImpl(url, {
     headers: { "User-Agent": OSM_UA, Accept: "application/json" },
+    signal: AbortSignal.timeout(2500),
   });
   if (!response.ok) throw new Error(`nominatim HTTP ${response.status}`);
   const json = await response.json();
@@ -48,6 +49,7 @@ export async function fetchOsmTile(z, x, y, { fetchImpl = fetch } = {}) {
   if (cached) return cached;
   const response = await fetchImpl(`https://tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`, {
     headers: { "User-Agent": OSM_UA, Accept: "image/png" },
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error(`osm tile HTTP ${response.status}`);
   const bytes = Buffer.from(await response.arrayBuffer());

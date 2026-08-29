@@ -6,8 +6,10 @@ import { after, before, test } from "node:test";
 import {
   canonicalTopicFamily,
   decodeFeedFrame,
+  feedKind,
   openMcapFeed,
   summarizeIndexedSource,
+  thumbnailForFeed,
 } from "../public/mcap-feeds.js";
 
 const fixturePath = path.join(import.meta.dirname, "fixtures", "camera-feeds.mcap");
@@ -62,7 +64,21 @@ test("recognizes only canonical capture topic families", () => {
   assert.equal(canonicalTopicFamily("/ipad/lidar/depth"), "ipad-lidar");
   assert.equal(canonicalTopicFamily("/arkit/pose"), "arkit");
   assert.equal(canonicalTopicFamily("/thermal/image"), "thermal");
+  assert.equal(canonicalTopicFamily("/device_0/sensor_0/Depth_0/image/data"), "realsense");
+  assert.equal(canonicalTopicFamily("/device_0/sensor_1/Color_0/image/data"), "realsense");
+  assert.equal(canonicalTopicFamily("/device_0/sensor_0/Infrared_1/image/data"), "realsense");
   assert.equal(canonicalTopicFamily("/unused/camera"), null);
+});
+
+test("classifies topics by schema name first, like the L4 mesh worker", () => {
+  assert.equal(feedKind("/d455/depth", "arachnid.sensor.DepthImage"), "depth");
+  assert.equal(feedKind("/d455/color", "arachnid.sensor.ColorImage"), "color");
+  assert.equal(feedKind("/xt2/thermal", "arachnid.sensor.ColorImage"), "thermal");
+  assert.equal(feedKind("/d455/camera_info", "arachnid.sensor.CameraInfo"), "camera");
+  assert.equal(feedKind("/arkit/pose", "arachnid.geometry.PoseStamped"), "pose");
+  assert.equal(feedKind("/device_0/sensor_0/Depth_0/image/data", "sensor_msgs/Image"), "depth");
+  assert.equal(feedKind("/device_0/sensor_1/Color_0/image/data", "sensor_msgs/Image"), "color");
+  assert.equal(feedKind("/device_0/sensor_0/Infrared_1/image/data", "sensor_msgs/Image"), "color");
 });
 
 test("summarizes topic counts without decoding frame payloads", () => {
@@ -80,6 +96,7 @@ test("summarizes topic counts without decoding frame payloads", () => {
     family: "d455",
     kind: "depth",
     frameCount: 3,
+    encoding: "",
   }]);
 });
 
@@ -87,6 +104,8 @@ test("range-indexes the fixture and decodes its first depth frame", async () => 
   const session = await openMcapFeed(url);
   assert.equal(session.frameCount, 3);
   assert.ok(session.chunkCount >= 1);
+  assert.equal(session.viewer, null);
+  assert.ok(session.source);
   assert.ok(session.feeds.some((feed) => feed.topic === "/d455/depth" && feed.frameCount === 3));
   assert.ok(session.feeds.some((feed) => feed.topic === "/d455/color" && feed.frameCount === 3));
   assert.ok(session.requestLog.every((entry) => entry.spec?.startsWith("bytes=")));
@@ -95,4 +114,37 @@ test("range-indexes the fixture and decodes its first depth frame", async () => 
   assert.equal(frame.depth.width, 16);
   assert.equal(frame.depth.height, 12);
   assert.equal(frame.depth.data[0] | (frame.depth.data[1] << 8), 1000);
+
+  const depthFeed = session.feeds.find((feed) => feed.topic === "/d455/depth");
+  const colorFeed = session.feeds.find((feed) => feed.topic === "/d455/color");
+  const depthThumb = await thumbnailForFeed(session, depthFeed);
+  const colorThumb = await thumbnailForFeed(session, colorFeed);
+  assert.equal(depthThumb.depth.width, 16);
+  assert.equal(depthThumb.depth.data[0] | (depthThumb.depth.data[1] << 8), 1000);
+  assert.notEqual(depthFeed.channelId, colorFeed.channelId);
+  assert.equal(Boolean(colorThumb?.depth), false);
+});
+
+test("openMcapFeed never full-loads; bag URLs do not fetch", async () => {
+  const src = fs.readFileSync(path.join(import.meta.dirname, "../public/mcap-feeds.js"), "utf8");
+  assert.doesNotMatch(src, /\bloadIndexedMcap\b/);
+  assert.doesNotMatch(src, /[^a-zA-Z]load\s*\(/);
+
+  let gets = 0;
+  const bagServer = http.createServer((_request, response) => {
+    gets += 1;
+    response.writeHead(500);
+    response.end("no");
+  });
+  await new Promise((resolve) => bagServer.listen(0, "127.0.0.1", resolve));
+  const bagUrl = `http://127.0.0.1:${bagServer.address().port}/scan.bag`;
+  try {
+    const session = await openMcapFeed(bagUrl);
+    assert.equal(session.deferred, "bag");
+    assert.equal(session.viewer, null);
+    assert.equal(session.feeds.length, 0);
+    assert.equal(gets, 0);
+  } finally {
+    await new Promise((resolve) => bagServer.close(resolve));
+  }
 });

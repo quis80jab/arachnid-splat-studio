@@ -38,6 +38,10 @@ test("serves health, graph, and disk-derived state", async () => {
   const targets = await fetch(`${studio.url}/api/targets`).then((response) => response.json());
   assert.equal(targets.targets.hostinger.kind, "remote");
   assert.ok(graph.nodes.find((node) => node.id === "train").whereOptions.includes("hostinger"));
+  assert.ok(graph.nodes.find((node) => node.id === "mesh").whereOptions.includes("mac"));
+  assert.ok(graph.edges.some(([from, to]) => from === "train" && to === "mesh"));
+  assert.ok(graph.edges.some(([from, to]) => from === "mcap-merge" && to === "segment"));
+  assert.equal(graph.edges.some(([from, to]) => from === "mesh" && to === "segment"), false);
 });
 
 test("serves Three.js locally without a CDN", async () => {

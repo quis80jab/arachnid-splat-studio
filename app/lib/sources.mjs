@@ -12,7 +12,9 @@ import {
   discoverClips,
   findCaptureDay,
   groupClips,
+  listDayMedia,
   relatedListingItems,
+  takeForFile,
   takeRecord,
 } from "./ingest-groups.mjs";
 
@@ -20,8 +22,38 @@ const MCAP_EXT = /\.mcap$/i;
 const VIDEO_EXT = /\.(mov|mp4|m4v|webm)$/i;
 const SRT_EXT = /\.srt$/i;
 const BAG_EXT = /\.bag$/i;
-const IMPORTABLE_EXT = /\.(mcap|mov|mp4|m4v|webm|srt)$/i;
-const INGEST_PART = /\.(mcap|bag|mov|mp4|m4v|webm|srt)$/i;
+const IMPORTABLE_EXT = /\.(mcap|bag|mov|mp4|m4v|webm|srt)$/i;
+
+export function isThermalBinName(name) {
+  const base = path.basename(String(name || ""));
+  return /^thermal\.bin$/i.test(base) || /\.thermal\.bin$/i.test(base);
+}
+
+export function isImportableName(name) {
+  return IMPORTABLE_EXT.test(name) || isThermalBinName(name);
+}
+
+function ingestPart(name) {
+  return isImportableName(name);
+}
+
+function sidecarItems(listed, selected) {
+  const folderOf = (id) => (id.includes("/") ? id.slice(0, id.lastIndexOf("/")) : "");
+  const folder = folderOf(selected.id);
+  const used = new Set([selected.id]);
+  const extra = [];
+  for (const item of listed) {
+    if (used.has(item.id) || folderOf(item.id) !== folder) continue;
+    const pairThermal = (selected.sourceType === "bag" || selected.sourceType === "mcap") && item.sourceType === "thermal";
+    const pairCapture = selected.sourceType === "thermal" && (item.sourceType === "bag" || item.sourceType === "mcap");
+    if (pairThermal || pairCapture) {
+      used.add(item.id);
+      extra.push(item);
+    }
+  }
+  return extra;
+}
+
 const SAFE_SEGMENT = /^[A-Za-z0-9_.-]+$/;
 const DEFAULT_FLIGHT_BASE = "https://arachnid-flight.vercel.app";
 const DEFAULT_DRIVE_ROOT = path.join(
@@ -51,13 +83,36 @@ function safeRelative(root, relative = "") {
 function sourceType(name) {
   if (MCAP_EXT.test(name)) return "mcap";
   if (BAG_EXT.test(name)) return "bag";
+  if (isThermalBinName(name)) return "thermal";
   if (VIDEO_EXT.test(name)) return "video";
   if (SRT_EXT.test(name)) return "metadata";
   return "other";
 }
 
+function captureCamera(type, id, name) {
+  if (type === "mcap" || type === "bag" || type === "thermal") return type;
+  if (type === "metadata") return "srt";
+  return cameraOf(id, name);
+}
+
 function cameraOf(id, name) {
   return classifyCamera(id || name || "");
+}
+
+function lightItem(root, full, provider) {
+  const id = path.relative(root, full).split(path.sep).join("/");
+  const type = sourceType(full);
+  return {
+    provider,
+    id,
+    name: path.basename(full),
+    kind: "file",
+    bytes: null,
+    modifiedAt: null,
+    sourceType: type,
+    camera: captureCamera(type, id, path.basename(full)),
+    previewable: isImportableName(full),
+  };
 }
 
 function fileItem(root, full, provider) {
@@ -72,8 +127,8 @@ function fileItem(root, full, provider) {
     bytes: stat.isFile() ? stat.size : null,
     modifiedAt: stat.mtime.toISOString(),
     sourceType: type,
-    camera: type === "folder" ? null : cameraOf(id, path.basename(full)),
-    previewable: stat.isFile() && IMPORTABLE_EXT.test(full),
+    camera: type === "folder" ? null : captureCamera(type, id, path.basename(full)),
+    previewable: stat.isFile() && isImportableName(full),
   };
 }
 
@@ -89,7 +144,7 @@ function listDirectory(root, prefix = "", query = "", provider) {
       if (name.startsWith(".")) continue;
       const full = path.join(dir, name);
       const stat = fs.statSync(full);
-      if (stat.isDirectory() || IMPORTABLE_EXT.test(name)) items.push(fileItem(root, full, provider));
+      if (stat.isDirectory() || isImportableName(name)) items.push(fileItem(root, full, provider));
     }
   } else {
     const stack = [dir];
@@ -103,7 +158,7 @@ function listDirectory(root, prefix = "", query = "", provider) {
         const stat = fs.statSync(full);
         if (stat.isDirectory()) {
           stack.push(full);
-        } else if (IMPORTABLE_EXT.test(name) && name.toLowerCase().includes(q)) {
+        } else if (isImportableName(name) && name.toLowerCase().includes(q)) {
           items.push(fileItem(root, full, provider));
         }
       }
@@ -154,7 +209,7 @@ function parseS3Id(id) {
 }
 
 function ingestSummary(parts = []) {
-  const ingest = parts.filter((part) => INGEST_PART.test(part.part));
+  const ingest = parts.filter((part) => ingestPart(part.part));
   const labels = [];
   if (ingest.some((part) => MCAP_EXT.test(part.part))) labels.push("mcap");
   const videos = ingest.filter((part) => VIDEO_EXT.test(part.part)).length;
@@ -162,6 +217,7 @@ function ingestSummary(parts = []) {
   const srts = ingest.filter((part) => SRT_EXT.test(part.part)).length;
   if (srts) labels.push(`${srts} srt`);
   if (ingest.some((part) => BAG_EXT.test(part.part))) labels.push("bag");
+  if (ingest.some((part) => isThermalBinName(part.part))) labels.push("thermal");
   const cameras = [...new Set(
     ingest
       .filter((part) => VIDEO_EXT.test(part.part) || SRT_EXT.test(part.part))
@@ -184,7 +240,7 @@ async function fetchJson(fetchImpl, url, label) {
 
 function cleanDestinationName(name, camera) {
   const base = path.basename(String(name || "scan.mcap")).replace(/[^A-Za-z0-9_.-]+/g, "-");
-  if (!IMPORTABLE_EXT.test(base)) throw new Error("only MCAP, video, and SRT files can be imported");
+  if (!isImportableName(base)) throw new Error("only MCAP, bag, thermal.bin, video, and SRT files can be imported");
   const role = camera && camera !== "video" ? String(camera).replace(/[^a-z0-9_-]+/gi, "") : "";
   if (role && !base.toLowerCase().includes(role.toLowerCase())) return `${role}-${base}`;
   return base;
@@ -213,7 +269,7 @@ export function createSourceRegistry({
 
   function authorizeLocalPath(selectedPath) {
     const full = path.resolve(selectedPath);
-    if (!fs.existsSync(full) || !fs.statSync(full).isFile() || !IMPORTABLE_EXT.test(full)) {
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile() || !isImportableName(full)) {
       throw new Error("selected capture source does not exist");
     }
     const token = randomUUID();
@@ -251,12 +307,8 @@ export function createSourceRegistry({
 
   function s3PartItem(siteId, scanId, part) {
     const type = sourceType(part.part);
-    const classified = cameraOf(part.part, part.part);
-    const camera = type === "metadata" || classified === "srt" ? "srt"
-      : type === "mcap" ? "mcap"
-      : type === "video" ? classified
-      : null;
-    const ingestible = IMPORTABLE_EXT.test(part.part);
+    const camera = captureCamera(type, part.part, part.part);
+    const ingestible = isImportableName(part.part);
     return {
       provider: "s3",
       id: `${siteId}/${scanId}/${part.part}`,
@@ -268,7 +320,6 @@ export function createSourceRegistry({
       sourceType: type,
       camera,
       previewable: ingestible,
-      ...(ingestible ? {} : { unsupported: type === "bag" ? "Rosbag on this scan — pick the MCAP if present." : "This object is browsable but not an ingest source." }),
     };
   }
 
@@ -355,7 +406,7 @@ export function createSourceRegistry({
         }
         const scan = (body.scans || []).find((entry) => entry.scanId === scanId);
         if (!scan) return [];
-        const ingest = (scan.parts || []).filter((part) => INGEST_PART.test(part.part));
+        const ingest = (scan.parts || []).filter((part) => ingestPart(part.part));
         const items = ingest
           .filter((part) => !query || part.part.toLowerCase().includes(query.toLowerCase()))
           .map((part) => s3PartItem(siteId, scanId, part))
@@ -405,7 +456,8 @@ export function createSourceRegistry({
               bytes: Number(row.size) || null,
               modifiedAt: row.updated || row.timeCreated || null,
               sourceType: folder ? "folder" : sourceType(name),
-              previewable: !folder && IMPORTABLE_EXT.test(name),
+              camera: folder ? null : captureCamera(sourceType(name), id, name),
+              previewable: !folder && isImportableName(name),
             };
           })
           .filter((item) => item.kind === "folder" || item.previewable)
@@ -434,7 +486,7 @@ export function createSourceRegistry({
     if (providerId === "local" || providerId === "gdrive" || providerId === "project") {
       const root = providerId === "project" ? siteDir : providerId === "local" ? localRoot : driveRoot;
       const full = safeRelative(root, id);
-      if (!fs.existsSync(full) || !fs.statSync(full).isFile() || !IMPORTABLE_EXT.test(full)) {
+      if (!fs.existsSync(full) || !fs.statSync(full).isFile() || !isImportableName(full)) {
         throw new Error("capture source not found");
       }
       return { kind: "file", path: full, size: fs.statSync(full).size };
@@ -468,7 +520,7 @@ export function createSourceRegistry({
       } else if (providerId === "local" || providerId === "gdrive") {
         const root = providerId === "local" ? localRoot : driveRoot;
         const full = safeRelative(root, id);
-        if (!fs.existsSync(full) || !fs.statSync(full).isFile() || !IMPORTABLE_EXT.test(full)) {
+        if (!fs.existsSync(full) || !fs.statSync(full).isFile() || !isImportableName(full)) {
           throw new Error("capture source not found");
         }
         fs.copyFileSync(full, temporary);
@@ -477,7 +529,7 @@ export function createSourceRegistry({
         const signed = await s3Presigned(id);
         bytes = await copyResponseToFile(await fetchImpl(signed.url, { redirect: "follow" }), temporary);
       } else if (providerId === "gcs") {
-        if (!String(id).startsWith("gs://") || String(id).includes("..") || !IMPORTABLE_EXT.test(id)) {
+        if (!String(id).startsWith("gs://") || String(id).includes("..") || !isImportableName(id)) {
           throw new Error("invalid GCS capture id");
         }
         await spawnCapture("gcloud", ["storage", "cp", id, temporary], { maxBytes: 1024 * 1024 });
@@ -493,7 +545,7 @@ export function createSourceRegistry({
         sourceId: id,
         importedAt: new Date().toISOString(),
         bytes,
-        camera: camera || cameraOf(id, destinationName),
+        camera: camera || captureCamera(sourceType(destinationName), id, destinationName),
         relativePath: path.relative(siteDir, destination).split(path.sep).join("/"),
       };
       fs.writeFileSync(`${destination}.source.json`, JSON.stringify(provenance, null, 2) + "\n");
@@ -520,7 +572,7 @@ export function createSourceRegistry({
         sourceId: `browser-upload:${destinationName}`,
         importedAt: new Date().toISOString(),
         bytes,
-        camera: cameraOf(name, destinationName),
+        camera: captureCamera(sourceType(destinationName), name, destinationName),
         relativePath: path.relative(siteDir, destination).split(path.sep).join("/"),
       };
       fs.writeFileSync(`${destination}.source.json`, JSON.stringify(provenance, null, 2) + "\n");
@@ -533,45 +585,34 @@ export function createSourceRegistry({
 
   async function related(providerId, id) {
     if (!id) return [];
-    const skipProbe = async () => ({ duration: null, creationTime: null });
 
     if (providerId === "local" || providerId === "gdrive") {
       const root = providerId === "local" ? localRoot : driveRoot;
       const full = safeRelative(root, id);
       if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return [];
-      const selected = fileItem(root, full, providerId);
+      const selected = lightItem(root, full, providerId);
       const day = findCaptureDay(full);
       if (day) {
-        const clips = await discoverClips(day, { probe: skipProbe });
-        const groups = groupClips(clips);
-        const group = groups.find((entry) =>
-          entry.members.some((clip) => clip.video === full || clip.srt === full)
-        );
-        if (group) {
-          const items = [];
-          const seen = new Set();
-          for (const clip of group.members) {
-            const video = fileItem(root, clip.video, providerId);
-            video.camera = clip.camera;
-            if (!seen.has(video.id)) {
-              seen.add(video.id);
-              items.push(video);
-            }
-            if (clip.srt) {
-              const srt = fileItem(root, clip.srt, providerId);
-              srt.camera = "srt";
-              if (!seen.has(srt.id)) {
-                seen.add(srt.id);
-                items.push(srt);
-              }
-            }
+        const listed = listDayMedia(day).map((media) => lightItem(root, media, providerId));
+        const folder = selected.id.includes("/") ? selected.id.slice(0, selected.id.lastIndexOf("/")) : "";
+        for (const item of listed) {
+          const itemFolder = item.id.includes("/") ? item.id.slice(0, item.id.lastIndexOf("/")) : "";
+          if (itemFolder !== folder) continue;
+          try {
+            item.modifiedAt = fs.statSync(path.join(root, item.id)).mtime.toISOString();
+          } catch {
+            /* Drive placeholders can fail; name grouping still works */
           }
-          return items;
         }
+        if (selected.modifiedAt == null) {
+          const match = listed.find((item) => item.id === selected.id);
+          if (match?.modifiedAt) selected.modifiedAt = match.modifiedAt;
+        }
+        return [selected, ...relatedListingItems(listed, selected), ...sidecarItems(listed, selected)];
       }
       const prefix = id.includes("/") ? id.slice(0, id.lastIndexOf("/")) : "";
       const listed = await list(providerId, { prefix });
-      return [selected, ...relatedListingItems(listed, selected)];
+      return [selected, ...relatedListingItems(listed, selected), ...sidecarItems(listed, selected)];
     }
 
     if (providerId === "s3") {
@@ -602,8 +643,11 @@ export function createSourceRegistry({
   }
 
   async function takeFor(providerId, id) {
-    const found = await groupForSource(providerId, id);
-    return found?.take || null;
+    if (providerId !== "local" && providerId !== "gdrive") return null;
+    const root = providerId === "local" ? localRoot : driveRoot;
+    const full = safeRelative(root, id);
+    if (!fs.existsSync(full)) return null;
+    return takeForFile(full);
   }
 
   async function renameTakeArea(providerId, id, area) {

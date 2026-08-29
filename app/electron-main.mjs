@@ -56,6 +56,10 @@ async function createWindow() {
   });
 
   await mainWindow.loadURL(studio.url);
+
+  mainWindow.webContents.on("render-process-gone", (_event, details) => {
+    console.error("Splat Studio renderer gone", details);
+  });
 }
 
 ipcMain.handle("sources:pick", async (event) => {
@@ -67,7 +71,7 @@ ipcMain.handle("sources:pick", async (event) => {
     title: "Choose capture sources",
     properties: ["openFile", "multiSelections"],
     filters: [
-      { name: "Capture sources", extensions: ["mcap", "mov", "mp4", "m4v", "webm", "srt"] },
+      { name: "Capture sources", extensions: ["mcap", "bag", "bin", "mov", "mp4", "m4v", "webm", "srt"] },
       { name: "All files", extensions: ["*"] },
     ],
   });

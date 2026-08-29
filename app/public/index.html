@@ -81,6 +81,7 @@
             <option value="">Load artifact…</option>
           </select>
           <button id="thermal-btn" type="button" title="Recolor same RGB geometry from thermal appearance">THERMAL</button>
+          <button id="depth-btn" type="button" title="Recolor same RGB geometry from depth">DEPTH</button>
         </div>
         <div id="viewer" class="viewer-host"></div>
       </section>
@@ -117,7 +118,7 @@
           <button id="source-up" type="button" title="Parent folder">↑</button>
           <input id="source-search" type="search" placeholder="SEARCH CAPTURES…" autocomplete="off" />
           <button id="local-pick" type="button">CHOOSE FILE</button>
-          <input id="local-upload" type="file" accept=".mcap,.mov,.mp4,.m4v,.webm,.srt,video/*,application/octet-stream" multiple hidden />
+          <input id="local-upload" type="file" accept=".mcap,.bag,.bin,.mov,.mp4,.m4v,.webm,.srt,video/*,application/octet-stream" multiple hidden />
         </div>
         <div id="source-path" class="source-path mono">/</div>
         <div id="source-list" class="source-list" role="listbox"></div>

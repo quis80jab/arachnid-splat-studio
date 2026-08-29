@@ -16,6 +16,8 @@ import {
   groupClips,
   materializeGroup,
 } from "./ingest-groups.mjs";
+import { findSplatPly, reducePlyFile } from "./ply-reduce.mjs";
+import { runResplatPass } from "./resplat-pass.mjs";
 
 const execFile = promisify(execFileCb);
 
@@ -37,7 +39,7 @@ export const ARTIFACT_BINDINGS = {
     post: ["images/**", "meta/frames.json"],
   },
   "mcap-merge": {
-    pre: ["*.mcap", "inputs/*.mcap", "align-*.json"],
+    pre: ["*.mcap", "*.bag", "*thermal.bin", "inputs/*.mcap", "inputs/*.bag", "inputs/*thermal.bin", "align-*.json"],
     post: ["scan-preview.mcap", "merged.mcap"],
   },
   poses: {
@@ -54,18 +56,18 @@ export const ARTIFACT_BINDINGS = {
   },
   train: {
     pre: ["sparse/0/**", "depth/**", "meta/geo.json"],
-    post: ["train/**/*.ply", "train/**/*.licht", "*_30000.ply", "splat*.ply"],
+    post: ["train/**/*.ply", "train/**/*.licht", "train/resplat.ply", "train/resplat.audit.json", "*_30000.ply", "splat*.ply"],
   },
   mesh: {
-    pre: ["train/**/*.ply", "splat*.ply", "depth/**", "conf/**"],
-    post: ["mesh/**/*.ply", "mesh/**/*.obj", "*mesh*.ply"],
+    pre: ["train/**/*.ply", "splat*.ply", "depth/**", "conf/**", "inputs/*.mcap", "inputs/*.bag"],
+    post: ["mesh/**/*.ply", "mesh/audit.json", "mesh/**/*.obj", "*mesh*.ply"],
   },
   thermal: {
     pre: ["mesh/**", "train/**/*.ply"],
     post: ["thermal/**", "*THERMAL*"],
   },
   segment: {
-    pre: ["images/**", "modela.json"],
+    pre: ["images/**", "inputs/*.mcap", "inputs/*.bag", "modela.json"],
     post: ["seg/**", "modela.json"],
   },
   viewer: {
@@ -73,6 +75,76 @@ export const ARTIFACT_BINDINGS = {
     post: ["**/*.ply", "**/*.spz", "**/*.sog"],
   },
 };
+
+function captureInputsFromGraph(siteDir) {
+  const graphPath = path.join(siteDir, "studio-graph.json");
+  if (!fs.existsSync(graphPath)) return [];
+  try {
+    const graph = JSON.parse(fs.readFileSync(graphPath, "utf8"));
+    return (graph.inputs || []).filter((entry) =>
+      /\.(mcap|bag)$/i.test(entry.relativePath) || /thermal\.bin$/i.test(entry.relativePath)
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function applyResplat(siteDir, params = {}, log) {
+  if (params.resplatPass === false) return null;
+  const src = findSplatPly(siteDir);
+  if (!src || /resplat\.ply$/i.test(path.basename(src))) return null;
+  const dest = path.join(siteDir, "train", "resplat.ply");
+  const thumbsDir = path.join(siteDir, "train", "resplat-thumbs");
+  const audit = runResplatPass(src, dest, { thumbsDir, auditPath: path.join(siteDir, "train", "resplat.audit.json") });
+  log?.(`resplat ${audit.inputCount} → ${audit.outputCount} · snap ${audit.snapped} · drop ${audit.dropped}`);
+  return audit;
+}
+
+export function runMeshPreview(siteDir, params, log) {
+  const src = findSplatPly(siteDir);
+  if (!src) {
+    throw new Error("mesh is last in the pipeline — run train (or add a splat PLY) first");
+  }
+  const dest = path.join(siteDir, "mesh", "preview.ply");
+  const reduced = reducePlyFile(src, dest, {
+    stride: Number(params.pointStride ?? 8),
+    maxPoints: Number(params.maxPoints ?? 80_000),
+  });
+  const audit = {
+    version: 1,
+    preview: true,
+    where: "mac",
+    createdAt: new Date().toISOString(),
+    inputs: captureInputsFromGraph(siteDir),
+    sourcePly: path.relative(siteDir, src).split(path.sep).join("/"),
+    output: {
+      ply: "mesh/preview.ply",
+      vertexCount: reduced.count,
+      sourceCount: reduced.sourceCount,
+      stride: reduced.stride,
+    },
+    models: { depth: "unproject-v1", color: "vertex", thermal: "vertex" },
+  };
+  fs.mkdirSync(path.join(siteDir, "mesh"), { recursive: true });
+  fs.writeFileSync(path.join(siteDir, "mesh", "audit.json"), JSON.stringify(audit, null, 2) + "\n");
+  touchDone(siteDir, "mesh");
+  log?.(`wrote mesh/preview.ply · ${reduced.count} pts from ${reduced.sourceCount} (stride ${reduced.stride})`);
+  return { ok: true, ...reduced, ply: "mesh/preview.ply", audit: "mesh/audit.json" };
+}
+
+function runSegmentStub(siteDir, params, log) {
+  fs.mkdirSync(path.join(siteDir, "seg"), { recursive: true });
+  const meta = {
+    model: params.modelVersion || "stub-identity",
+    where: "mac",
+    createdAt: new Date().toISOString(),
+    note: "Mac stub overlay — GPU modelaseg writes modela.json / seg tiles",
+  };
+  fs.writeFileSync(path.join(siteDir, "seg", "overlay-meta.json"), JSON.stringify(meta, null, 2) + "\n");
+  touchDone(siteDir, "segment");
+  log?.(`segment mac stub · model=${meta.model}`);
+  return { ok: true, stub: true, model: meta.model };
+}
 
 export function touchDone(siteDir, stage) {
   fs.mkdirSync(siteDir, { recursive: true });
@@ -481,14 +553,16 @@ async function runTrain(siteDir, params, log) {
     );
     fs.writeFileSync(path.join(siteDir, "train", "lichtfeld-cli.txt"), `${bin} ${args.join(" ")}\n`);
     touchDone(siteDir, "train");
-    return { dry: true, cfgPath, cfg, cli: { bin, args } };
+    const resplat = applyResplat(siteDir, params, log);
+    return { dry: true, cfgPath, cfg, cli: { bin, args }, resplat };
   }
 
   fs.mkdirSync(path.join(siteDir, "train"), { recursive: true });
   log(`${bin} ${args.join(" ")}`);
   await spawnLogged(bin, args, { cwd: siteDir }, log);
   touchDone(siteDir, "train");
-  return { dry: false, cfgPath, cli: { bin, args } };
+  const resplat = applyResplat(siteDir, params, log);
+  return { dry: false, cfgPath, cli: { bin, args }, resplat };
 }
 
 async function runRemote({ host, siteDir, nodeId, params, remoteSite, log }) {
@@ -512,6 +586,10 @@ async function runRemote({ host, siteDir, nodeId, params, remoteSite, log }) {
     const stage = nodeId === "poses" ? "colmap" : nodeId === "georef" ? "geo" : "frames";
     const script = ENV.splatAllV2;
     remoteCmd = `zsh ${shellQuote(script)} --only ${shellQuote(path.basename(siteDir))} --redo ${stage}`;
+  } else if (nodeId === "mesh" || nodeId === "segment") {
+    throw new Error(
+      `remote ${nodeId} refuses stub .done — run on mac for preview, or wire ${nodeId === "mesh" ? "build_mesh.py" : "modelaseg"} on the GPU host`
+    );
   } else {
     remoteCmd = `echo "no remote runner for ${nodeId} yet" && date > ${remoteRoot}/.${params.run || nodeId}.done`;
   }
@@ -600,19 +678,18 @@ export async function runNodeJob({ nodeId, run, where, target, siteDir, params, 
       return { ok: true, ...(await runTrain(siteDir, params, log)) };
     }
     case "mesh": {
-      fs.mkdirSync(path.join(siteDir, "mesh"), { recursive: true });
-      log("mesh runner stub (tsdf_fuse / GW on GPU next)");
-      touchDone(siteDir, "mesh");
-      return { ok: true };
+      return runMeshPreview(siteDir, params, log);
     }
     case "thermal": {
       fs.mkdirSync(path.join(siteDir, "thermal"), { recursive: true });
       touchDone(siteDir, "thermal");
       return { ok: true };
     }
-    case "mcap-merge":
     case "segment": {
-      log(`${nodeId}: interface stub — see HANDOFF`);
+      return runSegmentStub(siteDir, params, log);
+    }
+    case "mcap-merge": {
+      log(`${nodeId}: bind captures in FEEDS; merge_aligned.py when an align.json is set`);
       touchDone(siteDir, stage);
       return { ok: true, stub: true };
     }
