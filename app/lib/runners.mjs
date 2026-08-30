@@ -32,6 +32,41 @@ export const ENV = {
   workRoot: process.env.SPLAT_STUDIO_WORK_ROOT || null, // parent of site dirs for splat_all_v2
 };
 
+/** Real post-artifact tools (READ-ONLY to this app — never edited from here). */
+export const DEFAULT_DEPTH_TOOL =
+  "/Users/ben/work/splatstudio-build/orin-drone/splatstudio/tools/depth_export.py";
+export const DEFAULT_DEPTH_PYTHON = path.join(os.homedir(), ".venvs", "vggt312a", "bin", "python");
+export const DEFAULT_VGGT_REPO = path.join(os.homedir(), "dev", "vggt-repo");
+export const DEFAULT_MESH_SPLAT_TOOL =
+  "/Users/ben/work/splatstudio-build/orin-drone/flight-ui-static/mesh-worker/splat_tsdf_mesh.py";
+export const DEFAULT_MESH_FUSE_TOOL =
+  "/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/arachnid-ops/apps/engine/scripts/segment-align/tsdf_fuse.py";
+
+/** depth_export.py writes into a staging dir; the site tree is only touched on install. */
+export const DEPTH_STAGING = ".depth-staging";
+
+/** Read at call time, never at import — tests and the Electron shell both set these late. */
+export function depthEnv(remote = false) {
+  const suffix = remote ? "_REMOTE" : "";
+  return {
+    tool: process.env[`SPLAT_STUDIO_DEPTH_TOOL${suffix}`] || process.env.SPLAT_STUDIO_DEPTH_TOOL || DEFAULT_DEPTH_TOOL,
+    python:
+      process.env[`SPLAT_STUDIO_DEPTH_PYTHON${suffix}`] ||
+      (remote ? null : process.env.SPLAT_STUDIO_DEPTH_PYTHON) ||
+      (remote ? "python3" : DEFAULT_DEPTH_PYTHON),
+    vggtRepo: process.env.VGGT_REPO || (fs.existsSync(DEFAULT_VGGT_REPO) ? DEFAULT_VGGT_REPO : null),
+  };
+}
+
+export function meshEnv(remote = false) {
+  const suffix = remote ? "_REMOTE" : "";
+  return {
+    tool: process.env[`SPLAT_STUDIO_MESH_TOOL${suffix}`] || process.env.SPLAT_STUDIO_MESH_TOOL || null,
+    python:
+      process.env[`SPLAT_STUDIO_MESH_PYTHON${suffix}`] || process.env.SPLAT_STUDIO_MESH_PYTHON || "python3",
+  };
+}
+
 /** Artifact globs / paths relative to site dir — pre/post bindings. */
 export const ARTIFACT_BINDINGS = {
   "video-ingest": {
@@ -52,7 +87,8 @@ export const ARTIFACT_BINDINGS = {
   },
   depth: {
     pre: ["images/**", "sparse/0/**"],
-    post: ["depth/**", "conf/**"],
+    // depth/ first so the post strip's index i lines up with the pre strip's frame i.
+    post: ["depth/**", "conf/**", "meta/frames.json", "meta/depth-audit.json"],
   },
   train: {
     pre: ["sparse/0/**", "depth/**", "meta/geo.json"],
@@ -60,7 +96,9 @@ export const ARTIFACT_BINDINGS = {
   },
   mesh: {
     pre: ["train/**/*.ply", "splat*.ply", "depth/**", "conf/**", "inputs/*.mcap", "inputs/*.bag"],
-    post: ["mesh/**/*.ply", "mesh/audit.json", "mesh/**/*.obj", "*mesh*.ply"],
+    // mesh/mesh.ply first: the real TSDF surface outranks the decimated preview
+    // when the inspector picks plyArtifacts(post)[0].
+    post: ["mesh/mesh.ply", "mesh/**/*.ply", "mesh/mesh.meta.json", "mesh/audit.json", "mesh/**/*.obj", "*mesh*.ply"],
   },
   thermal: {
     pre: ["mesh/**", "train/**/*.ply"],
@@ -565,6 +603,427 @@ async function runTrain(siteDir, params, log) {
   return { dry: false, cfgPath, cli: { bin, args }, resplat };
 }
 
+// ===========================================================================
+// depth (VGGT via depth_export.py) + mesh (TSDF via splat_tsdf_mesh.py /
+// tsdf_fuse.py). Both tools are read-only to this app: we own the argv
+// contract, the progress parse, the artifact validation, and the `.done`.
+// Nothing here writes a `.done` that the tool did not actually earn.
+// ===========================================================================
+
+/** One stdout line → the tool's JSON progress record, or null for plain text. */
+export function parseToolProgress(line) {
+  const text = String(line).trim();
+  if (!text.startsWith("{") || !text.endsWith("}")) return null;
+  try {
+    const rec = JSON.parse(text);
+    return rec && typeof rec === "object" && !Array.isArray(rec) ? rec : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A progress record → one log line, or null when the record says nothing new.
+ * depth_export.py emits {stage:"depth_export", event}; splat_tsdf_mesh.py
+ * emits {event:"progress", stage}. Both shapes land here.
+ */
+export function formatToolProgress(label, rec) {
+  if (!rec) return null;
+  if (rec.event === "progress" || (rec.stage && rec.event === undefined)) {
+    const extra = Object.entries(rec)
+      .filter(([k]) => k !== "event" && k !== "stage")
+      .map(([k, v]) => `${k}=${v}`)
+      .join(" ");
+    return `${label} · ${rec.stage}${extra ? ` · ${extra}` : ""}`;
+  }
+  switch (rec.event) {
+    case "select":
+      return `${label} · ${rec.total} frames · ${rec.processed} through the model · ${rec.skipped} skipped`;
+    case "model-loaded":
+      return `${label} · model loaded on ${rec.device}`;
+    case "frame":
+      return `${label} · ${rec.name} · affine ${rec.inliers}/${rec.total} inliers · rms ${rec.rms_m} m`;
+    case "refused":
+      return `${label} · ${rec.name} REFUSED — ${rec.reason}`;
+    case "window-done":
+      return `${label} · window of ${rec.frames} in ${rec.seconds}s`;
+    case "failed":
+      return `${label} · FAILED — ${rec.error}`;
+    case "done":
+    case "summary":
+      return `${label} · ${Object.entries(rec)
+        .filter(([k]) => k !== "event" && k !== "stage")
+        .map(([k, v]) => `${k}=${v}`)
+        .join(" ")}`;
+    default:
+      return null;
+  }
+}
+
+/** The tool's own refusal text out of a failed spawn's stderr. */
+export function refusalDetail(stderr) {
+  const lines = String(stderr || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!lines.length) return null;
+  return lines.find((line) => /^[\w.-]+\.py: /.test(line)) || lines[lines.length - 1];
+}
+
+/**
+ * Spawn a real tool, stream its progress, and turn a non-zero exit into the
+ * stage's visible failure. A refusal never returns — the caller cannot
+ * mistake it for a completed stage.
+ */
+async function runTool({ python, args, cwd, env, label, log, onRecord }) {
+  const records = [];
+  try {
+    await spawnLogged(python, args, { cwd, env }, (line) => {
+      const rec = parseToolProgress(line);
+      if (!rec) {
+        log(line);
+        return;
+      }
+      records.push(rec);
+      onRecord?.(rec);
+      const pretty = formatToolProgress(label, rec);
+      if (pretty) log(pretty);
+    });
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      throw new Error(
+        `${label} refused: interpreter not found (${python}) — set ${
+          label === "depth" ? "SPLAT_STUDIO_DEPTH_PYTHON" : "SPLAT_STUDIO_MESH_PYTHON"
+        }`
+      );
+    }
+    const detail = refusalDetail(err.stderr) || err.message;
+    throw Object.assign(new Error(`${label} refused (exit ${err.code}): ${detail}`), {
+      code: err.code,
+      stderr: err.stderr,
+    });
+  }
+  return records;
+}
+
+/** argv for depth_export.py. Exported so the contract is testable without a run. */
+export function buildDepthArgs({ tool, siteDir, outDir, params = {} }) {
+  const args = [
+    tool,
+    siteDir,
+    "--images",
+    path.join(siteDir, "images"),
+    "--sparse",
+    path.join(siteDir, "sparse", "0"),
+    "--out",
+    outDir,
+    // depth_export.py's SUPPORTED_MODELS is ("vggt",) — it loads
+    // facebook/VGGT-1B itself and refuses any other --model string.
+    "--model",
+    params.model || "vggt",
+  ];
+  if (params.stride != null) args.push("--stride", String(params.stride));
+  if (params.maxFrames) args.push("--max-frames", String(params.maxFrames));
+  if (params.confPct != null) args.push("--conf-pct", String(params.confPct));
+  return args;
+}
+
+/**
+ * What the tool must have actually produced before `.depth.done` may exist.
+ * Throws — never returns a "partly ok".
+ */
+export function validateDepthArtifacts(outDir) {
+  const pngs = (dir) =>
+    fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /\.png$/i.test(n)).sort() : [];
+  const depthDir = path.join(outDir, "depth");
+  const confDir = path.join(outDir, "conf");
+  const depthPngs = pngs(depthDir);
+  const confPngs = pngs(confDir);
+  if (!depthPngs.length) throw new Error(`depth refused: no depth/*.png under ${outDir}`);
+  if (!confPngs.length) throw new Error(`depth refused: no conf/*.png under ${outDir}`);
+  const empty = depthPngs.filter((n) => fs.statSync(path.join(depthDir, n)).size === 0);
+  if (empty.length) throw new Error(`depth refused: ${empty.length} zero-byte depth PNGs (${empty[0]}…)`);
+  for (const [dir, names] of [[depthDir, depthPngs], [confDir, confPngs]]) {
+    const first = path.join(dir, names[0]);
+    const fd = fs.openSync(first, "r");
+    const sig = Buffer.alloc(8);
+    const read = fs.readSync(fd, sig, 0, 8, 0);
+    fs.closeSync(fd);
+    if (read < 8 || !sig.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+      throw new Error(`depth refused: ${path.basename(dir)}/${names[0]} is not a PNG`);
+    }
+  }
+
+  const framesPath = path.join(outDir, "meta", "frames.json");
+  if (!fs.existsSync(framesPath)) throw new Error("depth refused: no meta/frames.json — no affines were merged");
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(framesPath, "utf8"));
+  } catch (err) {
+    throw new Error(`depth refused: meta/frames.json did not parse (${err.message})`);
+  }
+  const frames = Array.isArray(doc?.frames) ? doc.frames : Array.isArray(doc) ? doc : null;
+  if (!frames?.length) throw new Error("depth refused: meta/frames.json carries no frames");
+  const fitted = frames.filter((f) => Number.isFinite(f?.a) && Number.isFinite(f?.b));
+  if (!fitted.length) {
+    throw new Error(
+      `depth refused: 0 of ${frames.length} frames carry a finite affine (a, b) — VGGT ran but nothing became metric`
+    );
+  }
+  return {
+    doc,
+    frames: frames.length,
+    fitted: fitted.length,
+    refused: frames.length - fitted.length,
+    depthPngs: depthPngs.length,
+    confPngs: confPngs.length,
+  };
+}
+
+/**
+ * Merge the staged per-frame affines into the site's own meta/frames.json.
+ *
+ * depth_export.py's merge emits `{"frames":[…]}` only, so writing its output
+ * straight over the site would drop the ingest manifest's top-level keys
+ * (source_video, fps, pose_source, cameras…). We merge instead. The tool's
+ * per-frame `pose_source` lands under `depth_source` so the ingest's own SRT
+ * provenance survives; it only fills `pose_source` when the frame had none.
+ */
+export function mergeDepthFrames(siteDoc, stagedDoc) {
+  const staged = Array.isArray(stagedDoc?.frames) ? stagedDoc.frames : [];
+  const apply = (frame, entry) => {
+    const merged = { ...frame };
+    for (const key of ["a", "b", "timestamp"]) if (key in entry) merged[key] = entry[key];
+    if (entry.depth_fit) merged.depth_fit = entry.depth_fit;
+    else delete merged.depth_fit;
+    if (entry.pose_source != null) {
+      merged.depth_source = entry.pose_source;
+      if (merged.pose_source == null || merged.pose_source === "none") merged.pose_source = entry.pose_source;
+    }
+    return merged;
+  };
+  if (!siteDoc || !Array.isArray(siteDoc.frames)) {
+    return { ...(siteDoc && typeof siteDoc === "object" && !Array.isArray(siteDoc) ? siteDoc : {}), frames: staged };
+  }
+  const byName = new Map(staged.filter((f) => typeof f?.name === "string").map((f) => [f.name, f]));
+  const seen = new Set();
+  const frames = siteDoc.frames.map((frame) => {
+    const entry = typeof frame?.name === "string" ? byName.get(frame.name) : null;
+    if (!entry) return frame;
+    seen.add(frame.name);
+    return apply(frame, entry);
+  });
+  for (const entry of staged) {
+    if (typeof entry?.name === "string" && !seen.has(entry.name)) frames.push(entry);
+  }
+  return { ...siteDoc, frames };
+}
+
+/** Validate the staging tree, then install depth/ conf/ + merged affines. */
+export function installDepthStaging(siteDir, stagingDir, log) {
+  const checked = validateDepthArtifacts(stagingDir);
+  for (const sub of ["depth", "conf"]) {
+    const src = path.join(stagingDir, sub);
+    const dest = path.join(siteDir, sub);
+    fs.mkdirSync(dest, { recursive: true });
+    for (const name of fs.readdirSync(dest)) {
+      if (/\.png$/i.test(name)) fs.rmSync(path.join(dest, name), { force: true });
+    }
+    for (const name of fs.readdirSync(src)) fs.copyFileSync(path.join(src, name), path.join(dest, name));
+  }
+  const metaDir = path.join(siteDir, "meta");
+  fs.mkdirSync(metaDir, { recursive: true });
+  const framesPath = path.join(metaDir, "frames.json");
+  let siteDoc = null;
+  if (fs.existsSync(framesPath)) {
+    try {
+      siteDoc = JSON.parse(fs.readFileSync(framesPath, "utf8"));
+    } catch {
+      siteDoc = null; // unparseable manifest: the staged doc becomes the manifest
+    }
+  }
+  const merged = mergeDepthFrames(siteDoc, checked.doc);
+  fs.writeFileSync(framesPath, JSON.stringify(merged, null, 2) + "\n");
+  const audit = {
+    version: 1,
+    stage: "depth",
+    createdAt: new Date().toISOString(),
+    model: "facebook/VGGT-1B",
+    frames: checked.frames,
+    fitted: checked.fitted,
+    refused: checked.refused,
+    depthPngs: checked.depthPngs,
+    confPngs: checked.confPngs,
+  };
+  fs.writeFileSync(path.join(metaDir, "depth-audit.json"), JSON.stringify(audit, null, 2) + "\n");
+  fs.rmSync(stagingDir, { recursive: true, force: true });
+  log?.(`depth · ${checked.fitted}/${checked.frames} frames metric · ${checked.depthPngs} depth + ${checked.confPngs} conf PNGs`);
+  return { ok: true, ...audit };
+}
+
+export async function runDepthExport(siteDir, params = {}, log = () => {}) {
+  const env = depthEnv();
+  if (!fs.existsSync(env.tool)) {
+    throw new Error(`depth refused: depth_export.py not found at ${env.tool} — set SPLAT_STUDIO_DEPTH_TOOL`);
+  }
+  if (!fs.existsSync(path.join(siteDir, "images"))) {
+    throw new Error("depth refused: no images/ — run video-ingest first");
+  }
+  for (const bin of ["cameras.bin", "images.bin", "points3D.bin"]) {
+    if (!fs.existsSync(path.join(siteDir, "sparse", "0", bin))) {
+      throw new Error(`depth refused: sparse/0/${bin} missing — depth fits its affine against COLMAP, run poses first`);
+    }
+  }
+  const stagingDir = path.join(siteDir, DEPTH_STAGING);
+  fs.rmSync(stagingDir, { recursive: true, force: true });
+  fs.mkdirSync(stagingDir, { recursive: true });
+
+  const args = buildDepthArgs({ tool: env.tool, siteDir, outDir: stagingDir, params });
+  const childEnv = { ...process.env };
+  if (env.vggtRepo) childEnv.VGGT_REPO = env.vggtRepo;
+  log(`${env.python} ${args.join(" ")}`);
+  if (env.vggtRepo) log(`VGGT_REPO=${env.vggtRepo}`);
+  try {
+    await runTool({ python: env.python, args, cwd: siteDir, env: childEnv, label: "depth", log });
+  } catch (err) {
+    fs.rmSync(stagingDir, { recursive: true, force: true });
+    throw err;
+  }
+  const installed = installDepthStaging(siteDir, stagingDir, log);
+  touchDone(siteDir, "depth");
+  return installed;
+}
+
+function siteMcap(siteDir, params = {}) {
+  if (params.mcap) {
+    const full = path.resolve(siteDir, params.mcap);
+    siteRel(siteDir, full);
+    if (!fs.existsSync(full)) throw new Error(`mesh refused: configured mcap missing: ${params.mcap}`);
+    return full;
+  }
+  for (const entry of captureInputsFromGraph(siteDir)) {
+    if (!/\.mcap$/i.test(entry.relativePath)) continue;
+    const full = path.join(siteDir, entry.relativePath);
+    if (fs.existsSync(full)) return full;
+  }
+  for (const dir of [path.join(siteDir, "inputs"), siteDir]) {
+    if (!fs.existsSync(dir)) continue;
+    const hit = fs.readdirSync(dir).filter((n) => /\.mcap$/i.test(n)).sort()[0];
+    if (hit) return path.join(dir, hit);
+  }
+  return null;
+}
+
+/**
+ * Which mesher, and why. splat_tsdf_mesh.py when a trained splat exists
+ * (TSDF over the poses tree's depth/, gated by conf/); tsdf_fuse.py as the
+ * depth-only fallback over a scan mcap. SPLAT_STUDIO_MESH_TOOL overrides the
+ * choice; the mode is read off the tool's own basename.
+ */
+export function resolveMeshTool(siteDir, params = {}, remote = false) {
+  const env = meshEnv(remote);
+  const splat = findSplatPly(siteDir);
+  const tool = env.tool || (splat ? DEFAULT_MESH_SPLAT_TOOL : DEFAULT_MESH_FUSE_TOOL);
+  const mode = /tsdf_fuse/i.test(path.basename(tool)) ? "fuse" : "splat";
+  return { tool, mode, python: env.python, splat };
+}
+
+/** argv for the selected mesher. Exported so the contract is testable. */
+export function buildMeshArgs({ tool, mode, siteDir, splat, mcap, params = {} }) {
+  const outDir = path.join(siteDir, "mesh");
+  const meshPly = path.join(outDir, "mesh.ply");
+  if (mode === "splat") {
+    if (!splat) {
+      throw new Error(
+        "mesh refused: no trained splat PLY — run train first, or point SPLAT_STUDIO_MESH_TOOL at tsdf_fuse.py for a depth-only fuse"
+      );
+    }
+    const args = [
+      tool,
+      "--splat",
+      splat,
+      "--out",
+      outDir,
+      "--depth-mode",
+      params.depthMode || "median",
+      "--poses",
+      siteDir,
+    ];
+    if (params.voxel != null) args.push("--voxel", String(params.voxel));
+    if (params.orbitViews != null) args.push("--orbit-views", String(params.orbitViews));
+    if (params.minConfidence != null) args.push("--min-confidence", String(params.minConfidence));
+    return { args, outDir, meshPly };
+  }
+  if (!mcap) {
+    throw new Error("mesh refused: tsdf_fuse.py fuses a scan .mcap and none is bound — import one in FEEDS or set params.mcap");
+  }
+  const args = [tool, mcap, path.join(outDir, "fused.ply"), "--mesh", meshPly];
+  if (params.voxel != null) args.push("--voxel", String(params.voxel));
+  if (params.maxDepth != null) args.push("--max-depth", String(params.maxDepth));
+  return { args, outDir, meshPly };
+}
+
+/** mesh.ply must exist, be non-empty, be a PLY, and carry vertices. */
+export function validateMeshPly(meshPly) {
+  if (!fs.existsSync(meshPly)) {
+    throw new Error(`mesh refused: ${path.basename(meshPly)} was never written — the mesher did not produce a surface`);
+  }
+  const bytes = fs.statSync(meshPly).size;
+  if (bytes === 0) throw new Error("mesh refused: mesh.ply is zero bytes");
+  const fd = fs.openSync(meshPly, "r");
+  const head = Buffer.alloc(Math.min(512, bytes));
+  fs.readSync(fd, head, 0, head.length, 0);
+  fs.closeSync(fd);
+  const text = head.toString("latin1");
+  if (!text.startsWith("ply")) throw new Error("mesh refused: mesh.ply has no PLY magic");
+  if (/element vertex\s+0\b/.test(text)) throw new Error("mesh refused: mesh.ply declares 0 vertices");
+  return { bytes };
+}
+
+/** Validate mesh.ply, then write mesh/audit.json and earn `.mesh.done`. */
+export function finishMesh(siteDir, { tool, mode, args, where = "mac" }, log = () => {}) {
+  const outDir = path.join(siteDir, "mesh");
+  const meshPly = path.join(outDir, "mesh.ply");
+  const checked = validateMeshPly(meshPly);
+  let meta = null;
+  const metaPath = path.join(outDir, "mesh.meta.json");
+  if (fs.existsSync(metaPath)) {
+    try {
+      meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+    } catch {
+      meta = null;
+    }
+  }
+  const audit = {
+    version: 1,
+    preview: false,
+    where,
+    createdAt: new Date().toISOString(),
+    tool,
+    mode,
+    args,
+    inputs: captureInputsFromGraph(siteDir),
+    output: { ply: "mesh/mesh.ply", bytes: checked.bytes, meta },
+  };
+  fs.writeFileSync(path.join(outDir, "audit.json"), JSON.stringify(audit, null, 2) + "\n");
+  touchDone(siteDir, "mesh");
+  log(`mesh · wrote mesh/mesh.ply (${checked.bytes} bytes)${meta?.tris ? ` · ${meta.tris} tris` : ""}`);
+  return { ok: true, ply: "mesh/mesh.ply", audit: "mesh/audit.json", bytes: checked.bytes, mode, tool, meta };
+}
+
+export async function runMeshTsdf(siteDir, params = {}, log = () => {}) {
+  const { tool, mode, python, splat } = resolveMeshTool(siteDir, params);
+  if (!fs.existsSync(tool)) {
+    throw new Error(`mesh refused: mesher not found at ${tool} — set SPLAT_STUDIO_MESH_TOOL`);
+  }
+  const mcap = mode === "fuse" ? siteMcap(siteDir, params) : null;
+  const { args, outDir } = buildMeshArgs({ tool, mode, siteDir, splat, mcap, params });
+  fs.mkdirSync(outDir, { recursive: true });
+  log(`mesh · ${mode} mode · ${python} ${args.join(" ")}`);
+  await runTool({ python, args, cwd: siteDir, env: process.env, label: "mesh", log });
+  return finishMesh(siteDir, { tool, mode, args, where: "mac" }, log);
+}
+
 async function runRemote({ host, siteDir, nodeId, params, remoteSite, log }) {
   // Same contract for 2080 and L4: rsync site → remote, run command, rsync back.
   const remoteRoot = remoteSite || `~/splat-studio-sites/${path.basename(siteDir)}`;
@@ -586,10 +1045,33 @@ async function runRemote({ host, siteDir, nodeId, params, remoteSite, log }) {
     const stage = nodeId === "poses" ? "colmap" : nodeId === "georef" ? "geo" : "frames";
     const script = ENV.splatAllV2;
     remoteCmd = `zsh ${shellQuote(script)} --only ${shellQuote(path.basename(siteDir))} --redo ${stage}`;
-  } else if (nodeId === "mesh" || nodeId === "segment") {
-    throw new Error(
-      `remote ${nodeId} refuses stub .done — run on mac for preview, or wire ${nodeId === "mesh" ? "build_mesh.py" : "modelaseg"} on the GPU host`
-    );
+  } else if (nodeId === "depth") {
+    // Same tool, same argv, remote-rooted paths. No `.done` is written on the
+    // host: the artifacts come back and are validated + installed locally.
+    const env = depthEnv(true);
+    const args = buildDepthArgs({
+      tool: env.tool,
+      siteDir: remoteRoot,
+      outDir: path.posix.join(remoteRoot, DEPTH_STAGING),
+      params,
+    });
+    const prefix = process.env.VGGT_REPO ? `VGGT_REPO=${shellQuote(process.env.VGGT_REPO)} ` : "";
+    remoteCmd = `${prefix}${env.python} ${args.map(shellQuote).join(" ")}`;
+  } else if (nodeId === "mesh") {
+    const { tool, mode, python, splat } = resolveMeshTool(siteDir, params, true);
+    const remoteSplat = splat ? path.posix.join(remoteRoot, siteRel(siteDir, splat)) : null;
+    const localMcap = mode === "fuse" ? siteMcap(siteDir, params) : null;
+    const { args } = buildMeshArgs({
+      tool,
+      mode,
+      siteDir: remoteRoot,
+      splat: remoteSplat,
+      mcap: localMcap ? path.posix.join(remoteRoot, siteRel(siteDir, localMcap)) : null,
+      params,
+    });
+    remoteCmd = `mkdir -p ${shellQuote(path.posix.join(remoteRoot, "mesh"))} && ${python} ${args.map(shellQuote).join(" ")}`;
+  } else if (nodeId === "segment") {
+    throw new Error("remote segment refuses stub .done — run on mac for the stub overlay, or wire modelaseg on the GPU host");
   } else {
     remoteCmd = `echo "no remote runner for ${nodeId} yet" && date > ${remoteRoot}/.${params.run || nodeId}.done`;
   }
@@ -619,6 +1101,11 @@ export async function runNodeJob({ nodeId, run, where, target, siteDir, params, 
     if (!target.host) {
       throw new Error(`Remote target ${target.id} has no host. Set SPLAT_STUDIO_2080_HOST or SPLAT_STUDIO_L4_HOST.`);
     }
+    if (nodeId === "depth") {
+      // Never ship a stale staging tree up: the push is --delete, so whatever
+      // survives there would be read back as if the host had just written it.
+      fs.rmSync(path.join(siteDir, DEPTH_STAGING), { recursive: true, force: true });
+    }
     const result = await runRemote({
       host: target.host,
       siteDir,
@@ -626,6 +1113,17 @@ export async function runNodeJob({ nodeId, run, where, target, siteDir, params, 
       params: { ...params, run: stage },
       log,
     });
+    // The host ran the tool; the `.done` is still earned here, against the
+    // artifacts that actually came back over rsync.
+    if (nodeId === "depth") {
+      const installed = installDepthStaging(siteDir, path.join(siteDir, DEPTH_STAGING), log);
+      touchDone(siteDir, "depth");
+      return { ok: true, remote: result, ...installed };
+    }
+    if (nodeId === "mesh") {
+      const { tool, mode } = resolveMeshTool(siteDir, params, true);
+      return { ok: true, remote: result, ...finishMesh(siteDir, { tool, mode, args: null, where: target.id }, log) };
+    }
     return { ok: true, remote: result };
   }
 
@@ -668,17 +1166,19 @@ export async function runNodeJob({ nodeId, run, where, target, siteDir, params, 
       return { ok: true };
     }
     case "depth": {
-      fs.mkdirSync(path.join(siteDir, "depth"), { recursive: true });
-      fs.mkdirSync(path.join(siteDir, "conf"), { recursive: true });
-      log("depth runner: dirs ensured (VGGT/NSL wiring next); marking .depth.done");
-      touchDone(siteDir, "depth");
-      return { ok: true };
+      return await runDepthExport(siteDir, params, log);
     }
     case "train": {
       return { ok: true, ...(await runTrain(siteDir, params, log)) };
     }
     case "mesh": {
-      return runMeshPreview(siteDir, params, log);
+      // params.method "preview" (or params.preview) keeps the decimated
+      // splat reducer; the default is the real TSDF mesher, which refuses
+      // rather than falling back when Open3D is not importable.
+      if (params.preview === true || params.method === "preview") {
+        return runMeshPreview(siteDir, params, log);
+      }
+      return await runMeshTsdf(siteDir, params, log);
     }
     case "thermal": {
       fs.mkdirSync(path.join(siteDir, "thermal"), { recursive: true });

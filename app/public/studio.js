@@ -849,8 +849,11 @@ async function runSelected() {
       if (state.selected) selectNode(state.selected.id);
       if (j.status === "complete" && n.id === "mesh") {
         const bind = state.nodeState.find((entry) => entry.id === "mesh")?.bindings;
-        const ply = plyArtifacts(bind?.post || []).find((path) => /preview\.ply$/i.test(path))
-          || plyArtifacts(bind?.post || [])[0];
+        // Real TSDF surface first; the decimated preview only when that is all there is.
+        const meshPlys = plyArtifacts(bind?.post || []);
+        const ply = meshPlys.find((path) => /(^|\/)mesh\.ply$/i.test(path))
+          || meshPlys.find((path) => /preview\.ply$/i.test(path))
+          || meshPlys[0];
         if (ply) {
           try {
             await loadPly(`/artifacts/${ply}`);
