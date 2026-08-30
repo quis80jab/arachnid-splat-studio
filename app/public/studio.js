@@ -22,8 +22,58 @@ import {
 } from "./node-frames.js";
 import { parseSrtMetadata } from "./srt-metadata.js";
 import { drawOsmTrack, gpsPoints } from "./osm-map.js";
+import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
+
+// Display budget for a trained 3DGS splat. Above this the reader subsamples
+// uniformly by stride and the status line says so — never a silent thin.
+const MAX_SPLAT_POINTS = 2_000_000;
+const HEADER_SNIFF_BYTES = 1 << 18;
+
+function fmtBytes(n) {
+  if (!Number.isFinite(n)) return "?";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function fmtCount(n) {
+  return Number(n).toLocaleString();
+}
+
+function setViewerStatus(text) {
+  const el = $("#viewer-status");
+  if (el) el.textContent = text;
+}
+
+/** Fetch a URL to an ArrayBuffer, reporting byte progress as it streams in. */
+async function fetchArrayBufferWithProgress(url, onProgress) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`fetch failed: ${res.status} ${res.statusText}`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  if (!res.body || !res.body.getReader) {
+    // No streaming support (e.g. a fetch polyfill) — fall back to one shot.
+    return res.arrayBuffer();
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    onProgress?.(received, total);
+  }
+  const out = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out.buffer;
+}
 
 const state = {
   graph: null,
@@ -78,7 +128,7 @@ function initViewer() {
   const host = $("#viewer");
   const w = host.clientWidth || 640;
   const h = host.clientHeight || 420;
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(w, h);
   host.appendChild(renderer.domElement);
@@ -195,9 +245,58 @@ window.__arachnidSetThermal = (on) => applyThermal(!!on);
 
 async function loadPly(url) {
   clearCloud();
-  const loader = new PLYLoader();
-  const geom = await loader.loadAsync(url);
-  if (!geom.getAttribute("normal")) geom.computeVertexNormals();
+  setViewerStatus(`fetching ${url.split("/").pop()}…`);
+  let buffer;
+  try {
+    buffer = await fetchArrayBufferWithProgress(url, (received, total) => {
+      setViewerStatus(total ? `fetching ${fmtBytes(received)} / ${fmtBytes(total)}…` : `fetching ${fmtBytes(received)}…`);
+    });
+  } catch (error) {
+    setViewerStatus(`fetch failed: ${error.message || error}`);
+    throw error;
+  }
+
+  // Sniff the header (a few KB) for the 3DGS gaussian-splat layout — xyz +
+  // f_dc_0..2 (+ opacity/scale/rot/f_rest_*) and NO red/green/blue. three's
+  // stock PLYLoader parses that layout fine but never finds a color
+  // property, so a trained splat rendered as an invisible gray-on-black
+  // point cloud (or worse: choked on ~60 float properties × 1.5M vertices
+  // materialized into one JS object per vertex). Standard PLYs — anything
+  // carrying real red/green/blue, or a mesh with faces — are unaffected and
+  // keep going through PLYLoader exactly as before.
+  const sniff = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, HEADER_SNIFF_BYTES));
+  const gaussianLayout = detectGaussianSplat(sniff);
+
+  let geom;
+  try {
+    if (gaussianLayout) {
+      setViewerStatus("parsing 3DGS splat…");
+      const parsed = await parseGaussianSplatBuffer(buffer, {
+        maxPoints: MAX_SPLAT_POINTS,
+        onProgress: (done, total) => setViewerStatus(`parsing ${fmtCount(done)} / ${fmtCount(total)} splats…`),
+      });
+      geom = new THREE.BufferGeometry();
+      geom.setAttribute("position", new THREE.BufferAttribute(parsed.positions, 3));
+      geom.setAttribute("color", new THREE.BufferAttribute(parsed.colors, 3));
+      geom.userData.gaussianSplat = true;
+      geom.userData.splatCount = parsed.count;
+      geom.userData.splatTotal = parsed.total;
+      geom.userData.splatSubsampled = parsed.subsampled;
+    } else {
+      setViewerStatus("parsing PLY…");
+      const loader = new PLYLoader();
+      geom = loader.parse(buffer);
+    }
+  } catch (error) {
+    setViewerStatus(`parse failed: ${error.message || error}`);
+    throw error;
+  }
+
+  // Gaussian splats are point clouds by construction — computeVertexNormals
+  // treats non-indexed geometry as flat triangles (every 3 vertices), which
+  // is meaningless here and would burn real time over a million-plus points
+  // for a normal attribute nothing reads (PointsMaterial ignores it).
+  if (!gaussianLayout && !geom.getAttribute("normal")) geom.computeVertexNormals();
   let colors = geom.getAttribute("color");
   if (!colors) {
     const n = geom.getAttribute("position").count;
@@ -227,12 +326,17 @@ async function loadPly(url) {
   const box = geom.boundingBox;
   const center = new THREE.Vector3();
   box.getCenter(center);
-  pts.position.sub(center);
   const size = new THREE.Vector3();
   box.getSize(size);
   const maxDim = Math.max(size.x, size.y, size.z) || 1;
   const scale = 2.2 / maxDim;
   pts.scale.setScalar(scale);
+  // Object3D composes position + scale as worldPos = position + scale*localPos,
+  // so the recentering offset has to be pre-scaled too — otherwise (as found
+  // loading a real trained splat, whose raw coordinates span thousands of
+  // units) the centroid lands far outside the camera frustum and the canvas
+  // looks silently empty even though the geometry loaded correctly.
+  pts.position.copy(center).multiplyScalar(-scale);
 
   viewer.root.add(pts);
   state.points = pts;
@@ -240,6 +344,18 @@ async function loadPly(url) {
   viewer.camera.position.set(2.2, 1.4, 2.8);
   viewer.controls.target.set(0, 0, 0);
   viewer.controls.update();
+
+  if (gaussianLayout) {
+    const { splatCount, splatTotal, splatSubsampled } = geom.userData;
+    setViewerStatus(
+      splatSubsampled
+        ? `showing ${fmtCount(splatCount)} of ${fmtCount(splatTotal)} splats (subsampled)`
+        : `${fmtCount(splatCount)} splats`
+    );
+  } else {
+    const n = geom.getAttribute("position")?.count || 0;
+    setViewerStatus(hasFaces ? `mesh · ${fmtCount(n)} vertices` : `${fmtCount(n)} points`);
+  }
 }
 
 function statusOf(id) {

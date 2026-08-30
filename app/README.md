@@ -6,7 +6,7 @@ Standalone macOS studio per `HANDOFF.md` §4:
 - **Mac UI** — per-node params, `where` target, explicit graph save
 - **Runners** — local ffmpeg ingest, LichtFeld config emit + train CLI, real VGGT depth + TSDF mesh spawns
 - **Dispatch** — one submit/sync contract; `2080` / `l4` use SSH + rsync when host env is set
-- **Viewer** — PLY + THERMAL (`window.__arachnidSetThermal`); pre/post artifact bindings from disk
+- **Viewer** — PLY + THERMAL (`window.__arachnidSetThermal`); pre/post artifact bindings from disk. Trained 3DGS splat PLYs (`f_dc_0..2`, no red/green/blue) are detected from the header and read by a dedicated streaming parser (`public/gaussian-ply.js`) that converts SH band-0 to RGB — the stock PLYLoader path never finds a color property for these and drew nothing; a status line under the viewer tracks fetch/parse progress and says so if the display is subsampled past `MAX_SPLAT_POINTS` (2,000,000).
 - **GEO panel** — full-colour Google Photorealistic 3D Tiles + a north-locked 2D top-down of the same scene, with the site's pose track over both
 - **Capture feeds** — hierarchical Local, synced Google Drive, S3-presign, and `gcloud` source adapters. S3 lists ingestible takes (mcap / video / srt) instead of every scan artifact. Selecting a video auto-fetches the same-take thermal, Z30, XT2 color, and SRT pose so you can hand-weave MCAPs with the camera model visible.
 - **Bag decode** — a `.bag` reads like an MCAP: topics, counts, rates, and a real first frame per camera stream, indexed in place with no file transfer

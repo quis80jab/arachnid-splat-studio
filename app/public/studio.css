@@ -252,6 +252,7 @@ select:disabled { opacity: 0.35; }
 .art-link:hover { border-color: #fff; }
 .viewer-section { padding-bottom: 16px; }
 .viewer-host { height: 250px; position: relative; overflow: hidden; background: #050505; border: 1px solid var(--hair); }
+.viewer-status { margin-top: 6px; color: var(--dim); font-size: 8.5px; letter-spacing: 0.07em; }
 #thermal-btn.on { color: #000; background: var(--warn); border-color: var(--warn); }
 #depth-btn.on { color: #000; background: #7ec8ff; border-color: #7ec8ff; }
 
