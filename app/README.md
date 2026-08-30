@@ -7,6 +7,7 @@ Standalone macOS studio per `HANDOFF.md` §4:
 - **Runners** — local ffmpeg ingest, LichtFeld config emit + train CLI, real VGGT depth + TSDF mesh spawns
 - **Dispatch** — one submit/sync contract; `2080` / `l4` use SSH + rsync when host env is set
 - **Viewer** — PLY + THERMAL (`window.__arachnidSetThermal`); pre/post artifact bindings from disk
+- **GEO panel** — full-colour Google Photorealistic 3D Tiles + a north-locked 2D top-down of the same scene, with the site's pose track over both
 - **Capture feeds** — hierarchical Local, synced Google Drive, S3-presign, and `gcloud` source adapters. S3 lists ingestible takes (mcap / video / srt) instead of every scan artifact. Selecting a video auto-fetches the same-take thermal, Z30, XT2 color, and SRT pose so you can hand-weave MCAPs with the camera model visible.
 - Node state derived from `.<stage>.done` + artifacts
 - **Design kit** — monochrome canvas, Inter hierarchy, hairline structure, red/amber semantics
@@ -54,6 +55,69 @@ npm start
 - Remote: rsync site → host → run → rsync back (same code path for 2080, L4, and Hostinger).
 - Hostinger uses the `hostinger-gpu` SSH alias (`ubuntu@4.71.129.62:32554`)
   with `~/.ssh/hostinger_gpu_ed25519`.
+
+## GEO panel
+
+A Google-Earth-style view of where the site actually is, in the inspector
+under the artifact viewer. `3D | 2D` switches the camera over **one** scene, so
+both views read the same tiles, the same track, and the same origin; `EXPAND`
+takes the panel over the workspace.
+
+- **3D** — photorealistic tiles as textured geometry (no wireframe or edges
+  pass), orbit controls centred on the site.
+- **2D** — the same scene from an orthographic camera locked north-up, pan and
+  zoom only.
+- **Track** — the pose track as a time-gradient polyline (dim at t=0 → armed
+  red at the end), a small camera frustum every 12th frame, and a plumb-line
+  marker at the ENU origin. Frustums are only drawn where the track carries a
+  real orientation; the SRT path gets plain crosses rather than an invented
+  heading.
+- **Attribution** — the tileset's own copyright string is rendered in the
+  panel corner, which Google's terms require. Without tiles the corner credits
+  OpenStreetMap in 2D and stays empty in 3D.
+
+### Data
+
+`GET /api/geo/track` merges `meta/geo.json` + `meta/frames.json` for the
+current `SPLAT_STUDIO_SITE` into `{name, t, lat, lon, alt, enu, q?}` per frame.
+
+- Altitude is `enu_origin_alt + (baro - baro[0])`. The SRT barometer is
+  relative, so this is a height above the site origin, not an AMSL fix.
+- When `sparse_geo/images.bin` parses, its refined camera centres win
+  (`source: "sparse_geo"`, with camera orientation); otherwise the SRT GPS does
+  (`source: "srt"`). The sparse model is ENU-*oriented* but carries its own
+  origin, so it is anchored to `enu_origin_llh` by the median GPS offset and
+  the fit is reported in `anchor` — a residual over 30 m is refused and the
+  track falls back to SRT rather than shipping a silently displaced flight.
+  On `dji0014-0829` the anchor is ~145 m east / 26 m north at 3.97 m residual,
+  matching that site's recorded `enu_alignment.mean_m` of 3.40.
+
+`GET /api/geo/config` reports `{hasKey, origin, tilesetUrl, attribution}`.
+
+### Tiles key
+
+Set `SPLAT_STUDIO_GOOGLE_TILES_KEY` (or `GOOGLE_MAPS_KEY`). If neither is in
+the environment, the same names are read from
+`~/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/secrets/arachnid-secrets.env`
+(plain `KEY=VALUE` lines; `SPLAT_STUDIO_SECRETS_FILE` overrides the path). Add
+the key to that file as `SPLAT_STUDIO_GOOGLE_TILES_KEY=…` — it is resolved
+server-side and handed to the panel at runtime, and **no key is ever written
+into a file this repo tracks**.
+
+No key is a supported state, not a failure: the panel keeps the pose track and
+falls back to a graticule ground in 3D and the existing OSM raster map in 2D,
+with a visible "tiles are off" note. A rejected key does the same and names the
+env var.
+
+```bash
+SPLAT_STUDIO_GOOGLE_TILES_KEY=… \
+SPLAT_STUDIO_SITE=/path/to/site \
+npm run start:server
+```
+
+`3d-tiles-renderer` and the Draco decoder are served from the local vendor
+routes (`/vendor/3d-tiles-renderer/`, `/three-addons/libs/draco/`) — no CDN,
+same as three. `npm run vendor:three` refreshes the addon copies.
 
 ## Depth and mesh (real tools)
 
@@ -130,11 +194,15 @@ app/
   server.mjs
   lib/runners.mjs         # stages + SSH/rsync + LichtFeld emit + depth/mesh tool spawns
   lib/sources.mjs         # Local, Drive, S3, and GCS providers
+  lib/geo-track.mjs       # /api/geo/track merge + sparse anchor + tiles-key resolution
+  lib/colmap-bin.mjs      # minimal images.bin reader (ported from the poses/ contract)
   scripts/emit_lichtfeld_config.mjs
   scripts/vendor_mcap_reader.mjs
   graph/default-graph.json
   dispatch/targets.json
   public/                 # node editor, feed UI, indexed MCAP and Three.js viewers
+  public/geo-frame.js     # WGS84/ECEF/ENU math + tile magic-byte sniffing (shared with lib/)
+  public/geo-view.js      # GEO panel: tiles, 3D/2D cameras, track, attribution
   test/                   # generated MCAP fixture + provider/reader tests
   server.test.mjs         # backend, local assets, source APIs, graph persistence
 ```

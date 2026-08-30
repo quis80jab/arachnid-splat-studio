@@ -255,6 +255,79 @@ select:disabled { opacity: 0.35; }
 #thermal-btn.on { color: #000; background: var(--warn); border-color: var(--warn); }
 #depth-btn.on { color: #000; background: #7ec8ff; border-color: #7ec8ff; }
 
+/* GEO panel — photorealistic 3D tiles + top-down 2D over the pose track. */
+.geo-section { padding-bottom: 16px; }
+.geo-modes { display: flex; border: 1px solid var(--hair); }
+.geo-mode {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  padding: 5px 11px;
+  font: 600 9px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+.geo-mode + .geo-mode { border-left: 1px solid var(--hair); }
+.geo-mode:hover { color: var(--text); }
+.geo-mode.active { background: #fff; color: #000; }
+#geo-expand {
+  border: 1px solid var(--hair);
+  background: transparent;
+  color: var(--text-2);
+  padding: 6px 10px;
+  font: 600 9px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+#geo-expand:hover { border-color: var(--hair-2); color: var(--text); }
+.geo-host {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  background: #050505;
+  border: 1px solid var(--hair);
+}
+.geo-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.geo-host canvas[hidden] { display: none; }
+.geo-overlay { position: absolute; inset: 0; pointer-events: none; }
+/* Both overlays carry their own dark backing: the 2D fallback paints a light
+   OSM raster underneath, where bare warn-yellow and dim-white vanish. */
+.geo-note {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--warn);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.geo-attrib {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  max-width: 80%;
+  padding: 3px 6px;
+  background: rgba(0, 0, 0, 0.78);
+  text-align: right;
+  color: var(--text-2);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+}
+.geo-attrib:empty { display: none; }
+.geo-status { margin-top: 8px; color: var(--dim); font-size: 8.5px; letter-spacing: 0.07em; }
+
+body.geo-expanded .geo-section {
+  position: fixed;
+  inset: 58px 0 0;
+  z-index: 40;
+  background: var(--bg);
+  border-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+body.geo-expanded .geo-host { flex: 1; height: auto; }
+
 .inspector-pane { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .inspector-strip {
   display: flex;

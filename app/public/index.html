@@ -86,6 +86,19 @@
         <div id="viewer" class="viewer-host"></div>
       </section>
 
+      <section class="inspect-section geo-section">
+        <div class="section-row">
+          <span class="section-label">GEO</span>
+          <div class="geo-modes" role="group" aria-label="Geo view mode">
+            <button id="geo-3d" class="geo-mode active" type="button">3D</button>
+            <button id="geo-2d" class="geo-mode" type="button">2D</button>
+          </div>
+          <button id="geo-expand" type="button" title="Expand the geo view over the workspace">EXPAND</button>
+        </div>
+        <div id="geo-panel" class="geo-host"></div>
+        <div id="geo-status" class="geo-status mono">GEO STANDBY</div>
+      </section>
+
       <section class="inspect-section">
         <div class="section-label">PARAMETERS</div>
         <div id="params-form" class="params-form"></div>
@@ -154,7 +167,9 @@
     {
       "imports": {
         "three": "/vendor/three/build/three.module.js",
-        "three/addons/": "/three-addons/"
+        "three/addons/": "/three-addons/",
+        "3d-tiles-renderer": "/vendor/3d-tiles-renderer/build/index.js",
+        "3d-tiles-renderer/plugins": "/vendor/3d-tiles-renderer/build/index.plugins.js"
       }
     }
   </script>

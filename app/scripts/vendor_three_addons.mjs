@@ -8,6 +8,16 @@ const destinationRoot = path.join(appRoot, "public", "three-addons");
 const files = [
   path.join("controls", "OrbitControls.js"),
   path.join("loaders", "PLYLoader.js"),
+  // GEO panel: 3d-tiles-renderer pulls these three through `three/addons/`,
+  // and Google's Photorealistic 3D Tiles arrive Draco-compressed.
+  path.join("loaders", "GLTFLoader.js"),
+  path.join("loaders", "DRACOLoader.js"),
+  path.join("utils", "BufferGeometryUtils.js"),
+  path.join("utils", "SkeletonUtils.js"),
+  path.join("postprocessing", "Pass.js"),
+  path.join("libs", "draco", "draco_decoder.js"),
+  path.join("libs", "draco", "draco_decoder.wasm"),
+  path.join("libs", "draco", "draco_wasm_wrapper.js"),
 ];
 
 for (const relative of files) {

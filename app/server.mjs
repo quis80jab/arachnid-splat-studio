@@ -18,11 +18,13 @@ import {
 } from "./lib/runners.mjs";
 import { createSourceRegistry } from "./lib/sources.mjs";
 import { fetchOsmTile, reverseGeocodeArea } from "./lib/geo.mjs";
+import { buildGeoTrack, resolveTilesKey } from "./lib/geo-track.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, "public");
 const THREE_ROOT = path.join(ROOT, "node_modules", "three");
+const TILES_ROOT = path.join(ROOT, "node_modules", "3d-tiles-renderer");
 const DEFAULT_GRAPH = path.join(ROOT, "graph", "default-graph.json");
 const TARGETS = path.join(ROOT, "dispatch", "targets.json");
 const JOBDIR = process.env.SPLAT_STUDIO_JOB_DIR
@@ -157,6 +159,7 @@ function mime(p) {
       ".sog": "application/octet-stream",
       ".png": "image/png",
       ".jpg": "image/jpeg",
+      ".wasm": "application/wasm",
       ".mov": "video/quicktime",
       ".mp4": "video/mp4",
       ".m4v": "video/x-m4v",
@@ -402,6 +405,31 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (pathname === "/api/geo/config" && req.method === "GET") {
+      // The key is resolved server-side (env, then the iCloud secrets file) and
+      // handed to the panel at runtime for GoogleCloudAuthPlugin. It is never
+      // written into a file this repo tracks; `hasKey:false` is a supported
+      // state and the panel degrades to graticule + OSM.
+      const { key, source } = resolveTilesKey();
+      const track = buildGeoTrack(SITE);
+      return send(res, 200, {
+        ok: true,
+        hasKey: Boolean(key),
+        key: key || null,
+        keySource: source,
+        keyEnv: "SPLAT_STUDIO_GOOGLE_TILES_KEY",
+        tilesetUrl: key ? "https://tile.googleapis.com/v1/3dtiles/root.json" : null,
+        attribution: "Google · Landsat / Copernicus",
+        site: SITE,
+        origin: track.origin,
+        note: key ? null : "SPLAT_STUDIO_GOOGLE_TILES_KEY not set — photorealistic tiles are off",
+      });
+    }
+
+    if (pathname === "/api/geo/track" && req.method === "GET") {
+      return send(res, 200, buildGeoTrack(SITE));
+    }
+
     const tileMatch = /^\/api\/geo\/tile\/(\d+)\/(\d+)\/(\d+)$/.exec(pathname);
     if (tileMatch && req.method === "GET") {
       try {
@@ -571,9 +599,13 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (pathname.startsWith("/vendor/three/")) {
-      const rel = pathname.slice("/vendor/three/".length);
-      const full = safeJoin(THREE_ROOT, rel);
+    const vendorRoots = [
+      ["/vendor/three/", THREE_ROOT],
+      ["/vendor/3d-tiles-renderer/", TILES_ROOT],
+    ];
+    for (const [prefix, root] of vendorRoots) {
+      if (!pathname.startsWith(prefix)) continue;
+      const full = safeJoin(root, pathname.slice(prefix.length));
       if (!full || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
         return send(res, 404, { error: "not found" });
       }

@@ -14,6 +14,27 @@ fs.copyFileSync(fixturePath, path.join(process.env.SPLAT_STUDIO_SITE, "camera-fe
 fs.writeFileSync(path.join(process.env.SPLAT_STUDIO_SITE, "capture.mp4"), Buffer.from("video-fixture"));
 fs.writeFileSync(path.join(process.env.SPLAT_STUDIO_SITE, "capture.srt"), "1\n00:00:00,000 --> 00:00:01,000\nGPS(37,-122,10M) BAROMETER:5M\n");
 
+// GEO fixture: a georeferenced site with a two-frame SRT track. The tiles key
+// is forced absent so the key-absent contract is what gets asserted, whatever
+// the developer's environment happens to hold.
+delete process.env.SPLAT_STUDIO_GOOGLE_TILES_KEY;
+delete process.env.GOOGLE_MAPS_KEY;
+process.env.SPLAT_STUDIO_SECRETS_FILE = path.join(tempRoot, "no-such-secrets.env");
+fs.mkdirSync(path.join(process.env.SPLAT_STUDIO_SITE, "meta"), { recursive: true });
+fs.writeFileSync(
+  path.join(process.env.SPLAT_STUDIO_SITE, "meta", "geo.json"),
+  JSON.stringify({ enu_origin_llh: [39.1452, -84.5394, 80.66], scale_source: "gps" })
+);
+fs.writeFileSync(
+  path.join(process.env.SPLAT_STUDIO_SITE, "meta", "frames.json"),
+  JSON.stringify({
+    frames: [
+      { name: "0001.jpg", t: 0, lat: 39.1452, lon: -84.5394, baro: 58.7 },
+      { name: "0002.jpg", t: 1.25, lat: 39.1456, lon: -84.5388, baro: 62.7 },
+    ],
+  })
+);
+
 const { ready, server } = await import("./server.mjs");
 const studio = await ready;
 
@@ -49,11 +70,60 @@ test("serves Three.js locally without a CDN", async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /javascript/);
   assert.match(await response.text(), /WebGLRenderer/);
-  for (const addon of ["controls/OrbitControls.js", "loaders/PLYLoader.js"]) {
+  for (const addon of [
+    "controls/OrbitControls.js",
+    "loaders/PLYLoader.js",
+    "loaders/GLTFLoader.js",
+    "loaders/DRACOLoader.js",
+  ]) {
     const addonResponse = await fetch(`${studio.url}/three-addons/${addon}`);
     assert.equal(addonResponse.status, 200);
     assert.match(addonResponse.headers.get("content-type"), /javascript/);
   }
+  const draco = await fetch(`${studio.url}/three-addons/libs/draco/draco_decoder.wasm`);
+  assert.equal(draco.status, 200);
+  assert.equal(draco.headers.get("content-type"), "application/wasm");
+});
+
+test("serves the 3D tiles renderer locally without a CDN", async () => {
+  for (const entry of ["build/index.js", "build/index.plugins.js"]) {
+    const response = await fetch(`${studio.url}/vendor/3d-tiles-renderer/${entry}`);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /javascript/);
+  }
+  const plugins = await fetch(`${studio.url}/vendor/3d-tiles-renderer/build/index.plugins.js`).then((r) => r.text());
+  assert.match(plugins, /GoogleCloudAuthPlugin/);
+  const escaped = await fetch(`${studio.url}/vendor/3d-tiles-renderer/../../package.json`);
+  assert.equal(escaped.status, 404);
+});
+
+test("geo config reports the key-absent state without inventing a key", async () => {
+  const config = await fetch(`${studio.url}/api/geo/config`).then((response) => response.json());
+  assert.equal(config.ok, true);
+  assert.equal(config.hasKey, false);
+  assert.equal(config.key, null);
+  assert.equal(config.keySource, null);
+  assert.equal(config.tilesetUrl, null);
+  assert.equal(config.keyEnv, "SPLAT_STUDIO_GOOGLE_TILES_KEY");
+  assert.match(config.note, /SPLAT_STUDIO_GOOGLE_TILES_KEY/);
+  assert.equal(config.origin.lat, 39.1452);
+});
+
+test("geo track merges geo.json and frames.json into a placed pose track", async () => {
+  const track = await fetch(`${studio.url}/api/geo/track`).then((response) => response.json());
+  assert.equal(track.ok, true);
+  assert.equal(track.source, "srt");
+  assert.equal(track.count, 2);
+  assert.equal(track.scaleSource, "gps");
+  assert.deepEqual(track.origin, { lat: 39.1452, lon: -84.5394, alt: 80.66 });
+  const [first, second] = track.frames;
+  assert.equal(first.name, "0001.jpg");
+  // Frame 1 is the origin and the baro datum.
+  assert.ok(Math.hypot(...first.enu) < 1e-6);
+  assert.ok(Math.abs(first.alt - 80.66) < 1e-6);
+  // Frame 2 is north-east of it and 4 m higher.
+  assert.ok(second.enu[0] > 0 && second.enu[1] > 0);
+  assert.ok(Math.abs(second.enu[2] - 4) < 0.01);
 });
 
 test("persists editable graph state without accepting execution contract changes", async () => {

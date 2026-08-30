@@ -1768,6 +1768,67 @@ function bindEditor() {
   };
 }
 
+// GEO panel. Loaded on demand so the tiles renderer and its Draco decoder
+// never cost anything in a session that does not open the map.
+const geo = { controller: null, mode: "3d", loading: null };
+
+function renderGeoStatus() {
+  const el = $("#geo-status");
+  if (!el) return;
+  const status = geo.controller?.status?.();
+  if (!status) {
+    el.textContent = "GEO STANDBY";
+    return;
+  }
+  const parts = [
+    status.mode.toUpperCase(),
+    status.hasKey ? "GOOGLE 3D TILES" : "NO TILES KEY",
+    `${status.count} POSES`,
+    status.source ? `SRC ${String(status.source).toUpperCase()}` : null,
+    status.anchor?.residualRmsM != null ? `ANCHOR ±${status.anchor.residualRmsM}M` : null,
+    status.stats || null,
+  ].filter(Boolean);
+  el.textContent = parts.join(" · ");
+}
+
+async function ensureGeoPanel() {
+  if (geo.controller) return geo.controller;
+  if (geo.loading) return geo.loading;
+  geo.loading = (async () => {
+    const { mountGeoPanel } = await import("./geo-view.js");
+    const controller = await mountGeoPanel($("#geo-panel"));
+    geo.controller = controller;
+    controller?.setMode?.(geo.mode);
+    controller?.onStatus?.(renderGeoStatus);
+    renderGeoStatus();
+    return controller;
+  })().catch((error) => {
+    console.warn("GEO panel unavailable", error);
+    $("#geo-panel").innerHTML = `<div class="muted mono" style="padding:12px">GEO VIEW UNAVAILABLE<br>${error.message || error}</div>`;
+    $("#geo-status").textContent = "GEO FAILED";
+    return null;
+  });
+  return geo.loading;
+}
+
+function bindGeo() {
+  const setMode = async (mode) => {
+    geo.mode = mode;
+    $("#geo-3d").classList.toggle("active", mode === "3d");
+    $("#geo-2d").classList.toggle("active", mode === "2d");
+    (await ensureGeoPanel())?.setMode?.(mode);
+    renderGeoStatus();
+  };
+  $("#geo-3d").onclick = () => setMode("3d");
+  $("#geo-2d").onclick = () => setMode("2d");
+  $("#geo-expand").onclick = () => {
+    const on = document.body.classList.toggle("geo-expanded");
+    $("#geo-expand").textContent = on ? "COLLAPSE" : "EXPAND";
+    ensureGeoPanel();
+  };
+  ensureGeoPanel();
+}
+
 async function boot() {
   try {
     initViewer();
@@ -1786,6 +1847,7 @@ async function boot() {
   $("#health").textContent = health.ok ? `LOCAL · :${health.port}` : "DOWN";
   bindEditor();
   bindFeeds();
+  bindGeo();
   await refreshState();
   selectNode("viewer");
   setDirty(false);
