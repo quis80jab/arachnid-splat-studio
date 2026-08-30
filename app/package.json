@@ -20,6 +20,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@mcap/core": "^2.2.1",
     "3d-tiles-renderer": "0.5.0",
     "three": "^0.185.1"
   },
@@ -46,7 +47,13 @@
       "server.mjs",
       "package.json",
       "node_modules/three/build/**/*",
-      "node_modules/3d-tiles-renderer/build/**/*"
+      "node_modules/3d-tiles-renderer/build/**/*",
+      "node_modules/@mcap/core/dist/**/*",
+      "node_modules/@mcap/core/package.json",
+      "node_modules/@foxglove/crc/dist/**/*",
+      "node_modules/@foxglove/crc/package.json",
+      "node_modules/heap-js/dist/**/*",
+      "node_modules/heap-js/package.json"
     ],
     "mac": {
       "category": "public.app-category.graphics-design",

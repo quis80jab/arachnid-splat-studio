@@ -17,6 +17,7 @@ import {
   emitLichtfeldConfig,
 } from "./lib/runners.mjs";
 import { createSourceRegistry } from "./lib/sources.mjs";
+import { encodeFrameForWire, fileSource, firstFrames, indexBag } from "./lib/rosbag.mjs";
 import { fetchOsmTile, reverseGeocodeArea } from "./lib/geo.mjs";
 import { buildGeoTrack, resolveTilesKey } from "./lib/geo-track.mjs";
 
@@ -277,6 +278,38 @@ function sendFileRange(req, res, filePath, size) {
   fs.createReadStream(filePath, { start, end }).pipe(res);
 }
 
+/**
+ * A random-access byte source for a `.bag` behind ANY provider.
+ *
+ * File-backed providers open the file. A remote provider is served through
+ * the source registry's own ranged reads — the bag index is a few kilobytes
+ * off the file tail, so a 700 MB capture is listed without pulling it down.
+ * A provider that cannot do ranges refuses by name rather than downloading.
+ */
+async function bagSourceFor(providerId, id) {
+  if (!/\.bag$/i.test(id)) throw new Error("not a .bag capture");
+  const probe = await sources.content(providerId, id, "bytes=0-0");
+  if (probe.kind === "file") return fileSource(probe.path);
+
+  const total = /\/(\d+)$/.exec(probe.response.headers.get("content-range") || "");
+  if (probe.response.status !== 206 || !total) {
+    throw new Error(`${providerId} did not honour a byte range — import the bag to the project first`);
+  }
+  const size = Number(total[1]);
+  return {
+    size,
+    label: `${providerId}:${id}`,
+    async read(offset, length) {
+      if (length <= 0) return Buffer.alloc(0);
+      const end = Math.min(size - 1, offset + length - 1);
+      const ranged = await sources.content(providerId, id, `bytes=${offset}-${end}`);
+      if (ranged.kind === "file") throw new Error("provider changed shape mid-read");
+      return Buffer.from(await ranged.response.arrayBuffer());
+    },
+    close() {},
+  };
+}
+
 function resolveWhere(where, targets) {
   // mac→2080: default to remote half for "Run"; UI can force mac for probes via where=mac
   const key = where.includes("→") ? where.split("→").pop() : where;
@@ -442,6 +475,27 @@ const server = http.createServer(async (req, res) => {
         return;
       } catch (error) {
         return send(res, 400, { error: error.message });
+      }
+    }
+
+    if ((pathname === "/api/bag/index" || pathname === "/api/bag/frames") && req.method === "GET") {
+      let source = null;
+      try {
+        source = await bagSourceFor(url.searchParams.get("provider") || "", url.searchParams.get("id") || "");
+        if (pathname === "/api/bag/index") return send(res, 200, await indexBag(source));
+        const maxWidth = Math.max(32, Math.min(640, Number(url.searchParams.get("maxWidth")) || 320));
+        const result = await firstFrames(source, { maxWidth });
+        return send(res, 200, {
+          ok: true,
+          index: { ...result.index, connections: undefined, chunks: undefined },
+          chunksRead: result.chunksRead,
+          errors: result.errors,
+          frames: result.frames.map(encodeFrameForWire),
+        });
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      } finally {
+        source?.close?.();
       }
     }
 

@@ -9,6 +9,8 @@ Standalone macOS studio per `HANDOFF.md` §4:
 - **Viewer** — PLY + THERMAL (`window.__arachnidSetThermal`); pre/post artifact bindings from disk
 - **GEO panel** — full-colour Google Photorealistic 3D Tiles + a north-locked 2D top-down of the same scene, with the site's pose track over both
 - **Capture feeds** — hierarchical Local, synced Google Drive, S3-presign, and `gcloud` source adapters. S3 lists ingestible takes (mcap / video / srt) instead of every scan artifact. Selecting a video auto-fetches the same-take thermal, Z30, XT2 color, and SRT pose so you can hand-weave MCAPs with the camera model visible.
+- **Bag decode** — a `.bag` reads like an MCAP: topics, counts, rates, and a real first frame per camera stream, indexed in place with no file transfer
+- **MCAP assembler** — `mcap-merge` welds 2 colour videos + 1 thermal video + SRT and/or reconstruction poses into one indexed `inputs/assembled.mcap`
 - Node state derived from `.<stage>.done` + artifacts
 - **Design kit** — monochrome canvas, Inter hierarchy, hairline structure, red/amber semantics
 
@@ -119,6 +121,95 @@ npm run start:server
 routes (`/vendor/3d-tiles-renderer/`, `/three-addons/libs/draco/`) — no CDN,
 same as three. `npm run vendor:three` refreshes the addon copies.
 
+## Bag decode
+
+`lib/rosbag.mjs` is a rosbag1 v2.0 reader ported from the flight UI's proven
+`parseBag()`, with two departures. It uses the **spec's** op codes — 0x02
+MessageData, 0x05 Chunk, 0x06 ChunkInfo; the flight UI's table has those slots
+swapped and calls the result "librealsense's non-standard flavour", which
+misreads a perfectly standard bag. And it never reads the whole file: the topic
+list comes off the trailing index, and message bytes are inflated only for the
+one chunk holding a frame someone asked to see.
+
+Selecting a `.bag` in FEEDS now shows topics and first frames like an MCAP.
+`USE TAKE` still imports the file with a `*.source.json` provenance sidecar.
+
+- `GET /api/bag/index?provider=&id=` — connections, per-topic counts, rates,
+  time span, chunk offsets, and which route produced them (`trailing-index` or
+  `sequential-walk`).
+- `GET /api/bag/frames?provider=&id=&maxWidth=` — one decoded first frame per
+  colour / depth / thermal / camera_info topic, base64 on the wire.
+- Any provider that honours a byte range works, including S3 presign; a
+  provider that cannot refuses by name rather than downloading the capture.
+- Compression: `none` and `lz4` in-process, `bz2` through the system `bzip2`.
+  Anything else is a visible refusal, not a short topic list.
+- Raw frames honour the message's own `step`. librealsense pads rows, and
+  reading `width × channels` per row shears the picture instead of failing.
+- Classification is by message **type**, not topic name: a librealsense bag
+  carries `…/Depth_0/image/metadata` as `diagnostic_msgs/KeyValue`.
+
+Measured on `~/work/xt2-live/dji0014-0829/inputs/scan.bag` (712 MB, 398
+chunks, 100 connections): 16 ms to index, 14 ms and 5 inflated chunks for the
+first colour + depth + camera_info frames.
+
+## MCAP assembler (`mcap-merge`)
+
+`lib/assembler.mjs` welds a take's separate files into one indexed MCAP on the
+fleet channel conventions, so every viewer that plays a scan plays it too.
+
+| topic | schema | encoding |
+| --- | --- | --- |
+| `/xt2/color`, `/z30/color` | `arachnid.sensor.ColorImage` | cdr, jpeg enum |
+| `/thermal/image` | `arachnid.sensor.ThermalImage` | json, jpeg payload |
+| `/aircraft/telemetry` | `arachnid.meta.Telemetry` | json |
+| `/aircraft/pose` | `arachnid.geometry.PoseStamped` | json (SRT GPS) |
+| `/arachnid/pose_refined` | `arachnid.geometry.PoseStamped` | json (sparse_geo) |
+| `/arachnid/meta/relay_info` | `arachnid.meta.RelayInfo` | json (provenance) |
+
+Node params:
+
+- `color`, `z30`, `thermal`, `metadata` — site-relative paths. Blank is
+  **discovered**, not invented: videos are routed through the same
+  `classifyCamera` the FEEDS grouping uses and the SRT is the primary clip's
+  sibling. A param that names a file the disk does not have is a refusal.
+- `poseSource` — `srt` | `reconstruction` | `both`. `both` emits both pose
+  channels.
+- `reconstruction` — a poses tree with `sparse_geo/images.bin` +
+  `meta/frames.json`; defaults to the site itself when it has one.
+- `fps` (4), `thermalFps` (8 — the M256/XT2 imagers run ~8–9 Hz), `maxFrames`,
+  `maxWidth` (1280), `ffmpegThreads` (0 = unset, or
+  `SPLAT_STUDIO_FFMPEG_THREADS`), `output` (`inputs/assembled.mcap`).
+
+The stage earns `.mcap-merge.done` only after the output is **reopened through
+`public/mcap/scan-viewer.js`** — the app's own indexed reader — and the topic
+list, per-topic counts, and monotonic log times all check out. It also writes
+`inputs/assembled.report.json`.
+
+Refusals, all visible: a pose source that was asked for and is not there
+(never a quiet downgrade to the other one), an unreadable video (caught by
+ffprobe before a frame is extracted), zero extracted frames, more than two
+colour streams, a non-video colour input.
+
+**Time base.** `t0` is the SRT's own recorded wall clock when there is one,
+then the container's `creation_time`, then the assembly clock — and which of
+the three it was is written into the provenance as `t0_source`. Secondary
+streams are offset by their creation stamps when both containers carry one,
+and by a **labelled** zero (`assumed-same-start`) when they do not.
+
+*Known ambiguity:* DJI writes local time in the SRT (`2026.08.29 08:01:56`,
+no zone) and stamps the container's `creation_time` with a `Z` that is not
+reliably UTC — on `DJI_0014` the two differ by exactly the EDT offset. The
+assembler treats the SRT string as local, which puts the take at 12:01:56Z.
+If the container turns out to be the truthful clock, this is a 4 h shift, and
+`t0_source` in the provenance is what makes that recoverable.
+
+**Poses.** SRT poses are ENU metres from the first fix (`x` east, `y` north,
+`z` up), carry an identity rotation, and say `orientation_source: "none"` —
+no heading is invented. Altitude is relative; the SRT barometer is not an AMSL
+height. Refined poses are sparse_geo camera centres and camera→world
+quaternions, timestamped from that tree's `meta/frames.json`; an image the
+model dropped gets no pose invented for it.
+
 ## Depth and mesh (real tools)
 
 Both stages spawn tools that live outside this repo and are read-only to it.
@@ -196,6 +287,8 @@ app/
   lib/sources.mjs         # Local, Drive, S3, and GCS providers
   lib/geo-track.mjs       # /api/geo/track merge + sparse anchor + tiles-key resolution
   lib/colmap-bin.mjs      # minimal images.bin reader (ported from the poses/ contract)
+  lib/rosbag.mjs          # rosbag1 index + lazy chunk decode + first-frame previews
+  lib/assembler.mjs       # multi-input MCAP writer + reopen verification
   scripts/emit_lichtfeld_config.mjs
   scripts/vendor_mcap_reader.mjs
   graph/default-graph.json
@@ -217,3 +310,12 @@ app/
    run plus one remote mesh on the L4.
 2. Teach `splat_all_v2` a first-class `train` stage (replace `brush`) in arachnid-ops
 3. Segment node → modelaseg on L4 + back-training UI
+4. Bag decode is first-frame only. A `.bag` cannot be scrubbed in FEEDS the
+   way an indexed MCAP can — the per-chunk timeline exists in `indexBag()` but
+   nothing reads it yet. Wire `decodeFeedFrame` to it for a real bag timeline.
+5. Settle the DJI clock question above against a take with a known wall time,
+   then stop hedging in the provenance.
+6. The assembler has no `camera_info` channel. Emitting one would mean
+   inventing intrinsics for a clip that carries none; the honest fix is to
+   read them from the poses tree's `sparse_geo/cameras.bin` when
+   `poseSource` includes `reconstruction`.

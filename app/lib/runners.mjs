@@ -10,6 +10,7 @@ import { promisify } from "node:util";
 import { execFile as execFileCb } from "node:child_process";
 import { parseSrtMetadata } from "../public/srt-metadata.js";
 import {
+  classifyCamera,
   defaultCatalogRoot,
   discoverClips,
   findCaptureDay,
@@ -74,8 +75,14 @@ export const ARTIFACT_BINDINGS = {
     post: ["images/**", "meta/frames.json"],
   },
   "mcap-merge": {
-    pre: ["*.mcap", "*.bag", "*thermal.bin", "inputs/*.mcap", "inputs/*.bag", "inputs/*thermal.bin", "align-*.json"],
-    post: ["scan-preview.mcap", "merged.mcap"],
+    pre: [
+      "*.mov", "*.mp4", "*.m4v", "*.srt",
+      "inputs/*.mov", "inputs/*.mp4", "inputs/*.m4v", "inputs/*.srt",
+      "inputs/*.bag", "inputs/*thermal.bin", "align-*.json",
+    ],
+    // The assembly first, so the inspector's plyArtifacts(post)[0] equivalent
+    // picks what this run actually produced over any older merge.
+    post: ["inputs/assembled.mcap", "inputs/assembled.report.json", "scan-preview.mcap", "merged.mcap", "inputs/*.mcap"],
   },
   poses: {
     pre: ["images/**", "meta/frames.json"],
@@ -509,6 +516,125 @@ export async function runFfmpegIngest(siteDir, params, log) {
   touchDone(siteDir, "frames");
   log(`wrote ${files.length} JPEGs · pose_source=${manifest.pose_source}${cameras.length ? ` · ${cameras.map((c) => c.camera).join("+")}` : ""}`);
   return { frames: files.length, pose_source: manifest.pose_source, group: grouped, cameras };
+}
+
+// ===========================================================================
+// mcap-merge — the multi-input assembler (lib/assembler.mjs).
+// ===========================================================================
+
+/** Videos and SRTs the site actually holds, site-root and inputs/ alike. */
+function listSiteMedia(siteDir, pattern) {
+  return [siteDir, path.join(siteDir, "inputs")]
+    .filter((dir) => fs.existsSync(dir))
+    .flatMap((dir) => fs.readdirSync(dir).filter((file) => pattern.test(file)).map((file) => path.join(dir, file)))
+    .sort();
+}
+
+function resolveMediaParam(siteDir, value, role) {
+  const full = path.resolve(siteDir, value);
+  siteRel(siteDir, full);
+  if (!fs.existsSync(full)) throw new Error(`assemble refused: configured ${role} missing — ${value}`);
+  return full;
+}
+
+/**
+ * Turn the node's params into assembler inputs.
+ *
+ * Blank params are DISCOVERED, never invented: colour and thermal come from
+ * the site's own videos routed through the same `classifyCamera` the FEEDS
+ * grouping uses, and the SRT is the primary clip's sibling. Anything the
+ * params name explicitly and the disk does not have is a refusal.
+ */
+export function resolveAssembleInputs(siteDir, params = {}) {
+  const videos = listSiteMedia(siteDir, VIDEO_EXT);
+  const byRole = new Map();
+  for (const video of videos) {
+    const role = classifyCamera(path.basename(video));
+    if (!byRole.has(role)) byRole.set(role, video);
+  }
+
+  const pick = (value, role, fallbackRoles) => {
+    if (value) return resolveMediaParam(siteDir, value, role);
+    for (const candidate of fallbackRoles) {
+      const hit = byRole.get(candidate);
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  const thermal = pick(params.thermal, "thermal", ["thermal"]);
+  const z30 = pick(params.z30, "z30", ["z30"]);
+  let color = pick(params.color, "color", ["xt2", "color", "video"]);
+  if (!color) {
+    const remaining = videos.filter((video) => video !== thermal && video !== z30);
+    color = remaining[0] || null;
+  }
+
+  const colors = [];
+  if (color) colors.push({ path: color, camera: "xt2" });
+  if (z30 && z30 !== color) colors.push({ path: z30, camera: "z30" });
+
+  let srt = null;
+  if (params.metadata) {
+    srt = resolveMediaParam(siteDir, params.metadata, "metadata");
+  } else if (color) {
+    const sibling = color.replace(VIDEO_EXT, ".srt");
+    if (fs.existsSync(sibling)) srt = sibling;
+    else srt = listSiteMedia(siteDir, /\.srt$/i)[0] || null;
+  }
+
+  let reconstruction = null;
+  if (params.reconstruction) {
+    reconstruction = path.resolve(siteDir, params.reconstruction);
+    if (!fs.existsSync(reconstruction)) {
+      throw new Error(`assemble refused: configured reconstruction tree missing — ${params.reconstruction}`);
+    }
+  } else if (fs.existsSync(path.join(siteDir, "sparse_geo", "images.bin"))) {
+    reconstruction = siteDir;
+  }
+
+  return { colors, thermal: thermal ? { path: thermal } : null, srt, reconstruction };
+}
+
+async function runMcapAssemble(siteDir, params = {}, log = () => {}) {
+  const { assembleMcap, verifyMcap } = await import("./assembler.mjs");
+  const resolved = resolveAssembleInputs(siteDir, params);
+  const poseSource = params.poseSource || "srt";
+  log(
+    `assemble · ${resolved.colors.map((c) => `${c.camera}=${path.basename(c.path)}`).join(" ") || "no colour"}` +
+      `${resolved.thermal ? ` thermal=${path.basename(resolved.thermal.path)}` : ""}` +
+      ` · pose=${poseSource}`
+  );
+
+  const report = await assembleMcap({
+    siteDir,
+    out: params.output || path.join("inputs", "assembled.mcap"),
+    colors: resolved.colors,
+    thermal: resolved.thermal ? { ...resolved.thermal, fps: params.thermalFps ?? undefined } : null,
+    poseSource,
+    srt: resolved.srt,
+    reconstruction: resolved.reconstruction,
+    fps: Number(params.fps ?? 4),
+    thermalFps: params.thermalFps != null ? Number(params.thermalFps) : null,
+    maxFrames: Number(params.maxFrames || 0),
+    maxWidth: Number(params.maxWidth || 1280),
+    // 0 means "unset", so SPLAT_STUDIO_FFMPEG_THREADS still gets its say.
+    ffmpegThreads: Number(params.ffmpegThreads) > 0 ? Number(params.ffmpegThreads) : null,
+    scanId: params.scanId || path.basename(siteDir),
+    log,
+  });
+
+  // The `.done` is only earned once the app's OWN indexed reader replays it.
+  const verified = await verifyMcap(report.out, { expect: report.topics });
+  if (!verified.ok) {
+    throw new Error(`assemble refused: the written MCAP failed reopen — ${verified.issues.join("; ")}`);
+  }
+  log(`verified · ${verified.chunkCount} chunks · ${verified.topics.map((t) => `${t.topic}×${t.count}`).join(" ")}`);
+
+  const reportPath = path.join(path.dirname(report.out), "assembled.report.json");
+  fs.writeFileSync(reportPath, JSON.stringify({ ...report, verified }, null, 2) + "\n");
+  touchDone(siteDir, "mcap-merge");
+  return { ok: true, ...report, verified, report: siteRel(siteDir, reportPath) };
 }
 
 async function runSplatAllStage(siteName, stage, log) {
@@ -1189,9 +1315,7 @@ export async function runNodeJob({ nodeId, run, where, target, siteDir, params, 
       return runSegmentStub(siteDir, params, log);
     }
     case "mcap-merge": {
-      log(`${nodeId}: bind captures in FEEDS; merge_aligned.py when an align.json is set`);
-      touchDone(siteDir, stage);
-      return { ok: true, stub: true };
+      return await runMcapAssemble(siteDir, params, log);
     }
     default:
       throw new Error(`no runner for node ${nodeId}`);

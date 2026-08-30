@@ -84,6 +84,90 @@ export function summarizeIndexedSource(source) {
   return feeds.sort((a, b) => a.topic.localeCompare(b.topic));
 }
 
+// ---------------------------------------------------------------------------
+// rosbag1
+//
+// A `.bag` is decoded in the main process (`lib/rosbag.mjs`) and reaches the
+// UI as a topic index plus one first frame per camera topic. The bytes never
+// come into the renderer: a 712 MB librealsense capture costs a few kilobytes
+// of index reads and one inflated chunk.
+// ---------------------------------------------------------------------------
+
+function base64ToBytes(value) {
+  const binary = atob(value);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+/** Bag topic rows in the same shape `renderFeedCards` reads for MCAP. */
+export function bagFeeds(index) {
+  return (index?.topics || [])
+    .filter((entry) => ["color", "depth", "thermal", "camera"].includes(entry.kind) || entry.count > 0)
+    .map((entry) => ({
+      channelId: entry.topic,
+      topic: entry.topic,
+      schema: entry.type,
+      frameCount: entry.count,
+      encoding: "ros1",
+      hz: entry.hz,
+      family: canonicalTopicFamily(entry.topic) || "realsense",
+      kind: entry.kind,
+    }))
+    .sort((a, b) => {
+      const rank = (feed) => (["color", "thermal", "depth"].includes(feed.kind) ? 0 : feed.kind === "camera" ? 1 : 2);
+      return rank(a) - rank(b) || b.frameCount - a.frameCount || a.topic.localeCompare(b.topic);
+    });
+}
+
+/** Open a bag through the backend: index + first frames, no file transfer. */
+export async function openBagFeed(provider, id, { onProgress, maxWidth = 320, fetchImpl = fetch } = {}) {
+  onProgress?.("READING BAG INDEX");
+  const query = `provider=${encodeURIComponent(provider)}&id=${encodeURIComponent(id)}&maxWidth=${maxWidth}`;
+  const response = await fetchImpl(`/api/bag/frames?${query}`);
+  const body = await response.json();
+  if (!response.ok || body.error) throw new Error(body.error || `bag index failed: HTTP ${response.status}`);
+  const feeds = bagFeeds(body.index);
+  const frames = new Map((body.frames || []).map((frame) => [frame.topic, frame]));
+  onProgress?.(
+    `BAG · ${body.index.topics.length} TOPICS · ${body.index.chunkCount} CHUNKS · ` +
+      `${body.chunksRead} READ · ${body.index.durationSec ?? "?"}s`
+  );
+  return {
+    source: null,
+    viewer: null,
+    format: "rosbag1",
+    feeds,
+    frames,
+    index: body.index,
+    errors: body.errors || [],
+    requestLog: [],
+    fileSize: body.index.fileSize || 0,
+    chunkCount: body.index.chunkCount || 0,
+    frameCount: Math.max(0, ...feeds.map((feed) => feed.frameCount), 0),
+  };
+}
+
+/** Paint one wire frame (`rgb`, `depth`, or `jpeg`) onto a canvas. */
+export async function paintWireFrame(canvas, frame) {
+  if (!canvas || !frame || frame.error) return false;
+  if (frame.kind === "jpeg" && frame.jpeg) {
+    const bitmap = await createImageBitmap(new Blob([base64ToBytes(frame.jpeg)], { type: "image/jpeg" }));
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext("2d").drawImage(bitmap, 0, 0);
+    bitmap.close?.();
+    return true;
+  }
+  if (frame.kind === "rgb" && frame.rgb) {
+    return paintRgb(canvas, { width: frame.width, height: frame.height, rgb: base64ToBytes(frame.rgb) });
+  }
+  if (frame.kind === "depth" && frame.data) {
+    return paintDepth(canvas, { width: frame.width, height: frame.height, data: base64ToBytes(frame.data) });
+  }
+  return false;
+}
+
 function deferredSession(format, requestLog, reason) {
   return {
     source: null,

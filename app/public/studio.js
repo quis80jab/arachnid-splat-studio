@@ -4,10 +4,12 @@ import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import {
   MAX_FEED_THUMBS,
   decodeFeedFrame,
+  openBagFeed,
   openMcapFeed,
   paintDepth,
   paintModelOverlay,
   paintRgb,
+  paintWireFrame,
   thumbnailForFeed,
 } from "./mcap-feeds.js";
 import { firstAth1Frame, isThermalBinName } from "./ath1.js";
@@ -1378,7 +1380,56 @@ async function paintCurrentFeedFrame(index) {
     ` · ${(session.requestLog || []).length} RANGE REQUESTS`;
 }
 
-async function previewDeferredCapture(item, previewUrl, session) {
+/**
+ * A `.bag` reads like an MCAP now: topics with counts and rates, and a real
+ * first frame per camera stream. The decode happens in the main process — see
+ * `lib/rosbag.mjs` — so nothing here downloads the capture.
+ */
+async function previewBagCapture(item, gen) {
+  const session = await openBagFeed(item.provider, item.id, { onProgress: setTransfer });
+  if (gen !== state.source.previewGen) return true;
+  state.source.session = session;
+  renderFeedCards(session.feeds);
+
+  const host = $("#feed-strip");
+  const header = mediaCard(
+    item.name,
+    `ROSBAG1 · ${session.index.chunkCount} CHUNKS · ${session.index.durationSec ?? "?"}s · ${session.index.via}`
+  );
+  const note = document.createElement("div");
+  note.className = "feed-placeholder";
+  note.textContent = [
+    `${session.index.connectionCount} connections · ${session.index.topics.length} topics`,
+    session.errors.length ? session.errors.join("\n") : "INDEXED IN PLACE · NO FILE TRANSFER",
+  ].join("\n");
+  header.appendChild(note);
+  host.prepend(header);
+
+  for (const feed of session.feeds) {
+    const canvas = document.querySelector(`[data-feed-channel="${CSS.escape(String(feed.topic))}"]`);
+    if (!canvas) continue;
+    try {
+      await paintWireFrame(canvas, session.frames.get(feed.topic));
+    } catch {
+      /* a first frame is best-effort — the topic row still stands */
+    }
+    if (gen !== state.source.previewGen) return true;
+  }
+
+  $("#feed-timeline").disabled = true;
+  $("#feed-meta").textContent =
+    `FIRST FRAMES · ${session.frames.size}/${session.feeds.length} TOPICS · ${session.chunksRead ?? 0} CHUNKS INFLATED`;
+  $("#use-source").disabled = false;
+  $("#use-source").textContent = takeMembers(item).length > 1 ? "USE TAKE" : "USE IN PROJECT";
+  const media = session.feeds.filter((feed) => ["color", "depth", "thermal"].includes(feed.kind));
+  setTransfer(
+    `READY · ${formatBytes(session.fileSize) || "BAG"} · ${media.map((feed) => feed.kind).join(" + ") || "ROSBAG1"} · ` +
+      `${session.feeds.length} TOPICS`
+  );
+  return true;
+}
+
+async function previewDeferredCapture(item, previewUrl, session, reason = null) {
   const host = $("#feed-strip");
   host.innerHTML = "";
   const kind = session.deferred === "bag" ? "BAG"
@@ -1387,7 +1438,9 @@ async function previewDeferredCapture(item, previewUrl, session) {
   const card = mediaCard(item.name, `${kind} · IMPORT TO PROJECT`);
   const note = document.createElement("div");
   note.className = "feed-placeholder";
-  note.textContent = session.deferred === "no-index"
+  note.textContent = reason
+    ? `${kind} INDEX FAILED · ${reason}`
+    : session.deferred === "no-index"
     ? "NO RANGE INDEX · WILL NOT DOWNLOAD THE FILE INTO THE UI"
     : `${kind} · USE IN PROJECT · DECODED OUT OF PROCESS`;
   card.appendChild(note);
@@ -1409,7 +1462,8 @@ async function previewDeferredCapture(item, previewUrl, session) {
   timeline.disabled = true;
   $("#use-source").disabled = false;
   $("#use-source").textContent = takeMembers(item).length > 1 ? "USE TAKE" : "USE IN PROJECT";
-  setTransfer(`READY · ${kind} · DECODED OUT OF PROCESS`);
+  if (reason) setTransfer(`${kind} INDEX FAILED · ${reason} · STILL IMPORTABLE`, true);
+  else setTransfer(`READY · ${kind} · DECODED OUT OF PROCESS`);
 }
 
 async function previewSource(item, urlOverride) {
@@ -1464,11 +1518,21 @@ async function previewSource(item, urlOverride) {
       await previewMediaSource(item, previewUrl);
       return;
     }
+    let bagError = null;
+    if (state.source.mode === "bag" && item.provider && item.id) {
+      try {
+        if (await previewBagCapture(item, gen)) return;
+      } catch (error) {
+        // A bag we cannot index is still importable — fall through to the
+        // deferred card, carrying the reason the topic list is missing.
+        bagError = error.message;
+      }
+    }
     const session = await openMcapFeed(previewUrl, { onProgress: setTransfer, signal: abort.signal });
     if (gen !== state.source.previewGen) return;
     state.source.session = session;
     if (session.deferred) {
-      await previewDeferredCapture(item, previewUrl, session);
+      await previewDeferredCapture(item, previewUrl, session, bagError);
       return;
     }
     renderFeedCards(session.feeds);

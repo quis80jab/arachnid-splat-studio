@@ -35,6 +35,10 @@ fs.writeFileSync(
   })
 );
 
+// A real rosbag1 file so /api/bag/* is proven against bytes, not a mock.
+const { buildBag } = await import("./test/fixtures/make-bag.mjs");
+fs.writeFileSync(path.join(process.env.SPLAT_STUDIO_SITE, "scan.bag"), buildBag());
+
 const { ready, server } = await import("./server.mjs");
 const studio = await ready;
 
@@ -201,4 +205,58 @@ test("accepts browser fallback uploads with provenance", async () => {
   const imported = await response.json();
   assert.equal(imported.relativePath, "inputs/browser-fixture.mcap");
   assert.equal(fs.existsSync(path.join(process.env.SPLAT_STUDIO_SITE, `${imported.relativePath}.source.json`)), true);
+});
+
+test("indexes a local .bag without transferring it, and refuses a non-bag", async () => {
+  const index = await fetch(`${studio.url}/api/bag/index?provider=local&id=scan.bag`).then((r) => r.json());
+  assert.equal(index.ok, true);
+  assert.equal(index.format, "rosbag1");
+  assert.equal(index.via, "trailing-index");
+  assert.equal(index.chunkCount, 1);
+  assert.equal(index.topics.find((t) => t.topic.endsWith("Color_0/image/data")).count, 2);
+
+  const notABag = await fetch(`${studio.url}/api/bag/index?provider=local&id=camera-feeds.mcap`);
+  assert.equal(notABag.status, 400);
+  assert.match((await notABag.json()).error, /not a \.bag/);
+
+  const escaped = await fetch(
+    `${studio.url}/api/bag/index?provider=local&id=${encodeURIComponent("../../etc/passwd.bag")}`
+  );
+  assert.equal(escaped.status, 400);
+});
+
+test("serves first bag frames as wire payloads the feeds UI can paint", async () => {
+  const body = await fetch(`${studio.url}/api/bag/frames?provider=local&id=scan.bag&maxWidth=64`).then((r) => r.json());
+  assert.equal(body.ok, true);
+  assert.equal(body.chunksRead, 1);
+  assert.deepEqual(body.errors, []);
+  const colour = body.frames.find((frame) => frame.kind === "rgb");
+  assert.equal(colour.sourceWidth, 4);
+  assert.equal(Buffer.from(colour.rgb, "base64").length, colour.width * colour.height * 3);
+  const depth = body.frames.find((frame) => frame.kind === "depth");
+  assert.equal(Buffer.from(depth.data, "base64").length, depth.width * depth.height * 2);
+  assert.ok(body.frames.some((frame) => frame.kind === "camera" && frame.fx === 421.5));
+  // The index summary rides along, but never the raw connection/chunk tables.
+  assert.equal(body.index.connections, undefined);
+});
+
+test("mcap-merge refuses through dispatch when the pose source is not on disk", async () => {
+  const submit = await fetch(`${studio.url}/api/dispatch/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nodeId: "mcap-merge", where: "mac", params: { poseSource: "reconstruction", fps: 1 } }),
+  });
+  assert.equal(submit.status, 202);
+  const { id } = await submit.json();
+  let job = null;
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    job = await fetch(`${studio.url}/api/dispatch/job/${id}`).then((r) => r.json());
+    if (job.status === "complete" || job.status === "failed") break;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.equal(job.status, "failed");
+  // capture.mp4 is a 13-byte stub, so the refusal lands on ffprobe before any
+  // frame is extracted — either way, no `.mcap-merge.done` is written.
+  assert.match(job.error, /assemble refused/);
+  assert.equal(fs.existsSync(path.join(process.env.SPLAT_STUDIO_SITE, ".mcap-merge.done")), false);
 });
