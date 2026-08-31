@@ -413,9 +413,9 @@ const server = http.createServer(async (req, res) => {
       try {
         const provider = sourceRelatedMatch[1];
         const id = url.searchParams.get("id") || "";
-        const items = await sources.related(provider, id);
+        const { items, group } = await sources.relatedGroup(provider, id);
         const take = await sources.takeFor(provider, id).catch(() => null);
-        return send(res, 200, { provider, items, take });
+        return send(res, 200, { provider, items, take, group });
       } catch (error) {
         return send(res, 400, { error: error.message });
       }

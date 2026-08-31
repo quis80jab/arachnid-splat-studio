@@ -154,6 +154,23 @@ test("rejects traversal and proxies S3 range reads", async () => {
   assert.equal(presignCalls, 1);
 });
 
+test("relatedGroup exposes the engine group with roles, identity, and evidence", async () => {
+  const { group } = await registry.relatedGroup("s3", "tank/ipad-pro-m4-001/scan.mcap");
+  assert.match(group.groupId, /^tk_[0-9a-f]{12}$/);
+  assert.equal(group.kind, "s3-scan");
+  assert.equal(group.identity.site, "tank");
+  const roles = Object.fromEntries(group.members.map((member) => [member.name, member.role]));
+  assert.equal(roles["scan.bag"], "bag");
+  assert.equal(roles["scan.mcap"], "mcap");
+  assert.equal(roles["thermal.bin"], "thermal-bin");
+  assert.ok(group.members.some((member) => member.roleSource === "explicit"));
+
+  // a local folder holding canonical scan files is one container group
+  const local = await registry.relatedGroup("local", "scan.bag");
+  assert.equal(local.group.kind, "scan-dir");
+  assert.ok(local.group.members.some((member) => member.name === "thermal.bin"));
+});
+
 test("caches Local and GCS sources with provenance", async () => {
   const local = await registry.importSource({
     provider: "local",
@@ -191,4 +208,22 @@ test("caches Local and GCS sources with provenance", async () => {
   });
   assert.equal(gcs.provider, "gcs");
   assert.equal(fs.readFileSync(path.join(siteDir, gcs.relativePath)).equals(fs.readFileSync(fixture)), true);
+
+  // v2 provenance: role + group identity survive the import
+  const grouped = await registry.importSource({
+    provider: "local",
+    id: "flight.mp4",
+    name: "flight-grouped.mp4",
+    role: "xt2",
+    roleSource: "sniff",
+    groupId: "tk_abcdef123456",
+    groupKind: "dji-take",
+  });
+  assert.equal(grouped.version, 2);
+  assert.equal(grouped.role, "xt2");
+  assert.equal(grouped.camera, "xt2");   // version-1 readers keep working
+  assert.equal(grouped.roleSource, "sniff");
+  assert.equal(grouped.groupId, "tk_abcdef123456");
+  const sidecar = JSON.parse(fs.readFileSync(path.join(siteDir, `${grouped.relativePath}.source.json`), "utf8"));
+  assert.equal(sidecar.groupId, "tk_abcdef123456");
 });

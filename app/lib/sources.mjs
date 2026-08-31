@@ -13,10 +13,11 @@ import {
   findCaptureDay,
   groupClips,
   listDayMedia,
-  relatedListingItems,
+  relatedListingGroup,
   takeForFile,
   takeRecord,
 } from "./ingest-groups.mjs";
+import { groupEntries, s3PartRole } from "./take-groups.mjs";
 
 const MCAP_EXT = /\.mcap$/i;
 const VIDEO_EXT = /\.(mov|mp4|m4v|webm)$/i;
@@ -37,21 +38,21 @@ function ingestPart(name) {
   return isImportableName(name);
 }
 
-function sidecarItems(listed, selected) {
-  const folderOf = (id) => (id.includes("/") ? id.slice(0, id.lastIndexOf("/")) : "");
-  const folder = folderOf(selected.id);
-  const used = new Set([selected.id]);
-  const extra = [];
-  for (const item of listed) {
-    if (used.has(item.id) || folderOf(item.id) !== folder) continue;
-    const pairThermal = (selected.sourceType === "bag" || selected.sourceType === "mcap") && item.sourceType === "thermal";
-    const pairCapture = selected.sourceType === "thermal" && (item.sourceType === "bag" || item.sourceType === "mcap");
-    if (pairThermal || pairCapture) {
-      used.add(item.id);
-      extra.push(item);
-    }
-  }
-  return extra;
+/** JSON-safe summary of an engine group for the API / provenance. */
+function groupSummary(group) {
+  if (!group) return null;
+  return {
+    groupId: group.groupId,
+    kind: group.kind,
+    identity: group.identity,
+    evidence: group.evidence,
+    members: group.members.map((member) => ({
+      id: member.id,
+      name: member.name,
+      role: member.role,
+      roleSource: member.roleSource,
+    })),
+  };
 }
 
 const SAFE_SEGMENT = /^[A-Za-z0-9_.-]+$/;
@@ -500,7 +501,7 @@ export function createSourceRegistry({
     throw new Error("provider must be cached before preview");
   }
 
-  async function importSource({ provider: providerId, id, name, camera, localToken } = {}) {
+  async function importSource({ provider: providerId, id, name, camera, localToken, groupId, groupKind, role, roleSource } = {}) {
     fs.mkdirSync(inputDir, { recursive: true });
     const destinationName = cleanDestinationName(name || path.basename(id || "scan.mcap"), camera);
     const destination = path.join(inputDir, destinationName);
@@ -539,13 +540,19 @@ export function createSourceRegistry({
       }
 
       fs.renameSync(temporary, destination);
+      const resolvedRole = role || camera || captureCamera(sourceType(destinationName), id, destinationName);
       const provenance = {
-        version: 1,
+        version: 2,
         provider: providerId,
         sourceId: id,
         importedAt: new Date().toISOString(),
         bytes,
-        camera: camera || captureCamera(sourceType(destinationName), id, destinationName),
+        // `camera` kept equal to `role` so version-1 readers keep working.
+        camera: resolvedRole,
+        role: resolvedRole,
+        roleSource: roleSource || (role ? "explicit" : "filename"),
+        groupId: groupId || null,
+        groupKind: groupKind || null,
         relativePath: path.relative(siteDir, destination).split(path.sep).join("/"),
       };
       fs.writeFileSync(`${destination}.source.json`, JSON.stringify(provenance, null, 2) + "\n");
@@ -566,13 +573,18 @@ export function createSourceRegistry({
       const bytes = fs.statSync(temporary).size;
       if (!bytes) throw new Error("uploaded MCAP is empty");
       fs.renameSync(temporary, destination);
+      const uploadRole = captureCamera(sourceType(destinationName), name, destinationName);
       const provenance = {
-        version: 1,
+        version: 2,
         provider: "local",
         sourceId: `browser-upload:${destinationName}`,
         importedAt: new Date().toISOString(),
         bytes,
-        camera: captureCamera(sourceType(destinationName), name, destinationName),
+        camera: uploadRole,
+        role: uploadRole,
+        roleSource: "filename",
+        groupId: null,
+        groupKind: null,
         relativePath: path.relative(siteDir, destination).split(path.sep).join("/"),
       };
       fs.writeFileSync(`${destination}.source.json`, JSON.stringify(provenance, null, 2) + "\n");
@@ -583,13 +595,13 @@ export function createSourceRegistry({
     }
   }
 
-  async function related(providerId, id) {
-    if (!id) return [];
+  async function relatedGroup(providerId, id) {
+    if (!id) return { items: [], group: null };
 
     if (providerId === "local" || providerId === "gdrive") {
       const root = providerId === "local" ? localRoot : driveRoot;
       const full = safeRelative(root, id);
-      if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return [];
+      if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return { items: [], group: null };
       const selected = lightItem(root, full, providerId);
       const day = findCaptureDay(full);
       if (day) {
@@ -608,22 +620,64 @@ export function createSourceRegistry({
           const match = listed.find((item) => item.id === selected.id);
           if (match?.modifiedAt) selected.modifiedAt = match.modifiedAt;
         }
-        return [selected, ...relatedListingItems(listed, selected), ...sidecarItems(listed, selected)];
+        const { related: members, group } = relatedListingGroup(listed, selected);
+        return { items: [selected, ...members], group: groupSummary(group) };
       }
+      // No capture-day markers: the listing is exactly the selection's
+      // folder, so canonical scan files (scan.bag + thermal.bin …) may make
+      // it a container group — pass the folder's name.
       const prefix = id.includes("/") ? id.slice(0, id.lastIndexOf("/")) : "";
       const listed = await list(providerId, { prefix });
-      return [selected, ...relatedListingItems(listed, selected), ...sidecarItems(listed, selected)];
+      const rootDirName = path.basename(prefix || root);
+      const { related: members, group } = relatedListingGroup(listed, selected, { rootDirName });
+      return { items: [selected, ...members], group: groupSummary(group) };
     }
 
     if (providerId === "s3") {
       const { siteId, scanId } = parseS3Id(id);
       const listed = await list("s3", { prefix: `${siteId}/${scanId}` });
       const selected = listed.find((item) => item.id === id);
-      const siblings = listed.filter((item) => item.previewable && item.id !== id);
-      return selected ? [selected, ...siblings] : siblings;
+      // An S3 scan folder IS one take: the part vocabulary gives explicit roles.
+      const entries = listed
+        .filter((item) => item.previewable)
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          kind: "file",
+          bytes: item.bytes,
+          modifiedAt: item.modifiedAt,
+          startMs: null,
+          explicitRole: s3PartRole(item.name),
+          presetRole: item.camera === "srt" || item.sourceType === "metadata" ? "srt" : item.camera,
+        }));
+      const scanTs = Date.parse(selected?.modifiedAt || "");
+      const [group] = groupEntries(entries, {
+        container: { kind: "s3-scan", site: siteId, startMs: Number.isFinite(scanTs) ? scanTs : null },
+      });
+      const roleById = new Map((group?.members || []).map((member) => [member.id, member]));
+      const decorate = (item) => {
+        const member = roleById.get(item.id);
+        return member ? { ...item, camera: member.role === "thermal-bin" ? item.camera : member.role, roleSource: member.roleSource } : item;
+      };
+      const siblings = listed.filter((item) => item.previewable && item.id !== id).map(decorate);
+      const items = selected ? [decorate(selected), ...siblings] : siblings;
+      return { items, group: groupSummary(group) };
     }
 
-    return [];
+    if (providerId === "gcs") {
+      const prefix = id.includes("/") ? id.slice(0, id.lastIndexOf("/") + 1) : id;
+      const listed = await list("gcs", { prefix }).catch(() => []);
+      const selected = listed.find((item) => item.id === id);
+      if (!selected) return { items: [], group: null };
+      const { related: members, group } = relatedListingGroup(listed, selected);
+      return { items: [selected, ...members], group: groupSummary(group) };
+    }
+
+    return { items: [], group: null };
+  }
+
+  async function related(providerId, id) {
+    return (await relatedGroup(providerId, id)).items;
   }
 
   async function groupForSource(providerId, id) {
@@ -664,6 +718,7 @@ export function createSourceRegistry({
     list,
     content,
     related,
+    relatedGroup,
     takeFor,
     renameTakeArea,
     importSource,
