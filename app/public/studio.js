@@ -1595,6 +1595,7 @@ async function previewSource(item, urlOverride) {
   state.source.metadata = [];
   state.source.related = [];
   state.source.take = null;
+  state.source.group = null;
   state.source.areaTouched = false;
   state.source.mode = itemSourceType(item);
   renderSourceList();
@@ -1612,9 +1613,13 @@ async function previewSource(item, urlOverride) {
         if (gen !== state.source.previewGen) return;
         state.source.related = (related.items || []).filter((entry) => entry.id !== item.id);
         state.source.take = related.take || null;
+        state.source.group = related.group || null;
         if (state.source.take?.area) $("#take-area").value = state.source.take.area;
       } catch {
-        state.source.related = relatedListingFallback(item);
+        // The server decides grouping; with no answer, show no related
+        // items rather than guessing in the browser.
+        state.source.related = [];
+        state.source.group = null;
       }
     }
     let previewUrl = urlOverride || sourceUrl(item.provider, item.id);
@@ -1671,19 +1676,6 @@ async function previewSource(item, urlOverride) {
   }
 }
 
-function relatedListingFallback(item) {
-  const stem = item.name.replace(/\.[^.]+$/, "").toLowerCase();
-  return state.source.items.filter((candidate) => {
-    if (candidate.id === item.id || candidate.kind === "folder") return false;
-    if (itemSourceType(candidate) === "metadata") {
-      return candidate.name.replace(/\.srt$/i, "").toLowerCase() === stem;
-    }
-    if (itemSourceType(item) !== "video" || itemSourceType(candidate) !== "video") return false;
-    const otherStem = candidate.name.replace(/\.[^.]+$/, "").toLowerCase();
-    return otherStem === stem || cameraRole(candidate) !== cameraRole(item);
-  });
-}
-
 async function selectSourceItem(item) {
   await previewSource(item);
 }
@@ -1715,61 +1707,100 @@ async function cachePickedLocals(selections) {
   if (primary) await previewSource(primary, sourceUrl("project", primary.cached.relativePath));
 }
 
+// Mirror of lib/take-groups.mjs bindingForGroup(), member-level: capture
+// files feed mcap-merge, videos + srt feed video-ingest.
+const CAPTURE_ROLE_SET = new Set(["bag", "mcap", "thermal-bin", "imu", "pose", "arkit"]);
+
+function nodeForRole(role, relativePath) {
+  if (CAPTURE_ROLE_SET.has(role)) return "mcap-merge";
+  if (/\.(mcap|bag)$/i.test(relativePath || "") || /thermal\.bin$/i.test(relativePath || "")) return "mcap-merge";
+  return "video-ingest";
+}
+
 async function useSelectedSource() {
   const selected = state.source.selected;
   if (!selected) return;
   const button = $("#use-source");
   button.disabled = true;
   const members = takeMembers(selected);
+  const group = state.source.group;
+  const roleFor = (item) => group?.members?.find((member) => member.id === item.id) || null;
   setTransfer(`IMPORTING ${members.map((item) => item.name).join(" + ")}`);
   try {
-    const importItem = async (item) => item.cached || apiJson("/api/sources/import", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider: item.provider,
-        id: item.id,
-        name: item.name,
-        camera: cameraRole(item),
-      }),
-    });
+    const importItem = async (item) => {
+      if (item.cached) return item.cached;
+      const member = roleFor(item);
+      return apiJson("/api/sources/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: item.provider,
+          id: item.id,
+          name: item.name,
+          camera: member?.role || cameraRole(item),
+          role: member?.role || cameraRole(item),
+          roleSource: member?.roleSource || "filename",
+          groupId: group?.groupId || null,
+          groupKind: group?.kind || null,
+        }),
+      });
+    };
     const added = [];
     for (const item of members) {
       const provenance = await importItem(item);
-      added.push({ ...provenance, camera: provenance.camera || cameraRole(item) });
+      const member = roleFor(item);
+      added.push({
+        ...provenance,
+        camera: provenance.camera || member?.role || cameraRole(item),
+        role: provenance.role || member?.role || cameraRole(item),
+        roleSource: provenance.roleSource || member?.roleSource || "filename",
+        groupId: provenance.groupId || group?.groupId || null,
+      });
     }
-    const byRole = Object.fromEntries(added.map((entry) => [entry.camera || cameraRole({ name: entry.relativePath }), entry]));
-    const hasCapture = added.some((entry) =>
-      /\.(mcap|bag)$/i.test(entry.relativePath) || /thermal\.bin$/i.test(entry.relativePath)
-    );
-    const boundNode = hasCapture && !added.some((entry) => /\.(mov|mp4|m4v|webm)$/i.test(entry.relativePath))
-      ? "mcap-merge"
-      : "video-ingest";
-    const node = state.graph.nodes.find((entry) => entry.id === boundNode);
-    const xt2 = byRole.xt2 || byRole.color || added.find((entry) => /\.(mov|mp4|m4v|webm)$/i.test(entry.relativePath) && entry.camera !== "thermal" && entry.camera !== "z30");
-    node.params = {
-      ...(node.params || {}),
-      ...(xt2 ? { input: xt2.relativePath } : {}),
-      ...(byRole.z30 ? { z30: byRole.z30.relativePath } : {}),
-      ...(byRole.thermal ? { thermal: byRole.thermal.relativePath } : {}),
-      ...(byRole.srt ? { metadata: byRole.srt.relativePath } : {}),
-      ...(currentArea() ? { area: currentArea() } : {}),
-    };
-    if (boundNode === "mcap-merge") {
-      const captures = added.filter((entry) => /\.(mcap|bag)$/i.test(entry.relativePath)).map((entry) => entry.relativePath);
-      node.params.input = captures[0] || node.params.input;
-      if (captures.length > 1) node.params.alignPair = captures.join(",");
-      const thermal = added.find((entry) => /thermal\.bin$/i.test(entry.relativePath));
-      if (thermal) node.params.thermal = thermal.relativePath;
+
+    // Bind per member: videos + SRT drive video-ingest, capture files drive
+    // mcap-merge. A mixed take feeds both nodes at once.
+    const bound = added.map((entry) => ({ ...entry, boundNode: nodeForRole(entry.role, entry.relativePath) }));
+    const videos = bound.filter((entry) => entry.boundNode === "video-ingest");
+    const captures = bound.filter((entry) => entry.boundNode === "mcap-merge");
+    const primaryNode = videos.some((entry) => entry.role !== "srt") ? "video-ingest"
+      : captures.length ? "mcap-merge" : "video-ingest";
+
+    // First-of-role fills the node params; every member still lands in
+    // graph.inputs, so nothing is silently dropped — the runner surfaces
+    // duplicate-role conflicts at resolve time.
+    const firstOf = (role) => videos.find((entry) => entry.role === role) || null;
+    const xt2 = firstOf("xt2") || firstOf("color")
+      || videos.find((entry) => entry.role !== "srt" && entry.role !== "thermal" && entry.role !== "z30") || null;
+    if (videos.length) {
+      const node = state.graph.nodes.find((entry) => entry.id === "video-ingest");
+      node.params = {
+        ...(node.params || {}),
+        ...(xt2 ? { input: xt2.relativePath } : {}),
+        ...(firstOf("z30") ? { z30: firstOf("z30").relativePath } : {}),
+        ...(firstOf("thermal") ? { thermal: firstOf("thermal").relativePath } : {}),
+        ...(firstOf("srt") ? { metadata: firstOf("srt").relativePath } : {}),
+        ...(currentArea() ? { area: currentArea() } : {}),
+      };
     }
-    const addedPaths = new Set(added.map((entry) => entry.relativePath));
+    if (captures.length) {
+      const node = state.graph.nodes.find((entry) => entry.id === "mcap-merge");
+      node.params = {
+        ...(node.params || {}),
+        ...(group?.groupId ? { group: group.groupId } : {}),
+        ...(currentArea() ? { area: currentArea() } : {}),
+      };
+      delete node.params.alignPair; // written by old builds, read by nothing
+    }
+
+    const addedPaths = new Set(bound.map((entry) => entry.relativePath));
     state.graph.inputs = (state.graph.inputs || []).filter((input) => !addedPaths.has(input.relativePath));
-    state.graph.inputs.push(...added.map((entry) => ({ ...entry, boundNode })));
+    state.graph.inputs.push(...bound);
     setDirty();
     await saveGraph();
     renderRecentInputs();
-    selectNode(boundNode);
-    setTransfer(`BOUND ${added.map((entry) => `${(entry.camera || "").toUpperCase()} ${entry.relativePath}`.trim()).join(" + ")} → ${boundNode.toUpperCase()}`);
+    selectNode(primaryNode);
+    setTransfer(`BOUND ${bound.map((entry) => `${(entry.role || "").toUpperCase()} ${entry.relativePath}`.trim()).join(" + ")} → ${[...new Set(bound.map((entry) => entry.boundNode))].join(" + ").toUpperCase()}`);
   } catch (error) {
     setTransfer(`IMPORT FAILED · ${error.message}`, true);
   } finally {

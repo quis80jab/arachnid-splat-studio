@@ -147,6 +147,10 @@ test("persists editable graph state without accepting execution contract changes
     bytes: 4041,
     boundNode: "mcap-merge",
     camera: "mcap",
+    role: "mcap",
+    roleSource: "explicit",
+    groupId: "tk_0123456789ab",
+    bogusField: "dropped",
   }];
 
   const response = await fetch(`${studio.url}/api/graph`, {
@@ -163,6 +167,10 @@ test("persists editable graph state without accepting execution contract changes
   assert.equal(saved.edges.some((edge) => edge[1] === "not-a-real-node"), false);
   assert.equal(saved.inputs[0].boundNode, "mcap-merge");
   assert.equal(saved.inputs[0].camera, "mcap");
+  assert.equal(saved.inputs[0].role, "mcap");
+  assert.equal(saved.inputs[0].roleSource, "explicit");
+  assert.equal(saved.inputs[0].groupId, "tk_0123456789ab");
+  assert.equal("bogusField" in saved.inputs[0], false);
   assert.equal(savedIngest.params.input, "inputs/capture.mp4");
   assert.equal(savedIngest.params.metadata, "inputs/capture.srt");
   assert.equal(fs.existsSync(path.join(process.env.SPLAT_STUDIO_SITE, "studio-graph.json")), true);

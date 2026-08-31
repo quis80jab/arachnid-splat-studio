@@ -134,6 +134,9 @@ function saveGraph(input) {
         importedAt: String(entry?.importedAt || ""),
         bytes: Number(entry?.bytes) || 0,
         camera: String(entry?.camera || ""),
+        role: String(entry?.role || entry?.camera || ""),
+        roleSource: String(entry?.roleSource || ""),
+        groupId: /^tk_[0-9a-f]{6,40}$/.test(entry?.groupId || "") ? entry.groupId : null,
         boundNode: allowedIds.has(entry?.boundNode) ? entry.boundNode : "video-ingest",
       })).filter((entry) => entry.relativePath.startsWith("inputs/") && !entry.relativePath.includes(".."))
     : [];
