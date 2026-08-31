@@ -17,7 +17,7 @@ import {
   takeForFile,
   takeRecord,
 } from "./ingest-groups.mjs";
-import { groupEntries, s3PartRole } from "./take-groups.mjs";
+import { groupEntries, isNoise, s3PartRole } from "./take-groups.mjs";
 
 const MCAP_EXT = /\.mcap$/i;
 const VIDEO_EXT = /\.(mov|mp4|m4v|webm)$/i;
@@ -142,7 +142,7 @@ function listDirectory(root, prefix = "", query = "", provider) {
 
   if (!q) {
     for (const name of fs.readdirSync(dir)) {
-      if (name.startsWith(".")) continue;
+      if (isNoise(name)) continue;
       const full = path.join(dir, name);
       const stat = fs.statSync(full);
       if (stat.isDirectory() || isImportableName(name)) items.push(fileItem(root, full, provider));
@@ -153,7 +153,7 @@ function listDirectory(root, prefix = "", query = "", provider) {
     while (stack.length && visited < 5000 && items.length < 250) {
       const current = stack.pop();
       for (const name of fs.readdirSync(current)) {
-        if (name.startsWith(".")) continue;
+        if (isNoise(name)) continue;
         visited += 1;
         const full = path.join(current, name);
         const stat = fs.statSync(full);

@@ -270,3 +270,34 @@ gate chip + its where-badge, wall RMS ≤0.10 m, on the four XT2 flights (garage
 JewelryBox, Compound = stress). Also prove the **Mac preview path**: a small-variant probe of
 poses + a short train run completes locally without touching the 2080. Every node re-runnable
 and tunable from the graph; a tuned re-run reproducible from `studio-graph.json`.
+
+## 8. Take grouping + selection (landed 2026-08-31)
+
+One engine decides "these dumped files are one take": `app/lib/take-groups.mjs`. Everything
+routes through it — `ingest-groups.mjs` (`groupClips`/`relatedListingItems` are adapters),
+`sources.mjs` (`relatedGroup()` on every provider), the browser (server-decided groups only;
+`relatedListingFallback` is gone), and `runners.mjs` `resolveAssembleInputs` (consumes the
+confirmed take, refuses conflicts by name).
+
+**Identity = time or place, or both.** Detector ladder, strongest first: container identity
+(scan dirs, rosbag2 dirs, Pi `thermal-<ISO>` dirs, S3 scan folders with the part vocabulary
+as explicit roles) → same-stem sidecar families (Orin flat dumps) → SRT anchor (wall clock +
+GPS window; DJI container `creation_time` is the same clock ±1 s with a bogus `Z` — verified)
+→ DJI family/adjacency → role-guarded time clustering. A missing timestamp is never a match;
+same-role clips never merge; a location disagreement splits a time-coincident merge.
+Under-merge is the designed failure mode (multi-select recovers it); silent over-merge cannot.
+
+**Roles:** explicit metadata (S3 part names, `*.source.json`) > content sniff (magic bytes;
+resolution signatures — 640×512/256×192 thermal always wins, DJI-named files trust the
+registry) > filename heuristics. The S3 ".mov = thermal" hack survives only as an auditable
+fallback.
+
+**Provenance v2:** imports write `*.source.json` with `role`/`roleSource`/`groupId`/
+`groupKind` (`camera` kept equal to `role` for v1 readers); `studio-graph.json` `inputs[]`
+carries the same fields. `mcap-merge` takes `params.group` (a `tk_…` id); `alignPair` is
+dead. **Migration:** v1 sites keep working — groupless inputs are treated as one implicit
+take; sites with 2+ groupless takes now refuse with instructions instead of silently picking.
+
+The assembled MCAP carries `/arachnid/calibration` (registry + `align-*.json` overrides) and
+honest clock provenance (`t0_clock: aircraft-local-unzoned` + first GPS fix). Known parity
+gap: chunks are uncompressed (no JS zstd encoder vendored); the report says so.
