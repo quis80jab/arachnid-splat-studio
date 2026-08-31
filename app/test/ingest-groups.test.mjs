@@ -48,10 +48,14 @@ test("keeps thermal and z30 with the color take that shares a start time", () =>
   ]);
   const stems = groups.map((group) => group.members.map((member) => member.stem).sort());
   assert.deepEqual(stems[0], ["DJI_0001_1", "DJI_0002"]);
-  assert.deepEqual(stems[1], ["DJI_0003", "DJI_0004_1"]);
-  assert.deepEqual(stems[2], ["DJI_0005", "DJI_0006"]);
+  // DJI_0003 and DJI_0004_1 are BOTH xt2 at the same start: two clips with
+  // the same camera role are two takes, never one — the engine refuses the
+  // time-only merge the old rule set made here.
+  assert.deepEqual(stems[1], ["DJI_0003"]);
+  assert.deepEqual(stems[2], ["DJI_0004_1"]);
+  assert.deepEqual(stems[3], ["DJI_0005", "DJI_0006"]);
   assert.ok(!stems[0].includes("DJI_0003"));
-  assert.equal(groups.length, 5);
+  assert.equal(groups.length, 6);
   assert.equal(groupTitle(groups[1], "2026-08-14_garage"), "2026-08-14_1215_garage");
   assert.equal(groupTitle(groups[1], "tank farm"), "2026-08-14_1215_tank_farm");
 });
@@ -71,13 +75,21 @@ test("pairs DJI_0014 + DJI_0014_1 even if clocks drift", () => {
   assert.deepEqual(groups[0].members.map((member) => member.camera).sort(), ["xt2", "z30"]);
 });
 
-test("pairs adjacent DJI names across cameras even without timestamps", () => {
-  const groups = groupClips([
+test("adjacent DJI names without timestamps pair only when durations agree", () => {
+  // A missing timestamp is never itself a match: with no clock at all,
+  // adjacency needs positive duration agreement.
+  const agree = groupClips([
+    clip({ stem: "DJI_0006", camera: "xt2", duration: 98.5, startMs: null }),
+    clip({ stem: "DJI_0005", camera: "thermal", rel: "thermal/DJI_0005.mov", duration: 99, startMs: null }),
+  ]);
+  assert.equal(agree.length, 1);
+  assert.deepEqual(agree[0].members.map((member) => member.stem).sort(), ["DJI_0005", "DJI_0006"]);
+
+  const disagree = groupClips([
     clip({ stem: "DJI_0006", camera: "xt2", duration: 10, startMs: null }),
     clip({ stem: "DJI_0005", camera: "thermal", rel: "thermal/DJI_0005.mov", duration: 99, startMs: null }),
   ]);
-  assert.equal(groups.length, 1);
-  assert.deepEqual(groups[0].members.map((member) => member.stem).sort(), ["DJI_0005", "DJI_0006"]);
+  assert.equal(disagree.length, 2);
 });
 
 test("pairs unknown clips by duration across cameras, not by dumping all color together", () => {

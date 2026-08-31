@@ -1,13 +1,21 @@
 /**
  * Group color + thermal + Z30 from the same take.
- * Name first (DJI family, then adjacent numbers across cameras), then start time,
- * then duration leftovers. Camera folders are labels only — they never split a take.
+ *
+ * The grouping RULES live in lib/take-groups.mjs (the one engine); this file
+ * adapts the clip/listing shapes to it and keeps the capture-day walking,
+ * SRT lookup, and take materialization (outputs/<take>/ + group.json).
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { parseSrtMetadata } from "../public/srt-metadata.js";
+import {
+  groupEntries,
+  groupForSelection,
+  isNoise,
+  refineCameraRole,
+} from "./take-groups.mjs";
 
 const VIDEO_EXT = /\.(mov|mp4|m4v|webm)$/i;
 const SKIP_DIR = new Set(["outputs", "srt", "stills", "other", "images", "sparse", "meta", "train"]);
@@ -36,71 +44,49 @@ export function djiNumber(name) {
   return match ? Number(match[1]) : null;
 }
 
-function listingStamp(item) {
-  if (item?.startMs != null) return Number(item.startMs);
-  if (!item?.modifiedAt) return null;
-  const value = Date.parse(item.modifiedAt);
-  return Number.isFinite(value) ? value : null;
-}
-
 function isMetadataItem(item) {
   return item?.sourceType === "metadata" || item?.camera === "srt" || /\.srt$/i.test(item?.name || item?.id || "");
 }
 
-function stemOf(item) {
-  return path.basename(item?.name || item?.id || "", path.extname(item?.name || item?.id || "")).toLowerCase();
-}
 
-function srtMatchesVideo(srtItem, videoItem) {
-  if (!isMetadataItem(srtItem) || !videoItem) return false;
-  const srtStem = stemOf(srtItem);
-  const videoStem = stemOf(videoItem);
-  if (srtStem === videoStem) return true;
-  const family = djiFamily(videoItem.name || videoItem.id);
-  return Boolean(family && djiFamily(srtItem.name || srtItem.id) === family);
+function listingEntry(item) {
+  const camera = item.camera || classifyCamera(item.id || item.name);
+  const strongMs = item.startMs != null ? Number(item.startMs) : null;
+  const weakMs = strongMs == null && item.modifiedAt ? Date.parse(item.modifiedAt) : null;
+  return {
+    id: item.id,
+    name: item.name || path.basename(String(item.id || "")),
+    kind: item.kind === "folder" ? "folder" : "file",
+    bytes: item.bytes ?? null,
+    modifiedAt: item.modifiedAt ?? null,
+    startMs: strongMs ?? (Number.isFinite(weakMs) ? weakMs : null),
+    weakTime: strongMs == null && Number.isFinite(weakMs),
+    durationS: item.durationS ?? null,
+    presetRole: isMetadataItem(item) ? "srt" : camera,
+    explicitRole: item.explicitRole ?? null,
+    sniffedRole: item.sniffedRole ?? null,
+    gps: item.gps ?? null,
+  };
 }
 
 export function relatedListingItems(items, selected, { startSlopMs = START_SLOP_MS } = {}) {
   if (!selected) return [];
-  const selectedCam = selected.camera || classifyCamera(selected.id || selected.name);
-  const selectedFamily = djiFamily(selected.name || selected.id);
-  const selectedNum = djiNumber(selected.name || selected.id);
-  const selectedMs = listingStamp(selected);
-  const picked = [];
-  const used = new Set([selected.id]);
-  const byRole = new Set(selectedCam && selectedCam !== "srt" ? [selectedCam] : []);
-
-  const take = (item, role) => {
-    if (!item || used.has(item.id) || item.kind === "folder") return;
-    const camera = role || item.camera || classifyCamera(item.id || item.name);
-    if (camera !== "srt" && byRole.has(camera)) return;
-    used.add(item.id);
-    if (camera !== "srt") byRole.add(camera);
-    picked.push({ ...item, camera });
-  };
-
+  const byId = new Map();
   for (const item of items) {
-    if (item.id === selected.id || item.kind === "folder") continue;
-    const camera = item.camera || classifyCamera(item.id || item.name);
-    if (isMetadataItem(item) || camera === "srt") continue;
-    const family = djiFamily(item.name || item.id);
-    const num = djiNumber(item.name || item.id);
-    const ms = listingStamp(item);
-    const sameFamily = Boolean(selectedFamily && family === selectedFamily);
-    const adjacent = selectedNum != null && num != null && Math.abs(selectedNum - num) === 1 && camera !== selectedCam;
-    const closeTime = selectedMs != null && ms != null && Math.abs(selectedMs - ms) <= startSlopMs && camera !== selectedCam;
-    if (sameFamily || adjacent || closeTime) take(item, camera);
+    if (item.kind === "folder" || byId.has(item.id)) continue;
+    byId.set(item.id, item);
   }
-
-  for (const item of items) {
-    if (item.id === selected.id || item.kind === "folder") continue;
-    if (!isMetadataItem(item) && classifyCamera(item.id || item.name) !== "srt") continue;
-    if (srtMatchesVideo(item, selected) || picked.some((video) => srtMatchesVideo(item, video))) {
-      take(item, "srt");
-    }
-  }
-
-  return picked;
+  if (!byId.has(selected.id)) byId.set(selected.id, selected);
+  const entries = [...byId.values()].map((item) => listingEntry(item));
+  const group = groupForSelection(entries, selected.id, { startSlopMs });
+  if (!group) return [];
+  return group.members
+    .filter((member) => member.id !== selected.id)
+    .map((member) => {
+      const item = byId.get(member.id);
+      return item ? { ...item, camera: member.role, roleSource: member.roleSource } : null;
+    })
+    .filter(Boolean);
 }
 
 export function findCaptureDay(filePath) {
@@ -133,13 +119,15 @@ export function findSrtForVideo(dayDir, videoPath) {
   return null;
 }
 
-const MEDIA_EXT = /\.(mov|mp4|m4v|webm|srt|mcap|bag)$/i;
-const THERMAL_BIN = /(^|[._-])thermal\.bin$/i;
+const MEDIA_EXT = /\.(mov|mp4|m4v|webm|srt|mcap|bag|db3|atr1)$/i;
+const SIDECAR_FILE = /(\.(thermal\.bin|imu\.jsonl|pose\.jsonl|arkit\.jsonl))$|^(thermal\.bin|imu\.jsonl|arkit\.jsonl|raw\.atr1|meta\.json|metadata\.yaml|manifest\.json)$/i;
 
-export function listDayMedia(dayDir, { maxFiles = 400, maxDepth = 4 } = {}) {
+export function listDayMedia(dayDir, { maxFiles = 2000, maxDepth = 4, log = () => {} } = {}) {
   const out = [];
+  let truncated = false;
   const walk = (dir, depth) => {
-    if (!dir || depth > maxDepth || out.length >= maxFiles) return;
+    if (!dir || depth > maxDepth) return;
+    if (out.length >= maxFiles) { truncated = true; return; }
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -147,17 +135,18 @@ export function listDayMedia(dayDir, { maxFiles = 400, maxDepth = 4 } = {}) {
       return;
     }
     for (const entry of entries) {
-      if (out.length >= maxFiles) return;
-      if (entry.name.startsWith(".") || entry.name.includes("Rendered")) continue;
+      if (out.length >= maxFiles) { truncated = true; return; }
+      if (isNoise(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         if (!SKIP_DIR.has(entry.name.toLowerCase())) walk(full, depth + 1);
         continue;
       }
-      if (MEDIA_EXT.test(entry.name) || THERMAL_BIN.test(entry.name)) out.push(full);
+      if (MEDIA_EXT.test(entry.name) || SIDECAR_FILE.test(entry.name)) out.push(full);
     }
   };
   walk(dayDir, 0);
+  if (truncated) log(`listDayMedia: truncated at ${maxFiles} files under ${dayDir}`);
   return out;
 }
 
@@ -239,7 +228,8 @@ function spawnText(cmd, args) {
 export async function probeVideo(videoPath) {
   const raw = await spawnText("ffprobe", [
     "-v", "error",
-    "-show_entries", "format=duration:format_tags=creation_time:stream_tags=creation_time",
+    "-select_streams", "v:0",
+    "-show_entries", "stream=width,height:format=duration:format_tags=creation_time:stream_tags=creation_time",
     "-of", "json",
     videoPath,
   ]);
@@ -248,9 +238,12 @@ export async function probeVideo(videoPath) {
   const tag = json.format?.tags?.creation_time
     || json.streams?.find((stream) => stream.tags?.creation_time)?.tags?.creation_time
     || null;
+  const video = json.streams?.find((stream) => Number.isFinite(Number(stream.width)));
   return {
     duration: Number.isFinite(duration) ? duration : null,
     creationTime: tag || null,
+    width: video ? Number(video.width) : null,
+    height: video ? Number(video.height) : null,
   };
 }
 
@@ -278,10 +271,14 @@ export async function discoverClips(dayDir, { probe = probeVideo } = {}) {
     const window = srt ? srtWindow(srt) : { startMs: null, endMs: null, recordedAt: null, cues: [] };
     let duration = null;
     let creationTime = null;
+    let width = null;
+    let height = null;
     try {
       const probed = await probe(video);
       duration = probed.duration;
       creationTime = probed.creationTime;
+      width = probed.width ?? null;
+      height = probed.height ?? null;
     } catch {
       // Drive files still group from SRT / duration fallback
     }
@@ -290,95 +287,70 @@ export async function discoverClips(dayDir, { probe = probeVideo } = {}) {
     const endMs = startMs != null && duration != null
       ? startMs + Math.round(duration * 1000)
       : window.endMs;
+    const fix = window.cues?.find((cue) => cue.latitude != null && cue.longitude != null);
+    const nameRole = classifyCamera(rel);
+    const refined = refineCameraRole(nameRole, width, height, path.basename(video));
     clips.push({
       video,
       srt,
       rel,
-      camera: classifyCamera(rel),
+      camera: refined.role,
+      cameraSource: refined.refined ? `resolution:${refined.label}` : "path",
       family: djiFamily(video),
       stem: path.basename(video, path.extname(video)),
       duration,
       creationTime,
+      width,
+      height,
       startMs,
       endMs,
       recordedAt: window.recordedAt,
+      gps: fix ? { lat: fix.latitude, lon: fix.longitude } : null,
     });
   }
   return clips;
 }
 
-function mergeGroups(groups, a, b) {
-  if (a === b) return a;
-  groups[a].push(...groups[b]);
-  groups[b] = [];
-  return a;
-}
-
-function adjacentNames(a, b) {
-  const na = djiNumber(a.stem);
-  const nb = djiNumber(b.stem);
-  return na != null && nb != null && Math.abs(na - nb) === 1 && a.camera !== b.camera;
-}
-
 export function groupClips(clips, { startSlopMs = START_SLOP_MS, durationSlopS = DURATION_SLOP_S } = {}) {
-  const groups = clips.map((clip) => [clip]);
-
-  const find = (clip) => groups.findIndex((group) => group.includes(clip));
-
-  for (let i = 0; i < clips.length; i++) {
-    for (let j = i + 1; j < clips.length; j++) {
-      const a = clips[i];
-      const b = clips[j];
-      if (!a.family || a.family !== b.family) continue;
-      mergeGroups(groups, find(a), find(b));
+  const byId = new Map();
+  const entries = [];
+  const srtSeen = new Set();
+  for (const clip of clips) {
+    byId.set(clip.video, clip);
+    entries.push({
+      id: clip.video,
+      name: path.basename(clip.video),
+      dirId: path.dirname(clip.rel || clip.video).replace(/\\/g, "/"),
+      kind: "file",
+      startMs: clip.startMs ?? null,
+      endMs: clip.endMs ?? null,
+      durationS: clip.duration ?? null,
+      presetRole: clip.camera,
+      gps: clip.gps ?? null,
+    });
+    // Each SRT becomes its own anchor entry so the engine's SRT pass sees
+    // the take window; it is folded back into the clip after grouping.
+    if (clip.srt && clip.recordedAt && !srtSeen.has(clip.srt)) {
+      srtSeen.add(clip.srt);
+      entries.push({
+        id: clip.srt,
+        name: path.basename(clip.srt),
+        dirId: path.dirname(clip.srt).replace(/\\/g, "/"),
+        kind: "file",
+        startMs: Date.parse(clip.recordedAt) || clip.startMs || null,
+        endMs: clip.endMs ?? null,
+        presetRole: "srt",
+        gps: clip.gps ?? null,
+      });
     }
   }
 
-  for (let i = 0; i < clips.length; i++) {
-    for (let j = i + 1; j < clips.length; j++) {
-      const a = clips[i];
-      const b = clips[j];
-      if (!adjacentNames(a, b)) continue;
-      const close = a.startMs != null && b.startMs != null && Math.abs(a.startMs - b.startMs) <= startSlopMs;
-      const missing = a.startMs == null || b.startMs == null;
-      if (!close && !missing) continue;
-      mergeGroups(groups, find(a), find(b));
-    }
-  }
-
-  for (let i = 0; i < clips.length; i++) {
-    for (let j = i + 1; j < clips.length; j++) {
-      const a = clips[i];
-      const b = clips[j];
-      if (a.startMs == null || b.startMs == null) continue;
-      if (Math.abs(a.startMs - b.startMs) <= startSlopMs) {
-        mergeGroups(groups, find(a), find(b));
-      }
-    }
-  }
-
-  const grouped = new Set(groups.filter((group) => group.length > 1).flat());
-  const leftovers = clips.filter((clip) => !grouped.has(clip) && clip.startMs == null && clip.duration != null);
-  for (let i = 0; i < leftovers.length; i++) {
-    const a = leftovers[i];
-    if (grouped.has(a)) continue;
-    const match = leftovers.find((b) => (
-      b !== a
-      && !grouped.has(b)
-      && b.camera !== a.camera
-      && b.duration != null
-      && Math.abs(b.duration - a.duration) <= durationSlopS
-    ));
-    if (match) {
-      mergeGroups(groups, find(a), find(match));
-      grouped.add(a);
-      grouped.add(match);
-    }
-  }
-
-  return groups
-    .filter((group) => group.length)
-    .map((members) => {
+  return groupEntries(entries, { startSlopMs, durationSlopS })
+    .map((group) => {
+      const members = group.members
+        .map((member) => byId.get(member.id))
+        .filter(Boolean);
+      if (!members.length) return null;
       const startMs = members.reduce((min, clip) => (
         clip.startMs == null ? min : min == null ? clip.startMs : Math.min(min, clip.startMs)
       ), null);
@@ -386,8 +358,9 @@ export function groupClips(clips, { startSlopMs = START_SLOP_MS, durationSlopS =
         const cam = a.camera.localeCompare(b.camera);
         return cam || a.stem.localeCompare(b.stem);
       });
-      return { startMs, members };
+      return { startMs, members, groupId: group.groupId, kind: group.kind, evidence: group.evidence, identity: group.identity };
     })
+    .filter(Boolean)
     .sort((a, b) => (a.startMs ?? 1e15) - (b.startMs ?? 1e15));
 }
 
@@ -486,7 +459,12 @@ export function findMaterializedGroup(dayDir, group) {
     const groupDir = path.join(outputs, name);
     const jsonPath = path.join(groupDir, "group.json");
     if (!fs.existsSync(jsonPath)) continue;
-    const data = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    let data;
+    try {
+      data = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    } catch {
+      continue; // a truncated group.json must not fail the whole listing
+    }
     const have = new Set(clipStems(data));
     if (![...wanted].every((stem) => have.has(stem))) continue;
     return { groupDir, ...data };
