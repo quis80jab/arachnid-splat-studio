@@ -537,51 +537,146 @@ function resolveMediaParam(siteDir, value, role) {
   return full;
 }
 
+/** graph.inputs enriched with each file's source.json role — the confirmed
+ *  take membership the UI wrote, which resolution consumes instead of
+ *  re-deriving roles from filenames. */
+export function readGraphInputs(siteDir) {
+  const graphPath = path.join(siteDir, "studio-graph.json");
+  if (!fs.existsSync(graphPath)) return [];
+  let graph;
+  try {
+    graph = JSON.parse(fs.readFileSync(graphPath, "utf8"));
+  } catch {
+    return [];
+  }
+  const inputs = Array.isArray(graph.inputs) ? graph.inputs : [];
+  return inputs
+    .filter((entry) => entry && typeof entry.relativePath === "string")
+    .map((entry) => {
+      const full = path.resolve(siteDir, entry.relativePath);
+      let sidecar = null;
+      try {
+        sidecar = JSON.parse(fs.readFileSync(`${full}.source.json`, "utf8"));
+      } catch {
+        /* provenance sidecar is optional */
+      }
+      return {
+        relativePath: entry.relativePath,
+        path: full,
+        role: entry.role || sidecar?.role || entry.camera || sidecar?.camera || null,
+        roleSource: entry.roleSource || sidecar?.roleSource || null,
+        groupId: entry.groupId || sidecar?.groupId || null,
+        boundNode: entry.boundNode || null,
+        exists: fs.existsSync(full),
+      };
+    });
+}
+
+const COLOR_PRIMARY_ROLES = new Set(["xt2", "color", "video"]);
+const CAPTURE_ONLY_ROLES = new Set(["bag", "mcap", "thermal-bin", "imu", "pose", "arkit", "meta"]);
+
 /**
  * Turn the node's params into assembler inputs.
  *
- * Blank params are DISCOVERED, never invented: colour and thermal come from
- * the site's own videos routed through the same `classifyCamera` the FEEDS
- * grouping uses, and the SRT is the primary clip's sibling. Anything the
- * params name explicitly and the disk does not have is a refusal.
+ * Resolution order — explicit params, then the CONFIRMED take from
+ * graph.inputs + source.json roles (params.group scopes it when more than
+ * one take is bound), then the legacy basename scan for sites that predate
+ * take provenance. Conflicts refuse visibly: nothing is silently dropped
+ * and nothing is invented.
  */
 export function resolveAssembleInputs(siteDir, params = {}) {
-  const videos = listSiteMedia(siteDir, VIDEO_EXT);
-  const byRole = new Map();
-  for (const video of videos) {
-    const role = classifyCamera(path.basename(video));
-    if (!byRole.has(role)) byRole.set(role, video);
-  }
+  const graphInputs = readGraphInputs(siteDir);
 
-  const pick = (value, role, fallbackRoles) => {
-    if (value) return resolveMediaParam(siteDir, value, role);
-    for (const candidate of fallbackRoles) {
-      const hit = byRole.get(candidate);
-      if (hit) return hit;
+  let thermal = params.thermal ? resolveMediaParam(siteDir, params.thermal, "thermal") : null;
+  let z30 = params.z30 ? resolveMediaParam(siteDir, params.z30, "z30") : null;
+  let color = params.color ? resolveMediaParam(siteDir, params.color, "color") : null;
+  let srt = params.metadata ? resolveMediaParam(siteDir, params.metadata, "metadata") : null;
+
+  if (graphInputs.length) {
+    // ── group-driven resolution ─────────────────────────────────────────
+    let members = graphInputs;
+    if (params.group) {
+      members = graphInputs.filter((entry) => entry.groupId === params.group);
+      if (!members.length) {
+        throw new Error(`assemble refused: no bound inputs carry group ${params.group} — re-import the take or clear params.group`);
+      }
+    } else {
+      const groupIds = [...new Set(members.map((entry) => entry.groupId).filter(Boolean))];
+      if (groupIds.length > 1) {
+        throw new Error(
+          `assemble refused: inputs span ${groupIds.length} takes (${groupIds.join(", ")}) — set params.group to the take to assemble`
+        );
+      }
     }
-    return null;
-  };
+    const missing = members.filter((entry) => !entry.exists);
+    if (missing.length) {
+      throw new Error(`assemble refused: bound inputs missing on disk — ${missing.map((entry) => entry.relativePath).join(", ")}`);
+    }
 
-  const thermal = pick(params.thermal, "thermal", ["thermal"]);
-  const z30 = pick(params.z30, "z30", ["z30"]);
-  let color = pick(params.color, "color", ["xt2", "color", "video"]);
-  if (!color) {
-    const remaining = videos.filter((video) => video !== thermal && video !== z30);
-    color = remaining[0] || null;
+    const byRole = (role) => members.filter((entry) => entry.role === role);
+    const requireSingle = (list, label) => {
+      if (list.length > 1) {
+        throw new Error(
+          `assemble refused: ${list.length} inputs claim the ${label} slot (${list.map((entry) => entry.relativePath).join(", ")}) — rebind or name one in params`
+        );
+      }
+      return list[0] || null;
+    };
+
+    const primaries = members.filter((entry) => COLOR_PRIMARY_ROLES.has(entry.role));
+    if (!color) color = requireSingle(primaries, "colour")?.path || null;
+    if (!z30) z30 = requireSingle(byRole("z30"), "z30")?.path || null;
+    if (!thermal) thermal = requireSingle(byRole("thermal"), "thermal")?.path || null;
+
+    if (!srt) {
+      const srts = members.filter((entry) => entry.role === "srt" || entry.role === "metadata");
+      if (srts.length === 1) {
+        srt = srts[0].path;
+      } else if (srts.length > 1 && color) {
+        // Multi-camera takes carry one SRT per clip — the primary colour's
+        // same-stem SRT is the take anchor.
+        const stem = path.basename(color).replace(VIDEO_EXT, "").toLowerCase();
+        const match = srts.find((entry) => path.basename(entry.relativePath).replace(/\.srt$/i, "").toLowerCase().endsWith(stem));
+        srt = (match || srts[0]).path;
+      } else if (srts.length) {
+        srt = srts[0].path;
+      }
+    }
+
+    if (!color && !z30 && !thermal) {
+      const captures = members.filter((entry) => CAPTURE_ONLY_ROLES.has(entry.role));
+      if (captures.length) {
+        throw new Error(
+          `assemble refused: the bound take holds only capture files (${captures.map((entry) => entry.relativePath).join(", ")}) — ` +
+            `mcap-merge assembles from colour/thermal video; bag/ATH1 transcode is not wired yet`
+        );
+      }
+    }
+  } else {
+    // ── legacy fallback: sites that predate take provenance ─────────────
+    const videos = listSiteMedia(siteDir, VIDEO_EXT);
+    const byRole = new Map();
+    for (const video of videos) {
+      const role = classifyCamera(path.basename(video));
+      if (!byRole.has(role)) byRole.set(role, video);
+    }
+    if (!thermal) thermal = byRole.get("thermal") || null;
+    if (!z30) z30 = byRole.get("z30") || null;
+    if (!color) color = byRole.get("xt2") || byRole.get("color") || byRole.get("video") || null;
+    if (!color) {
+      const remaining = videos.filter((video) => video !== thermal && video !== z30);
+      color = remaining[0] || null;
+    }
+    if (!srt && color) {
+      const sibling = color.replace(VIDEO_EXT, ".srt");
+      if (fs.existsSync(sibling)) srt = sibling;
+      else srt = listSiteMedia(siteDir, /\.srt$/i)[0] || null;
+    }
   }
 
   const colors = [];
   if (color) colors.push({ path: color, camera: "xt2" });
   if (z30 && z30 !== color) colors.push({ path: z30, camera: "z30" });
-
-  let srt = null;
-  if (params.metadata) {
-    srt = resolveMediaParam(siteDir, params.metadata, "metadata");
-  } else if (color) {
-    const sibling = color.replace(VIDEO_EXT, ".srt");
-    if (fs.existsSync(sibling)) srt = sibling;
-    else srt = listSiteMedia(siteDir, /\.srt$/i)[0] || null;
-  }
 
   let reconstruction = null;
   if (params.reconstruction) {
