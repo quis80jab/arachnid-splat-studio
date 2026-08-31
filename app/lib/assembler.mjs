@@ -29,6 +29,7 @@ import { spawn } from "node:child_process";
 import { McapWriter } from "@mcap/core";
 import { parseSrtMetadata } from "../public/srt-metadata.js";
 import { cameraCenter, cameraQuaternion, readImagesBin } from "./colmap-bin.mjs";
+import { validGps } from "./take-groups.mjs";
 
 export const TOPIC_COLOR = { xt2: "/xt2/color", z30: "/z30/color" };
 export const TOPIC_THERMAL = "/thermal/image";
@@ -683,7 +684,7 @@ export async function assembleMcap(options = {}) {
     // Message times stay on that one consistent clock; the first GPS fix is
     // recorded so a consumer with a timezone database can resolve true UTC —
     // an estimate is never silently substituted for it.
-    const firstFix = srtTrack?.cues?.find((cue) => cue.latitude != null && cue.longitude != null) || null;
+    const firstFix = srtTrack?.cues?.find((cue) => validGps({ lat: cue.latitude, lon: cue.longitude })) || null;
     const t0Clock = t0Source === "assembly-clock" ? "utc" : "aircraft-local-unzoned";
 
     const provenance = {

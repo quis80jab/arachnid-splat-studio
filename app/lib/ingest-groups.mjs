@@ -15,6 +15,7 @@ import {
   groupForSelection,
   isNoise,
   refineCameraRole,
+  validGps,
 } from "./take-groups.mjs";
 
 const VIDEO_EXT = /\.(mov|mp4|m4v|webm)$/i;
@@ -69,8 +70,8 @@ function listingEntry(item) {
   };
 }
 
-export function relatedListingItems(items, selected, { startSlopMs = START_SLOP_MS } = {}) {
-  if (!selected) return [];
+export function relatedListingGroup(items, selected, { startSlopMs = START_SLOP_MS, rootDirName = null } = {}) {
+  if (!selected) return { related: [], group: null };
   const byId = new Map();
   for (const item of items) {
     if (item.kind === "folder" || byId.has(item.id)) continue;
@@ -78,15 +79,20 @@ export function relatedListingItems(items, selected, { startSlopMs = START_SLOP_
   }
   if (!byId.has(selected.id)) byId.set(selected.id, selected);
   const entries = [...byId.values()].map((item) => listingEntry(item));
-  const group = groupForSelection(entries, selected.id, { startSlopMs });
-  if (!group) return [];
-  return group.members
+  const group = groupForSelection(entries, selected.id, { startSlopMs, rootDirName });
+  if (!group) return { related: [], group: null };
+  const related = group.members
     .filter((member) => member.id !== selected.id)
     .map((member) => {
       const item = byId.get(member.id);
       return item ? { ...item, camera: member.role, roleSource: member.roleSource } : null;
     })
     .filter(Boolean);
+  return { related, group };
+}
+
+export function relatedListingItems(items, selected, opts = {}) {
+  return relatedListingGroup(items, selected, opts).related;
 }
 
 export function findCaptureDay(filePath) {
@@ -287,7 +293,7 @@ export async function discoverClips(dayDir, { probe = probeVideo } = {}) {
     const endMs = startMs != null && duration != null
       ? startMs + Math.round(duration * 1000)
       : window.endMs;
-    const fix = window.cues?.find((cue) => cue.latitude != null && cue.longitude != null);
+    const fix = window.cues?.find((cue) => validGps({ lat: cue.latitude, lon: cue.longitude }));
     const nameRole = classifyCamera(rel);
     const refined = refineCameraRole(nameRole, width, height, path.basename(video));
     clips.push({

@@ -243,9 +243,16 @@ function haversineM(a, b) {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
+/** A usable fix — finite and not the null-island (0,0) some thermal SRTs
+ *  emit before the aircraft has a lock. */
+export function validGps(gps) {
+  if (!gps || !Number.isFinite(gps.lat) || !Number.isFinite(gps.lon)) return false;
+  return Math.abs(gps.lat) > 0.01 || Math.abs(gps.lon) > 0.01;
+}
+
 function gpsOf(group) {
   for (const m of group.members) {
-    if (m.gps && Number.isFinite(m.gps.lat) && Number.isFinite(m.gps.lon)) return m.gps;
+    if (validGps(m.gps)) return m.gps;
   }
   return null;
 }
@@ -356,9 +363,13 @@ export function groupEntries(rawEntries, opts = {}) {
       byDir.get(entry.dirId).push(entry);
     }
     for (const [dirId, dirEntries] of byDir) {
-      if (dirId === "" || dirId === ".") continue; // a listing root is never a container
+      const atRoot = dirId === "" || dirId === ".";
+      // A listing root is only a container candidate when the caller says
+      // the listing IS one directory (and names it) — a day-dump root full
+      // of DJI files must never collapse into one group.
+      if (atRoot && !opts.rootDirName) continue;
       const names = new Set(dirEntries.map((e) => e.name.toLowerCase()));
-      const dirBase = path.basename(dirId);
+      const dirBase = atRoot ? String(opts.rootDirName) : path.basename(dirId);
       let kind = null;
       if (names.has("metadata.yaml") && dirEntries.some((e) => /\.(mcap|db3)$/i.test(e.name))) kind = "rosbag2-dir";
       else if (/^thermal-\d{4}-\d{2}-\d{2}t\d{2}-\d{2}-\d{2}z(-\d+)?$/i.test(dirBase)) kind = "thermal-dir";
