@@ -160,7 +160,89 @@ const SCHEMA_DOCS = {
       alignment: { type: "object" },
     },
   },
+  "arachnid.calibration.CameraSet": {
+    type: "object",
+    properties: {
+      timestamp_ns: { type: "integer" },
+      frame_id: { type: "string" },
+      cameras: { type: "array" },
+      alignment: { type: "array" },
+    },
+  },
 };
+
+export const TOPIC_CALIBRATION = "/arachnid/calibration";
+export const SCHEMA_CALIBRATION = "arachnid.calibration.CameraSet";
+
+/**
+ * Per-rig camera facts. Only VERIFIED values live here — an unknown is an
+ * explicit null with a note, never an invented number. Spatial alignment
+ * pairs are keyed "<from>:<to>"; an `align-*.json` in the site overrides.
+ */
+export const CALIBRATION_REGISTRY = {
+  cameras: {
+    m256: { hfov_deg: 54.2, basis: "fitted 2026-08 thermal↔RGB band calibration (Orin rig)" },
+    "xt2-thermal": { hfov_deg: null, basis: "lens-dependent (9/13/19 mm variants) — supply align-*.json" },
+    "xt2-wide": { hfov_deg: null, basis: "unverified — supply align-*.json or CameraInfo" },
+    z30: { hfov_deg: null, basis: "zoom lens — focal varies per take" },
+  },
+  alignment: {
+    "m256:d455-color": {
+      type: "mount-angles",
+      yaw_deg: 2.2,
+      pitch_deg: -2.4,
+      basis: "fitted 2026-08 thermal↔RGB band calibration (Orin rig)",
+    },
+  },
+};
+
+/** Guarded read of every align-*.json in the site — per-take overrides. */
+export function readAlignOverrides(siteDir) {
+  let names = [];
+  try {
+    names = fs.readdirSync(siteDir).filter((name) => /^align-.*\.json$/i.test(name));
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const name of names.sort()) {
+    try {
+      out.push({ type: "align-file", file: name, values: JSON.parse(fs.readFileSync(path.join(siteDir, name), "utf8")) });
+    } catch {
+      /* a corrupt align file must not fail the assembly */
+    }
+  }
+  return out;
+}
+
+/**
+ * The take's calibration message: per-camera intrinsics where a verified
+ * HFOV exists (fx = (w/2)/tan(hfov/2)), registry alignment for the camera
+ * pairs this take actually carries, and any align-*.json overrides.
+ */
+export function resolveCalibration(streams, siteDir) {
+  const cameras = streams.map((stream) => {
+    const key = stream.kind === "thermal" ? "xt2-thermal" : stream.camera === "xt2" ? "xt2-wide" : stream.camera;
+    const registry = CALIBRATION_REGISTRY.cameras[key] || null;
+    const width = stream.probe?.width ?? null;
+    const height = stream.probe?.height ?? null;
+    let intrinsics = null;
+    let basis = registry?.basis || "unknown";
+    if (registry?.hfov_deg != null && width && height) {
+      const fx = width / 2 / Math.tan((registry.hfov_deg * Math.PI) / 360);
+      intrinsics = { fx, fy: fx, cx: width / 2, cy: height / 2 };
+      basis = `hfov ${registry.hfov_deg}° · ${registry.basis}`;
+    }
+    return { camera: stream.camera, topic: stream.topic, width, height, intrinsics, intrinsics_basis: basis };
+  });
+
+  const present = new Set(cameras.map((camera) => camera.camera));
+  const alignment = Object.entries(CALIBRATION_REGISTRY.alignment)
+    .filter(([pair]) => pair.split(":").every((camera) => present.has(camera)))
+    .map(([pair, values]) => ({ pair, ...values }));
+  alignment.push(...readAlignOverrides(siteDir));
+  return { cameras, alignment };
+}
 
 // ---------------------------------------------------------------------------
 // ffmpeg / ffprobe
@@ -586,6 +668,7 @@ export async function assembleMcap(options = {}) {
       });
 
     const relayChannel = await channel(TOPIC_RELAY, SCHEMA_RELAY, "json");
+    const calibrationChannel = await channel(TOPIC_CALIBRATION, SCHEMA_CALIBRATION, "json");
     for (const stream of streams) {
       stream.channelId =
         stream.kind === "thermal"
@@ -596,6 +679,13 @@ export async function assembleMcap(options = {}) {
     const poseChannel = srtTrack ? await channel(TOPIC_POSE, SCHEMA_POSE, "json") : null;
     const refinedChannel = reconTrack ? await channel(TOPIC_POSE_REFINED, SCHEMA_POSE, "json") : null;
 
+    // The aircraft stamps LOCAL time (SRT unzoned, container with a bogus Z).
+    // Message times stay on that one consistent clock; the first GPS fix is
+    // recorded so a consumer with a timezone database can resolve true UTC —
+    // an estimate is never silently substituted for it.
+    const firstFix = srtTrack?.cues?.find((cue) => cue.latitude != null && cue.longitude != null) || null;
+    const t0Clock = t0Source === "assembly-clock" ? "utc" : "aircraft-local-unzoned";
+
     const provenance = {
       timestamp_ns: t0Ns,
       scan_id: scanId || path.basename(outPath, ".mcap"),
@@ -603,6 +693,8 @@ export async function assembleMcap(options = {}) {
       recorder_version: "splat-studio/assembler/1.0.0",
       t0_ns: t0Ns,
       t0_source: t0Source,
+      t0_clock: t0Clock,
+      t0_gps: firstFix ? { lat: firstFix.latitude, lon: firstFix.longitude } : null,
       t0_iso: new Date(t0Ms).toISOString(),
       pose_source: poseSource,
       pose_frame: "enu",
@@ -643,6 +735,18 @@ export async function assembleMcap(options = {}) {
       logTime: BigInt(t0Ns),
       publishTime: BigInt(t0Ns),
       data: jsonMessage(provenance),
+    });
+
+    // Camera intrinsics + cross-camera spatial alignment, once at t0 — the
+    // spatial half of the alignment story (offsets above are the temporal
+    // half). Values come from the per-rig registry; align-*.json overrides.
+    const calibration = resolveCalibration(streams, siteDir);
+    await writer.addMessage({
+      channelId: calibrationChannel,
+      sequence: 0,
+      logTime: BigInt(t0Ns),
+      publishTime: BigInt(t0Ns),
+      data: jsonMessage({ timestamp_ns: t0Ns, frame_id: "calibration", ...calibration }),
     });
 
     const counts = new Map();
@@ -734,7 +838,16 @@ export async function assembleMcap(options = {}) {
       durationSec: Number(((lastNs - t0Ns) / 1e9).toFixed(3)),
       poseSource,
       t0Source,
-      topics: [{ topic: TOPIC_RELAY, count: 1 }, ...[...counts.entries()].map(([topic, count]) => ({ topic, count }))],
+      t0Clock,
+      calibration,
+      // Parity gap vs the rigs' writers, kept visible: they chunk with zstd,
+      // this writer has no JS zstd encoder vendored yet.
+      compression: "none",
+      topics: [
+        { topic: TOPIC_RELAY, count: 1 },
+        { topic: TOPIC_CALIBRATION, count: 1 },
+        ...[...counts.entries()].map(([topic, count]) => ({ topic, count })),
+      ],
       provenance,
     };
     log(

@@ -247,6 +247,18 @@ test("assembles two colour streams + thermal + SRT and reopens through the app's
   assert.equal(counts["/aircraft/telemetry"], 2);
   assert.equal(counts["/aircraft/pose"], 2);
   assert.equal(counts["/arachnid/meta/relay_info"], 1);
+  assert.equal(counts["/arachnid/calibration"], 1);
+
+  // The aircraft clock is local-unzoned; the first GPS fix rides along so a
+  // consumer with a tz database can resolve true UTC. Nothing is invented:
+  // per-camera intrinsics without a verified HFOV stay null with a basis.
+  assert.equal(report.t0Clock, "aircraft-local-unzoned");
+  assert.equal(report.provenance.t0_gps.lat, 25.8);
+  assert.equal(report.compression, "none");
+  const cams = Object.fromEntries(report.calibration.cameras.map((cam) => [cam.camera, cam]));
+  assert.equal(cams.xt2.intrinsics, null);
+  assert.match(cams.xt2.intrinsics_basis, /supply align-/);
+  assert.equal(cams.thermal.width, 80);
 
   const verified = await verifyMcap(report.out, { expect: report.topics });
   assert.deepEqual(verified.issues, []);
