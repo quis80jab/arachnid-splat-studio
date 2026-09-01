@@ -136,14 +136,50 @@ async function scopeEntries(scopeDir) {
   return entries;
 }
 
-function takeName(group, areaSlug, used) {
-  const gps = group.identity?.gps;
-  const base = groupDisplayName(group, gps ? null : areaSlug || null);
-  let name = base;
-  let n = 2;
-  while (used.has(name)) name = `${base}-${n++}`;
-  used.add(name);
-  return name;
+const START_SLOP_MS = 8_000;
+
+function placesAgree(a, b) {
+  if (!validGps(a) || !validGps(b)) return true; // no second opinion, no veto
+  const dLat = Math.abs(a.lat - b.lat);
+  const dLon = Math.abs(a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(dLat, dLon) * 111_000 <= 300;
+}
+
+function stemSetOf(take) {
+  return [...new Set(take.members.map((member) => member.stem))].sort().join("+");
+}
+
+function stemsIntersect(a, b) {
+  const stems = new Set(a.members.map((member) => member.stem));
+  return b.members.some((member) => stems.has(member.stem));
+}
+
+/** The same physical take, reached through two copies of the dump: same
+ *  clock (± slop) at the same place AND sharing file stems — copies of one
+ *  flight always share stems; two flights in the same minute never do.
+ *  With no clock at all, only an identical stem set merges. A doubled name
+ *  alone is never enough; the time decides. */
+function sameTake(a, b) {
+  const ta = a.identity?.startMs ?? null;
+  const tb = b.identity?.startMs ?? null;
+  if (ta != null && tb != null) {
+    return Math.abs(ta - tb) <= START_SLOP_MS
+      && placesAgree(a.identity?.gps, b.identity?.gps)
+      && stemsIntersect(a, b);
+  }
+  if (ta == null && tb == null) return stemSetOf(a) === stemSetOf(b);
+  return false;
+}
+
+function takeBaseName(take, { seconds = false } = {}) {
+  const gps = take.identity?.gps;
+  if (!seconds || take.identity?.startMs == null) {
+    return groupDisplayName(take, validGps(gps) ? null : take.areaSlug || null);
+  }
+  const stamp = new Date(take.identity.startMs).toISOString().slice(0, 19)
+    .replace("T", "_").replace(/:/g, "");
+  const place = validGps(gps) ? `${gps.lat.toFixed(2)}_${gps.lon.toFixed(2)}` : take.areaSlug || "unknown";
+  return `${stamp}_${place}`;
 }
 
 const sourceRoot = path.resolve(SOURCE);
@@ -162,61 +198,151 @@ for (const name of fs.readdirSync(sourceRoot)) {
   scopes.push({ name, dir: full });
 }
 
-const index = [];
-const usedNames = new Set();
-let rawCopied = 0;
-let sortedCopied = 0;
-
+// ── phase 1: collect groups from every scope ───────────────────────────
+const collected = [];
 for (const scope of scopes) {
   const entries = await scopeEntries(scope.dir);
   if (!entries.length) continue;
   const groups = groupEntries(entries);
-  const areaSlug = slugArea(scope.name);
-  console.log(`\n== ${scope.name} — ${entries.length} files → ${groups.length} takes`);
+  console.log(`== ${scope.name} — ${entries.length} files → ${groups.length} takes`);
   for (const group of groups) {
-    const name = takeName(group, areaSlug, usedNames);
-    const roles = group.members.map((member) => `${member.role}:${member.name}`).join("  ");
-    console.log(`  ${name}  [${group.kind}]  ${roles}`);
-    if (DRY) continue;
-
-    const takeDir = path.join(outRoot, "sorted", name);
-    const clipsOut = [];
-    for (const member of group.members) {
-      const relFromScope = path.relative(scope.dir, member.id).split(path.sep).join("/");
-      const rawDest = path.join(outRoot, "RAW", scope.name, relFromScope);
-      if (copyInto(member.id, rawDest)) rawCopied += 1;
-      const destName = `${member.role}_${path.basename(member.id)}`.replace(/[^\w .()-]+/g, "_");
-      if (copyInto(member.id, path.join(takeDir, destName))) sortedCopied += 1;
-      clipsOut.push({
-        file: destName,
-        role: member.role,
-        roleSource: member.roleSource,
-        source: `${scope.name}/${relFromScope}`,
-        evidence: member.evidence,
-      });
-    }
-    fs.writeFileSync(
-      path.join(takeDir, "group.json"),
-      JSON.stringify({
-        version: 2,
-        title: name,
-        groupId: group.groupId,
-        kind: group.kind,
-        identity: {
-          start: group.identity.startMs ? new Date(group.identity.startMs).toISOString() : null,
-          gps: group.identity.gps,
-          area: areaSlug || null,
-        },
-        evidence: group.evidence,
-        clips: clipsOut,
-      }, null, 2) + "\n"
-    );
-    index.push({ title: name, groupId: group.groupId, kind: group.kind, scope: scope.name, files: group.members.length });
+    collected.push({
+      ...group,
+      areaSlug: slugArea(scope.name),
+      members: group.members.map((member) => ({
+        ...member,
+        scope: scope.name,
+        sourceRel: `${scope.name}/${path.relative(scope.dir, member.id).split(path.sep).join("/")}`,
+      })),
+      scopes: [scope.name],
+    });
   }
+}
+
+// ── phase 2: merge takes that are the SAME take seen through two copies ─
+const takes = [];
+for (const group of collected) {
+  const existing = takes.find((take) => sameTake(take, group));
+  if (existing) {
+    existing.members.push(...group.members);
+    existing.scopes.push(...group.scopes);
+    existing.evidence.push(`merged:${group.scopes.join("+")}:${group.groupId}`);
+    if (existing.identity.startMs == null) existing.identity.startMs = group.identity.startMs;
+    if (!validGps(existing.identity.gps)) existing.identity.gps = group.identity.gps;
+    if (!existing.areaSlug) existing.areaSlug = group.areaSlug;
+  } else {
+    takes.push(group);
+  }
+}
+
+// Drop byte-identical duplicates inside a merged take: same normalized stem,
+// extension, role, and size is the same file twice; the shortest name stays.
+for (const take of takes) {
+  const byKey = new Map();
+  const duplicates = [];
+  for (const member of take.members) {
+    let size = null;
+    try {
+      size = fs.statSync(member.id).size;
+    } catch {
+      /* unreadable file still lists */
+    }
+    const key = `${member.stem}|${path.extname(member.id).toLowerCase()}|${member.role}|${size}`;
+    const kept = byKey.get(key);
+    if (!kept) {
+      byKey.set(key, member);
+    } else if (path.basename(member.id).length < path.basename(kept.id).length) {
+      duplicates.push(kept.sourceRel);
+      byKey.set(key, member);
+    } else {
+      duplicates.push(member.sourceRel);
+    }
+  }
+  take.members = [...byKey.values()];
+  take.duplicates = duplicates;
+}
+
+// ── phase 3: name — a doubled name means "check the time": true duplicates
+// merged above; what still collides is a different take in the same minute,
+// which gets its seconds back instead of a blind -2.
+const byBase = new Map();
+for (const take of takes) {
+  const base = takeBaseName(take);
+  if (!byBase.has(base)) byBase.set(base, []);
+  byBase.get(base).push(take);
+}
+const usedNames = new Set();
+for (const [base, sameBase] of byBase) {
+  for (const take of sameBase) {
+    let name = sameBase.length > 1 ? takeBaseName(take, { seconds: true }) : base;
+    let n = 2;
+    while (usedNames.has(name)) name = `${takeBaseName(take, { seconds: true })}-${n++}`;
+    usedNames.add(name);
+    take.title = name;
+  }
+}
+takes.sort((a, b) => (a.identity.startMs ?? 1e15) - (b.identity.startMs ?? 1e15));
+
+// ── phase 4: write ─────────────────────────────────────────────────────
+const index = [];
+let rawCopied = 0;
+let sortedCopied = 0;
+for (const take of takes) {
+  const scopeList = [...new Set(take.scopes)].join(" + ");
+  console.log(`  ${take.title}  [${take.kind}]  (${scopeList})  ${take.members.map((m) => `${m.role}:${m.name}`).join("  ")}`);
+  if (DRY) continue;
+
+  const takeDir = path.join(outRoot, "sorted", take.title);
+  const clipsOut = [];
+  const usedDest = new Set();
+  for (const member of take.members) {
+    const rawDest = path.join(outRoot, "RAW", member.sourceRel);
+    if (copyInto(member.id, rawDest)) rawCopied += 1;
+    let destName = `${member.role}_${path.basename(member.id)}`.replace(/[^\w .()-]+/g, "_");
+    let n = 2;
+    while (usedDest.has(destName)) destName = destName.replace(/(\.[^.]+)$/, `_${n++}$1`);
+    usedDest.add(destName);
+    if (copyInto(member.id, path.join(takeDir, destName))) sortedCopied += 1;
+    clipsOut.push({
+      file: destName,
+      role: member.role,
+      roleSource: member.roleSource,
+      source: member.sourceRel,
+      evidence: member.evidence,
+    });
+  }
+  fs.writeFileSync(
+    path.join(takeDir, "group.json"),
+    JSON.stringify({
+      version: 2,
+      title: take.title,
+      groupId: take.groupId,
+      kind: take.kind,
+      identity: {
+        start: take.identity.startMs ? new Date(take.identity.startMs).toISOString() : null,
+        gps: take.identity.gps,
+        area: take.areaSlug || null,
+      },
+      scopes: [...new Set(take.scopes)],
+      evidence: take.evidence,
+      clips: clipsOut,
+      duplicates_dropped: take.duplicates,
+    }, null, 2) + "\n"
+  );
+  index.push({
+    title: take.title,
+    groupId: take.groupId,
+    kind: take.kind,
+    scopes: [...new Set(take.scopes)],
+    files: take.members.length,
+    duplicatesDropped: take.duplicates.length,
+  });
 }
 
 if (!DRY) {
   fs.mkdirSync(path.join(outRoot, "sorted"), { recursive: true });
   fs.writeFileSync(path.join(outRoot, "sorted", "index.json"), JSON.stringify(index, null, 2) + "\n");
 }
-console.log(DRY ? "\ndry run — nothing copied" : `\n${index.length} takes · ${rawCopied} files into RAW/ · ${sortedCopied} into sorted/`);
+console.log(DRY
+  ? `\ndry run — ${takes.length} takes after cross-scope merge, nothing copied`
+  : `\n${index.length} takes · ${rawCopied} files into RAW/ · ${sortedCopied} into sorted/`);
