@@ -87,7 +87,13 @@ async function scopeEntries(scopeDir) {
     }
   }
   const videoIds = new Set(entries.map((entry) => entry.id));
-  for (const file of listDayMedia(scopeDir, { log: (line) => console.warn(line) })) {
+  // listDayMedia skips srt/ (SRTs normally arrive via their video); a scope
+  // of standalone SRTs (srt + stills day) still deserves SRT-anchored takes.
+  const srtDir = path.join(scopeDir, "srt");
+  const standaloneSrts = fs.existsSync(srtDir)
+    ? fs.readdirSync(srtDir).filter((name) => SRT_EXT.test(name) && !isNoise(name)).map((name) => path.join(srtDir, name))
+    : [];
+  for (const file of [...listDayMedia(scopeDir, { log: (line) => console.warn(line) }), ...standaloneSrts]) {
     if (videoIds.has(file) || isNoise(file)) continue;
     if (SRT_EXT.test(file)) {
       let window = { startMs: null, endMs: null, cues: [] };
