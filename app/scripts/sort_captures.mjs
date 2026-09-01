@@ -209,45 +209,83 @@ for (const scope of scopes) {
     collected.push({
       ...group,
       areaSlug: slugArea(scope.name),
-      members: group.members.map((member) => ({
-        ...member,
-        scope: scope.name,
-        sourceRel: `${scope.name}/${path.relative(scope.dir, member.id).split(path.sep).join("/")}`,
-      })),
+      members: group.members.map((member) => {
+        let size = null;
+        try {
+          size = fs.statSync(member.id).size;
+        } catch {
+          /* unreadable file still lists */
+        }
+        return {
+          ...member,
+          size,
+          scope: scope.name,
+          sourceRel: `${scope.name}/${path.relative(scope.dir, member.id).split(path.sep).join("/")}`,
+        };
+      }),
       scopes: [scope.name],
     });
   }
 }
 
+/** The same bytes, wherever they were copied: normalized stem + extension +
+ *  size. Role is deliberately absent — two scopes can classify one file
+ *  differently, and it is still one file. */
+function contentKey(member) {
+  return `${member.stem}|${path.extname(member.id).toLowerCase()}|${member.size}`;
+}
+
+function mergeTakes(into, from, evidence) {
+  into.members.push(...from.members);
+  into.scopes.push(...from.scopes);
+  into.evidence.push(...from.evidence, evidence);
+  const ts = [into.identity.startMs, from.identity.startMs].filter((t) => t != null);
+  into.identity.startMs = ts.length ? Math.min(...ts) : null;
+  if (!into.areaSlug) into.areaSlug = from.areaSlug;
+}
+
 // ── phase 2: merge takes that are the SAME take seen through two copies ─
-const takes = [];
+let takes = [];
 for (const group of collected) {
   const existing = takes.find((take) => sameTake(take, group));
   if (existing) {
-    existing.members.push(...group.members);
-    existing.scopes.push(...group.scopes);
-    existing.evidence.push(`merged:${group.scopes.join("+")}:${group.groupId}`);
-    if (existing.identity.startMs == null) existing.identity.startMs = group.identity.startMs;
-    if (!validGps(existing.identity.gps)) existing.identity.gps = group.identity.gps;
-    if (!existing.areaSlug) existing.areaSlug = group.areaSlug;
+    mergeTakes(existing, group, `merged:${group.scopes.join("+")}:${group.groupId}`);
   } else {
     takes.push(group);
   }
 }
 
+// ── phase 2b: no overlaps — one file lives in exactly one take folder.
+// Two takes holding the same bytes ARE the same take; the shared file is
+// stronger evidence than a disagreeing (stale) GPS fix, so this merge runs
+// transitively and ignores the place veto.
+let overlapping = true;
+while (overlapping) {
+  overlapping = false;
+  const byContent = new Map();
+  for (const take of takes) {
+    for (const member of take.members) {
+      const key = contentKey(member);
+      const holder = byContent.get(key);
+      if (holder && holder !== take) {
+        mergeTakes(holder, take, `merged:shared-content:${member.stem}`);
+        takes = takes.filter((t) => t !== take);
+        overlapping = true;
+        break;
+      }
+      byContent.set(key, take);
+    }
+    if (overlapping) break;
+  }
+}
+
 // Drop byte-identical duplicates inside a merged take: same normalized stem,
-// extension, role, and size is the same file twice; the shortest name stays.
+// extension, and size is the same file twice; the shortest name stays.
 for (const take of takes) {
   const byKey = new Map();
   const duplicates = [];
   for (const member of take.members) {
-    let size = null;
-    try {
-      size = fs.statSync(member.id).size;
-    } catch {
-      /* unreadable file still lists */
-    }
-    const key = `${member.stem}|${path.extname(member.id).toLowerCase()}|${member.role}|${size}`;
+    const key = contentKey(member);
     const kept = byKey.get(key);
     if (!kept) {
       byKey.set(key, member);
@@ -260,6 +298,41 @@ for (const take of takes) {
   }
   take.members = [...byKey.values()];
   take.duplicates = duplicates;
+}
+
+// Identity time: SRT wall clock is best truth. Container creation stamps in
+// stray copies have shown up 4 h off (local-vs-UTC confusion), so a merged
+// take's stamp comes from its SRT members when it has any.
+for (const take of takes) {
+  const srtStarts = take.members
+    .filter((member) => member.role === "srt" && member.startMs != null)
+    .map((member) => member.startMs);
+  if (srtStarts.length) take.identity.startMs = Math.min(...srtStarts);
+}
+
+// Identity place: a fix value repeating identically across many takes is a
+// stale boot beacon from a previous site (live fixes are near-unique per
+// take); prefer the least-repeated fix, then the wide/zoom track over the
+// thermal, whose SRT is the one that goes stale.
+const GPS_TRUST = ["xt2", "z30", "color", "video", "srt", "thermal"];
+const fixKey = (gps) => `${gps.lat.toFixed(4)},${gps.lon.toFixed(4)}`;
+const fixTakeCounts = new Map();
+for (const take of takes) {
+  for (const key of new Set(take.members.filter((m) => validGps(m.gps)).map((m) => fixKey(m.gps)))) {
+    fixTakeCounts.set(key, (fixTakeCounts.get(key) || 0) + 1);
+  }
+}
+for (const take of takes) {
+  const fixes = take.members
+    .filter((member) => validGps(member.gps))
+    .sort((a, b) => {
+      const stale = (fixTakeCounts.get(fixKey(a.gps)) >= 3 ? 1 : 0) - (fixTakeCounts.get(fixKey(b.gps)) >= 3 ? 1 : 0);
+      if (stale) return stale;
+      const ta = GPS_TRUST.indexOf(a.role);
+      const tb = GPS_TRUST.indexOf(b.role);
+      return (ta < 0 ? GPS_TRUST.length : ta) - (tb < 0 ? GPS_TRUST.length : tb);
+    });
+  take.identity.gps = fixes.length ? fixes[0].gps : validGps(take.identity.gps) ? take.identity.gps : null;
 }
 
 // ── phase 3: name — a doubled name means "check the time": true duplicates
