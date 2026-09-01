@@ -267,3 +267,60 @@ test("bindingForGroup: mixed groups bind per member", () => {
   const captureOnly = bindingForGroup({ members: [{ id: "b", role: "bag" }, { id: "t", role: "thermal-bin" }] });
   assert.equal(captureOnly.boundNode, "mcap-merge");
 });
+
+// ── recycled names: filenames are hints, never identity ────────────────
+
+const R0 = Date.parse("2026-08-18T12:02:00Z");
+const RDAY = 24 * 3600 * 1000;
+
+function vid(id, startMs, extra = {}) {
+  return {
+    id, name: id.split("/").pop(), kind: "file",
+    startMs, durationS: 60, presetRole: "xt2", ...extra,
+  };
+}
+
+test("a recycled DJI name from another day never merges (family is time-gated)", () => {
+  const groups = groupEntries([
+    vid("cardA/DJI_0014.mp4", R0),
+    vid("cardB/DJI_0014.mp4", R0 + 11 * RDAY, { presetRole: "thermal" }),
+  ]);
+  assert.equal(groups.length, 2, "same name, different day = different takes");
+});
+
+test("a same-day continuation part still joins its family across dirs", () => {
+  const groups = groupEntries([
+    vid("color/xt2/DJI_0014.mp4", R0, { durationS: 300 }),
+    vid("color/z30/DJI_0014_1.mp4", R0 + 290_000, { presetRole: "z30" }),
+  ]);
+  assert.equal(groups.length, 1, "continuation starts inside the first part's span");
+});
+
+test("same family with one side unclocked does not merge across dirs", () => {
+  const groups = groupEntries([
+    vid("cardA/DJI_0014.mp4", R0),
+    vid("elsewhere/DJI_0014.mov", null, { presetRole: "thermal" }),
+  ]);
+  assert.equal(groups.length, 2, "no clock, no confirmation, no merge");
+});
+
+test("same family unclocked on both sides merges only inside one directory", () => {
+  const sameDir = groupEntries([
+    vid("dump/DJI_0020.mp4", null),
+    vid("dump/DJI_0020.mov", null, { presetRole: "thermal" }),
+  ]);
+  assert.equal(sameDir.length, 1);
+  const crossDir = groupEntries([
+    vid("dumpA/DJI_0020.mp4", null),
+    vid("dumpB/DJI_0020.mov", null, { presetRole: "thermal" }),
+  ]);
+  assert.equal(crossDir.length, 2);
+});
+
+test("same stem across directories is not identity (stem pass is same-dir only)", () => {
+  const groups = groupEntries([
+    vid("cardA/DJI_0007.mp4", null),
+    { id: "cardB/DJI_0007.srt", name: "DJI_0007.srt", kind: "file", startMs: null, presetRole: "srt" },
+  ]);
+  assert.equal(groups.length, 2, "cross-dir stem match needs a clock to confirm");
+});

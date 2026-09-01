@@ -17,6 +17,8 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 
 export const START_SLOP_MS = 8_000;
+/** Same-name (family) merges: the clocks must land within one span plus this. */
+export const FAMILY_SLOP_MS = 30 * 60_000;
 export const DURATION_SLOP_S = 1.5;
 /** Two GPS fixes farther apart than this are different places. */
 export const PLACE_SLOP_M = 250;
@@ -294,6 +296,19 @@ function weakStartOf(group) {
   return min == null ? null : { ms: min, weak: true };
 }
 
+/** A group's recorded interval from whatever clocks it has (weak included). */
+function spanOf(group) {
+  let start = null;
+  let end = null;
+  for (const m of group.members) {
+    if (m.startMs == null) continue;
+    if (start == null || m.startMs < start) start = m.startMs;
+    const e = m.endMs ?? (m.durationS != null ? m.startMs + m.durationS * 1000 : m.startMs);
+    if (end == null || e > end) end = e;
+  }
+  return { start, end: end ?? start };
+}
+
 function anchorWindowOf(group) {
   let window = null;
   for (const m of group.members) {
@@ -323,6 +338,7 @@ function mergeInto(target, source, evidence) {
 export function groupEntries(rawEntries, opts = {}) {
   const startSlopMs = opts.startSlopMs ?? START_SLOP_MS;
   const durationSlopS = opts.durationSlopS ?? DURATION_SLOP_S;
+  const familySlopMs = opts.familySlopMs ?? FAMILY_SLOP_MS;
 
   const entries = [];
   for (const raw of rawEntries || []) {
@@ -382,12 +398,15 @@ export function groupEntries(rawEntries, opts = {}) {
   }
 
   // ── Pass 2: same-stem sidecar families ────────────────────────────────
+  // Same-directory ONLY: the filesystem guarantees a name is unique inside
+  // one directory, so a same-dir stem match is real evidence. Across
+  // directories a name proves nothing — cameras overwrite and recycle
+  // their DJI_NNNN counters and can stamp name timestamps wrongly, so
+  // cross-dir joins must come from the time-gated passes below.
   const loose = entries.filter((entry) => !claimed.has(entry));
   const byStem = new Map();
   for (const entry of loose) {
-    // Canonical stems (scan, meta, …) only pair inside one directory —
-    // "scan" in two dirs is two scans, not one.
-    const key = CANONICAL_STEMS.has(entry.stem) ? `${entry.dirId} ${entry.stem}` : entry.stem;
+    const key = `${entry.dirId}\u0000${entry.stem}`;
     if (!byStem.has(key)) byStem.set(key, []);
     byStem.get(key).push(entry);
   }
@@ -426,12 +445,31 @@ export function groupEntries(rawEntries, opts = {}) {
     const fams = new Set(g.members.map((m) => djiFamilyOf(m.name)).filter(Boolean));
     return fams.size === 1 ? [...fams][0] : null;
   };
+  // A shared family name is a HINT, never identity: cameras recycle
+  // DJI_NNNN counters across cards and days. The clocks must confirm —
+  // continuation parts start within the first part's span (plus slop) —
+  // or, with no clocks at all, the files must sit in one directory.
   for (const a of live()) {
     const fa = familyOf(a);
     if (!fa) continue;
     for (const b of live()) {
       if (b === a || b.dead) continue;
-      if (familyOf(b) === fa) mergeInto(a, b, `dji-family:${fa}`);
+      if (familyOf(b) !== fa) continue;
+      if (placesDisagree(a, b)) continue;
+      const sa = weakStartOf(a);
+      const sb = weakStartOf(b);
+      if (sa && sb) {
+        const spanA = spanOf(a);
+        const spanB = spanOf(b);
+        const gap = Math.max(spanA.start, spanB.start) - Math.min(spanA.end, spanB.end);
+        if (gap > familySlopMs) continue; // recycled name from another take
+        mergeInto(a, b, `dji-family:${fa}:gap=${Math.max(0, Math.round(gap / 1000))}s`);
+      } else if (!sa && !sb) {
+        const dirsA = new Set(a.members.map((m) => m.dirId));
+        if (!b.members.some((m) => dirsA.has(m.dirId))) continue;
+        mergeInto(a, b, `dji-family:${fa}:same-dir`);
+      }
+      // one side timed, the other not: no confirmation possible — no merge
     }
   }
   // Adjacency is member-level so chains merge (0014 wide + 0015 thermal +
