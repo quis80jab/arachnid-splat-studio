@@ -46,11 +46,26 @@ if (!SOURCE || (!OUT && !DRY)) {
 const VIDEO_EXT = /\.(mov|mp4|m4v|webm)$/i;
 const SRT_EXT = /\.srt$/i;
 
-function copyInto(src, dest) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Copy with retries: the Drive FileProvider throws transient EIO/ENOTCONN/
+ *  ETIMEDOUT while it materializes dataless files or churns on sync. One
+ *  flaky file must not kill a 30 GB run — after three attempts the failure
+ *  is recorded and the run continues. Returns "copied" | "skipped" | Error. */
+async function copyInto(src, dest) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  if (fs.existsSync(dest) && fs.statSync(dest).size === fs.statSync(src).size) return false;
-  fs.copyFileSync(src, dest, fs.constants.COPYFILE_FICLONE);
-  return true;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      if (fs.existsSync(dest) && fs.statSync(dest).size === fs.statSync(src).size) return "skipped";
+      fs.copyFileSync(src, dest, fs.constants.COPYFILE_FICLONE);
+      return "copied";
+    } catch (error) {
+      fs.rmSync(dest, { force: true });
+      if (attempt >= 3) return error;
+      console.warn(`  retry ${attempt}/2 after ${error.code || error.message}: ${path.basename(src)}`);
+      await sleep(2000 * attempt);
+    }
+  }
 }
 
 /** Entries for one scope directory: probed video clips (SRT window + GPS +
@@ -358,6 +373,7 @@ takes.sort((a, b) => (a.identity.startMs ?? 1e15) - (b.identity.startMs ?? 1e15)
 
 // ── phase 4: write ─────────────────────────────────────────────────────
 const index = [];
+const failedCopies = [];
 let rawCopied = 0;
 let sortedCopied = 0;
 for (const take of takes) {
@@ -370,18 +386,26 @@ for (const take of takes) {
   const usedDest = new Set();
   for (const member of take.members) {
     const rawDest = path.join(outRoot, "RAW", member.sourceRel);
-    if (copyInto(member.id, rawDest)) rawCopied += 1;
+    const rawResult = await copyInto(member.id, rawDest);
+    if (rawResult === "copied") rawCopied += 1;
     let destName = `${member.role}_${path.basename(member.id)}`.replace(/[^\w .()-]+/g, "_");
     let n = 2;
     while (usedDest.has(destName)) destName = destName.replace(/(\.[^.]+)$/, `_${n++}$1`);
     usedDest.add(destName);
-    if (copyInto(member.id, path.join(takeDir, destName))) sortedCopied += 1;
+    const sortResult = await copyInto(member.id, path.join(takeDir, destName));
+    if (sortResult === "copied") sortedCopied += 1;
+    const failure = [rawResult, sortResult].find((r) => r instanceof Error);
+    if (failure) {
+      failedCopies.push({ take: take.title, source: member.sourceRel, error: String(failure.code || failure.message) });
+      console.warn(`  COPY FAILED ${member.sourceRel}: ${failure.code || failure.message}`);
+    }
     clipsOut.push({
       file: destName,
       role: member.role,
       roleSource: member.roleSource,
       source: member.sourceRel,
       evidence: member.evidence,
+      ...(failure ? { copy_failed: String(failure.code || failure.message) } : {}),
     });
   }
   fs.writeFileSync(
@@ -416,6 +440,11 @@ if (!DRY) {
   fs.mkdirSync(path.join(outRoot, "sorted"), { recursive: true });
   fs.writeFileSync(path.join(outRoot, "sorted", "index.json"), JSON.stringify(index, null, 2) + "\n");
 }
+if (!DRY && failedCopies.length) {
+  console.error(`\n${failedCopies.length} file(s) FAILED to copy (recorded in group.json):`);
+  for (const f of failedCopies) console.error(`  ${f.take}: ${f.source} — ${f.error}`);
+}
 console.log(DRY
   ? `\ndry run — ${takes.length} takes after cross-scope merge, nothing copied`
   : `\n${index.length} takes · ${rawCopied} files into RAW/ · ${sortedCopied} into sorted/`);
+if (!DRY && failedCopies.length) process.exit(3);
