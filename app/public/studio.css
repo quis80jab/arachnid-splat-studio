@@ -1053,3 +1053,43 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
 .picker-note { flex: 1; min-width: 0; color: var(--dim); font-size: 8px; overflow-wrap: anywhere; }
 .picker-note.error { color: var(--armed); }
 .picker-actions { display: flex; gap: 8px; }
+
+/* ── NODE CONTEXT MENU (T6) ────────────────────────────────────────────── */
+.node-menu-layer { position: fixed; inset: 0; z-index: 55; }
+.node-menu {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 6px 0;
+  background: var(--panel);
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+}
+.node-menu-head {
+  padding: 6px 12px 8px;
+  color: var(--dim);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+.node-menu-sep { margin: 4px 0; border: 0; border-top: 1px solid var(--hair); }
+.node-menu-item {
+  padding: 7px 12px;
+  color: var(--text-2);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: 600 9px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+}
+.node-menu-item:hover:not(:disabled), .node-menu-item:focus-visible { color: var(--text); background: var(--panel-2); outline: 0; }
+.node-menu-item:disabled { color: var(--faint); cursor: default; }
+.node-menu-item.danger:hover:not(:disabled) { color: var(--armed); }
+
+.params-form.flash { animation: params-flash 0.9s ease-out; }
+@keyframes params-flash {
+  0% { box-shadow: inset 0 0 0 1px var(--text); }
+  100% { box-shadow: inset 0 0 0 1px transparent; }
+}
