@@ -28,18 +28,6 @@
   </header>
 
   <main class="workspace">
-    <aside class="library">
-      <div class="section-label">PIPELINE NODES</div>
-      <input id="node-search" type="search" placeholder="FILTER STAGES…" autocomplete="off" />
-      <div id="node-library"></div>
-      <div class="legend">
-        <span><i class="status-dot idle"></i>IDLE</span>
-        <span><i class="status-dot ready"></i>READY</span>
-        <span><i class="status-dot running"></i>RUNNING</span>
-        <span><i class="status-dot done"></i>DONE</span>
-      </div>
-    </aside>
-
     <section id="graph-canvas" class="graph-canvas" aria-label="Editable pipeline graph">
       <div id="graph-world" class="graph-world">
         <svg id="edge-layer" class="edge-layer" aria-hidden="true">
@@ -129,6 +117,16 @@
       </section>
     </aside>
   </main>
+
+  <footer id="stage-bar" class="stage-bar" aria-label="Pipeline stages">
+    <span class="stage-bar-label section-label">PIPELINE</span>
+    <div id="stage-chips" class="stage-chips"></div>
+    <div class="legend">
+      <span><i class="status-dot idle"></i>IDLE</span>
+      <span><i class="status-dot running"></i>RUNNING</span>
+      <span><i class="status-dot done"></i>DONE</span>
+    </div>
+  </footer>
 
   <section id="feeds-drawer" class="feeds-drawer open" aria-label="Capture source browser">
     <header class="feeds-head">

@@ -12,8 +12,8 @@
   --warn: #ffcc00;
   --sans: "InterVariable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --library-w: 190px;
   --inspector-w: min(430px, 35vw);
+  --stage-bar-h: 74px;
 }
 
 * { box-sizing: border-box; }
@@ -32,7 +32,7 @@ button { cursor: pointer; }
 .top {
   height: 58px;
   display: grid;
-  grid-template-columns: var(--library-w) 1fr var(--inspector-w);
+  grid-template-columns: minmax(180px, 240px) 1fr var(--inspector-w);
   align-items: center;
   border-bottom: 1px solid var(--hair);
   -webkit-app-region: drag;
@@ -85,18 +85,10 @@ button { cursor: pointer; }
 .tool:disabled { opacity: 0.28; cursor: default; }
 
 .workspace {
-  height: calc(100% - 58px);
+  height: calc(100% - 58px - var(--stage-bar-h));
   display: grid;
-  grid-template-columns: var(--library-w) minmax(0, 1fr) var(--inspector-w);
+  grid-template-columns: minmax(0, 1fr) var(--inspector-w);
   min-height: 0;
-}
-.library {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-right: 1px solid var(--hair);
-  background: var(--panel);
-  padding: 16px 12px;
 }
 .section-label {
   color: var(--dim);
@@ -104,37 +96,51 @@ button { cursor: pointer; }
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-#node-search {
-  width: 100%;
-  margin: 13px 0 10px;
-  padding: 8px 0;
-  color: var(--text);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--hair);
-  border-radius: 0;
-  outline: 0;
-  font: 10px var(--mono);
-  letter-spacing: 0.08em;
-}
-#node-search:focus { border-color: var(--text); }
-#node-library { flex: 1; min-height: 0; overflow: auto; }
-.library-node {
+/* ===========================================================================
+   STAGE BAR — the pipeline node list, along the bottom instead of down a rail.
+   One chip per stage in pipeline order; the canvas keeps the whole width.
+   =========================================================================== */
+.stage-bar {
+  height: var(--stage-bar-h);
   display: grid;
-  grid-template-columns: 7px 1fr;
-  gap: 9px;
-  width: 100%;
-  padding: 9px 2px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  border-top: 1px solid var(--hair);
+  background: var(--panel);
+}
+.stage-bar-label { flex: none; }
+.stage-chips {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.stage-chip {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 7px auto;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 13px;
   color: var(--text-2);
   text-align: left;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--hair);
+  border-left: 1px solid var(--hair);
 }
-.library-node:hover, .library-node.selected { color: var(--text); }
-.library-node b { display: block; font-size: 11px; font-weight: 500; }
-.library-node small { display: block; margin-top: 3px; color: var(--dim); font: 8px var(--mono); text-transform: uppercase; }
-.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; color: var(--dim); font: 8px var(--mono); }
+.stage-chips .stage-chip:last-child { border-right: 1px solid var(--hair); }
+.stage-chip:hover { color: var(--text); background: var(--panel-2); }
+.stage-chip.selected { color: var(--text); background: var(--panel-2); box-shadow: inset 0 -2px 0 #fff; }
+.stage-chip b { display: block; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.stage-chip small { display: block; margin-top: 3px; color: var(--dim); font: 8px var(--mono); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.06em; }
+.legend { display: flex; flex: none; gap: 12px; color: var(--dim); font: 8px var(--mono); letter-spacing: 0.08em; }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); display: inline-block; }
 .status-dot.ready { background: var(--text); }
@@ -385,16 +391,16 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
 .feeds-drawer {
   position: fixed;
   z-index: 20;
-  left: var(--library-w);
+  left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--stage-bar-h);
   height: min(440px, calc(100vh - 110px));
   display: flex;
   flex-direction: column;
   background: rgba(0, 0, 0, 0.98);
   border: 1px solid var(--hair-2);
   border-bottom: 0;
-  transform: translateY(calc(100% + 2px));
+  transform: translateY(calc(100% + var(--stage-bar-h) + 2px));
   transition: transform 160ms ease;
 }
 .feeds-drawer.open { transform: translateY(0); }
@@ -729,7 +735,8 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
 .inspector-readout { min-height: 14px; margin-top: 4px; color: var(--text-2); font: 8px var(--mono); overflow-wrap: anywhere; }
 
 @media (max-width: 1150px) {
-  :root { --library-w: 150px; --inspector-w: 380px; }
+  :root { --inspector-w: 380px; }
+  .stage-bar .legend { display: none; }
   .toolbar .tool:not(.primary) { display: none; }
   .feeds-body { grid-template-columns: 280px 1fr; }
   .models-body { grid-template-columns: 1fr; }

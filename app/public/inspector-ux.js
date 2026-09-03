@@ -2,10 +2,9 @@
  * Two small UI decisions, kept pure so they can be tested without a browser.
  *
  * Both fix things the app got wrong: the capture drawer opened over the graph
- * on every load, and the left rail's stage list looked clickable but was not
- * reliably so — selecting re-rendered the rail, destroying the button that was
- * mid-click, so the intent has to be resolved by delegation from the event
- * target instead.
+ * on every load, and the stage list looked clickable but was not reliably so —
+ * selecting re-rendered the list, destroying the button that was mid-click, so
+ * the intent has to be resolved by delegation from the event target instead.
  */
 
 /**
@@ -21,8 +20,8 @@ export function feedsOpenDefault(stored, inputCount) {
 }
 
 /**
- * The node id a rail click means, resolved from the event target upward.
- * Returns null for clicks that land on the rail's own chrome.
+ * The node id a stage-bar click means, resolved from the event target upward.
+ * Returns null for clicks that land on the bar's own chrome.
  */
 export function railNodeIdFrom(target) {
   const item = target?.closest?.("[data-node-id]");

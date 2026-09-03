@@ -32,7 +32,8 @@ import {
 } from "./combine.js";
 import { drawOsmTrack, gpsPoints } from "./osm-map.js";
 import { mountOutputSurface } from "./output-view.js";
-import { feedsOpenDefault, railNodeIdFrom } from "./inspector-ux.js";
+import { feedsOpenDefault } from "./inspector-ux.js";
+import { mountStageBar } from "./bottom-bar.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -443,27 +444,14 @@ function renderEdges() {
     .join("");
 }
 
-function renderLibrary() {
-  const query = $("#node-search").value.trim().toLowerCase();
-  const host = $("#node-library");
-  host.innerHTML = "";
-  for (const node of state.graph.nodes) {
-    if (query && !`${node.label} ${node.where} ${node.id}`.toLowerCase().includes(query)) continue;
-    const button = document.createElement("button");
-    button.className = "library-node" + (state.selected?.id === node.id ? " selected" : "");
-    button.type = "button";
-    // The click is handled by one delegated listener on #node-library, not by
-    // a handler on this element: selecting a node re-renders the rail, which
-    // used to destroy the very button mid-click.
-    button.dataset.nodeId = node.id;
-    button.innerHTML =
-      `<i class="status-dot ${statusOf(node.id)}"></i>` +
-      `<span><b>${node.label}</b><small>${node.where} · ${statusOf(node.id)}</small></span>`;
-    host.appendChild(button);
-  }
+/** The bottom stage bar; wired in boot(). */
+let stageBar = null;
+
+function renderStageBar() {
+  stageBar?.render(state.graph, state.nodeState, state.selected?.id || null);
 }
 
-/** Select a node and bring it into view on the canvas — the rail's contract. */
+/** Select a node and bring it into view on the canvas — the bar's contract. */
 function focusNode(id) {
   const node = state.graph?.nodes.find((n) => n.id === id);
   if (!node) return;
@@ -587,7 +575,7 @@ function renderGraph() {
     $(".node-body strong", el).textContent = status.toUpperCase();
   }
   renderEdges();
-  renderLibrary();
+  renderStageBar();
 }
 
 function centerNode(node) {
@@ -2155,11 +2143,6 @@ function bindEditor() {
     renderEdges();
     setDirty();
   });
-  $("#node-library").addEventListener("click", (event) => {
-    const id = railNodeIdFrom(event.target);
-    if (id) focusNode(id);
-  });
-  $("#node-search").addEventListener("input", renderLibrary);
   $("#fit-btn").onclick = fitGraph;
   $("#save-btn").onclick = async () => {
     try {
@@ -2253,6 +2236,10 @@ async function boot() {
   state.targets = targets;
   document.body.dataset.editorMode = state.editorMode;
   $("#health").textContent = health.ok ? `LOCAL · :${health.port}` : "DOWN";
+  stageBar = mountStageBar({
+    host: $("#stage-chips"),
+    onSelect: (id) => focusNode(id),
+  });
   output = mountOutputSurface({
     onLoadPly: (url) => loadPly(url).catch((error) => setViewerStatus(`load failed: ${error.message || error}`)),
     onSelectNode: (id) => focusNode(id),
