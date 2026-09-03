@@ -4,7 +4,14 @@
 // drops discard keys that no longer mean anything. Unknown keys are KEPT —
 // several nodes carry dynamic params (mcap-merge `group`/`area`, combine
 // slots) that the default graph does not declare.
+import { migrateVideoParams } from "../public/videos.js";
+
 export const PARAM_MIGRATIONS = {
+  "mcap-merge": {
+    // The three fixed video params became one ordered `videos` list; the
+    // transform is a whole-shape rewrite, not a rename, so it is a function.
+    transform: migrateVideoParams,
+  },
   segment: {
     rename: { tileSize: "tile" },
     // `modelVersion` was the stub's free-text label ("stub-identity"); it is
@@ -17,8 +24,12 @@ export function migrateParams(nodeId, params) {
   if (!params || typeof params !== "object" || Array.isArray(params)) return params;
   const rules = PARAM_MIGRATIONS[nodeId];
   if (!rules) return params;
-  const out = { ...params };
+  let out = { ...params };
   const applied = [];
+  if (rules.transform) {
+    out = rules.transform(out);
+    applied.push("transform");
+  }
   for (const [from, to] of Object.entries(rules.rename || {})) {
     if (from in out) {
       if (!(to in out) || out[to] === "" || out[to] == null) out[to] = out[from];

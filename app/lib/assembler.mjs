@@ -8,6 +8,7 @@
 //
 // Channels (HANDOFF §5):
 //   /xt2/color, /z30/color   arachnid.sensor.ColorImage    cdr, jpeg enum
+//   /color/<n>               arachnid.sensor.ColorImage    a 3rd+ colour camera
 //   /thermal/image           arachnid.sensor.ThermalImage  json, jpeg payload
 //   /aircraft/telemetry      arachnid.meta.Telemetry       json
 //   /aircraft/pose           arachnid.geometry.PoseStamped json  (SRT GPS)
@@ -48,7 +49,13 @@ export const POSE_SOURCES = ["srt", "reconstruction", "both"];
 export const DEFAULT_COLOR_FPS = 4;
 /** The M256/XT2 thermal imagers run ~8–9 Hz; this subsamples unless raised. */
 export const DEFAULT_THERMAL_FPS = 4;
-export const MAX_COLOR_STREAMS = 2;
+/**
+ * Each colour stream is a full ffmpeg extraction into its own staging dir, so
+ * the bound is a real resource decision, not a schema one. It is not 2: a
+ * take with three aircraft cameras is ordinary, and the list schema
+ * (lib/videos.mjs) carries as many as the operator adds up to this.
+ */
+export const MAX_COLOR_STREAMS = 8;
 export const STAGING_DIR = ".assemble-staging";
 
 const VIDEO_EXT = /\.(mov|mp4|m4v|webm|mkv)$/i;
@@ -497,6 +504,24 @@ function fileWritable(filePath) {
   };
 }
 
+/**
+ * The channel a colour camera writes on. The two named cameras keep the
+ * channels every existing viewer already reads; a third camera is numbered
+ * by its place in the take, which is the only stable name it has.
+ */
+export function colorTopicFor(camera) {
+  if (TOPIC_COLOR[camera]) return TOPIC_COLOR[camera];
+  const numbered = /^color(\d+)$/.exec(String(camera || ""));
+  return numbered ? `/color/${numbered[1]}` : `/${camera}/color`;
+}
+
+/** Camera name for a stream the caller did not name, by list position. */
+export function defaultColorCamera(index) {
+  if (index === 0) return "xt2";
+  if (index === 1) return "z30";
+  return `color${index + 1}`;
+}
+
 function normaliseColorInputs(colors) {
   const list = (Array.isArray(colors) ? colors : colors ? [colors] : [])
     .map((entry) => (typeof entry === "string" ? { path: entry } : { ...entry }))
@@ -504,19 +529,34 @@ function normaliseColorInputs(colors) {
   if (list.length > MAX_COLOR_STREAMS) {
     throw new Error(`assemble refused: ${list.length} colour videos — the contract carries at most ${MAX_COLOR_STREAMS}`);
   }
+  const seenPaths = new Set();
+  const seenTopics = new Map();
   return list.map((entry, index) => {
-    const camera = entry.camera || (index === 0 ? "xt2" : "z30");
+    const camera = entry.camera || defaultColorCamera(index);
     if (!VIDEO_EXT.test(entry.path)) {
       throw new Error(`assemble refused: ${path.basename(entry.path)} is not a video container`);
     }
-    return { ...entry, camera, topic: entry.topic || TOPIC_COLOR[camera] || `/${camera}/color` };
+    // The same file twice would double every frame on two channels; that is
+    // a mis-built list, not something to quietly de-duplicate.
+    if (seenPaths.has(entry.path)) {
+      throw new Error(`assemble refused: ${path.basename(entry.path)} is listed twice as a colour video`);
+    }
+    seenPaths.add(entry.path);
+    const topic = entry.topic || colorTopicFor(camera);
+    if (seenTopics.has(topic)) {
+      throw new Error(
+        `assemble refused: ${path.basename(entry.path)} and ${path.basename(seenTopics.get(topic))} both claim ${topic}`
+      );
+    }
+    seenTopics.set(topic, entry.path);
+    return { ...entry, camera, topic };
   });
 }
 
 /**
- * Assemble one MCAP out of up to two colour videos, one thermal video, and a
- * pose source. Returns the write report; throws — visibly — on every input
- * the caller asked for and the disk cannot supply.
+ * Assemble one MCAP out of N colour videos, one thermal video, and a pose
+ * source. Returns the write report; throws — visibly — on every input the
+ * caller asked for and the disk cannot supply.
  */
 export async function assembleMcap(options = {}) {
   const {
@@ -704,6 +744,9 @@ export async function assembleMcap(options = {}) {
       inputs: [
         ...streams.map((stream) => ({
           role: stream.kind === "thermal" ? "thermal" : stream.camera,
+          // Which physical camera this channel is; for a numbered colour
+          // stream the topic alone does not say it.
+          camera: stream.camera,
           topic: stream.topic,
           file: path.basename(stream.probe?.path || ""),
           frames: stream.names.length,

@@ -236,6 +236,7 @@ fleet channel conventions, so every viewer that plays a scan plays it too.
 | topic | schema | encoding |
 | --- | --- | --- |
 | `/xt2/color`, `/z30/color` | `arachnid.sensor.ColorImage` | cdr, jpeg enum |
+| `/color/<n>` | `arachnid.sensor.ColorImage` | cdr — a 3rd+ colour camera |
 | `/thermal/image` | `arachnid.sensor.ThermalImage` | json, jpeg payload |
 | `/aircraft/telemetry` | `arachnid.meta.Telemetry` | json |
 | `/aircraft/pose` | `arachnid.geometry.PoseStamped` | json (SRT GPS) |
@@ -244,10 +245,18 @@ fleet channel conventions, so every viewer that plays a scan plays it too.
 
 Node params:
 
-- `color`, `z30`, `thermal`, `metadata` — site-relative paths. Blank is
-  **discovered**, not invented: videos are routed through the same
-  `classifyCamera` the FEEDS grouping uses and the SRT is the primary clip's
-  sibling. A param that names a file the disk does not have is a refusal.
+- `videos` — an **ordered list** of `{ path, role, label }`, site-relative.
+  `role` is `rgb` | `z30` | `thermal` | `unknown`. This replaced the three
+  fixed `color` / `z30` / `thermal` params: three slots are a guess about one
+  rig, and a take with a second aircraft plus a Z30 pass plus a thermal clip
+  had nowhere to put the fourth file. A saved graph carrying the old keys is
+  migrated on load and on save (`lib/param-migrations.mjs` →
+  `public/videos.js migrateVideoParams`), and the old keys are dropped so the
+  params form cannot show two competing answers.
+- `metadata` — the SRT, site-relative. Blank is **discovered**, not invented:
+  the bound input whose stem matches the primary video, else the only bound
+  SRT, else the clip's own sibling. A param that names a file the disk does
+  not have is a refusal.
 - `poseSource` — `srt` | `reconstruction` | `both`. `both` emits both pose
   channels.
 - `reconstruction` — a poses tree with `sparse_geo/images.bin` +
@@ -261,10 +270,23 @@ The stage earns `.mcap-merge.done` only after the output is **reopened through
 list, per-topic counts, and monotonic log times all check out. It also writes
 `inputs/assembled.report.json`.
 
+**Channel naming.** The first `rgb` row keeps `/xt2/color` and the first
+`z30` row keeps `/z30/color` — the channels every existing viewer already
+reads. Every other colour camera is numbered by its **place in the list**
+(`/color/3` for the third row), which is the only stable name a third camera
+has, and which means adding a fourth camera never renames the first three.
+The thermal row is unchanged on `/thermal/image`. `relay_info` carries a
+`camera` field per stream, because a numbered topic on its own does not say
+which camera it was.
+
 Refusals, all visible: a pose source that was asked for and is not there
 (never a quiet downgrade to the other one), an unreadable video (caught by
-ffprobe before a frame is extracted), zero extracted frames, more than two
-colour streams, a non-video colour input.
+ffprobe before a frame is extracted), zero extracted frames, past
+`MAX_COLOR_STREAMS` (8 — each stream is a full ffmpeg extraction into its own
+staging dir), a non-video input, the same file listed twice, two cameras
+claiming one channel, a listed video that is not on disk, and a row nobody
+typed (`unknown` is a refusal, not a default — a video that lands on the
+wrong topic is worse than one that never lands).
 
 **Time base.** `t0` is the SRT's own recorded wall clock when there is one,
 then the container's `creation_time`, then the assembly clock — and which of
@@ -331,11 +353,18 @@ the gap, so a later reader knows a human overrode the clock evidence.
 
 ### Binding
 
-Filling a slot writes the node's existing `mcap-merge` params (`color`,
-`z30`, `thermal`, `metadata`, `poseSource`, `reconstruction`) and a
-`graph.inputs` row per member, exactly as `USE TAKE` does — the graph stays
-the source of truth and the inspector shows the slots **by name** with badges
-plus an `OPEN COMBINE` link.
+Filling a slot writes the node's `mcap-merge` params (`videos`, `metadata`,
+`poseSource`, `reconstruction`) and a `graph.inputs` row per member, exactly
+as `USE TAKE` does — the graph stays the source of truth and the inspector
+shows the slots **by name** with badges plus an `OPEN COMBINE` link.
+
+The tray and the node's **ADD VIDEO** list are one model, in both directions:
+`videosFromSlots` writes the tray's three video slots into the ordered list,
+and `slotsFromVideos` reads a list built on the node back into the slots on
+boot (along with the SRT, pose mode and reconstruction). The tray holds five
+slots and the list holds N, so when the list is the wider of the two the
+inspector names the videos the slot view cannot show rather than pretending
+they are not there.
 
 One addition makes cross-take assembly possible at all: the tray stamps every
 row it binds, and `params.group`, with an assembly id `cb_<16 hex>` derived
@@ -379,6 +408,133 @@ SRT wall clocks agree to 0 ms, so the verdict is `SAME TAKE`. Result:
 
 Swapping THERMAL for `DJI_0019.mp4` — a flight 961 s later — flips the header
 to `NO OVERLAP · color1 and color2 are 961 s apart`, which is the point.
+
+## ADD VIDEO — N videos into one MCAP
+
+The `mcap-merge` inspector carries the ordered `videos` list directly
+(`public/video-list.js`). **ADD VIDEO…** opens the input picker in
+multi-select; each added row is imported through `/api/sources/import`, typed
+by the take engine's own role classification (narrowed to `rgb` / `z30` /
+`thermal`, `unknown` when nothing classified it) and probed for its wall
+clock the same way a COMBINE slot is.
+
+Each row shows, in place:
+
+- the **channel it will land on**, resolved by the same `colourStreams` the
+  assembler uses — so "what will this produce" is answered before a
+  five-minute ffmpeg run, not after it;
+- a role dropdown, because the engine's guess is a guess and the operator
+  overrides it;
+- **↑ / ↓ / ×** — order is the channel numbering, so it is editable;
+- the **same-take verdict** from `combine.js overlapVerdict`: row 1 carries
+  the whole list's verdict and every later row is judged against row 1. A
+  take welded out of two flights is allowed; being unable to see that it is,
+  is not.
+
+A duplicate path is refused by name rather than added twice, and the list is
+capped at `MAX_VIDEOS` (8).
+
+Measured end to end on a scratch site, three real videos plus an SRT, added
+through the picker and run from the node context menu at 1 Hz with
+`maxFrames 20`:
+
+| row | file | role | channel | frames |
+| --- | --- | --- | --- | --- |
+| 1 | `DJI_0014.mp4` (3840×2160, 302.1 s) | rgb | `/xt2/color` | 20 |
+| 2 | `DJI_0016.mov` (640×512, 475.9 s) | thermal | `/thermal/image` | 20 |
+| 3 | `DJI_0019.mp4` (3840×2160, 33.4 s) | rgb | `/color/3` | 20 |
+
+`inputs/assembled.mcap` — 7,047,559 bytes, 2 chunks, 670 messages,
+`t0_source=srt-recorded-at`, reopened and verified through the app's own
+indexed reader. `/aircraft/pose` and `/aircraft/telemetry` carry 304 each
+from `DJI_0014.srt`. Provenance names the camera behind every channel
+(`/color/3 → camera color3, file DJI_0019.mp4`).
+
+These are deliberately **three separate recordings**, and the app said so
+before the run: row 3's verdict is `NO OVERLAP · #1 DJI_0014.mp4 and #3
+DJI_0019.mp4 are 961 s apart — they are not one recording`, and row 2's is
+`CLOCK UNVERIFIED` because `DJI_0016.mov` has no SRT. The assembly still
+happens — that is the escape hatch — and the alignment offsets in the
+provenance (`+1266 s`, `−949436 s`) are the honest consequence.
+
+## Input picker — clicking an input, not typing a path
+
+Every file a stage consumed used to be a path typed into the inspector's
+params form. A typo produced a runner refusal three clicks later, and nothing
+in the UI said what the legal answers were.
+
+`public/input-picker.js` declares what each path-valued param takes and
+offers only candidates that kind can come from:
+
+| kind | params | candidates |
+| --- | --- | --- |
+| `video` | `video-ingest.input` / `.z30` / `.thermal`, `mcap-merge.videos` | site `inputs/` (with the `graph.inputs` provenance), the take-engine group from the last browsed source, recent choices |
+| `srt` | `*.metadata` | the same three, filtered to `.srt` and the `srt`/`metadata` roles |
+| `model` | `segment.model` | the model registry, **by id** — never a path; an unprobed or unsupported model says so |
+| `poses-site` | `mcap-merge.reconstruction` | trees carrying `sparse_geo/images.bin` — this site and its siblings (`GET /api/sites/poses`, `lib/poses-sites.mjs`) |
+
+Anything else (`output`, `fps`, `configFile`) stays a typed field: `output` is
+a destination the operator names, not a file that exists.
+
+- A path param renders as a **named chip** with a CHANGE button, and a node's
+  **input port** opens the picker for its slots. A stage that only consumes
+  upstream artifacts has no slots and its port stays inert rather than opening
+  a modal with nothing in it.
+- **CHOOSE FILE…** falls back to the same native picker bridge FEEDS uses
+  (`window.splatStudio.pickSources` / `pickModels`), or to an upload in a
+  plain browser.
+- Choosing writes the param **and** the `graph.inputs` row on exactly the
+  contract `USE TAKE` and COMBINE write, importing through
+  `/api/sources/import` when the file is outside the site — so a picked file
+  is indistinguishable downstream from one the take engine bound.
+- Recent choices are remembered per site and per kind, and a remembered path
+  that is no longer in `graph.inputs` re-imports instead of binding a path the
+  runner would only refuse later.
+
+## Node context menu
+
+Right-click a canvas node (or a stage in the list) for the actions that used
+to exist only in the inspector, and only for the one node it was showing.
+`openNodeMenu(nodeId, x, y)` in `public/context-menu.js` is the export any
+other stage surface can call.
+
+| action | what it does |
+| --- | --- |
+| SETTINGS / TWEAK… | select the node and focus its params form |
+| RUN | this stage |
+| RUN FROM HERE | this stage and everything downstream, in dependency order, stopping at the first failure rather than running the rest against an output that was never produced |
+| CLEAR OUTPUTS… | see below |
+| OPEN OUTPUTS | the inspector's OUTPUT tab |
+| CHOOSE MODEL… | `segment` only — the picker in model mode |
+
+Every entry is always present; one that cannot act is disabled and says why
+(`viewer has no runner`, `nothing downstream of this stage`, `a job for this
+stage is already running`). Escape and a click outside dismiss it, arrows move
+through it, and it is clamped inside the viewport.
+
+### CLEAR OUTPUTS — the safety list
+
+Re-running is only honest if the artifacts **and** the `.done` marker go
+together: leaving the marker makes the app claim a result the new run has not
+produced yet, and leaving the old artifacts lets a half-failed re-run be read
+as the new one.
+
+What may be deleted is an **explicit per-stage table** in
+`lib/clear-outputs.mjs`, deliberately *not* the stage's
+`ARTIFACT_BINDINGS.post` globs — those are a display contract and are loose on
+purpose (`viewer.post` is `**/*.ply`, which would sweep the whole site;
+`mcap-merge.post` ends in `inputs/*.mcap`, which would eat an imported
+capture). Two further fences hold whatever a table says: `inputs/` is never
+clearable apart from the two files `mcap-merge` itself writes there
+(`assembled.mcap`, `assembled.report.json`), and a path that escapes the site
+or names `studio-graph.json` is refused.
+
+`GET /api/outputs/clear?nodeId=` returns the plan, so the confirm names every
+delete, every **keep** (`db.db` — the COLMAP feature database a re-run reuses
+rather than re-extracting) and every refusal *before* anything goes. `POST`
+re-derives the plan from disk, so a doctored body cannot widen it, and refuses
+while a job for that stage is running. `viewer` writes nothing of its own and
+has no plan at all.
 
 ## Depth and mesh (real tools)
 
@@ -603,6 +759,12 @@ app/
   public/geo-frame.js     # WGS84/ECEF/ENU math + tile magic-byte sniffing (shared with lib/)
   public/geo-view.js      # GEO panel: tiles, 3D/2D cameras, track, attribution
   public/combine.js       # COMBINE tray: slots, clock verdict, bind + assemble
+  public/videos.js        # the mcap-merge videos list: roles, channel naming, migration (pure)
+  public/video-list.js    # ADD VIDEO surface: rows, roles, order, per-row verdict
+  public/input-picker.js  # input picker modal: param specs + candidate resolution (pure) + UI
+  public/context-menu.js  # node menu: item model, downstream order, clamping (pure) + UI
+  lib/clear-outputs.mjs   # CLEAR OUTPUTS per-stage table + safety fences
+  lib/poses-sites.mjs     # reconstruction trees the `reconstruction` param may name
   public/output-report.js # shared formatting + the RUN REPORT markdown (pure)
   public/output-view.js   # OUTPUT tab + RUN REPORT overlay
   public/inspector-ux.js  # feeds-drawer default + rail click resolution (pure)

@@ -20,6 +20,7 @@ import {
 import { findSplatPly, reducePlyFile } from "./ply-reduce.mjs";
 import { runResplatPass } from "./resplat-pass.mjs";
 import { runSegment } from "./segment.mjs";
+import { colourStreams, normalizeVideos, thermalStream, videoListProblems } from "../public/videos.js";
 
 const execFile = promisify(execFileCb);
 
@@ -573,8 +574,65 @@ const CAPTURE_ONLY_ROLES = new Set(["bag", "mcap", "thermal-bin", "imu", "pose",
  * take provenance. Conflicts refuse visibly: nothing is silently dropped
  * and nothing is invented.
  */
+/**
+ * The explicit VIDEOS list, resolved. When the node carries one, it IS the
+ * answer: no role guessing, no take scoping, no legacy basename scan. Every
+ * refusal is about this list and names the row that caused it.
+ */
+function resolveVideoList(siteDir, params, graphInputs) {
+  const videos = normalizeVideos(params.videos);
+  if (!videos.length) return null;
+
+  const problems = videoListProblems(videos, {
+    exists: (rel) => fs.existsSync(path.resolve(siteDir, rel)),
+  });
+  if (problems.length) throw new Error(`assemble refused: ${problems.join("; ")}`);
+
+  const full = (entry) => resolveMediaParam(siteDir, entry.path, entry.role);
+  const colors = colourStreams(videos).map((entry) => ({
+    path: full(entry),
+    camera: entry.camera,
+    topic: entry.topic,
+  }));
+  const thermalRow = thermalStream(videos);
+  const thermal = thermalRow ? { path: full(thermalRow) } : null;
+
+  let srt = params.metadata ? resolveMediaParam(siteDir, params.metadata, "metadata") : null;
+  if (!srt) srt = discoverSrt(siteDir, graphInputs, colors[0]?.path || thermal?.path || null);
+  return { colors, thermal, srt };
+}
+
+/**
+ * The take's SRT when the list did not name one: the bound input whose stem
+ * matches the primary video, else the only bound SRT, else the site's own.
+ * Never more than a stem match — an SRT from another clip is a wrong clock,
+ * not a fallback.
+ */
+function discoverSrt(siteDir, graphInputs, primaryPath) {
+  const srts = (graphInputs || []).filter((entry) => entry.role === "srt" || entry.role === "metadata");
+  if (srts.length === 1) return srts[0].path;
+  if (srts.length > 1 && primaryPath) {
+    const stem = path.basename(primaryPath).replace(VIDEO_EXT, "").toLowerCase();
+    const match = srts.find((entry) =>
+      path.basename(entry.relativePath).replace(/\.srt$/i, "").toLowerCase().endsWith(stem)
+    );
+    if (match) return match.path;
+  }
+  if (srts.length) return srts[0].path;
+  if (primaryPath) {
+    const sibling = primaryPath.replace(VIDEO_EXT, ".srt");
+    if (fs.existsSync(sibling)) return sibling;
+  }
+  return listSiteMedia(siteDir, /\.srt$/i)[0] || null;
+}
+
 export function resolveAssembleInputs(siteDir, params = {}) {
   const graphInputs = readGraphInputs(siteDir);
+
+  const listed = resolveVideoList(siteDir, params, graphInputs);
+  if (listed) {
+    return { ...listed, reconstruction: resolveReconstruction(siteDir, params) };
+  }
 
   let thermal = params.thermal ? resolveMediaParam(siteDir, params.thermal, "thermal") : null;
   let z30 = params.z30 ? resolveMediaParam(siteDir, params.z30, "z30") : null;
@@ -667,17 +725,23 @@ export function resolveAssembleInputs(siteDir, params = {}) {
   if (color) colors.push({ path: color, camera: "xt2" });
   if (z30 && z30 !== color) colors.push({ path: z30, camera: "z30" });
 
-  let reconstruction = null;
+  return {
+    colors,
+    thermal: thermal ? { path: thermal } : null,
+    srt,
+    reconstruction: resolveReconstruction(siteDir, params),
+  };
+}
+
+function resolveReconstruction(siteDir, params) {
   if (params.reconstruction) {
-    reconstruction = path.resolve(siteDir, params.reconstruction);
-    if (!fs.existsSync(reconstruction)) {
+    const full = path.resolve(siteDir, params.reconstruction);
+    if (!fs.existsSync(full)) {
       throw new Error(`assemble refused: configured reconstruction tree missing — ${params.reconstruction}`);
     }
-  } else if (fs.existsSync(path.join(siteDir, "sparse_geo", "images.bin"))) {
-    reconstruction = siteDir;
+    return full;
   }
-
-  return { colors, thermal: thermal ? { path: thermal } : null, srt, reconstruction };
+  return fs.existsSync(path.join(siteDir, "sparse_geo", "images.bin")) ? siteDir : null;
 }
 
 async function runMcapAssemble(siteDir, params = {}, log = () => {}) {

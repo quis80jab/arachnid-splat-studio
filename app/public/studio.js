@@ -35,6 +35,7 @@ import { mountOutputSurface } from "./output-view.js";
 import { feedsOpenDefault, railNodeIdFrom } from "./inspector-ux.js";
 import { initInputPicker, inputSlotsFor, openInputPicker, paramChip } from "./input-picker.js";
 import { initNodeMenu, openNodeMenu } from "./context-menu.js";
+import { appendVideos, initVideoList, renderVideoList } from "./video-list.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -645,6 +646,8 @@ function renderParams(node) {
   const host = $("#params-form");
   host.innerHTML = "";
   for (const [key, value] of Object.entries(node.params || {})) {
+    // The mcap-merge videos list has its own surface below the form.
+    if (node.id === "mcap-merge" && key === "videos") continue;
     // A path-valued param is chosen, never typed: the picker owns it and
     // renders a named chip in place of the old free-text box.
     const chip = paramChip(node, key, value);
@@ -676,7 +679,8 @@ function renderParams(node) {
     host.appendChild(label);
   }
   if (!Object.keys(node.params || {}).length) host.innerHTML = `<span class="muted mono">NO TUNABLE PARAMETERS</span>`;
-  // mcap-merge additionally shows its slots by NAME, not by raw path.
+  // mcap-merge takes N videos: the ordered list, then the tray's slot view.
+  renderVideoList(host, node);
   renderCombineInspector(host, node);
 }
 
@@ -2341,6 +2345,18 @@ async function boot() {
     renderRecentInputs,
     selectNode,
     models: () => modelsSnapshot(),
+    // The picker's multi-select for mcap-merge lands in the videos list.
+    setVideos: (node, bound) => appendVideos(node, bound),
+  });
+  initVideoList({
+    state,
+    saveGraph,
+    setDirty,
+    renderParams,
+    openPicker: openInputPicker,
+    setStatus: (text) => {
+      $("#job-log").textContent = text;
+    },
   });
   initNodeMenu({
     state,

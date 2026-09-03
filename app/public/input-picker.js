@@ -303,13 +303,23 @@ async function loadPosesSites() {
 
 function sourcesFor(spec) {
   const { state, models } = ctx();
+  const inputs = state.graph?.inputs || [];
+  // A remembered choice claims to be in the site; only the graph can confirm
+  // that it still is. A file that has since gone re-imports instead of
+  // binding a path the runner would only refuse later.
+  const bound = new Set(inputs.map((entry) => entry.relativePath));
+  const recent = readRecent(spec.kind).map((entry) =>
+    entry.imported && entry.relativePath && !bound.has(entry.relativePath)
+      ? { ...entry, imported: false }
+      : entry
+  );
   return {
-    inputs: state.graph?.inputs || [],
+    inputs,
     takeItems: [...(state.source.items || []), ...(state.source.related || [])],
     takeGroup: state.source.group || null,
     models: models?.() || [],
     posesSites: runtime.posesSites || [],
-    recent: readRecent(spec.kind),
+    recent,
   };
 }
 
@@ -398,10 +408,14 @@ async function applyChoice(node, spec, candidates) {
       ...bound,
     ];
     if (spec.multiple) {
-      ctx().setVideos?.(node, bound, { append: true });
-    } else {
-      node.params = { ...node.params, [spec.key]: bound[0].relativePath };
+      // The list surface owns the write (typing, ordering, its own save), so
+      // this hands the bound rows over and does not save twice behind it.
+      await ctx().setVideos?.(node, bound);
+      renderRecentInputs?.();
+      if (state.selected?.id !== node.id) selectNode?.(node.id);
+      return;
     }
+    node.params = { ...node.params, [spec.key]: bound[0].relativePath };
   }
 
   setDirty();
