@@ -1283,7 +1283,7 @@ async function runRemote({ host, siteDir, nodeId, params, remoteSite, log }) {
   } else if (nodeId === "segment") {
     throw new Error("remote segment refuses stub .done — run on mac for the stub overlay, or wire modelaseg on the GPU host");
   } else {
-    remoteCmd = `echo "no remote runner for ${nodeId} yet" && date > ${remoteRoot}/.${params.run || nodeId}.done`;
+    throw new Error(`no remote runner for ${nodeId} yet — refusing to write a remote .done nothing earned`);
   }
 
   log(`ssh ${host} ${remoteCmd}`);
@@ -1391,9 +1391,15 @@ export async function runNodeJob({ nodeId, run, where, target, siteDir, params, 
       return await runMeshTsdf(siteDir, params, log);
     }
     case "thermal": {
-      fs.mkdirSync(path.join(siteDir, "thermal"), { recursive: true });
-      touchDone(siteDir, "thermal");
-      return { ok: true };
+      // No thermal-appearance producer is wired in this app yet (the v0 paint
+      // step lives in docs/30-pipeline/thermal-ride-along.md). Refuse rather
+      // than mark an empty thermal/ as done — a `.thermal.done` must be earned
+      // by a validated `thermal/` appearance sidecar.
+      throw new Error(
+        "thermal: no thermal-appearance producer is wired — needs a trained splat plus time-aligned " +
+          "thermal frames (inputs/assembled.mcap /thermal/image) projected to a vertex-ordered colour " +
+          "sidecar; nothing was written and .thermal.done was not touched"
+      );
     }
     case "segment": {
       // `.segment.done` is earned only after the artifacts validate — the

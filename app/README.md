@@ -634,3 +634,10 @@ app/
    inventing intrinsics for a clip that carries none; the honest fix is to
    read them from the poses tree's `sparse_geo/cameras.bin` when
    `poseSource` includes `reconstruction`.
+7. The `thermal` stage now refuses (no `.thermal.done`, no empty `thermal/`) until a
+   thermal-appearance producer is wired — the v0 paint step in
+   `docs/30-pipeline/thermal-ride-along.md` over `inputs/assembled.mcap`'s
+   `/thermal/image` and a trained splat. Remote dispatch likewise refuses for any node
+   without a real remote runner instead of writing a `.done` nothing earned.
+8. Saved graphs are migrated on load (`lib/param-migrations.mjs`): legacy `segment`
+   params `modelVersion` (dropped) / `tileSize` (→ `tile`) no longer linger in the form.

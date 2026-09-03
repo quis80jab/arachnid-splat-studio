@@ -4,6 +4,7 @@
  * UI + artifact host + dispatch (mac local runners | 2080/L4 via SSH+rsync).
  * Viewer fence: stripped viewer + THERMAL only — not arachnid-flight / FLOW.
  */
+import { migrateParams } from "./lib/param-migrations.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -83,7 +84,7 @@ function readGraph() {
       where,
       params:
         edit.params && typeof edit.params === "object" && !Array.isArray(edit.params)
-          ? { ...base.params, ...edit.params }
+          ? { ...base.params, ...migrateParams(base.id, edit.params) }
           : base.params,
       ...(position ? { position } : {}),
     };
@@ -170,7 +171,7 @@ function saveGraph(input) {
       where,
       params:
         edit.params && typeof edit.params === "object" && !Array.isArray(edit.params)
-          ? { ...base.params, ...edit.params }
+          ? { ...base.params, ...migrateParams(base.id, edit.params) }
           : base.params,
       ...(position ? { position } : {}),
     };
