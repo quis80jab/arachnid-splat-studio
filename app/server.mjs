@@ -16,6 +16,7 @@ import {
   runNodeJob,
   emitLichtfeldConfig,
 } from "./lib/runners.mjs";
+import { buildOutputRecord, buildSiteOutput } from "./lib/output.mjs";
 import { createSourceRegistry } from "./lib/sources.mjs";
 import { encodeFrameForWire, fileSource, firstFrames, indexBag } from "./lib/rosbag.mjs";
 import { fetchOsmTile, reverseGeocodeArea } from "./lib/geo.mjs";
@@ -388,6 +389,32 @@ function resolveWhere(where, targets) {
   return t;
 }
 
+/**
+ * A job's identity beside its log. Without this the jobs directory is a pile
+ * of anonymous `<id>.log` files: nothing on disk says which node produced one,
+ * so a log outlives the process that could explain it. The OUTPUT surface
+ * reads these back to attribute a log to a stage.
+ */
+function writeJobRecord(job) {
+  const record = {
+    id: job.id,
+    nodeId: job.nodeId,
+    run: job.run || null,
+    where: job.where,
+    target: job.target,
+    site: job.site,
+    status: job.status,
+    createdAt: job.createdAt,
+    finishedAt: job.finishedAt || null,
+    error: job.error || null,
+  };
+  try {
+    fs.writeFileSync(path.join(JOBDIR, `${job.id}.json`), JSON.stringify(record, null, 2) + "\n");
+  } catch {
+    /* a job record is evidence, never a precondition for the run */
+  }
+}
+
 function appendJobLog(job, line) {
   job.log.push(line);
   if (job.log.length > 2000) job.log.splice(0, job.log.length - 2000);
@@ -399,6 +426,7 @@ async function executeJob(job, graphNode) {
   const targets = readJson(TARGETS);
   const target = resolveWhere(job.where, targets);
   job.target = { id: target.id, kind: target.kind, host: target.host || null };
+  writeJobRecord(job);
   try {
     const result = await runNodeJob({
       nodeId: job.nodeId,
@@ -420,6 +448,7 @@ async function executeJob(job, graphNode) {
     if (err.stderr) appendJobLog(job, err.stderr.slice(-2000));
   }
   job.finishedAt = new Date().toISOString();
+  writeJobRecord(job);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -617,6 +646,26 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // OUTPUT — what a stage actually produced, and whether its gate is met.
+    // The whole site for the RUN REPORT; one node for the inspector's tab.
+    if (pathname === "/api/output" && req.method === "GET") {
+      const graph = readGraph();
+      return send(res, 200, buildSiteOutput(SITE, graph, { jobDir: JOBDIR, jobs: [...jobs.values()] }));
+    }
+
+    const outputNodeMatch = /^\/api\/output\/([^/]+)$/.exec(pathname);
+    if (outputNodeMatch && req.method === "GET") {
+      const graph = readGraph();
+      const node = graph.nodes.find((n) => n.id === decodeURIComponent(outputNodeMatch[1]));
+      if (!node) return send(res, 404, { error: `unknown node ${outputNodeMatch[1]}` });
+      const tailLines = Math.max(1, Math.min(500, Number(url.searchParams.get("tail")) || 80));
+      return send(
+        res,
+        200,
+        buildOutputRecord(SITE, node, { jobDir: JOBDIR, jobs: [...jobs.values()], tailLines })
+      );
+    }
+
     if (pathname === "/api/lichtfeld/config" && req.method === "POST") {
       const body = await readBody(req);
       const siteDir = body.site ? path.resolve(body.site) : SITE;
@@ -655,13 +704,17 @@ const server = http.createServer(async (req, res) => {
             ? `Remote host unset. Set SPLAT_STUDIO_${String(target.id).toUpperCase()}_HOST.`
             : null,
       };
+      job.run = graphNode.run || null;
       fs.writeFileSync(logFile, "");
       jobs.set(id, job);
+      writeJobRecord(job);
 
       if (target.kind === "remote" && !target.host) {
         job.status = "failed";
         job.error = job.note;
         appendJobLog(job, job.error);
+        job.finishedAt = new Date().toISOString();
+        writeJobRecord(job);
         return send(res, 409, job);
       }
 

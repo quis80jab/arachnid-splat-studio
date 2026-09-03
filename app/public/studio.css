@@ -679,3 +679,192 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
   .feeds-body { grid-template-columns: 280px 1fr; }
   .recent-inputs { display: none; }
 }
+
+/* ===========================================================================
+   OUTPUT tab + RUN REPORT — the evidence surface.
+   House instrument palette: monochrome, hairline structure, semantics only
+   where a verdict is at stake (pass = white, fail = armed red, partial/not-run
+   = dim). Appended as one block so it stays easy to merge.
+   =========================================================================== */
+
+.pane-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--hair); }
+.pane-tab {
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--dim);
+  padding: 0 0 8px;
+  margin-right: 18px;
+  font: 600 9px/1 var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.pane-tab:hover { color: var(--text-2); }
+.pane-tab.active { color: var(--text); border-bottom-color: #fff; }
+#io-pane[hidden], #output-pane[hidden] { display: none; }
+
+.output-pane { padding-top: 12px; font-size: 10px; }
+.output-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 11px; }
+.output-head .muted { font-size: 8.5px; letter-spacing: 0.06em; }
+
+.status-chip, .verdict-chip {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid var(--hair-2);
+  color: var(--text-2);
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.status-chip.done, .status-chip.ready { color: #000; background: #fff; border-color: #fff; }
+.status-chip.running { color: #000; background: var(--warn); border-color: var(--warn); }
+.status-chip.failed { color: #fff; background: var(--armed); border-color: var(--armed); }
+.verdict-chip.pass { color: #000; background: #fff; border-color: #fff; }
+.verdict-chip.fail { color: #fff; background: var(--armed); border-color: var(--armed); }
+.verdict-chip.partial { color: var(--warn); border-color: var(--warn); }
+.verdict-chip.unknown, .verdict-chip.not-run, .verdict-chip.no-gate { color: var(--dim); }
+
+.output-gate { padding: 11px 12px; border: 1px solid var(--hair); background: var(--panel); }
+.output-gate.pass { border-color: var(--hair-2); }
+.output-gate.fail { border-color: var(--armed); }
+.output-gate-head { display: flex; align-items: center; gap: 10px; }
+.output-gate-id { color: var(--text-2); font-size: 9px; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.output-gate-reason { margin-top: 8px; color: var(--dim); font-size: 9px; }
+.output-gate-reason.bad { color: var(--armed); }
+
+.output-metrics { margin-top: 10px; border-top: 1px solid var(--hair); }
+.output-metric {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--text-2);
+}
+.output-metric:last-child { border-bottom: 0; }
+.output-metric .metric-mark { color: var(--faint); font: 9px var(--mono); }
+.output-metric.ok .metric-mark { color: #fff; }
+.output-metric.bad .metric-mark { color: var(--armed); }
+.output-metric .metric-label { font-size: 9.5px; }
+.output-metric .metric-value { color: var(--text); font-size: 10px; white-space: nowrap; }
+.output-metric.bad .metric-value { color: var(--armed); }
+.output-metric .metric-reason {
+  grid-column: 2 / -1;
+  color: var(--dim);
+  font-size: 8.5px;
+  overflow-wrap: anywhere;
+}
+
+.output-note { margin-top: 8px; color: var(--dim); font-size: 8px; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.output-block { margin-top: 14px; }
+.output-block-label {
+  margin-bottom: 7px;
+  color: var(--dim);
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.output-table { width: 100%; border-collapse: collapse; font: 9px var(--mono); font-variant-numeric: tabular-nums; }
+.output-table th {
+  padding: 5px 6px 5px 0;
+  color: var(--dim);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: left;
+  border-bottom: 1px solid var(--hair);
+  white-space: nowrap;
+}
+.output-table td {
+  padding: 5px 6px 5px 0;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.output-table tr:last-child td { border-bottom: 0; }
+.output-art-link {
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hair-2);
+  font: 9px var(--mono);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.output-art-link:hover { border-color: #fff; }
+
+.output-chart { height: 92px; border: 1px solid var(--hair); background: var(--panel); }
+.output-chart svg { width: 100%; height: 100%; display: block; }
+.chart-line { fill: none; stroke: #fff; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.chart-dot { fill: #fff; }
+.output-chart-scale { display: flex; justify-content: space-between; margin-top: 5px; color: var(--dim); font-size: 8px; }
+
+.output-text {
+  max-height: 240px;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  color: var(--text-2);
+  background: #030303;
+  border: 1px solid var(--hair);
+  font: 8.5px/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.output-text.small { max-height: 120px; }
+.job-log { max-height: 200px; }
+
+.output-preview { margin-top: 14px; border: 1px solid var(--hair-2); background: var(--panel); }
+.output-preview-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--hair);
+  font: 9px var(--mono);
+}
+.output-preview-head strong { overflow-wrap: anywhere; font-weight: 500; }
+.output-preview-head .muted { margin-left: auto; font-size: 8px; white-space: nowrap; }
+.output-preview-close { padding: 0 4px; color: var(--dim); background: transparent; border: 0; font-size: 13px; line-height: 1; }
+.output-preview-close:hover { color: #fff; }
+.output-image { width: 100%; display: block; background: #000; }
+.output-scrub { width: calc(100% - 16px); margin: 8px; accent-color: #fff; }
+.output-preview-caption { padding: 0 8px 8px; color: var(--dim); font-size: 8px; overflow-wrap: anywhere; }
+.output-plain-link { display: block; padding: 10px 8px; color: var(--text); font: 9px var(--mono); }
+
+/* RUN REPORT — the full-site page, built to be pasted into a handoff. */
+.report-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.985);
+}
+.report-overlay[hidden] { display: none; }
+.report-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--hair);
+}
+.report-bar .section-label { margin-right: auto; }
+.report-actions { display: flex; gap: 8px; }
+.report-body { flex: 1; min-height: 0; overflow: auto; padding: 20px 24px 40px; }
+.report-head { margin-bottom: 18px; }
+.report-head h2 { margin: 0 0 6px; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+.report-head .muted { font-size: 9px; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.report-roll { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+.report-table { font-size: 9.5px; }
+.report-table td { padding: 9px 10px 9px 0; }
+.report-gate-id { margin-top: 5px; color: var(--dim); font-size: 8px; overflow-wrap: anywhere; }
+.report-numbers { color: var(--text-2); }
+.report-numbers div { margin-bottom: 3px; }
+.report-markdown { max-height: 40vh; margin-bottom: 16px; }

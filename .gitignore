@@ -1,4 +1,5 @@
 app/jobs/*.log
+app/jobs/*.json
 samples/**/.*.done
 samples/train/
 samples/lichtfeld-train.json
