@@ -17,6 +17,7 @@
  * only touches `document` inside function bodies.
  */
 import { parseSrtMetadata } from "./srt-metadata.js";
+import { normalizeVideos, roleFromTakeRole } from "./videos.js";
 
 // ---------------------------------------------------------------------------
 // Slot model (pure)
@@ -244,16 +245,83 @@ export function modelGroupId(model) {
 }
 
 /**
- * Slots → mcap-merge params, on the node's existing keys. A cleared slot
- * writes "" (the default-graph value), which is what "clearing a slot clears
- * the param" has to mean for a runner that treats blank as "discover".
+ * The tray's three video slots as rows of the node's `videos` list — the ONE
+ * schema mcap-merge reads (lib/videos.mjs). The tray is a five-slot escape
+ * hatch, the list is N-wide; this is where the narrower surface writes into
+ * the wider model, and `slotsFromVideos` is the way back.
+ */
+export function videosFromSlots(model) {
+  const rows = [];
+  for (const [slotId, role] of [["color1", "rgb"], ["color2", "z30"], ["thermal", "thermal"]]) {
+    const entry = model.slots[slotId];
+    if (!entry?.relativePath) continue;
+    rows.push({
+      path: entry.relativePath,
+      // The take engine's word when it has one, the slot's meaning otherwise.
+      role: roleFromTakeRole(entry.role) === "unknown" ? role : roleFromTakeRole(entry.role),
+      label: entry.name || entry.relativePath,
+      provider: entry.provider || null,
+      sourceId: entry.sourceId || null,
+      groupId: entry.groupId || null,
+      bytes: entry.bytes ?? null,
+      startMs: entry.startMs ?? null,
+      endMs: entry.endMs ?? null,
+      weakTime: entry.weakTime ?? null,
+      timeSource: entry.timeSource || null,
+      durationS: entry.durationS ?? null,
+    });
+  }
+  return normalizeVideos(rows);
+}
+
+/**
+ * A `videos` list back into tray slots. The first rgb and the first z30 take
+ * COLOR 1 and COLOR 2, thermal takes THERMAL, and anything past that is
+ * reported as overflow rather than dropped — the tray cannot show a fourth
+ * camera, and pretending it does not exist would be the lie.
+ */
+export function slotsFromVideos(videos, model = createCombineModel()) {
+  const overflow = [];
+  for (const row of normalizeVideos(videos)) {
+    const slotId = row.role === "thermal" ? "thermal"
+      : row.role === "z30" && !model.slots.color2 ? "color2"
+      : row.role === "rgb" && !model.slots.color1 ? "color1"
+      : !model.slots.color1 ? "color1"
+      : !model.slots.color2 ? "color2"
+      : null;
+    if (!slotId || model.slots[slotId]) {
+      overflow.push(row);
+      continue;
+    }
+    model.slots[slotId] = {
+      name: row.label,
+      provider: row.provider || null,
+      sourceId: row.sourceId || null,
+      relativePath: row.path,
+      bytes: row.bytes ?? null,
+      role: row.role === "rgb" ? "xt2" : row.role,
+      roleSource: row.roleSource || "videos-list",
+      groupId: row.groupId || null,
+      startMs: row.startMs ?? null,
+      endMs: row.endMs ?? null,
+      weakTime: row.weakTime ?? null,
+      timeSource: row.timeSource || null,
+      durationS: row.durationS ?? null,
+      detail: null,
+    };
+  }
+  return { model, overflow };
+}
+
+/**
+ * Slots → mcap-merge params. The videos go as the ordered list; a cleared
+ * slot simply is not in it, which is what "clearing a slot clears the param"
+ * has to mean for a runner that treats an absent row as "not in this take".
  */
 export function slotParams(model) {
   const group = modelGroupId(model);
   return {
-    color: model.slots.color1?.relativePath || "",
-    z30: model.slots.color2?.relativePath || "",
-    thermal: model.slots.thermal?.relativePath || "",
+    videos: videosFromSlots(model),
     // The SRT stays bound whatever the pose chips say: it is also the take's
     // wall clock (`t0_source: srt-recorded-at`), not only a pose source.
     metadata: model.slots.pose?.relativePath || "",
@@ -437,6 +505,7 @@ const runtime = {
   open: false,
   verdict: { verdict: "empty", evidence: [], detail: "no slots filled", unclocked: [] },
   picked: new Set(),
+  overflow: [],
   job: null,
   busy: false,
 };
@@ -490,6 +559,36 @@ export function initCombine(context) {
 /** Adopt the saved assembly from the graph on boot. */
 export function adoptSavedCombine(graph) {
   runtime.model = restoreModel(graph?.combine);
+  // No saved tray, but the node carries a videos list built in the inspector:
+  // the tray shows THAT rather than an empty five slots it would overwrite.
+  if (!slotEntries(runtime.model).length) {
+    const node = graph?.nodes?.find((entry) => entry.id === "mcap-merge");
+    const { model, overflow } = slotsFromVideos(node?.params?.videos, runtime.model);
+    runtime.model = model;
+    runtime.overflow = overflow;
+    // The SRT lives beside the list, not in it; adopting it too keeps the
+    // tray from reporting an empty POSE slot the node does not actually have.
+    if (!model.slots.pose && node?.params?.metadata) {
+      const bound = (graph?.inputs || []).find((entry) => entry.relativePath === node.params.metadata) || null;
+      model.slots.pose = {
+        name: String(node.params.metadata).split("/").pop(),
+        provider: bound?.provider || "project",
+        sourceId: bound?.sourceId || node.params.metadata,
+        relativePath: node.params.metadata,
+        bytes: bound?.bytes ?? null,
+        role: "srt",
+        roleSource: bound?.roleSource || "params",
+        groupId: bound?.groupId || null,
+        startMs: null,
+        endMs: null,
+        weakTime: true,
+        timeSource: null,
+        detail: null,
+      };
+    }
+    if (POSE_MODES.includes(node?.params?.poseSource)) model.poseMode = node.params.poseSource;
+    if (node?.params?.reconstruction) model.reconstruction = node.params.reconstruction;
+  }
   runtime.verdict = overlapVerdict(slotEntries(runtime.model));
   if (runtime.ctx) {
     renderSlots();
@@ -615,6 +714,10 @@ async function probeSrt(url) {
  * (the assembler's own `t0` source), and otherwise from the file's mtime,
  * which is flagged weak because mtime is never identity.
  */
+export async function probeItemEvidence(item) {
+  return probeSlotEvidence(item);
+}
+
 async function probeSlotEvidence(item) {
   const { apiJson, sourceUrl } = ctx();
   let group = null;
@@ -1083,6 +1186,17 @@ export function renderCombineInspector(host, node) {
       (saved?.forced ? " · USER-FORCED" : "") +
       ` · POSE ${(saved?.poseSource || model.poseMode || "srt").toUpperCase()}`;
     block.appendChild(verdictRow);
+  }
+
+  // The tray holds five slots; the node's list holds N. When the list is the
+  // wider of the two, say which videos the slot view cannot show.
+  if (runtime.overflow?.length) {
+    const note = document.createElement("div");
+    note.className = "combine-bound-verdict mono";
+    note.textContent =
+      `${runtime.overflow.length} MORE VIDEO(S) ON THE NODE THAN THE TRAY'S SLOTS SHOW · ` +
+      runtime.overflow.map((row) => row.label).join(", ");
+    block.appendChild(note);
   }
 
   const open = document.createElement("button");

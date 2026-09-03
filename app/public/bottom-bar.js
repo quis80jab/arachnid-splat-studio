@@ -11,6 +11,7 @@
  * without a browser: a stage never appears before something it depends on.
  */
 import { railNodeIdFrom } from "./inspector-ux.js";
+import { openNodeMenu } from "./context-menu.js";
 import { statusLabel, statusTone } from "./status.js";
 
 /**
@@ -50,6 +51,13 @@ export function mountStageBar({ host, onSelect }) {
   if (!host) return { render() {} };
   const chips = new Map();
 
+  // Right-click a chip: the same stage actions as on the canvas node (T6).
+  host.addEventListener("contextmenu", (event) => {
+    const id = railNodeIdFrom(event.target);
+    if (!id) return;
+    event.preventDefault();
+    openNodeMenu(id, event.clientX, event.clientY);
+  });
   host.addEventListener("click", (event) => {
     const id = railNodeIdFrom(event.target);
     if (id) onSelect?.(id);

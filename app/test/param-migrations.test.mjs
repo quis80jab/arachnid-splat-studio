@@ -14,7 +14,9 @@ test("segment: an explicit current value wins over a renamed legacy one", () => 
 
 test("unknown dynamic keys survive (mcap-merge group/area are not declared in the default graph)", () => {
   const params = { group: "cb_0123456789abcdef", area: "Camp Washington", fps: 2 };
-  assert.deepEqual(migrateParams("mcap-merge", params), params);
+  // The mcap-merge transform normalises `videos`; everything else is untouched.
+  assert.deepEqual(migrateParams("mcap-merge", params), { ...params, videos: [] });
+  assert.deepEqual(migrateParams("poses", params), params);
 });
 
 test("non-object params pass through untouched", () => {

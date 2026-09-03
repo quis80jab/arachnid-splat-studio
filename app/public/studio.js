@@ -32,11 +32,14 @@ import {
 } from "./combine.js";
 import { drawOsmTrack, gpsPoints } from "./osm-map.js";
 import { mountOutputSurface } from "./output-view.js";
-import { feedsOpenDefault } from "./inspector-ux.js";
 import { mountStageBar } from "./bottom-bar.js";
 import { pollDelay, statusLabel, statusTone } from "./status.js";
 import { mountSplitters } from "./splitters.js";
 import { mountFileMenu } from "./file-menu.js";
+import { feedsOpenDefault, railNodeIdFrom } from "./inspector-ux.js";
+import { initInputPicker, inputSlotsFor, openInputPicker, paramChip } from "./input-picker.js";
+import { initNodeMenu, openNodeMenu } from "./context-menu.js";
+import { appendVideos, initVideoList, renderVideoList } from "./video-list.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -568,6 +571,29 @@ function renderGraph() {
       el.onclick = () => selectNode(node.id);
       $(".node-head", el).addEventListener("pointerdown", (event) => startNodeDrag(node, event));
       $(".port.out", el).addEventListener("pointerdown", (event) => startWire(node, event));
+      // The input port is where a file enters the pipeline — clicking it asks
+      // WHICH file, from the candidates that param can legally take. A stage
+      // that only consumes upstream artifacts has no slots and stays inert.
+      const inPort = $(".port.in", el);
+      const slots = inputSlotsFor(node);
+      inPort.classList.toggle("pickable", slots.length > 0);
+      inPort.title = slots.length
+        ? `choose input · ${slots.map((slot) => slot.label).join(" / ")}`
+        : "upstream artifacts only — nothing to choose here";
+      el.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        selectNode(node.id);
+        openNodeMenu(node.id, event.clientX, event.clientY);
+      });
+      if (slots.length) {
+        inPort.addEventListener("click", (event) => {
+          event.stopPropagation();
+          selectNode(node.id);
+          openInputPicker(node.id, slots[0].key, { x: event.clientX, y: event.clientY }).catch((error) => {
+            $("#job-log").textContent = `Picker failed: ${error.message || error}`;
+          });
+        });
+      }
       host.appendChild(el);
       nodeEls.set(node.id, el);
       positionNode(node);
@@ -651,6 +677,15 @@ function renderParams(node) {
   const host = $("#params-form");
   host.innerHTML = "";
   for (const [key, value] of Object.entries(node.params || {})) {
+    // The mcap-merge videos list has its own surface below the form.
+    if (node.id === "mcap-merge" && key === "videos") continue;
+    // A path-valued param is chosen, never typed: the picker owns it and
+    // renders a named chip in place of the old free-text box.
+    const chip = paramChip(node, key, value);
+    if (chip) {
+      host.appendChild(chip);
+      continue;
+    }
     const label = document.createElement("label");
     label.className = "param-field" + (typeof value === "boolean" ? " boolean" : "");
     const caption = document.createElement("span");
@@ -675,7 +710,8 @@ function renderParams(node) {
     host.appendChild(label);
   }
   if (!Object.keys(node.params || {}).length) host.innerHTML = `<span class="muted mono">NO TUNABLE PARAMETERS</span>`;
-  // mcap-merge additionally shows its slots by NAME, not by raw path.
+  // mcap-merge takes N videos: the ordered list, then the tray's slot view.
+  renderVideoList(host, node);
   renderCombineInspector(host, node);
 }
 
@@ -1117,59 +1153,94 @@ async function refreshState() {
   renderGraph();
 }
 
+/**
+ * Submit one stage and follow it to a terminal state. Resolves with the
+ * finished job so a chain can decide whether to keep going; the log pane and
+ * the OUTPUT tab tail it exactly as a single RUN always did.
+ */
+function runNode(node) {
+  const log = $("#job-log");
+  log.textContent = `Submitting ${node.id} → where=${node.where}…\n`;
+  return fetch("/api/dispatch/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nodeId: node.id, where: node.where, params: node.params }),
+  })
+    .then((response) => response.json())
+    .then((res) => {
+      if (res.error || res.status === "failed") {
+        log.textContent += JSON.stringify(res, null, 2);
+        return { status: "failed", error: res.error || "submit refused", nodeId: node.id };
+      }
+      log.textContent += `job ${res.id} · ${res.status} · target=${res.target?.id}${res.target?.host ? "@" + res.target.host : ""}\n`;
+      output?.follow(node.id);
+      return new Promise((resolve) => {
+        const poll = async () => {
+          const j = await fetch(`/api/dispatch/job/${res.id}`).then((r) => r.json());
+          const tail = (j.logTail || []).join("\n");
+          log.textContent =
+            `job ${j.id} · ${j.status}` +
+            (j.error ? `\nERROR: ${j.error}` : "") +
+            (tail ? `\n---\n${tail}` : "");
+          if (j.status === "complete" || j.status === "failed") {
+            await refreshState();
+            if (state.selected) selectNode(state.selected.id);
+            output?.refresh();
+            if (j.status === "complete" && node.id === "mesh") await loadMeshResult(log);
+            resolve({ ...j, nodeId: node.id });
+            return;
+          }
+          setTimeout(poll, 400);
+        };
+        poll();
+      });
+    });
+}
+
+async function loadMeshResult(log) {
+  const bind = state.nodeState.find((entry) => entry.id === "mesh")?.bindings;
+  // Real TSDF surface first; the decimated preview only when that is all there is.
+  const meshPlys = plyArtifacts(bind?.post || []);
+  const ply = meshPlys.find((path) => /(^|\/)mesh\.ply$/i.test(path))
+    || meshPlys.find((path) => /preview\.ply$/i.test(path))
+    || meshPlys[0];
+  if (!ply) return;
+  try {
+    await loadPly(`/artifacts/${ply}`);
+    log.textContent += `\nloaded ${ply}`;
+  } catch (error) {
+    log.textContent += `\nPLY load failed: ${error.message}`;
+  }
+}
+
+/**
+ * RUN FROM HERE: the stages in dependency order, one at a time. A failure
+ * stops the chain where it failed rather than running the rest against an
+ * output that was never produced.
+ */
+async function runNodes(ids) {
+  const nodes = ids
+    .map((id) => state.graph.nodes.find((node) => node.id === id))
+    .filter((node) => node?.run);
+  if (!nodes.length) return;
+  for (const [index, node] of nodes.entries()) {
+    selectNode(node.id);
+    const job = await runNode(node);
+    if (job.status === "failed") {
+      $("#job-log").textContent +=
+        `\n\nCHAIN STOPPED at ${node.id} (${index + 1}/${nodes.length})` +
+        `${job.error ? `\n${job.error}` : ""}\n` +
+        `${nodes.slice(index + 1).map((entry) => entry.id).join(", ") || "nothing"} not run`;
+      return;
+    }
+  }
+  if (nodes.length > 1) $("#job-log").textContent += `\n\nCHAIN COMPLETE · ${nodes.map((n) => n.id).join(" → ")}`;
+}
+
 async function runSelected() {
   const n = state.selected;
   if (!n?.run) return;
-  const log = $("#job-log");
-  log.textContent = `Submitting ${n.id} → where=${n.where}…\n`;
-  const res = await fetch("/api/dispatch/submit", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      nodeId: n.id,
-      where: n.where,
-      params: n.params,
-    }),
-  }).then((r) => r.json());
-  if (res.error || res.status === "failed") {
-    log.textContent += JSON.stringify(res, null, 2);
-    return;
-  }
-  log.textContent += `job ${res.id} · ${res.status} · target=${res.target?.id}${res.target?.host ? "@" + res.target.host : ""}\n`;
-  // Put the OUTPUT tab on this node so the log tails where the evidence lands.
-  output?.follow(n.id);
-  const poll = async () => {
-    const j = await fetch(`/api/dispatch/job/${res.id}`).then((r) => r.json());
-    const tail = (j.logTail || []).join("\n");
-    log.textContent =
-      `job ${j.id} · ${j.status}` +
-      (j.error ? `\nERROR: ${j.error}` : "") +
-      (tail ? `\n---\n${tail}` : "");
-    if (j.status === "complete" || j.status === "failed") {
-      await refreshState();
-      if (state.selected) selectNode(state.selected.id);
-      output?.refresh();
-      if (j.status === "complete" && n.id === "mesh") {
-        const bind = state.nodeState.find((entry) => entry.id === "mesh")?.bindings;
-        // Real TSDF surface first; the decimated preview only when that is all there is.
-        const meshPlys = plyArtifacts(bind?.post || []);
-        const ply = meshPlys.find((path) => /(^|\/)mesh\.ply$/i.test(path))
-          || meshPlys.find((path) => /preview\.ply$/i.test(path))
-          || meshPlys[0];
-        if (ply) {
-          try {
-            await loadPly(`/artifacts/${ply}`);
-            log.textContent += `\nloaded ${ply}`;
-          } catch (error) {
-            log.textContent += `\nPLY load failed: ${error.message}`;
-          }
-        }
-      }
-      return;
-    }
-    setTimeout(poll, 400);
-  };
-  poll();
+  await runNode(n);
 }
 
 async function saveGraph() {
@@ -2342,6 +2413,51 @@ async function boot() {
     onStatus: (message) => {
       $("#job-log").textContent = message;
     },
+  });
+  initInputPicker({
+    state,
+    apiJson,
+    saveGraph,
+    setDirty,
+    renderParams,
+    renderRecentInputs,
+    selectNode,
+    models: () => modelsSnapshot(),
+    // The picker's multi-select for mcap-merge lands in the videos list.
+    setVideos: (node, bound) => appendVideos(node, bound),
+  });
+  initVideoList({
+    state,
+    saveGraph,
+    setDirty,
+    renderParams,
+    openPicker: openInputPicker,
+    setStatus: (text) => {
+      $("#job-log").textContent = text;
+    },
+  });
+  initNodeMenu({
+    state,
+    apiJson,
+    formatBytes,
+    refreshState,
+    runNodes,
+    report: (text) => {
+      $("#job-log").textContent = text;
+    },
+    focusParams: (nodeId) => {
+      selectNode(nodeId);
+      const form = $("#params-form");
+      form.scrollIntoView({ block: "center", behavior: "smooth" });
+      form.classList.add("flash");
+      setTimeout(() => form.classList.remove("flash"), 900);
+      (form.querySelector("input, button") || form).focus?.();
+    },
+    openOutputs: (nodeId) => {
+      selectNode(nodeId);
+      output?.follow(nodeId);
+    },
+    chooseModel: (nodeId) => openInputPicker(nodeId, "model"),
   });
   bindEditor();
   bindFeeds();

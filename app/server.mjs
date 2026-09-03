@@ -45,6 +45,8 @@ import {
   touchRecent,
   writePipeline,
 } from "./lib/pipelines.mjs";
+import { posesSiteCandidates } from "./lib/poses-sites.mjs";
+import { clearOutputs, clearPlan } from "./lib/clear-outputs.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
@@ -782,6 +784,38 @@ const server = http.createServer(async (req, res) => {
           return send(res, 201, await copyIntoRegistry(full, { sourceRoot: "picker" }));
         }
         return send(res, 201, await importModel({ id: body.id, siteDir: SITE }));
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    // Reconstruction trees the mcap-merge `reconstruction` param may name —
+    // this site and its siblings, and only ones that actually carry a
+    // sparse_geo model the assembler could read.
+    if (pathname === "/api/sites/poses" && req.method === "GET") {
+      return send(res, 200, { sites: posesSiteCandidates(SITE) });
+    }
+
+    // CLEAR OUTPUTS — re-do a stage. GET returns the plan so the UI can show
+    // exactly what goes before anything goes; POST executes it. The plan is
+    // re-derived from disk on POST, so a doctored body cannot widen the
+    // delete beyond lib/clear-outputs.mjs's per-stage table.
+    if (pathname === "/api/outputs/clear") {
+      try {
+        if (req.method === "GET") {
+          const nodeId = url.searchParams.get("nodeId") || "";
+          return send(res, 200, clearPlan(SITE, nodeId));
+        }
+        if (req.method === "POST") {
+          const body = await readBody(req);
+          const running = [...jobs.values()].some(
+            (job) => job.nodeId === body.nodeId && /running|queued/.test(job.status)
+          );
+          if (running) {
+            return send(res, 409, { error: `clear refused: a ${body.nodeId} job is still running` });
+          }
+          return send(res, 200, clearOutputs(SITE, body.nodeId));
+        }
       } catch (error) {
         return send(res, 400, { error: error.message });
       }

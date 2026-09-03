@@ -25,6 +25,8 @@ import {
   slotEntries,
   slotForRole,
   slotParams,
+  slotsFromVideos,
+  videosFromSlots,
   srtWindow,
 } from "../public/combine.js";
 import { CAMERA_ROLES, CAPTURE_ROLES } from "../lib/take-groups.mjs";
@@ -183,16 +185,50 @@ test("filled slots map onto the mcap-merge params by their existing keys", () =>
   model.reconstruction = "/sites/dji0014-0829";
 
   const params = slotParams(model);
-  assert.equal(params.color, "inputs/DJI_0014.mp4");
-  assert.equal(params.z30, "inputs/DJI_0016.mp4");
-  assert.equal(params.thermal, "inputs/DJI_0015.mov");
+  // The tray writes the same ordered `videos` list the node's own ADD VIDEO
+  // surface writes — one schema, two ways in.
+  assert.deepEqual(
+    params.videos.map((row) => [row.role, row.path]),
+    [
+      ["rgb", "inputs/DJI_0014.mp4"],
+      ["z30", "inputs/DJI_0016.mp4"],
+      ["thermal", "inputs/DJI_0015.mov"],
+    ]
+  );
   assert.equal(params.metadata, "inputs/DJI_0014.srt");
   assert.equal(params.poseSource, "both");
   assert.equal(params.reconstruction, "/sites/dji0014-0829");
   assert.match(params.group, /^cb_[0-9a-f]{16}$/);
   // Every param key the tray writes is a key the node already declares.
-  const declared = new Set(["color", "z30", "thermal", "metadata", "poseSource", "reconstruction", "group"]);
+  const declared = new Set(["videos", "metadata", "poseSource", "reconstruction", "group"]);
   for (const key of Object.keys(params)) assert.ok(declared.has(key), `unexpected param ${key}`);
+});
+
+test("the tray and the videos list are the same model, in both directions", () => {
+  const model = createCombineModel();
+  fill(model, "color1", { relativePath: "inputs/a.mp4", role: "xt2" });
+  fill(model, "thermal", { relativePath: "inputs/t.mov", role: "thermal" });
+  const videos = videosFromSlots(model);
+  const { model: restored, overflow } = slotsFromVideos(videos);
+  assert.deepEqual(overflow, []);
+  assert.equal(restored.slots.color1.relativePath, "inputs/a.mp4");
+  assert.equal(restored.slots.thermal.relativePath, "inputs/t.mov");
+  assert.equal(restored.slots.color2, null);
+  assert.deepEqual(videosFromSlots(restored), videos);
+});
+
+test("a list wider than the tray's slots reports the overflow instead of dropping it", () => {
+  const videos = [
+    { path: "inputs/a.mp4", role: "rgb" },
+    { path: "inputs/b.mp4", role: "rgb" },
+    { path: "inputs/c.mp4", role: "rgb" },
+    { path: "inputs/t.mov", role: "thermal" },
+  ];
+  const { model, overflow } = slotsFromVideos(videos);
+  assert.equal(model.slots.color1.relativePath, "inputs/a.mp4");
+  assert.equal(model.slots.color2.relativePath, "inputs/b.mp4");
+  assert.equal(model.slots.thermal.relativePath, "inputs/t.mov");
+  assert.deepEqual(overflow.map((row) => row.path), ["inputs/c.mp4"]);
 });
 
 test("the assembly id is stable under slot order and changes with membership", () => {
@@ -259,12 +295,12 @@ test("clearing never removes a row another slot still holds, or a USE TAKE row",
   assert.equal(takeRow.length, 2);
 });
 
-test("a cleared slot writes an empty param, not a stale path", () => {
+test("a cleared slot leaves the list, it does not leave a stale path behind", () => {
   const model = fill(fill(createCombineModel(), "color1"), "thermal", { role: "thermal" });
   model.slots.thermal = null;
   const params = slotParams(model);
-  assert.equal(params.thermal, "");
-  assert.equal(params.color, "inputs/color1.mp4");
+  assert.deepEqual(params.videos.map((row) => row.path), ["inputs/color1.mp4"]);
+  assert.equal(params.videos.some((row) => row.role === "thermal"), false);
   assert.equal(slotEntries(model).length, 1);
 });
 
@@ -404,10 +440,13 @@ test("a two-take assembly the tray bound resolves through resolveAssembleInputs"
   assert.equal(path.basename(resolved.thermal.path), "DJI_0015.mov");
   assert.equal(path.basename(resolved.srt), "DJI_0014.srt");
 
-  // …and without the assembly id the same graph refuses, which is exactly why
-  // the tray stamps params.group.
+  // The explicit list IS the scope, so an unrelated take in the same graph no
+  // longer has to be fenced off by params.group to be ignored.
+  const noGroup = resolveAssembleInputs(site, { ...params, group: "" });
+  assert.deepEqual(noGroup.colors.map((c) => path.basename(c.path)), ["DJI_0014.mp4"]);
+  // Strip the list and the group scoping is load-bearing again.
   assert.throws(
-    () => resolveAssembleInputs(site, { ...params, group: "" }),
+    () => resolveAssembleInputs(site, { ...params, videos: [], group: "" }),
     /span \d+ takes/
   );
   fs.rmSync(site, { recursive: true, force: true });

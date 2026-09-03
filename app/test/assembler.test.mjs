@@ -7,7 +7,10 @@ import { after, test } from "node:test";
 import {
   COLOR_ENCODINGS,
   DEFAULT_COLOR_FPS,
+  MAX_COLOR_STREAMS,
   alignmentOffsetSec,
+  colorTopicFor,
+  defaultColorCamera,
   assembleMcap,
   encodeColorImage,
   encodeThermalImage,
@@ -184,18 +187,44 @@ test("no colour and no thermal refuses", async () => {
   await assert.rejects(() => assembleMcap({ siteDir: site, colors: [], poseSource: "srt", srt: writeSrt(site) }), /nothing to assemble/);
 });
 
-test("more than two colour streams refuses", async () => {
-  const site = tempSite("refuse-three");
+test("past the colour-stream ceiling refuses", async () => {
+  const site = tempSite("refuse-many");
+  const colors = Array.from({ length: MAX_COLOR_STREAMS + 1 }, (_, i) => ({ path: `${site}/c${i}.mp4` }));
+  await assert.rejects(
+    () => assembleMcap({ siteDir: site, colors, poseSource: "srt", srt: writeSrt(site) }),
+    new RegExp(`at most ${MAX_COLOR_STREAMS}`)
+  );
+});
+
+test("the same file twice, or two cameras on one channel, refuses", async () => {
+  const site = tempSite("refuse-dupe");
   await assert.rejects(
     () =>
       assembleMcap({
         siteDir: site,
-        colors: [{ path: `${site}/a.mp4` }, { path: `${site}/b.mp4` }, { path: `${site}/c.mp4` }],
+        colors: [{ path: `${site}/a.mp4` }, { path: `${site}/a.mp4` }],
         poseSource: "srt",
         srt: writeSrt(site),
       }),
-    /at most 2/
+    /listed twice/
   );
+  await assert.rejects(
+    () =>
+      assembleMcap({
+        siteDir: site,
+        colors: [{ path: `${site}/a.mp4`, camera: "xt2" }, { path: `${site}/b.mp4`, camera: "xt2" }],
+        poseSource: "srt",
+        srt: writeSrt(site),
+      }),
+    /both claim \/xt2\/color/
+  );
+});
+
+test("channel naming: the two named cameras keep their topics, extras are numbered", () => {
+  assert.equal(colorTopicFor("xt2"), "/xt2/color");
+  assert.equal(colorTopicFor("z30"), "/z30/color");
+  assert.equal(colorTopicFor("color3"), "/color/3");
+  assert.deepEqual([0, 1, 2, 3].map(defaultColorCamera), ["xt2", "z30", "color3", "color4"]);
 });
 
 test("a non-video colour input refuses", async () => {
@@ -279,6 +308,56 @@ test("assembles two colour streams + thermal + SRT and reopens through the app's
 
   // Staging must not survive a successful run.
   assert.equal(fs.existsSync(path.join(site, ".assemble-staging")), false);
+});
+
+test("three colour cameras + thermal write four distinct image channels", { skip: !hasFfmpeg }, async () => {
+  const site = tempSite("e2e-three");
+  const created = "2026-08-30T01:30:12.000000Z";
+  const a = makeVideo(site, "DJI_9101.mp4", { created });
+  const b = makeVideo(site, "DJI_9102.mp4", { pattern: "testsrc2", created });
+  const c = makeVideo(site, "DJI_9103.mp4", { pattern: "smptebars", created });
+  const thermal = makeVideo(site, "thermal.mov", { size: "80x64", pattern: "smptebars", created });
+  const srt = writeSrt(site, "DJI_9101.srt");
+
+  // Exactly what resolveAssembleInputs hands over for a four-video list:
+  // the first rgb keeps /xt2/color, the z30 keeps its own, the third colour
+  // camera is numbered by its place in the list.
+  const report = await assembleMcap({
+    siteDir: site,
+    out: "inputs/three.mcap",
+    colors: [
+      { path: a, camera: "xt2", topic: "/xt2/color" },
+      { path: b, camera: "color2", topic: "/color/2" },
+      { path: c, camera: "z30", topic: "/z30/color" },
+    ],
+    thermal: { path: thermal, fps: 2 },
+    poseSource: "srt",
+    srt,
+    fps: 2,
+  });
+
+  const counts = Object.fromEntries(report.topics.map((entry) => [entry.topic, entry.count]));
+  assert.equal(counts["/xt2/color"], 4);
+  assert.equal(counts["/color/2"], 4);
+  assert.equal(counts["/z30/color"], 4);
+  assert.equal(counts["/thermal/image"], 4);
+
+  // The reader sees the same four channels the writer claims.
+  const verified = await verifyMcap(report.out, { expect: report.topics });
+  assert.equal(verified.ok, true, verified.issues.join("; "));
+  assert.equal(verified.topics.filter((entry) => /color/.test(entry.topic)).length, 3);
+
+  // Provenance names the camera behind every channel — a numbered topic on
+  // its own does not say which camera it was.
+  const inputs = Object.fromEntries(report.provenance.inputs.filter((entry) => entry.topic).map((entry) => [entry.topic, entry]));
+  assert.equal(inputs["/color/2"].camera, "color2");
+  assert.equal(inputs["/color/2"].role, "color2");
+  assert.equal(inputs["/xt2/color"].camera, "xt2");
+  assert.equal(inputs["/thermal/image"].camera, "thermal");
+  // A camera with no verified HFOV stays null with a basis, numbered or not.
+  const cams = Object.fromEntries(report.calibration.cameras.map((cam) => [cam.camera, cam]));
+  assert.equal(cams.color2.intrinsics, null);
+  assert.match(cams.color2.intrinsics_basis, /unknown/);
 });
 
 test("a thermal-only take assembles with no colour stream", { skip: !hasFfmpeg }, async () => {

@@ -19,9 +19,7 @@
       "where": "mac",
       "whereOptions": ["mac"],
       "params": {
-        "color": "",
-        "z30": "",
-        "thermal": "",
+        "videos": [],
         "metadata": "",
         "poseSource": "srt",
         "reconstruction": "",
