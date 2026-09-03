@@ -34,6 +34,7 @@ import { drawOsmTrack, gpsPoints } from "./osm-map.js";
 import { mountOutputSurface } from "./output-view.js";
 import { feedsOpenDefault } from "./inspector-ux.js";
 import { mountStageBar } from "./bottom-bar.js";
+import { pollDelay, statusLabel, statusTone } from "./status.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -567,15 +568,19 @@ function renderGraph() {
   for (const node of state.graph.nodes) {
     const el = nodeEls.get(node.id);
     const status = statusOf(node.id);
-    el.className = `node ${status}${state.selected?.id === node.id ? " selected" : ""}`;
-    $(".status-dot", el).className = `status-dot ${status}`;
+    const tone = statusTone(status);
+    el.className = `node ${tone}${state.selected?.id === node.id ? " selected" : ""}`;
+    $(".status-dot", el).className = `status-dot ${tone}`;
     $(".node-title", el).textContent = node.label;
     $(".node-where", el).textContent = node.where;
     $(".node-body span", el).textContent = node.viewer?.post || "artifact";
-    $(".node-body strong", el).textContent = status.toUpperCase();
+    const badge = $(".node-body strong", el);
+    badge.className = `node-status ${tone}`;
+    badge.textContent = statusLabel(status);
   }
   renderEdges();
   renderStageBar();
+  if (state.selected) renderInspectorStatus(statusOf(state.selected.id));
 }
 
 function centerNode(node) {
@@ -1002,6 +1007,14 @@ function renderModelSection(node) {
   $("#segment-totals").textContent = summary ? `${summaryModelLine(summary)} · ${totalsLine(summary)}` : "NO RUN YET";
 }
 
+/** The inspector's own status badge — same four tones as bar and canvas. */
+function renderInspectorStatus(status) {
+  const badge = $("#node-status");
+  if (!badge) return;
+  badge.className = `status-chip ${statusTone(status)}`;
+  badge.textContent = statusLabel(status);
+}
+
 function selectNode(id) {
   const n = state.graph.nodes.find((x) => x.id === id);
   if (!n) return;
@@ -1009,6 +1022,7 @@ function selectNode(id) {
   $("#node-title").textContent = n.label;
 
   const ns = state.nodeState.find((x) => x.id === id);
+  renderInspectorStatus(ns?.status);
   const bind = ns?.bindings || { pre: [], post: [], patterns: n.viewer };
   mountInspector(n, bind).catch((error) => {
     $("#job-log").textContent = `Inspector failed: ${error.message || error}`;
@@ -1043,6 +1057,11 @@ function selectNode(id) {
   renderGraph();
 }
 
+/**
+ * Ask the server what every stage is doing. The server is the only source of
+ * "running" — it reads live job records — so the orange blink on a chip means
+ * a job is genuinely in flight, never an optimistic guess by the browser.
+ */
 async function refreshState() {
   const s = await fetch("/api/state").then((r) => r.json());
   state.nodeState = s.nodes;
@@ -2275,7 +2294,18 @@ async function boot() {
     }
   };
 
-  setInterval(refreshState, 5000);
+  // Poll fast while anything is running so the blink tracks the real job,
+  // and slowly when the pipeline is quiet.
+  (function pollState() {
+    setTimeout(async () => {
+      try {
+        await refreshState();
+      } catch (error) {
+        console.warn("state refresh failed", error);
+      }
+      pollState();
+    }, pollDelay(state.nodeState));
+  })();
 }
 
 boot().catch((err) => {

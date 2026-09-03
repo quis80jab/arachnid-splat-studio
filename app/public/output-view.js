@@ -21,6 +21,7 @@ import {
   renderReportMarkdown,
   stageWhen,
 } from "./output-report.js";
+import { statusTone } from "./status.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -48,7 +49,9 @@ function verdictChip(verdict) {
 }
 
 function statusChip(status) {
-  return el("span", `status-chip ${status}`, STATUS_LABEL[status] || String(status || "").toUpperCase());
+  // The tone class, not the raw status: green/orange-blink/dim/red is one
+  // vocabulary shared with the stage bar, the canvas node and the inspector.
+  return el("span", `status-chip ${statusTone(status)}`, STATUS_LABEL[status] || String(status || "").toUpperCase());
 }
 
 // ---------------------------------------------------------------------------

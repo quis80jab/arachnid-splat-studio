@@ -10,6 +10,8 @@
   --hair-2: rgba(255, 255, 255, 0.22);
   --armed: #ff2200;
   --warn: #ffcc00;
+  --live: #00ff88;
+  --busy: #ff9500;
   --sans: "InterVariable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --inspector-w: min(430px, 35vw);
@@ -142,10 +144,47 @@ button { cursor: pointer; }
 .stage-chip small { display: block; margin-top: 3px; color: var(--dim); font: 8px var(--mono); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.06em; }
 .legend { display: flex; flex: none; gap: 12px; color: var(--dim); font: 8px var(--mono); letter-spacing: 0.08em; }
 .legend span { display: flex; align-items: center; gap: 6px; }
+/* ---------------------------------------------------------------------------
+   STATUS TONES — one vocabulary, four states, every surface.
+   live = green (produced / rendered), busy = orange and blinking (a job is
+   running now), idle = dim (nothing produced), failed = red. The blink is the
+   only motion in the shell, so it means exactly one thing.
+   --------------------------------------------------------------------------- */
+@keyframes status-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.18; }
+}
+/* The canvas node blinks its edge, not its contents — a whole card flashing
+   at 0.18 opacity makes its own text unreadable while you watch a job. */
+@keyframes status-blink-edge {
+  0%, 100% { border-color: var(--busy); }
+  50% { border-color: var(--hair-2); }
+}
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); display: inline-block; }
-.status-dot.ready { background: var(--text); }
-.status-dot.running { background: var(--warn); }
-.status-dot.done { background: var(--text); }
+.status-dot.live { background: var(--live); }
+.status-dot.failed { background: var(--armed); }
+.status-dot.busy { background: var(--busy); animation: status-blink 900ms steps(1, end) infinite; }
+
+.node-status { font-weight: 500; }
+.node-status.live { color: var(--live); }
+.node-status.failed { color: var(--armed); }
+.node-status.busy { color: var(--busy); animation: status-blink 900ms steps(1, end) infinite; }
+
+.stage-chip.live b { color: var(--text); }
+.stage-chip.busy small { color: var(--busy); }
+.stage-chip.failed small { color: var(--armed); }
+.stage-chip.live small { color: rgba(0, 255, 136, 0.72); }
+
+#node-status { margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Blinking is an accessibility hazard for some readers. Keep the meaning:
+     a running stage stays solid orange with a ring instead of pulsing. */
+  .status-dot.busy, .node-status.busy, .status-chip.busy, .node.busy {
+    animation: none;
+  }
+  .status-dot.busy { box-shadow: 0 0 0 2px rgba(255, 149, 0, 0.35); }
+}
 
 .graph-canvas {
   position: relative;
@@ -192,7 +231,9 @@ button { cursor: pointer; }
 }
 .node:hover { border-color: rgba(255, 255, 255, 0.46); }
 .node.selected { border-color: #fff; }
-.node.running { border-color: var(--warn); }
+.node.live { border-color: rgba(0, 255, 136, 0.45); }
+.node.failed { border-color: var(--armed); }
+.node.busy { border-color: var(--busy); animation: status-blink-edge 900ms steps(1, end) infinite; }
 .node-head {
   display: flex;
   align-items: center;
@@ -781,9 +822,10 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
   text-transform: uppercase;
   white-space: nowrap;
 }
-.status-chip.done, .status-chip.ready { color: #000; background: #fff; border-color: #fff; }
-.status-chip.running { color: #000; background: var(--warn); border-color: var(--warn); }
+.status-chip.live { color: #000; background: var(--live); border-color: var(--live); }
+.status-chip.busy { color: #000; background: var(--busy); border-color: var(--busy); animation: status-blink 900ms steps(1, end) infinite; }
 .status-chip.failed { color: #fff; background: var(--armed); border-color: var(--armed); }
+.status-chip.idle { color: var(--dim); }
 .verdict-chip.pass { color: #000; background: #fff; border-color: #fff; }
 .verdict-chip.fail { color: #fff; background: var(--armed); border-color: var(--armed); }
 .verdict-chip.partial { color: var(--warn); border-color: var(--warn); }

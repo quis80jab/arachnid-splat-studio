@@ -300,8 +300,16 @@ function deriveNodeState(graph, siteDir) {
     else if (n.id === "viewer" && (has(/\.ply$/i) || has(/\.spz$/i))) status = "ready";
     else if (n.id === "train" && has(/train\/.*\.ply$|splat.*\.ply$/i)) status = "done";
 
-    const running = [...jobs.values()].find((j) => j.nodeId === n.id && /running|queued/.test(j.status));
-    if (running) status = "running";
+    // Live job state is the only source of "running" and "failed": the UI
+    // blinks orange off this, so it has to be a job record, never a guess.
+    // The newest job for the stage wins — a rerun that succeeds clears the
+    // red from the one before it.
+    const latest = [...jobs.values()]
+      .filter((j) => j.nodeId === n.id)
+      .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+      .at(-1);
+    if (latest && /running|queued/.test(latest.status)) status = "running";
+    else if (latest?.status === "failed" && status !== "done") status = "failed";
 
     const bindings = resolveBindings(siteDir, n.id);
     return {

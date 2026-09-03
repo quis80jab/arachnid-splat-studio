@@ -11,6 +11,7 @@
  * without a browser: a stage never appears before something it depends on.
  */
 import { railNodeIdFrom } from "./inspector-ux.js";
+import { statusLabel, statusTone } from "./status.js";
 
 /**
  * Nodes in pipeline order: a topological layering of the edge list, ties
@@ -77,11 +78,13 @@ export function mountStageBar({ host, onSelect }) {
       for (const node of ordered) {
         const el = chipFor(node);
         const status = byId.get(node.id)?.status || "idle";
-        el.className = `stage-chip ${status}${selectedId === node.id ? " selected" : ""}`;
-        el.querySelector(".status-dot").className = `status-dot ${status}`;
+        const tone = statusTone(status);
+        const label = statusLabel(status);
+        el.className = `stage-chip ${tone}${selectedId === node.id ? " selected" : ""}`;
+        el.querySelector(".status-dot").className = `status-dot ${tone}`;
         el.querySelector("b").textContent = node.label;
-        el.querySelector("small").textContent = `${node.where} · ${status.toUpperCase()}`;
-        el.title = `${node.label} · where=${node.where} · ${status.toUpperCase()}`;
+        el.querySelector("small").textContent = `${node.where} · ${label}`;
+        el.title = `${node.label} · where=${node.where} · ${label}`;
         wanted.push(el);
       }
       // Reorder in place; appendChild moves an existing node without

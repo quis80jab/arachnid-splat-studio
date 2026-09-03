@@ -267,6 +267,12 @@ test("mcap-merge refuses through dispatch when the pose source is not on disk", 
   // frame is extracted — either way, no `.mcap-merge.done` is written.
   assert.match(job.error, /assemble refused/);
   assert.equal(fs.existsSync(path.join(process.env.SPLAT_STUDIO_SITE, ".mcap-merge.done")), false);
+
+  // The UI paints red off this, so the failure has to reach /api/state from
+  // the job record rather than being invented by the browser.
+  const state = await fetch(`${studio.url}/api/state`).then((r) => r.json());
+  assert.equal(state.nodes.find((node) => node.id === "mcap-merge").status, "failed");
+  assert.equal(state.nodes.find((node) => node.id === "poses").status, "idle");
 });
 
 test("persists a COMBINE assembly: the cb_ group id and the forced provenance", async () => {

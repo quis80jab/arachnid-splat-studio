@@ -44,6 +44,7 @@
         <div>
           <span class="section-label">SELECTED NODE</span>
           <h1 id="node-title">NO SELECTION</h1>
+          <span id="node-status" class="status-chip idle">IDLE</span>
         </div>
         <label class="where-label">WHERE
           <select id="where-select" disabled></select>
@@ -123,8 +124,9 @@
     <div id="stage-chips" class="stage-chips"></div>
     <div class="legend">
       <span><i class="status-dot idle"></i>IDLE</span>
-      <span><i class="status-dot running"></i>RUNNING</span>
-      <span><i class="status-dot done"></i>DONE</span>
+      <span><i class="status-dot busy"></i>RUNNING</span>
+      <span><i class="status-dot live"></i>LIVE</span>
+      <span><i class="status-dot failed"></i>FAILED</span>
     </div>
   </footer>
 
