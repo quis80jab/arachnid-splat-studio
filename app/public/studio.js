@@ -22,6 +22,8 @@ import {
 } from "./node-frames.js";
 import { parseSrtMetadata } from "./srt-metadata.js";
 import { drawOsmTrack, gpsPoints } from "./osm-map.js";
+import { mountOutputSurface } from "./output-view.js";
+import { feedsOpenDefault, railNodeIdFrom } from "./inspector-ux.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -115,6 +117,11 @@ const state = {
 const NODE_W = 220;
 const NODE_H = 88;
 const nodeEls = new Map();
+
+/** The OUTPUT tab + RUN REPORT surface; wired in boot(). */
+let output = null;
+
+const FEEDS_OPEN_KEY = "arachnid.splat-studio.feeds-open";
 
 const viewer = {
   renderer: null,
@@ -435,15 +442,24 @@ function renderLibrary() {
     if (query && !`${node.label} ${node.where} ${node.id}`.toLowerCase().includes(query)) continue;
     const button = document.createElement("button");
     button.className = "library-node" + (state.selected?.id === node.id ? " selected" : "");
+    button.type = "button";
+    // The click is handled by one delegated listener on #node-library, not by
+    // a handler on this element: selecting a node re-renders the rail, which
+    // used to destroy the very button mid-click.
+    button.dataset.nodeId = node.id;
     button.innerHTML =
       `<i class="status-dot ${statusOf(node.id)}"></i>` +
       `<span><b>${node.label}</b><small>${node.where} · ${statusOf(node.id)}</small></span>`;
-    button.onclick = () => {
-      selectNode(node.id);
-      centerNode(node);
-    };
     host.appendChild(button);
   }
+}
+
+/** Select a node and bring it into view on the canvas — the rail's contract. */
+function focusNode(id) {
+  const node = state.graph?.nodes.find((n) => n.id === id);
+  if (!node) return;
+  selectNode(id);
+  if (node.position) centerNode(node);
 }
 
 function startNodeDrag(node, event) {
@@ -915,7 +931,9 @@ function selectNode(id) {
   let intro = n.corpus ? `Corpus: ${n.corpus}` : "";
   if (n.gate) intro += `\nGate: ${n.gate}`;
   if (ns?.status) intro += `\nStatus: ${ns.status}`;
+  intro += `\nMeasured result, artifacts, and job log: the OUTPUT tab above.`;
   $("#job-log").textContent = intro;
+  output?.select(id);
   renderGraph();
 }
 
@@ -955,6 +973,8 @@ async function runSelected() {
     return;
   }
   log.textContent += `job ${res.id} · ${res.status} · target=${res.target?.id}${res.target?.host ? "@" + res.target.host : ""}\n`;
+  // Put the OUTPUT tab on this node so the log tails where the evidence lands.
+  output?.follow(n.id);
   const poll = async () => {
     const j = await fetch(`/api/dispatch/job/${res.id}`).then((r) => r.json());
     const tail = (j.logTail || []).join("\n");
@@ -965,6 +985,7 @@ async function runSelected() {
     if (j.status === "complete" || j.status === "failed") {
       await refreshState();
       if (state.selected) selectNode(state.selected.id);
+      output?.refresh();
       if (j.status === "complete" && n.id === "mesh") {
         const bind = state.nodeState.find((entry) => entry.id === "mesh")?.bindings;
         // Real TSDF surface first; the decimated preview only when that is all there is.
@@ -1824,10 +1845,16 @@ async function refreshSources() {
 
 function bindFeeds() {
   const drawer = $("#feeds-drawer");
-  const toggle = (open) => {
+  const toggle = (open, remember = true) => {
     drawer.classList.toggle("open", open);
     $("#feeds-btn").classList.toggle("active", open);
     $("#feeds-btn").setAttribute("aria-expanded", String(open));
+    if (!remember) return;
+    try {
+      localStorage.setItem(FEEDS_OPEN_KEY, open ? "1" : "0");
+    } catch {
+      /* private mode: the drawer still works, it just will not remember */
+    }
   };
   $("#feeds-btn").onclick = () => toggle(!drawer.classList.contains("open"));
   $("#feeds-close").onclick = () => toggle(false);
@@ -1914,7 +1941,13 @@ function bindFeeds() {
     syncTakeAreaControls();
   };
   $("#rename-area").onclick = () => renameSelectedTake().catch((error) => setTransfer(error.message, true));
-  toggle(true);
+  let stored = null;
+  try {
+    stored = localStorage.getItem(FEEDS_OPEN_KEY);
+  } catch {
+    stored = null;
+  }
+  toggle(feedsOpenDefault(stored, state.graph?.inputs?.length || 0), false);
 }
 
 function bindEditor() {
@@ -1961,6 +1994,10 @@ function bindEditor() {
     );
     renderEdges();
     setDirty();
+  });
+  $("#node-library").addEventListener("click", (event) => {
+    const id = railNodeIdFrom(event.target);
+    if (id) focusNode(id);
   });
   $("#node-search").addEventListener("input", renderLibrary);
   $("#fit-btn").onclick = fitGraph;
@@ -2056,6 +2093,10 @@ async function boot() {
   state.targets = targets;
   document.body.dataset.editorMode = state.editorMode;
   $("#health").textContent = health.ok ? `LOCAL · :${health.port}` : "DOWN";
+  output = mountOutputSurface({
+    onLoadPly: (url) => loadPly(url).catch((error) => setViewerStatus(`load failed: ${error.message || error}`)),
+    onSelectNode: (id) => focusNode(id),
+  });
   bindEditor();
   bindFeeds();
   bindGeo();

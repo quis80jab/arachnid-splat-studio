@@ -16,6 +16,7 @@
       <button id="mode-btn" class="tool active" type="button">EDIT</button>
       <button id="fit-btn" class="tool" type="button">FIT</button>
       <button id="feeds-btn" class="tool" type="button" aria-expanded="true">FEEDS</button>
+      <button id="report-btn" class="tool" type="button" title="Every stage: status, gate, numbers, duration">REPORT</button>
       <button id="save-btn" class="tool" type="button">SAVE GRAPH</button>
       <button id="run-btn" class="tool primary" type="button" disabled>▶ RUN</button>
     </div>
@@ -61,17 +62,23 @@
       </div>
 
       <section class="inspect-section">
-        <div class="section-label">INPUT → OUTPUT</div>
-        <div class="prepost">
-          <div class="artifact-pane">
-            <h2>PRE</h2>
-            <div id="pre-view" class="pane-body muted">—</div>
-          </div>
-          <div class="artifact-pane">
-            <h2>POST</h2>
-            <div id="post-view" class="pane-body muted">—</div>
+        <div class="pane-tabs" role="tablist">
+          <button id="tab-io" class="pane-tab active" type="button" role="tab">INPUT → OUTPUT</button>
+          <button id="tab-output" class="pane-tab" type="button" role="tab">OUTPUT</button>
+        </div>
+        <div id="io-pane">
+          <div class="prepost">
+            <div class="artifact-pane">
+              <h2>PRE</h2>
+              <div id="pre-view" class="pane-body muted">—</div>
+            </div>
+            <div class="artifact-pane">
+              <h2>POST</h2>
+              <div id="post-view" class="pane-body muted">—</div>
+            </div>
           </div>
         </div>
+        <div id="output-pane" class="output-pane" hidden></div>
       </section>
 
       <section class="inspect-section viewer-section">
@@ -162,6 +169,17 @@
         <div id="recent-input-list" class="recent-input-list mono">NONE</div>
       </aside>
     </div>
+  </section>
+
+  <section id="report-overlay" class="report-overlay" hidden aria-label="Site run report">
+    <header class="report-bar">
+      <span class="section-label">RUN REPORT</span>
+      <div class="report-actions">
+        <button id="report-copy" class="tool" type="button">COPY AS MARKDOWN</button>
+        <button id="report-close" class="tool" type="button">CLOSE</button>
+      </div>
+    </header>
+    <div id="report-body" class="report-body"></div>
   </section>
 
   <script type="importmap">

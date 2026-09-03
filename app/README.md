@@ -12,6 +12,9 @@ Standalone macOS studio per `HANDOFF.md` §4:
 - **Bag decode** — a `.bag` reads like an MCAP: topics, counts, rates, and a real first frame per camera stream, indexed in place with no file transfer
 - **MCAP assembler** — `mcap-merge` welds 2 colour videos + 1 thermal video + SRT and/or reconstruction poses into one indexed `inputs/assembled.mcap`
 - Node state derived from `.<stage>.done` + artifacts
+- **OUTPUT surface** — a normalised record per stage (gate verdict with its numbers,
+  artifacts, job log, timings) behind the inspector's `OUTPUT` tab, plus a site-wide
+  `REPORT` page with `Copy as Markdown`
 - **Design kit** — monochrome canvas, Inter hierarchy, hairline structure, red/amber semantics
 
 Not arachnid-flight / FLOW / `:8797` `/api/studio/*`. See root `CONTRACT.md`.
@@ -57,6 +60,77 @@ npm start
 - Remote: rsync site → host → run → rsync back (same code path for 2080, L4, and Hostinger).
 - Hostinger uses the `hostinger-gpu` SSH alias (`ubuntu@4.71.129.62:32554`)
   with `~/.ssh/hostinger_gpu_ed25519`.
+
+## OUTPUT tab and RUN REPORT
+
+"Where do I check output?" used to be answered by three lines of graph metadata.
+The evidence was always on disk — sentinels, `meta/depth-audit.json`,
+`mesh/audit.json`, `inputs/assembled.report.json`, `lichtfeld.log`, PLY headers,
+`jobs/*.log` — and none of it reached the UI. It does now.
+
+`GET /api/output/:node` returns one record: `status`, `sentinel`, `artifacts`
+(path, bytes, mtime, kind, plus per-directory group totals), `gate`
+(`{verdict, reason, metrics[], evidence[], detail}`), the latest `job` for that
+node with its log tail, and `timings`. `GET /api/output` returns every stage in
+pipeline order (a topological sort of the graph) with a status/gate roll-up.
+
+Two rules hold throughout `lib/output.mjs`:
+
+- **A number is reported only when a file carries it.** Anything unmeasured is
+  `null` with a `reason` naming what is missing and where it would have come
+  from — never a zero, never an invented default.
+- **A gate is `pass` only when every clause this app can check passed.** A
+  clause nothing measures makes the verdict `partial` and the unchecked clause
+  is printed. `not-run` and `no-gate` are their own verdicts, so a stage that
+  never ran can never read as passing.
+
+What each gate reads:
+
+| stage | read from | verdict clauses |
+| --- | --- | --- |
+| video-ingest | `images/`, `meta/frames.json` | none declared — the counts are the evidence |
+| mcap-merge | `inputs/assembled.report.json` | reopened through the app's own reader · pose messages > 0 |
+| poses | `sparse/*/images.bin`, `images/` | registration ratio ≥ 0.95 · exactly one model (reprojection error is unchecked: COLMAP leaves it in the mapper's stdout) |
+| georef | `meta/geo.json` | `enu_alignment.mean_m` ≤ 4 m · `scale_source` ≠ none |
+| depth | `meta/depth-audit.json`, `meta/frames.json`, `depth/`, `conf/` | frames with a metric affine, plus a **measured** validity fraction (wall RMS is unchecked — nothing in a site measures a wall) |
+| train | `lichtfeld.log`, `train/*.ply` | gaussians in the final checkpoint · every run exited 0; PSNR/SSIM/wall time reported |
+| mesh | `mesh/audit.json`, `mesh/mesh.meta.json` | the PLY exists (wall RMS and chamfer are unchecked) |
+| segment | `seg/summary.json`, `seg/overlay-meta.json`, `modela.json` | always `partial` — the gate is an operator review and no file records that it happened |
+| viewer | `meta/geo.json` | `scale_source` ≠ none |
+
+**Depth validity is measured, not counted.** A frame can exist and be empty, so
+`lib/png-gray.mjs` decodes a strided sample of the 16-bit `depth/` and 8-bit
+`conf/` PNGs and reports the fraction of non-zero depth pixels and the fraction
+of confidence samples at or above the gate. On `dji0014-0829` that is 60.0%
+valid depth and 53.9% conf ≥ 32 over 3 of 242 frames at 1/7 pixels — the
+sampling is stated beside the number.
+
+**Train shows the curve it actually followed.** Checkpoint PLY headers give
+`iter → gaussians` (405,847 at 2,000 → 1,500,000 by 8,000 on that site) as a
+small inline chart plus a table; the trainer log gives PSNR, SSIM, per-run wall
+time, and whether any run exited non-zero. A trailing number is only read as an
+iteration when the name says so — `dji0014-0829.ply` is not iteration 829.
+
+**Job logs are attributable.** `/api/dispatch/submit` now writes
+`jobs/<id>.json` beside `<id>.log` carrying the node id, target, and timestamps,
+so a log survives the process that could explain it and the OUTPUT tab can tail
+the right one. Both are gitignored.
+
+In the UI: the inspector's `INPUT → OUTPUT` heading is now two tabs, and the
+`OUTPUT` tab shows the verdict banner, the metric rows with ✓/✗, the stage
+detail (growth chart, validity table, topic table), the artifact table — click a
+row to open it: PLY into the artifact viewer, PNG/JPG into a scrubber over its
+siblings, JSON pretty-printed, logs tailed — and the job log, which polls while a
+run is in progress. `REPORT` in the top bar opens the whole site in pipeline
+order with `COPY AS MARKDOWN`; when the clipboard is unavailable the markdown is
+rendered in the page instead of being lost.
+
+Two papercuts fixed alongside: the FEEDS drawer remembers open/closed in
+`localStorage` and defaults to **closed** once a site has imported inputs
+(it used to open over the graph on every load), and the left rail's stage list
+selects and centres its node — the click is handled by delegation on
+`#node-library`, because selecting re-renders the rail and used to destroy the
+button mid-click.
 
 ## GEO panel
 
@@ -284,6 +358,8 @@ app/
   preload.cjs             # native MCAP file picker bridge
   server.mjs
   lib/runners.mjs         # stages + SSH/rsync + LichtFeld emit + depth/mesh tool spawns
+  lib/output.mjs          # per-stage OUTPUT records: gates, artifacts, jobs, timings
+  lib/png-gray.mjs        # 8/16-bit grayscale PNG reader — measured depth validity
   lib/sources.mjs         # Local, Drive, S3, and GCS providers
   lib/geo-track.mjs       # /api/geo/track merge + sparse anchor + tiles-key resolution
   lib/colmap-bin.mjs      # minimal images.bin reader (ported from the poses/ contract)
@@ -296,6 +372,9 @@ app/
   public/                 # node editor, feed UI, indexed MCAP and Three.js viewers
   public/geo-frame.js     # WGS84/ECEF/ENU math + tile magic-byte sniffing (shared with lib/)
   public/geo-view.js      # GEO panel: tiles, 3D/2D cameras, track, attribution
+  public/output-report.js # shared formatting + the RUN REPORT markdown (pure)
+  public/output-view.js   # OUTPUT tab + RUN REPORT overlay
+  public/inspector-ux.js  # feeds-drawer default + rail click resolution (pure)
   test/                   # generated MCAP fixture + provider/reader tests
   server.test.mjs         # backend, local assets, source APIs, graph persistence
 ```
