@@ -11,6 +11,7 @@ Standalone macOS studio per `HANDOFF.md` §4:
 - **Capture feeds** — hierarchical Local, synced Google Drive, S3-presign, and `gcloud` source adapters. S3 lists ingestible takes (mcap / video / srt) instead of every scan artifact. Selecting a video auto-fetches the same-take thermal, Z30, XT2 color, and SRT pose so you can hand-weave MCAPs with the camera model visible.
 - **Bag decode** — a `.bag` reads like an MCAP: topics, counts, rates, and a real first frame per camera stream, indexed in place with no file transfer
 - **MCAP assembler** — `mcap-merge` welds 2 colour videos + 1 thermal video + SRT and/or reconstruction poses into one indexed `inputs/assembled.mcap`
+- **COMBINE tray** — five named slots for assembling feeds from different takes and providers on purpose, with a visible same-take / overlapping / NO OVERLAP verdict and user-forced provenance
 - Node state derived from `.<stage>.done` + artifacts
 - **Design kit** — monochrome canvas, Inter hierarchy, hairline structure, red/amber semantics
 
@@ -210,6 +211,100 @@ height. Refined poses are sparse_geo camera centres and camera→world
 quaternions, timestamped from that tree's `meta/frames.json`; an image the
 model dropped gets no pose invented for it.
 
+## COMBINE tray
+
+`USE TAKE` binds what the take engine already decided belongs together. The
+**COMBINE** tray — the toggle sits next to `USE TAKE` in FEEDS — is the
+surface for the other case: deliberately welding feeds that come from
+different takes, different providers, or different days.
+
+`lib/take-groups.mjs` names this as the designed escape hatch ("under-merge
+is the designed failure mode — the user can multi-select"). Until now there
+was nowhere to actually do it.
+
+Five slots: **COLOR 1** (XT2/RGB), **COLOR 2** (Z30/zoom), **THERMAL**,
+**POSE** (the SRT, plus `SRT · RECONSTRUCTION · BOTH` chips and a
+reconstruction-tree path), and an optional **CAPTURE** (bag/mcap/thermal.bin,
+carried in provenance only — mcap-merge does not transcode captures yet).
+
+- Any browsed row from **any** provider tab (LOCAL / GDRIVE / S3 / GCLOUD)
+  goes to a slot through its `→` control. Checkboxes plus **FILL SLOTS BY
+  ROLE** do a whole multi-selection at once, routed by the take engine's own
+  role classification; a second claimant for one slot is a named conflict,
+  never a silent overwrite.
+- Filling a slot **imports on the spot** (the same `/api/sources/import` path
+  `USE TAKE` takes) and probes it: resolution and duration from the container,
+  cue count and the recorded wall clock from the take's SRT.
+- Each card shows the name, a source badge, the probe line, and where the
+  clock came from — `SRT CLOCK` or `MTIME (WEAK)`, because mtime is never
+  identity.
+
+### The verdict
+
+The header states what the evidence supports, never more:
+
+| verdict | meaning |
+| --- | --- |
+| `SAME TAKE` | the grouping engine merged these already, or every strong clock starts inside one 8 s window |
+| `OVERLAPPING` | the recorded intervals intersect, but nothing confirms one take |
+| `NO OVERLAP` | the intervals are disjoint — shown in armed red, with the gap |
+| `CLOCK UNVERIFIED` | fewer than two slots carry a real clock |
+
+`NO OVERLAP` does **not** block assembly. The button becomes `ASSEMBLE
+(FORCED)` and the graph records `combine.forced: true` with a timestamp and
+the gap, so a later reader knows a human overrode the clock evidence.
+
+### Binding
+
+Filling a slot writes the node's existing `mcap-merge` params (`color`,
+`z30`, `thermal`, `metadata`, `poseSource`, `reconstruction`) and a
+`graph.inputs` row per member, exactly as `USE TAKE` does — the graph stays
+the source of truth and the inspector shows the slots **by name** with badges
+plus an `OPEN COMBINE` link.
+
+One addition makes cross-take assembly possible at all: the tray stamps every
+row it binds, and `params.group`, with an assembly id `cb_<16 hex>` derived
+from the member paths. Without it `resolveAssembleInputs` refuses a graph
+whose inputs span two takes — which is precisely what a deliberate combine
+produces. Each row keeps its **origin** take in `originGroupId` and in its
+`*.source.json` sidecar, so the merge never erases where a file came from.
+
+Clearing a slot clears the param **and** drops that `graph.inputs` row.
+Leaving the row behind would let the runner rediscover the file by role and
+quietly reassemble what the user just removed. A row another slot still holds,
+or one `USE TAKE` wrote, is never touched.
+
+### Assembling
+
+**ASSEMBLE** runs the existing `mcap-merge` runner down the same
+`/api/dispatch/submit` path as `RUN`, streaming status into the tray. The
+rate row (`fps`, `thermalFps`, `maxFrames`, `maxWidth`, `ffmpegThreads`) edits
+the same node params. On success the tray renders the reopen-verification
+topic table, the output size, and the clock provenance, then previews
+`inputs/assembled.mcap` in the feeds scrubber.
+
+Measured end to end through the tray: COLOR 1 = `DJI_0014.mp4` (LOCAL,
+3840×2160, 302.1 s), THERMAL = `DJI_0015.mov` (Google Drive, 640×512), POSE =
+`DJI_0014.srt` with `BOTH` against the `dji0014-0829` reconstruction, at 2 Hz
+with `maxFrames 300` and 2 ffmpeg threads. The two clips are separate takes
+to the engine (`tk_7c9187fe02cb` local, `tk_ddfca63daa1a` on Drive) and their
+SRT wall clocks agree to 0 ms, so the verdict is `SAME TAKE`. Result:
+`inputs/assembled.mcap`, 76 MB, 1451 messages, 19 chunks, 303 s,
+`t0_source=srt-recorded-at`.
+
+| topic | schema | count |
+| --- | --- | --- |
+| `/xt2/color` | `arachnid.sensor.ColorImage` | 300 |
+| `/thermal/image` | `arachnid.sensor.ThermalImage` | 300 |
+| `/aircraft/pose` | `arachnid.geometry.PoseStamped` | 304 |
+| `/aircraft/telemetry` | `arachnid.meta.Telemetry` | 304 |
+| `/arachnid/pose_refined` | `arachnid.geometry.PoseStamped` | 242 |
+| `/arachnid/calibration` | `arachnid.calibration.CameraSet` | 1 |
+| `/arachnid/meta/relay_info` | `arachnid.meta.RelayInfo` | 1 |
+
+Swapping THERMAL for `DJI_0019.mp4` — a flight 961 s later — flips the header
+to `NO OVERLAP · color1 and color2 are 961 s apart`, which is the point.
+
 ## Depth and mesh (real tools)
 
 Both stages spawn tools that live outside this repo and are read-only to it.
@@ -296,6 +391,7 @@ app/
   public/                 # node editor, feed UI, indexed MCAP and Three.js viewers
   public/geo-frame.js     # WGS84/ECEF/ENU math + tile magic-byte sniffing (shared with lib/)
   public/geo-view.js      # GEO panel: tiles, 3D/2D cameras, track, attribution
+  public/combine.js       # COMBINE tray: slots, clock verdict, bind + assemble
   test/                   # generated MCAP fixture + provider/reader tests
   server.test.mjs         # backend, local assets, source APIs, graph persistence
 ```

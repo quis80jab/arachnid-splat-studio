@@ -82,6 +82,58 @@ function readGraph() {
   };
 }
 
+const GROUP_ID = /^(tk|cb)_[0-9a-f]{6,40}$/;
+const POSE_SOURCES = new Set(["srt", "reconstruction", "both"]);
+const COMBINE_VERDICTS = new Set(["empty", "single", "same-take", "overlapping", "no-overlap", "unverified"]);
+
+/**
+ * The COMBINE tray's record of what a user deliberately welded together, and
+ * whether they overrode a NO OVERLAP verdict to do it. Persisted verbatim in
+ * shape but never trusted in content — every field is coerced here.
+ */
+function sanitizeCombine(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const str = (value, max = 400) => (value == null ? null : String(value).slice(0, max));
+  const num = (value) => (Number.isFinite(Number(value)) ? Number(value) : null);
+  return {
+    version: 1,
+    groupId: GROUP_ID.test(input.groupId || "") ? input.groupId : null,
+    poseSource: POSE_SOURCES.has(input.poseSource) ? input.poseSource : "srt",
+    reconstruction: str(input.reconstruction),
+    verdict: COMBINE_VERDICTS.has(input.verdict) ? input.verdict : "empty",
+    verdictDetail: str(input.verdictDetail),
+    verdictEvidence: Array.isArray(input.verdictEvidence)
+      ? input.verdictEvidence.slice(0, 8).map((entry) => str(entry, 120))
+      : [],
+    forced: Boolean(input.forced),
+    forcedAt: str(input.forcedAt, 40),
+    slots: Array.isArray(input.slots)
+      ? input.slots.slice(0, 8).map((slot) => ({
+          slot: str(slot?.slot, 16),
+          name: str(slot?.name, 200),
+          provider: str(slot?.provider, 24),
+          sourceId: str(slot?.sourceId, 600),
+          relativePath: str(slot?.relativePath, 400),
+          role: str(slot?.role, 24),
+          roleSource: str(slot?.roleSource, 24),
+          originGroupId: GROUP_ID.test(slot?.originGroupId || "") ? slot.originGroupId : null,
+          startMs: num(slot?.startMs),
+          endMs: num(slot?.endMs),
+          timeSource: str(slot?.timeSource, 32),
+          detail: slot?.detail && typeof slot.detail === "object" && !Array.isArray(slot.detail)
+            ? {
+                width: num(slot.detail.width),
+                height: num(slot.detail.height),
+                durationS: num(slot.detail.durationS),
+                cues: num(slot.detail.cues),
+                recordedAt: str(slot.detail.recordedAt, 40),
+              }
+            : null,
+        }))
+      : [],
+  };
+}
+
 function saveGraph(input) {
   const defaults = readJson(DEFAULT_GRAPH);
   if (!input || !Array.isArray(input.nodes) || !Array.isArray(input.edges)) {
@@ -136,11 +188,18 @@ function saveGraph(input) {
         camera: String(entry?.camera || ""),
         role: String(entry?.role || entry?.camera || ""),
         roleSource: String(entry?.roleSource || ""),
-        groupId: /^tk_[0-9a-f]{6,40}$/.test(entry?.groupId || "") ? entry.groupId : null,
+        // `tk_` is a take the grouping engine found; `cb_` is an assembly the
+        // user built in the COMBINE tray. Both are real bindings.
+        groupId: GROUP_ID.test(entry?.groupId || "") ? entry.groupId : null,
+        originGroupId: GROUP_ID.test(entry?.originGroupId || "") ? entry.originGroupId : null,
+        groupKind: String(entry?.groupKind || "").slice(0, 32) || null,
+        combineSlot: String(entry?.combineSlot || "").slice(0, 16) || null,
         boundNode: allowedIds.has(entry?.boundNode) ? entry.boundNode : "video-ingest",
       })).filter((entry) => entry.relativePath.startsWith("inputs/") && !entry.relativePath.includes(".."))
     : [];
   const graph = { ...defaults, version: Math.max(1, Number(defaults.version) || 1), nodes, edges, inputs };
+  const combine = sanitizeCombine(input.combine);
+  if (combine) graph.combine = combine;
   fs.mkdirSync(SITE, { recursive: true });
   const destination = projectGraphPath();
   const temporary = `${destination}.tmp`;

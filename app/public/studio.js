@@ -21,6 +21,12 @@ import {
   plyArtifacts,
 } from "./node-frames.js";
 import { parseSrtMetadata } from "./srt-metadata.js";
+import {
+  adoptSavedCombine,
+  decorateSourceRow,
+  initCombine,
+  renderCombineInspector,
+} from "./combine.js";
 import { drawOsmTrack, gpsPoints } from "./osm-map.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
@@ -619,6 +625,8 @@ function renderParams(node) {
     host.appendChild(label);
   }
   if (!Object.keys(node.params || {}).length) host.innerHTML = `<span class="muted mono">NO TUNABLE PARAMETERS</span>`;
+  // mcap-merge additionally shows its slots by NAME, not by raw path.
+  renderCombineInspector(host, node);
 }
 
 function listHtml(paths, emptyHint) {
@@ -1077,7 +1085,13 @@ function renderSourceList() {
       else if (item.unsupported) setTransfer(item.unsupported, true);
       else selectSourceItem(item);
     };
-    host.appendChild(button);
+    // Every row is a potential COMBINE slot fill; the tray decorates it with
+    // a checkbox + "→ slot" control while it is open, and nothing otherwise.
+    const row = document.createElement("div");
+    row.className = "source-row";
+    row.appendChild(button);
+    decorateSourceRow(row, item);
+    host.appendChild(row);
   }
 }
 
@@ -1831,6 +1845,18 @@ function bindFeeds() {
   };
   $("#feeds-btn").onclick = () => toggle(!drawer.classList.contains("open"));
   $("#feeds-close").onclick = () => toggle(false);
+  initCombine({
+    state,
+    apiJson,
+    sourceUrl,
+    saveGraph,
+    setDirty,
+    formatBytes,
+    previewSource,
+    renderSourceList,
+    renderRecentInputs,
+    renderParams,
+  });
   document.querySelectorAll("[data-provider]").forEach((button) => {
     button.onclick = () => setProvider(button.dataset.provider);
   });
@@ -2058,6 +2084,7 @@ async function boot() {
   $("#health").textContent = health.ok ? `LOCAL · :${health.port}` : "DOWN";
   bindEditor();
   bindFeeds();
+  adoptSavedCombine(graph);
   bindGeo();
   await refreshState();
   selectNode("viewer");

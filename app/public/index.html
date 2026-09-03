@@ -143,7 +143,10 @@
             <span class="section-label">CAPTURE FEEDS</span>
             <strong id="capture-title">SELECT AN MCAP</strong>
           </div>
-          <button id="use-source" class="tool primary" type="button" disabled>USE IN PROJECT</button>
+          <div class="feed-preview-actions">
+            <button id="combine-btn" class="tool" type="button" aria-expanded="false" aria-controls="combine-tray">COMBINE</button>
+            <button id="use-source" class="tool primary" type="button" disabled>USE IN PROJECT</button>
+          </div>
         </div>
         <div class="take-area">
           <label class="section-label" for="take-area">AREA</label>
@@ -162,6 +165,25 @@
         <div id="recent-input-list" class="recent-input-list mono">NONE</div>
       </aside>
     </div>
+
+    <section id="combine-tray" class="combine-tray" aria-label="Combine feeds into one assembly" hidden>
+      <header class="combine-head">
+        <div class="combine-title">
+          <span class="section-label">COMBINE</span>
+          <strong id="combine-verdict" class="mono combine-verdict empty">NO SLOTS FILLED</strong>
+        </div>
+        <div class="combine-actions">
+          <button id="combine-fill" class="tool" type="button">FILL SLOTS BY ROLE</button>
+          <button id="combine-clear" class="tool" type="button">CLEAR ALL</button>
+          <button id="combine-assemble" class="tool primary" type="button" disabled>ASSEMBLE</button>
+        </div>
+      </header>
+      <div id="combine-slots" class="combine-slots"></div>
+      <div id="combine-notes" class="combine-notes mono" hidden></div>
+      <div id="combine-rate" class="combine-rate"></div>
+      <div id="combine-progress" class="combine-progress mono">IDLE</div>
+      <div id="combine-result" class="combine-result"></div>
+    </section>
   </section>
 
   <script type="importmap">

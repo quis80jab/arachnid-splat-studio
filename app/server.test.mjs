@@ -268,3 +268,79 @@ test("mcap-merge refuses through dispatch when the pose source is not on disk", 
   assert.match(job.error, /assemble refused/);
   assert.equal(fs.existsSync(path.join(process.env.SPLAT_STUDIO_SITE, ".mcap-merge.done")), false);
 });
+
+test("persists a COMBINE assembly: the cb_ group id and the forced provenance", async () => {
+  const graph = await fetch(`${studio.url}/api/graph`).then((response) => response.json());
+  const merge = graph.nodes.find((node) => node.id === "mcap-merge");
+  merge.params.color = "inputs/capture.mp4";
+  merge.params.metadata = "inputs/capture.srt";
+  merge.params.group = "cb_0123456789abcdef";
+  graph.inputs = [{
+    relativePath: "inputs/capture.mp4",
+    provider: "local",
+    sourceId: "capture.mp4",
+    importedAt: "2026-08-29T12:00:00.000Z",
+    bytes: 13,
+    boundNode: "mcap-merge",
+    camera: "xt2",
+    role: "xt2",
+    roleSource: "filename",
+    groupId: "cb_0123456789abcdef",
+    originGroupId: "tk_0123456789ab",
+    groupKind: "combine",
+    combineSlot: "color1",
+  }];
+  graph.combine = {
+    version: 1,
+    groupId: "cb_0123456789abcdef",
+    poseSource: "both",
+    reconstruction: "/sites/dji0014-0829",
+    verdict: "no-overlap",
+    verdictDetail: "color1 and thermal are 3540 s apart",
+    verdictEvidence: ["gap=3540s"],
+    forced: true,
+    forcedAt: "2026-08-29T12:00:00.000Z",
+    slots: [{
+      slot: "color1", name: "capture.mp4", provider: "local", sourceId: "capture.mp4",
+      relativePath: "inputs/capture.mp4", role: "xt2", roleSource: "filename",
+      originGroupId: "tk_0123456789ab", startMs: 1, endMs: 2, timeSource: "srt-recorded-at",
+      detail: { width: 3840, height: 2160, durationS: 62.4, cues: 604, recordedAt: "2026-08-29T08:01:56" },
+      bogusField: "dropped",
+    }],
+    bogusField: "dropped",
+  };
+
+  const saved = await fetch(`${studio.url}/api/graph`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(graph),
+  }).then((response) => response.json());
+
+  // A user-built assembly id is as real a binding as a take the engine found.
+  assert.equal(saved.inputs[0].groupId, "cb_0123456789abcdef");
+  assert.equal(saved.inputs[0].originGroupId, "tk_0123456789ab");
+  assert.equal(saved.inputs[0].combineSlot, "color1");
+  assert.equal(saved.inputs[0].groupKind, "combine");
+  assert.equal(saved.nodes.find((node) => node.id === "mcap-merge").params.group, "cb_0123456789abcdef");
+  assert.equal(saved.combine.forced, true);
+  assert.equal(saved.combine.verdict, "no-overlap");
+  assert.equal(saved.combine.poseSource, "both");
+  assert.equal(saved.combine.slots[0].detail.cues, 604);
+  assert.equal("bogusField" in saved.combine, false);
+  assert.equal("bogusField" in saved.combine.slots[0], false);
+
+  // …and it survives the round trip through disk.
+  const reread = await fetch(`${studio.url}/api/graph`).then((response) => response.json());
+  assert.equal(reread.combine.groupId, "cb_0123456789abcdef");
+  assert.equal(reread.combine.forced, true);
+
+  // A verdict or pose source the tray never emits is coerced, not stored.
+  const coerced = await fetch(`${studio.url}/api/graph`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...graph, combine: { ...graph.combine, verdict: "definitely", poseSource: "vibes", groupId: "nope" } }),
+  }).then((response) => response.json());
+  assert.equal(coerced.combine.verdict, "empty");
+  assert.equal(coerced.combine.poseSource, "srt");
+  assert.equal(coerced.combine.groupId, null);
+});
