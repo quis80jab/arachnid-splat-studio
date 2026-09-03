@@ -56,6 +56,104 @@ button { cursor: pointer; }
 .dotmark i { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
 .dotmark i.off { background: transparent; }
 .toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 7px; padding: 0 14px; }
+.pipeline-name {
+  margin-right: auto;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pipeline-name.dirty { color: var(--text); }
+
+/* ---------------------------------------------------------------------------
+   FILE menu — open / save / save as / recent, over named pipeline files.
+   --------------------------------------------------------------------------- */
+.file-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 240px;
+  padding: 6px 0;
+  background: var(--panel);
+  border: 1px solid var(--hair-2);
+}
+.file-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 14px;
+  color: var(--text-2);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  font: 600 9px/1.3 var(--mono);
+  letter-spacing: 0.12em;
+}
+.file-item:hover:not(:disabled) { color: #000; background: #fff; }
+.file-item:disabled { opacity: 0.34; cursor: default; }
+.file-recent { font-weight: 400; letter-spacing: 0.06em; text-transform: none; }
+.file-recent small { flex: none; color: var(--dim); font-size: 8px; letter-spacing: 0.1em; }
+.file-item:hover:not(:disabled) small { color: rgba(0, 0, 0, 0.62); }
+.file-sep { margin: 6px 14px 4px; padding-top: 8px; border-top: 1px solid var(--hair); }
+.file-empty { padding: 2px 14px 6px; color: var(--dim); font-size: 8px; letter-spacing: 0.1em; }
+
+.file-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+}
+.file-dialog {
+  width: min(520px, 90vw);
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--hair-2);
+}
+.file-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; border-bottom: 1px solid var(--hair); }
+.file-dialog-body { min-height: 0; overflow: auto; padding: 14px 15px; }
+.file-list { display: grid; }
+.file-row {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 2px;
+  color: var(--text-2);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.file-row:hover { color: var(--text); }
+.file-row b { font-size: 12px; font-weight: 500; }
+.file-row small { color: var(--dim); font-size: 8px; letter-spacing: 0.08em; }
+.file-form { display: grid; gap: 14px; justify-items: start; }
+.file-field { display: grid; gap: 6px; width: 100%; color: var(--dim); font: 8px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.file-field input {
+  width: 100%;
+  padding: 7px 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hair-2);
+  border-radius: 0;
+  outline: 0;
+  font: 12px var(--mono);
+}
+.file-field input:focus { border-color: #fff; }
+.file-field select { max-width: none; width: 100%; }
+.file-note { color: var(--dim); font-size: 9px; letter-spacing: 0.06em; }
+.file-note.error { color: var(--armed); }
+.file-actions { display: flex; gap: 8px; }
 .meta {
   min-width: 0;
   height: 100%;

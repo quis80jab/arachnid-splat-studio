@@ -36,6 +36,15 @@ import {
 import { encodeFrameForWire, fileSource, firstFrames, indexBag } from "./lib/rosbag.mjs";
 import { fetchOsmTile, reverseGeocodeArea } from "./lib/geo.mjs";
 import { buildGeoTrack, resolveTilesKey } from "./lib/geo-track.mjs";
+import {
+  defaultAppDir,
+  listPipelines,
+  readPipeline,
+  readRecent,
+  slugPipelineName,
+  touchRecent,
+  writePipeline,
+} from "./lib/pipelines.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
@@ -51,6 +60,11 @@ const PORT = Number(process.env.SPLAT_STUDIO_PORT || 8787);
 const SITE = process.env.SPLAT_STUDIO_SITE
   ? path.resolve(process.env.SPLAT_STUDIO_SITE)
   : path.join(ROOT, "..", "samples");
+// Pipelines the user named: per site, plus an app-wide library that outlives
+// any one capture. `recent.json` lives beside the library so the FILE menu's
+// history spans sites.
+const APP_DIR = defaultAppDir();
+const pipelineRoots = () => ({ siteDir: SITE, appDir: APP_DIR });
 
 fs.mkdirSync(JOBDIR, { recursive: true });
 
@@ -150,7 +164,14 @@ function sanitizeCombine(input) {
   };
 }
 
-function saveGraph(input) {
+/**
+ * Coerce a submitted graph into the shape the app runs. Node ids, where
+ * targets and params come from the defaults; only positions, labels, params,
+ * edges between known nodes, imported inputs and the COMBINE record survive
+ * from the caller. Shared by the project graph and by named pipeline files so
+ * a hand-edited pipeline cannot introduce a node the runners do not know.
+ */
+function normalizeGraph(input) {
   const defaults = readJson(DEFAULT_GRAPH);
   if (!input || !Array.isArray(input.nodes) || !Array.isArray(input.edges)) {
     throw new Error("graph requires nodes[] and edges[]");
@@ -216,6 +237,11 @@ function saveGraph(input) {
   const graph = { ...defaults, version: Math.max(1, Number(defaults.version) || 1), nodes, edges, inputs };
   const combine = sanitizeCombine(input.combine);
   if (combine) graph.combine = combine;
+  return graph;
+}
+
+function saveGraph(input) {
+  const graph = normalizeGraph(input);
   fs.mkdirSync(SITE, { recursive: true });
   const destination = projectGraphPath();
   const temporary = `${destination}.tmp`;
@@ -490,7 +516,69 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // ---------------------------------------------------------------------
+    // Named pipelines. A pipeline file is the same JSON as the site's
+    // studio-graph.json; opening one goes back through PUT /api/graph, so the
+    // param migrations and node normalisation run exactly once, in one place.
+    // ---------------------------------------------------------------------
+    if (pathname === "/api/pipelines" && req.method === "GET") {
+      return send(res, 200, {
+        site: SITE,
+        appDir: APP_DIR,
+        pipelines: listPipelines(pipelineRoots()),
+        recent: readRecent(APP_DIR),
+      });
+    }
+
+    const pipelineMatch = /^\/api\/pipelines\/([^/]+)\/([^/]+)$/.exec(pathname);
+    if (pipelineMatch) {
+      const scope = decodeURIComponent(pipelineMatch[1]);
+      const name = decodeURIComponent(pipelineMatch[2]);
+      try {
+        if (req.method === "GET") {
+          const graph = readPipeline(scope, name, pipelineRoots());
+          const recent = touchRecent(APP_DIR, { site: SITE, scope, name: slugPipelineName(name) });
+          return send(res, 200, { scope, name: slugPipelineName(name), graph, recent });
+        }
+        if (req.method === "PUT") {
+          const graph = normalizeGraph(await readBody(req));
+          const record = writePipeline(scope, name, graph, pipelineRoots());
+          record.recent = touchRecent(APP_DIR, { site: SITE, scope, name: record.name });
+          return send(res, 200, record);
+        }
+        return send(res, 405, { error: `${req.method} not allowed on a pipeline` });
+      } catch (error) {
+        return send(res, /no pipeline named/.test(error.message) ? 404 : 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/recent") {
+      if (req.method === "GET") return send(res, 200, { recent: readRecent(APP_DIR) });
+      if (req.method === "POST") {
+        const body = await readBody(req);
+        try {
+          const scope = String(body.scope || "");
+          const name = slugPipelineName(body.name);
+          // Only a pipeline that exists gets into the history; a typo should
+          // not leave a dead row in the FILE menu forever.
+          readPipeline(scope, name, pipelineRoots());
+          return send(res, 200, { recent: touchRecent(APP_DIR, { site: SITE, scope, name }) });
+        } catch (error) {
+          return send(res, 400, { error: error.message });
+        }
+      }
+      return send(res, 405, { error: `${req.method} not allowed on recent` });
+    }
+
     if (pathname === "/api/graph") {
+      // NEW starts from the pristine graph the app ships, not from whatever
+      // this site has drifted to.
+      if (req.method === "GET" && url.searchParams.get("defaults") === "1") {
+        const defaults = readJson(DEFAULT_GRAPH);
+        defaults.site = SITE;
+        defaults.bindings = ARTIFACT_BINDINGS;
+        return send(res, 200, defaults);
+      }
       if (req.method === "PUT") {
         const graph = saveGraph(await readBody(req));
         graph.site = SITE;

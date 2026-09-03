@@ -36,6 +36,7 @@ import { feedsOpenDefault } from "./inspector-ux.js";
 import { mountStageBar } from "./bottom-bar.js";
 import { pollDelay, statusLabel, statusTone } from "./status.js";
 import { mountSplitters } from "./splitters.js";
+import { mountFileMenu } from "./file-menu.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -381,11 +382,17 @@ function statusOf(id) {
   return state.nodeState.find((n) => n.id === id)?.status || "idle";
 }
 
+/** The FILE menu; wired in boot(). */
+let fileMenu = null;
+
 function setDirty(dirty = true) {
   state.dirty = dirty;
   const save = $("#save-btn");
   save.textContent = dirty ? "● SAVE GRAPH" : "SAVED";
   save.classList.toggle("active", dirty);
+  // The dot on the pipeline title is the same fact, shown where the
+  // document's name is.
+  fileMenu?.render();
 }
 
 function seedPositions() {
@@ -1180,6 +1187,33 @@ async function saveGraph() {
   nodeEls.clear();
   setDirty(false);
   renderGraph();
+}
+
+/**
+ * Put a graph on this site and rebuild the editor around it. Everything goes
+ * through PUT /api/graph — the same route SAVE GRAPH uses — so a pipeline file
+ * written by an older build is normalised and migrated on the way in rather
+ * than trusted as-is.
+ */
+async function applyGraph(graph, { keepSelection = false } = {}) {
+  const response = await fetch("/api/graph", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(graph),
+  });
+  const saved = await response.json();
+  if (!response.ok) throw new Error(saved.error || `apply failed: HTTP ${response.status}`);
+  const selectedId = keepSelection ? state.selected?.id : null;
+  state.graph = saved;
+  state.selected = null;
+  state.graphMounted = false;
+  nodeEls.clear();
+  adoptSavedCombine(saved);
+  setDirty(false);
+  await refreshState();
+  selectNode(selectedId && saved.nodes.some((node) => node.id === selectedId) ? selectedId : "viewer");
+  requestAnimationFrame(fitGraph);
+  return saved;
 }
 
 function sourceUrl(provider, id) {
@@ -2298,6 +2332,17 @@ async function boot() {
   // widening the inspector never pushes the graph off the visible area.
   mountSplitters({ site: health.site, onResize: scheduleCanvasFit });
   observeCanvasSize();
+  fileMenu = mountFileMenu({
+    button: $("#file-btn"),
+    label: $("#pipeline-name"),
+    site: health.site,
+    getGraph: () => state.graph,
+    applyGraph,
+    isDirty: () => state.dirty,
+    onStatus: (message) => {
+      $("#job-log").textContent = message;
+    },
+  });
   bindEditor();
   bindFeeds();
   adoptSavedCombine(graph);

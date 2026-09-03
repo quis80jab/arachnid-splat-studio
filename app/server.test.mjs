@@ -8,6 +8,9 @@ const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "splat-studio-test-"));
 process.env.SPLAT_STUDIO_PORT = "0";
 process.env.SPLAT_STUDIO_SITE = path.join(tempRoot, "site");
 process.env.SPLAT_STUDIO_JOB_DIR = path.join(tempRoot, "jobs");
+// Named pipelines and the recent list must never touch the developer's real
+// app support directory when the suite runs.
+process.env.SPLAT_STUDIO_APP_DIR = path.join(tempRoot, "app");
 fs.mkdirSync(process.env.SPLAT_STUDIO_SITE, { recursive: true });
 const fixturePath = path.join(import.meta.dirname, "test", "fixtures", "camera-feeds.mcap");
 fs.copyFileSync(fixturePath, path.join(process.env.SPLAT_STUDIO_SITE, "camera-feeds.mcap"));
@@ -349,4 +352,125 @@ test("persists a COMBINE assembly: the cb_ group id and the forced provenance", 
   assert.equal(coerced.combine.verdict, "empty");
   assert.equal(coerced.combine.poseSource, "srt");
   assert.equal(coerced.combine.groupId, null);
+});
+
+// ---------------------------------------------------------------------------
+// Named pipelines — the FILE menu's storage.
+// ---------------------------------------------------------------------------
+
+test("a pipeline round-trips through the API and lands under <site>/pipelines", async () => {
+  const graph = await fetch(`${studio.url}/api/graph`).then((r) => r.json());
+  graph.nodes.find((node) => node.id === "poses").params.initMinTriAngle = 7;
+
+  const saved = await fetch(`${studio.url}/api/pipelines/site/Orbit%20Tuned`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(graph),
+  }).then((r) => r.json());
+  assert.equal(saved.name, "orbit-tuned");
+  assert.equal(saved.path, path.join(process.env.SPLAT_STUDIO_SITE, "pipelines", "orbit-tuned.json"));
+  assert.equal(fs.existsSync(saved.path), true);
+
+  const listed = await fetch(`${studio.url}/api/pipelines`).then((r) => r.json());
+  assert.ok(listed.pipelines.some((entry) => entry.scope === "site" && entry.name === "orbit-tuned"));
+  assert.equal(listed.recent[0].name, "orbit-tuned");
+
+  const read = await fetch(`${studio.url}/api/pipelines/site/orbit-tuned`).then((r) => r.json());
+  assert.equal(read.graph.nodes.find((node) => node.id === "poses").params.initMinTriAngle, 7);
+  // A stored pipeline is the same shape as studio-graph.json, so applying it
+  // is just PUT /api/graph and the migrations run there.
+  const applied = await fetch(`${studio.url}/api/graph`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(read.graph),
+  }).then((r) => r.json());
+  assert.equal(applied.nodes.find((node) => node.id === "poses").params.initMinTriAngle, 7);
+});
+
+test("a pipeline file can never be written outside its own directory", async () => {
+  const graph = await fetch(`${studio.url}/api/graph`).then((r) => r.json());
+  const put = (name) =>
+    fetch(`${studio.url}/api/pipelines/site/${name}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(graph),
+    });
+
+  // Slugging removes every separator, so a traversal name becomes an ordinary
+  // filename inside pipelines/ and nothing above the site is touched.
+  const escaped = await put(encodeURIComponent("../../escaped")).then((r) => r.json());
+  assert.equal(escaped.path, path.join(process.env.SPLAT_STUDIO_SITE, "pipelines", "escaped.json"));
+  assert.equal(fs.existsSync(path.join(tempRoot, "escaped.json")), false);
+  assert.equal(fs.existsSync(path.join(process.env.SPLAT_STUDIO_SITE, "..", "escaped.json")), false);
+
+  const empty = await put(encodeURIComponent("../.."));
+  assert.equal(empty.status, 400);
+  assert.match((await empty.json()).error, /must contain a letter or digit/);
+
+  const scope = await fetch(`${studio.url}/api/pipelines/elsewhere/x`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(graph),
+  });
+  assert.equal(scope.status, 400);
+  assert.match((await scope.json()).error, /unknown pipeline scope/);
+
+  assert.equal((await fetch(`${studio.url}/api/pipelines/site/ghost`)).status, 404);
+});
+
+test("a hand-edited pipeline cannot introduce a node the runners do not know", async () => {
+  const written = await fetch(`${studio.url}/api/pipelines/library/rogue`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      nodes: [{ id: "train" }, { id: "rm-rf", run: "rm", where: "mac" }],
+      edges: [["train", "rm-rf"], ["train", "mesh"]],
+    }),
+  }).then((r) => r.json());
+  const stored = JSON.parse(fs.readFileSync(written.path, "utf8"));
+  assert.equal(stored.nodes.some((node) => node.id === "rm-rf"), false);
+  assert.equal(stored.edges.some(([, to]) => to === "rm-rf"), false);
+  assert.ok(stored.edges.some(([from, to]) => from === "train" && to === "mesh"));
+});
+
+test("the recent list spans sites, rotates, and only records real pipelines", async () => {
+  const post = (body) =>
+    fetch(`${studio.url}/api/recent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+  const ok = await post({ scope: "site", name: "orbit-tuned" }).then((r) => r.json());
+  assert.equal(ok.recent[0].name, "orbit-tuned");
+  assert.equal(ok.recent[0].site, process.env.SPLAT_STUDIO_SITE);
+  assert.ok(ok.recent.length <= 10);
+
+  const missing = await post({ scope: "site", name: "never-saved" });
+  assert.equal(missing.status, 400);
+
+  const listed = await fetch(`${studio.url}/api/recent`).then((r) => r.json());
+  assert.equal(listed.recent[0].name, "orbit-tuned");
+  assert.equal(
+    listed.recent.filter((entry) => entry.name === "orbit-tuned").length,
+    1,
+    "reopening moves an entry up, it does not duplicate it"
+  );
+});
+
+test("NEW reads the pristine shipped graph, not this site's drifted one", async () => {
+  const graph = await fetch(`${studio.url}/api/graph`).then((r) => r.json());
+  graph.nodes.find((node) => node.id === "poses").params.initMinTriAngle = 11;
+  await fetch(`${studio.url}/api/graph`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(graph),
+  });
+  assert.equal(
+    (await fetch(`${studio.url}/api/graph`).then((r) => r.json()))
+      .nodes.find((node) => node.id === "poses").params.initMinTriAngle,
+    11
+  );
+  const defaults = await fetch(`${studio.url}/api/graph?defaults=1`).then((r) => r.json());
+  assert.equal(defaults.nodes.find((node) => node.id === "poses").params.initMinTriAngle, 4);
 });
