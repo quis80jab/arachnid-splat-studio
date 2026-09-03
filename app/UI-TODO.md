@@ -1,0 +1,14 @@
+# UI TODO — 2026-09-03 (from Ben's review)
+
+Tick items as they land; each ticked item names its commit.
+
+## Shell / layout  (branch `feat/ui-shell`)
+- [ ] **T1 Bottom bar, not left rail.** The pipeline node list leaves the left rail and becomes a compact bottom bar (one chip per stage, in pipeline order). Left side is reclaimed for canvas.
+- [ ] **T2 Status colours.** Chip + canvas node status: **green** = live/rendered/done, **orange blinking** = processing/running, dim = idle, red = failed. Same semantics everywhere (bottom bar, canvas node, inspector badge).
+- [ ] **T3 Adjustable windows.** Inspector width, feeds/combine drawer height, viewer height, and the bottom bar are drag-resizable with persisted sizes (localStorage per site); double-click a splitter resets.
+- [ ] **T4 Open / Save / Save As / Recent pipelines.** Pipeline = graph JSON (`studio-graph.json` + named pipeline files under `<site>/pipelines/` and an app-level library). Top-bar FILE menu: New, Open…, Save, Save As…, Recent (last 10, app-level), with dirty-state indicator.
+
+## Interaction  (branch `feat/ui-interact`)
+- [ ] **T5 Click an input → picker modal.** Clicking a node's input port/param (video, srt, thermal, model, poses site…) opens a small modal listing candidates from the right source (site inputs, take engine, model registry, recent), with a CHOOSE FILE fallback. No more typing paths.
+- [ ] **T6 Right-click a node → settings.** Context menu: Settings/Tweak (params sheet), Run, Run from here, Clear outputs (re-do), Open outputs, and for `segment`: Choose model… (opens the model picker).
+- [ ] **T7 Multiple videos → one MCAP, first-class.** `mcap-merge` accepts N colour videos (not two fixed slots): an ADD VIDEO list on the node/modal (multi-select from feeds, drag-in), each row typed by the take engine (rgb/z30/thermal), ordered, removable; assemble emits `/color/<n>` topics for extra cameras. The COMBINE tray uses the same list.
