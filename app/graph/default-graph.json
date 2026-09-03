@@ -119,7 +119,7 @@
       "label": "segment",
       "where": "mac",
       "whereOptions": ["mac", "l4", "2080", "hostinger"],
-      "params": { "modelVersion": "", "tileSize": 512 },
+      "params": { "model": "", "conf": 0.25, "stride": 1, "tile": 0, "imgsz": 0, "maxFrames": 0 },
       "viewer": { "pre": "frames", "post": "seg-overlay" },
       "gate": "operator class review",
       "run": "segment",

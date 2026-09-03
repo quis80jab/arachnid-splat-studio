@@ -672,11 +672,68 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
 .combine-bound-verdict.no-overlap { color: var(--armed); }
 .combine-bound-verdict.overlapping, .combine-bound-verdict.unverified { color: var(--warn); }
 .combine-bound .tool { margin-top: 6px; }
+/* MODELS drawer — same shell as FEEDS, two columns: registry, then card. */
+.models-drawer { z-index: 21; }
+.models-body { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(300px, 34%); flex: 1; min-height: 0; }
+.model-list-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 12px; border-right: 1px solid var(--hair); }
+.model-detail-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 12px; overflow: auto; }
+.model-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.model-roots { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--hair-2); }
+.model-root {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 8px;
+  color: var(--dim);
+}
+.model-root b { color: var(--text-2); font-weight: 500; letter-spacing: 0.1em; }
+.model-root span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-root.missing { color: var(--faint); }
+.model-root.missing em { color: var(--warn); font-style: normal; }
+.model-table { flex: 1; min-height: 0; overflow: auto; }
+.model-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 58px 108px minmax(0, 1.6fr) 62px;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  background: transparent;
+  color: var(--text-2);
+  text-align: left;
+}
+.model-row:hover, .model-row.selected { color: var(--text); background: var(--panel-2); }
+.model-row small { color: var(--dim); font: 8px var(--mono); }
+.model-row span, .model-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-name { font: 11px var(--mono); }
+.model-badge { letter-spacing: 0.1em; }
+.model-probe.ok { color: var(--text); }
+.model-probe.unsupported { color: var(--warn); }
+.model-probe.failed { color: var(--armed); }
+.model-size { text-align: right; }
+.model-card { display: grid; gap: 6px; font-size: 9px; }
+.model-field { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.model-field b { color: var(--dim); font-weight: 500; letter-spacing: 0.1em; }
+.model-field span { color: var(--text-2); overflow-wrap: anywhere; }
+.model-runtime { color: var(--dim); font-size: 8px; overflow-wrap: anywhere; }
+#models-status.error { color: var(--armed); }
+
+/* Segment inspector: the MODEL section above the parameters. */
+.model-section { display: grid; gap: 6px; }
+.model-section .model-line { color: var(--text-2); font: 9px var(--mono); overflow-wrap: anywhere; }
+.model-section .model-line.warn { color: var(--warn); }
+.model-section .model-totals { color: var(--dim); font: 8px var(--mono); overflow-wrap: anywhere; }
+.inspector-readout { min-height: 14px; margin-top: 4px; color: var(--text-2); font: 8px var(--mono); overflow-wrap: anywhere; }
 
 @media (max-width: 1150px) {
   :root { --library-w: 150px; --inspector-w: 380px; }
   .toolbar .tool:not(.primary) { display: none; }
   .feeds-body { grid-template-columns: 280px 1fr; }
+  .models-body { grid-template-columns: 1fr; }
+  .model-detail-pane { display: none; }
   .recent-inputs { display: none; }
 }
 

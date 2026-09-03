@@ -6,6 +6,7 @@ let mainWindow = null;
 let backend = null;
 let studioOrigin = null;
 let authorizeLocalSource = null;
+let authorizeModelFile = null;
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
@@ -21,6 +22,7 @@ async function startBackend() {
   const serverModule = await import("./server.mjs");
   backend = serverModule.server;
   authorizeLocalSource = serverModule.authorizeLocalSource;
+  authorizeModelFile = serverModule.authorizeModelFile;
   return serverModule.ready;
 }
 
@@ -62,11 +64,29 @@ async function createWindow() {
   });
 }
 
-ipcMain.handle("sources:pick", async (event) => {
+function assertTrustedSender(event) {
   const senderOrigin = event.senderFrame?.url ? new URL(event.senderFrame.url).origin : null;
   if (!studioOrigin || senderOrigin !== studioOrigin) {
     throw new Error("untrusted picker request");
   }
+}
+
+ipcMain.handle("models:pick", async (event) => {
+  assertTrustedSender(event);
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Choose model weights",
+    properties: ["openFile", "multiSelections"],
+    filters: [
+      { name: "Model weights", extensions: ["pt", "onnx"] },
+      { name: "All files", extensions: ["*"] },
+    ],
+  });
+  if (result.canceled) return [];
+  return result.filePaths.map((selected) => authorizeModelFile(selected));
+});
+
+ipcMain.handle("sources:pick", async (event) => {
+  assertTrustedSender(event);
   const result = await dialog.showOpenDialog(mainWindow, {
     title: "Choose capture sources",
     properties: ["openFile", "multiSelections"],

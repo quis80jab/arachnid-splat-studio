@@ -17,6 +17,7 @@
       <button id="fit-btn" class="tool" type="button">FIT</button>
       <button id="feeds-btn" class="tool" type="button" aria-expanded="true">FEEDS</button>
       <button id="report-btn" class="tool" type="button" title="Every stage: status, gate, numbers, duration">REPORT</button>
+      <button id="models-btn" class="tool" type="button" aria-expanded="false">MODELS</button>
       <button id="save-btn" class="tool" type="button">SAVE GRAPH</button>
       <button id="run-btn" class="tool primary" type="button" disabled>▶ RUN</button>
     </div>
@@ -105,6 +106,16 @@
         </div>
         <div id="geo-panel" class="geo-host"></div>
         <div id="geo-status" class="geo-status mono">GEO STANDBY</div>
+      </section>
+
+      <section id="model-section" class="inspect-section model-section" hidden>
+        <div class="section-row">
+          <span class="section-label">MODEL</span>
+          <button id="model-open" type="button" title="Open the model registry">MODELS…</button>
+        </div>
+        <div id="segment-model" class="model-line">NO MODEL SELECTED</div>
+        <div id="segment-runner" class="model-totals">—</div>
+        <div id="segment-totals" class="model-totals">NO RUN YET</div>
       </section>
 
       <section class="inspect-section">
@@ -202,6 +213,37 @@
       </div>
     </header>
     <div id="report-body" class="report-body"></div>
+  </section>
+
+  <section id="models-drawer" class="feeds-drawer models-drawer" aria-label="Model registry">
+    <header class="feeds-head">
+      <div>
+        <span class="section-label">MODELS</span>
+        <strong id="models-status" class="mono">READING ROOTS</strong>
+      </div>
+      <nav class="provider-tabs" aria-label="Model actions">
+        <button id="model-refresh" type="button">RESCAN</button>
+        <button id="model-probe" type="button" disabled>PROBE</button>
+        <button id="model-import" type="button" disabled>IMPORT</button>
+        <button id="model-pick" type="button">CHOOSE FILE</button>
+      </nav>
+      <button id="models-close" class="drawer-close" type="button" aria-label="Close models">×</button>
+    </header>
+    <div class="models-body">
+      <section class="model-list-pane">
+        <div id="model-roots" class="model-roots"></div>
+        <div id="model-table" class="model-table" role="listbox"></div>
+      </section>
+      <aside class="model-detail-pane">
+        <div class="model-detail-head">
+          <span class="section-label">MODEL CARD</span>
+          <button id="model-use" class="tool primary" type="button" disabled>USE FOR SEGMENT</button>
+        </div>
+        <div id="model-card" class="model-card mono"></div>
+        <div class="section-label">SEGMENT RUNNER</div>
+        <div id="model-runtime" class="model-runtime mono">—</div>
+      </aside>
+    </div>
   </section>
 
   <script type="importmap">

@@ -20,6 +20,9 @@ import {
   inspectorKind,
   plyArtifacts,
 } from "./node-frames.js";
+import { modelsSnapshot, mountModelsPanel, runtimeSnapshot } from "./models-panel.js";
+import { modelCardFields, probeState, runtimeLine } from "./model-cards.js";
+import { frameReadout, summaryFramePaths, summaryModelLine, totalsLine } from "./segment-summary.js";
 import { parseSrtMetadata } from "./srt-metadata.js";
 import {
   adoptSavedCombine,
@@ -94,7 +97,7 @@ const state = {
   rgbColors: null,
   thermalColors: null,
   depthColors: null,
-  inspector: { nodeId: null, gen: 0, session: null, images: { pre: [], post: [] }, overlay: false, index: 0 },
+  inspector: { nodeId: null, gen: 0, session: null, images: { pre: [], post: [] }, overlay: false, index: 0, segSummary: null },
   editorMode: "edit",
   dirty: false,
   view: { x: 60, y: 60, k: 1 },
@@ -667,6 +670,7 @@ function paneShell(label) {
     `<canvas class="inspector-frame" data-inspector-frame hidden></canvas>` +
     `<input type="range" class="inspector-scrub" min="0" max="0" value="0" disabled />` +
     `<div class="inspector-meta muted" data-inspector-meta></div>` +
+    `<div class="inspector-readout mono" data-inspector-readout></div>` +
     `<div class="inspector-files" data-inspector-files></div>`;
   return wrap;
 }
@@ -717,6 +721,42 @@ function highlightInspectorThumbs(index) {
   });
 }
 
+/** Draw one artifact image into a pane canvas at its own resolution. */
+async function paintImageInto(canvas, rel) {
+  if (!canvas || !rel) return false;
+  const img = new Image();
+  img.src = `/artifacts/${rel}`;
+  try {
+    await img.decode();
+  } catch {
+    return false;
+  }
+  canvas.hidden = false;
+  canvas.width = img.width;
+  canvas.height = img.height;
+  canvas.getContext("2d").drawImage(img, 0, 0);
+  return true;
+}
+
+/**
+ * The segment node's per-frame view: source frame on the left, the run's own
+ * overlay on the right, and the summary's numbers for that exact frame under
+ * the scrubber. Only runs when a real `seg/summary.json` is loaded — without
+ * one there is nothing truthful to report.
+ */
+function paintSegmentReadout(index, count) {
+  const summary = state.inspector.segSummary;
+  if (!summary) return;
+  const frame = (summary.frames || [])[index] || null;
+  const post = $("#post-view [data-inspector-readout]");
+  const pre = $("#pre-view [data-inspector-readout]");
+  if (post) post.textContent = frameReadout(frame);
+  if (pre) pre.textContent = frame ? `${frame.image} · ${index + 1}/${count}` : "—";
+  const images = state.inspector.images || { pre: [], post: [] };
+  paintImageInto($("#pre-view [data-inspector-frame]"), images.pre[index]);
+  paintImageInto($("#post-view [data-inspector-frame]"), images.post[index]);
+}
+
 async function paintInspectorIndex(index) {
   state.inspector.index = Number(index) || 0;
   const session = state.inspector.session;
@@ -751,6 +791,7 @@ async function paintInspectorIndex(index) {
   document.querySelectorAll(".inspector-scrub").forEach((el) => {
     el.value = String(clamped);
   });
+  paintSegmentReadout(clamped, count);
   if (state.inspector.overlay && images.pre[clamped] && postCanvas) {
     const img = new Image();
     img.src = `/artifacts/${images.pre[clamped]}`;
@@ -802,6 +843,7 @@ async function mountInspector(node, bind) {
     images: { pre: [], post: [] },
     overlay: inspectorKind(node.id) === "model",
     index: 0,
+    segSummary: null,
   };
   const frames = inspectorFrameSet(state.graph, node.id, bind);
   const preEl = $("#pre-view");
@@ -895,14 +937,81 @@ async function mountInspector(node, bind) {
   }
 
   if (node.id === "segment") {
+    // A real run's summary is the only thing that knows which frames it
+    // touched, so it drives both strips. Without one, fall back to the
+    // source images and the honest "nothing has run" overlay.
+    const summary = await fetchSegmentSummary();
+    if (state.inspector.gen !== gen) return;
+    if (summary) {
+      state.inspector.segSummary = summary;
+      state.inspector.overlay = false;
+      const paths = summaryFramePaths(summary);
+      state.inspector.images.pre = setPaneImages(prePane, paths.pre, "pre");
+      state.inspector.images.post = setPaneImages(postPane, paths.post, "post");
+      const count = Math.max(paths.pre.length, 1);
+      bindInspectorScrub(prePane, count - 1);
+      bindInspectorScrub(postPane, count - 1);
+      prePane.querySelector("[data-inspector-meta]").textContent = `${summary.images_dir || "images"} · ${count} PROCESSED`;
+      postPane.querySelector("[data-inspector-meta]").textContent = totalsLine(summary);
+      renderModelSection(node);
+      await paintInspectorIndex(0);
+      return;
+    }
     const srcImages = imageArtifacts(sourceBind.post).length ? sourceBind.post : sourceBind.pre;
     state.inspector.images.pre = setPaneImages(prePane, srcImages, "pre");
     state.inspector.images.post = setPaneImages(postPane, bind.post, "post");
+    postPane.querySelector("[data-inspector-meta]").textContent = "NO seg/summary.json — SEGMENT HAS NOT RUN HERE";
     const count = Math.max(state.inspector.images.pre.length, 1);
     bindInspectorScrub(prePane, count - 1);
     bindInspectorScrub(postPane, count - 1);
     await paintInspectorIndex(0);
   }
+}
+
+async function fetchSegmentSummary() {
+  try {
+    const response = await fetch("/artifacts/seg/summary.json", { cache: "no-store" });
+    if (!response.ok) return null;
+    const summary = await response.json();
+    return Array.isArray(summary?.frames) && summary.frames.length ? summary : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The segment node's MODEL section: which model is bound, whether it has been
+ * probed, what the runner would use, and what the last run reported. Nothing
+ * here is inferred — an unprobed or missing model says exactly that.
+ */
+function renderModelSection(node) {
+  const section = $("#model-section");
+  if (!section) return;
+  if (node.id !== "segment") {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  const id = String(node.params?.model || "").trim();
+  const model = modelsSnapshot().find((entry) => entry.id === id) || null;
+  const line = $("#segment-model");
+  if (!id) {
+    line.textContent = "NO MODEL SELECTED — OPEN MODELS AND PRESS USE FOR SEGMENT";
+    line.classList.add("warn");
+  } else if (!model) {
+    line.textContent = `${id} · NOT FOUND UNDER ANY MODEL ROOT`;
+    line.classList.add("warn");
+  } else {
+    const probe = probeState(model.probe);
+    line.textContent = modelCardFields(model)
+      .filter(([label]) => ["ID", "TASK", "CLASSES", "IMGSZ", "REFUSED", "PROBE"].includes(label))
+      .map(([label, value]) => `${label} ${value}`)
+      .join(" · ");
+    line.classList.toggle("warn", probe.tone !== "ok");
+  }
+  $("#segment-runner").textContent = runtimeLine(runtimeSnapshot());
+  const summary = state.inspector.segSummary;
+  $("#segment-totals").textContent = summary ? `${summaryModelLine(summary)} · ${totalsLine(summary)}` : "NO RUN YET";
 }
 
 function selectNode(id) {
@@ -918,6 +1027,7 @@ function selectNode(id) {
   });
 
   renderParams(n);
+  renderModelSection(n);
 
   const sel = $("#where-select");
   sel.innerHTML = "";
@@ -1976,6 +2086,30 @@ function bindFeeds() {
   toggle(feedsOpenDefault(stored, state.graph?.inputs?.length || 0), false);
 }
 
+/**
+ * MODELS → segment. Setting the model is a graph edit like any other, saved
+ * straight away so the runner and the panel cannot disagree about which model
+ * the stage is bound to.
+ */
+function bindModels() {
+  const controller = mountModelsPanel({
+    onUseForSegment: async (id) => {
+      const segment = state.graph?.nodes.find((node) => node.id === "segment");
+      if (!segment) return;
+      segment.params = { ...segment.params, model: id };
+      setDirty();
+      try {
+        await saveGraph();
+      } catch (error) {
+        $("#job-log").textContent = `Graph save failed: ${error.message || error}`;
+      }
+      selectNode("segment");
+    },
+  });
+  $("#model-open").onclick = () => controller.open();
+  return controller;
+}
+
 function bindEditor() {
   const canvas = $("#graph-canvas");
   canvas.addEventListener("pointerdown", (event) => {
@@ -2126,6 +2260,7 @@ async function boot() {
   bindEditor();
   bindFeeds();
   adoptSavedCombine(graph);
+  bindModels();
   bindGeo();
   await refreshState();
   selectNode("viewer");

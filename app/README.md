@@ -12,6 +12,7 @@ Standalone macOS studio per `HANDOFF.md` §4:
 - **Bag decode** — a `.bag` reads like an MCAP: topics, counts, rates, and a real first frame per camera stream, indexed in place with no file transfer
 - **MCAP assembler** — `mcap-merge` welds 2 colour videos + 1 thermal video + SRT and/or reconstruction poses into one indexed `inputs/assembled.mcap`
 - **COMBINE tray** — five named slots for assembling feeds from different takes and providers on purpose, with a visible same-take / overlapping / NO OVERLAP verdict and user-forced provenance
+- **Models** — a MODELS panel beside FEEDS lists every `.pt` / `.onnx` / `.mlpackage` across the local registry, the synced Drive `Models/` folder, and `<site>/models/`; probes each out of process for its real task and classes; imports one with provenance; and binds it to the `segment` stage, which runs actual ultralytics segmentation into `seg/masks`, `seg/overlay`, and `seg/summary.json`
 - Node state derived from `.<stage>.done` + artifacts
 - **OUTPUT surface** — a normalised record per stage (gate verdict with its numbers,
   artifacts, job log, timings) behind the inspector's `OUTPUT` tab, plus a site-wide
@@ -445,6 +446,134 @@ Emit config only:
 node scripts/emit_lichtfeld_config.mjs /path/to/site --iters 30000 --strategy mrnf
 ```
 
+## Models and segment (real inference)
+
+"Where do I add a model?" has an answer: the **MODELS** button in the top bar,
+next to FEEDS. The panel lists every `.pt` / `.onnx` / `.mlpackage` across three
+roots and hands one to the `segment` node.
+
+| root | where | writable |
+| --- | --- | --- |
+| `local` | `~/Library/Application Support/arachnid-splat-studio-app/models` | imports land here |
+| `gdrive` | the synced Drive `Models/` folder | read-only |
+| `site` | `<site>/models/` | read-only |
+
+A model id is `<root>/<relative path>` — `gdrive/CrackSeg-YoloV8n-best.pt` —
+so it is readable, stable, and resolvable without consulting a cache. That id
+is what `segment`'s `model` param holds.
+
+### Probes — no fabricated cards
+
+Enumeration is filesystem-only and never spawns anything: a model shows its
+**cached** probe or reads as `UNPROBED`. **PROBE** runs `tools/model_probe.py`
+out of process (a `.pt` is a pickle; only that interpreter unpickles one) and
+caches the result in `models/registry.json`, keyed by size + mtime, so a
+changed file re-probes. Four states, no fifth:
+
+- **drivable** — an ultralytics checkpoint whose task is `segment`
+- **UNSUPPORTED** — read fine, cannot be driven, with the probe's own reason
+- **PROBE FAILED** — could not be read at all, with the interpreter's error
+- **UNPROBED** — never loaded, and shown as exactly that
+
+Measured against the three real Drive models:
+
+| file | probe |
+| --- | --- |
+| `CrackSeg-YoloV8n-best.pt` | ultralytics · `segment` · 1 class `crack` · imgsz 640 |
+| `best-081926.pt` | ultralytics · `segment` · 11 classes (rivet, liquid, screws, oil, …) · imgsz 768 |
+| `RustSeg-SegFormer-b2.pt` | **unsupported** — SegFormer semantic-segmentation weights; needs a transformers runner. Its own `id2label` (`background`, `rust`), `num_classes`, and `nvidia/mit-b2` are still reported, read from the checkpoint rather than guessed. |
+
+**IMPORT** copies a model into the local registry with a `*.model.json`
+sidecar carrying the source path, source id, sha256, and the probe taken at
+import. The probe runs against the **installed** file, not the `.part` it was
+staged as — ultralytics dispatches on the file suffix, so probing `…​.pt.part`
+would file a false "unknown format" against a good checkpoint. **CHOOSE FILE**
+imports from anywhere through the Electron picker (the renderer never names a
+path: main authorizes the file and returns a short-lived token, the same shape
+the capture picker uses).
+
+**USE FOR SEGMENT** sets the segment node's `model` param and saves the graph.
+It is disabled for anything the probe has not cleared.
+
+### The segment stage
+
+`lib/segment.mjs` spawns `tools/segment_run.py` over `<site>/images/*` and
+writes, under `<site>/seg/`:
+
+```
+masks/%04d.png     mono8 confidence mask (per-pixel max instance confidence, 0 = nothing)
+overlay/%04d.jpg   the source frame with the mask washed on + per-instance box and label
+summary.json       per-frame instances / pixel fraction / max conf / ms, plus totals
+audit.json         model id, probe, interpreter, argv, totals
+```
+
+Node params: `model`, `conf`, `stride`, `tile` (0 = whole frame), `imgsz`
+(0 = the model's own), `maxFrames`.
+
+`.segment.done` is earned, not assumed. The runner validates first — masks and
+overlays both count equal to the frames `summary.json` claims, every path in
+the summary exists and is non-empty, and the first mask really is a PNG — and
+throws otherwise. Refusals, all visible and none of them a completed stage:
+
+- no model bound, or a model id that escapes / is not on disk
+- a model whose probe says it cannot be driven (checked **before** anything spawns)
+- no `images/` frames — run video-ingest first
+- no torch / ultralytics in the interpreter (the tool's own `segment_run.py: …` line surfaces verbatim)
+- a stale `seg/` from an earlier run is cleared first, so it cannot pad the count
+
+`where=l4` / `2080` still refuse honestly — modelaseg is not wired yet.
+
+The inspector's POST strip is `seg/overlay/*.jpg` and its PRE strip is the
+source frames, **both taken from `summary.json`**: at any stride > 1 a
+scrubber built from `images/*` against `seg/overlay/*` would silently
+misalign. Under the scrubber is that frame's own readout (instances, pixel
+share, max confidence, ms, per-class counts) and the run's totals; the MODEL
+section above PARAMETERS shows the bound model's card, the interpreter the
+stage would actually use, and the last run's numbers.
+
+### Env
+
+```bash
+SPLAT_STUDIO_MODELS_ROOT=…      # the Drive Models folder
+SPLAT_STUDIO_MODELS_LOCAL=…     # the local registry
+SPLAT_STUDIO_SEGMENT_PYTHON=…   # default ~/.venvs/crackseg/bin/python (ultralytics 8.4 + torch/MPS)
+SPLAT_STUDIO_SEGMENT_TOOL=…     # default app/tools/segment_run.py
+SPLAT_STUDIO_MODEL_PROBE_PYTHON=…  # defaults to the segment interpreter
+SPLAT_STUDIO_MODEL_PROBE_TOOL=…    # default app/tools/model_probe.py
+```
+
+`SPLAT_STUDIO_MODELS_ROOT` is unset by default and **derived**: the Drive root
+is often pointed at a captures folder, so `Models` is looked for beside it,
+then under it, then under the default Drive mount. A root that is nowhere
+reports `exists: false` rather than being invented.
+
+### Measured
+
+Real run, `dji0014-0829` (242 ingested frames, 1920×1080), CrackSeg weights,
+stride 24 → 11 frames, conf 0.15, MPS:
+
+- 11 instances of `crack` across 4 of 11 frames, max confidence 0.90,
+  mean 0.51% of pixels, peak 2.60%
+- 7.2 s total. First frame 5.27 s (model load), then 78–650 ms per frame;
+  frames with no detections settle at ~80 ms
+- Those detections are on warehouse roofs, at a threshold of 0.15, from a
+  model trained on close-range crack imagery. The plumbing is real; treat the
+  low-confidence aerial hits as what they are.
+
+```bash
+SPLAT_STUDIO_SITE=/path/to/site \
+SPLAT_STUDIO_MODELS_ROOT="…/My Drive/Models" \
+SPLAT_STUDIO_SEGMENT_PYTHON=~/.venvs/crackseg/bin/python \
+npm run start:server
+```
+
+`tools/test_segment_run.py` covers the pure parts — argv, frame selection,
+tile geometry, totals, checkpoint classification — and needs no torch:
+
+```bash
+python3 tools/test_segment_run.py
+```
+
 ## Layout
 
 ```
@@ -455,16 +584,22 @@ app/
   lib/runners.mjs         # stages + SSH/rsync + LichtFeld emit + depth/mesh tool spawns
   lib/output.mjs          # per-stage OUTPUT records: gates, artifacts, jobs, timings
   lib/png-gray.mjs        # 8/16-bit grayscale PNG reader — measured depth validity
+  lib/models.mjs          # model registry: roots, enumeration, probe cache, import provenance
+  lib/segment.mjs         # segment stage: spawn, progress, artifact validation
   lib/sources.mjs         # Local, Drive, S3, and GCS providers
   lib/geo-track.mjs       # /api/geo/track merge + sparse anchor + tiles-key resolution
   lib/colmap-bin.mjs      # minimal images.bin reader (ported from the poses/ contract)
   lib/rosbag.mjs          # rosbag1 index + lazy chunk decode + first-frame previews
   lib/assembler.mjs       # multi-input MCAP writer + reopen verification
+  tools/model_probe.py    # load one weights file, report what it actually is
+  tools/segment_run.py    # ultralytics segmentation over images/ → seg/
+  tools/test_segment_run.py
   scripts/emit_lichtfeld_config.mjs
   scripts/vendor_mcap_reader.mjs
   graph/default-graph.json
   dispatch/targets.json
   public/                 # node editor, feed UI, indexed MCAP and Three.js viewers
+  public/models-panel.js  # MODELS drawer + model-cards.js / segment-summary.js pure parts
   public/geo-frame.js     # WGS84/ECEF/ENU math + tile magic-byte sniffing (shared with lib/)
   public/geo-view.js      # GEO panel: tiles, 3D/2D cameras, track, attribution
   public/combine.js       # COMBINE tray: slots, clock verdict, bind + assemble
@@ -484,7 +619,12 @@ app/
    because Open3D does not import locally. Next real check is a strided depth
    run plus one remote mesh on the L4.
 2. Teach `splat_all_v2` a first-class `train` stage (replace `brush`) in arachnid-ops
-3. Segment node → modelaseg on L4 + back-training UI
+3. ~~Segment node → real model + MODELS registry~~ — **done** on the Mac
+   (see *Models and segment* above), proven end to end on `dji0014-0829`.
+   Still open: modelaseg on the L4 for the `where=l4` route, a transformers
+   runner so the SegFormer rust weights stop reading as unsupported, tiled
+   inference is implemented but unmeasured against a whole-frame pass, and
+   back-training UI.
 4. Bag decode is first-frame only. A `.bag` cannot be scrubbed in FEEDS the
    way an indexed MCAP can — the per-chunk timeline exists in `indexBag()` but
    nothing reads it yet. Wire `decodeFeedFrame` to it for a real bag timeline.

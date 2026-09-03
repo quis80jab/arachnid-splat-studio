@@ -19,6 +19,7 @@ import {
 } from "./ingest-groups.mjs";
 import { findSplatPly, reducePlyFile } from "./ply-reduce.mjs";
 import { runResplatPass } from "./resplat-pass.mjs";
+import { runSegment } from "./segment.mjs";
 
 const execFile = promisify(execFileCb);
 
@@ -113,7 +114,9 @@ export const ARTIFACT_BINDINGS = {
   },
   segment: {
     pre: ["images/**", "inputs/*.mcap", "inputs/*.bag", "modela.json"],
-    post: ["seg/**", "modela.json"],
+    // Overlays first so the inspector's post strip lines up index-for-index
+    // with the pre frames; the masks and the summary follow.
+    post: ["seg/overlay/*.jpg", "seg/masks/*.png", "seg/summary.json", "seg/**", "modela.json"],
   },
   viewer: {
     pre: ["**/*.ply", "**/*.spz", "**/*.sog"],
@@ -175,20 +178,6 @@ export function runMeshPreview(siteDir, params, log) {
   touchDone(siteDir, "mesh");
   log?.(`wrote mesh/preview.ply · ${reduced.count} pts from ${reduced.sourceCount} (stride ${reduced.stride})`);
   return { ok: true, ...reduced, ply: "mesh/preview.ply", audit: "mesh/audit.json" };
-}
-
-function runSegmentStub(siteDir, params, log) {
-  fs.mkdirSync(path.join(siteDir, "seg"), { recursive: true });
-  const meta = {
-    model: params.modelVersion || "stub-identity",
-    where: "mac",
-    createdAt: new Date().toISOString(),
-    note: "Mac stub overlay — GPU modelaseg writes modela.json / seg tiles",
-  };
-  fs.writeFileSync(path.join(siteDir, "seg", "overlay-meta.json"), JSON.stringify(meta, null, 2) + "\n");
-  touchDone(siteDir, "segment");
-  log?.(`segment mac stub · model=${meta.model}`);
-  return { ok: true, stub: true, model: meta.model };
 }
 
 export function touchDone(siteDir, stage) {
@@ -1407,7 +1396,11 @@ export async function runNodeJob({ nodeId, run, where, target, siteDir, params, 
       return { ok: true };
     }
     case "segment": {
-      return runSegmentStub(siteDir, params, log);
+      // `.segment.done` is earned only after the artifacts validate — the
+      // runner throws rather than marking a half-written seg/ as complete.
+      const result = await runSegment(siteDir, params, log);
+      touchDone(siteDir, "segment");
+      return result;
     }
     case "mcap-merge": {
       return await runMcapAssemble(siteDir, params, log);
