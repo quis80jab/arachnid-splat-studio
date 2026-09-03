@@ -16,6 +16,8 @@
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --inspector-w: min(430px, 35vw);
   --stage-bar-h: 74px;
+  --feeds-h: 440px;
+  --viewer-h: 250px;
 }
 
 * { box-sizing: border-box; }
@@ -87,11 +89,41 @@ button { cursor: pointer; }
 .tool:disabled { opacity: 0.28; cursor: default; }
 
 .workspace {
+  position: relative;
   height: calc(100% - 58px - var(--stage-bar-h));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--inspector-w);
   min-height: 0;
 }
+
+/* ---------------------------------------------------------------------------
+   SPLITTERS — every pane edge that used to be a stylesheet constant.
+   A hairline you can grab: 7px of hit area straddling the border so the
+   pointer target is honest, but nothing visible until you are on it.
+   --------------------------------------------------------------------------- */
+.splitter { position: absolute; z-index: 12; background: transparent; touch-action: none; }
+.splitter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  transition: background 120ms ease;
+}
+.splitter:hover::after, body.splitting .splitter:active::after { background: var(--hair-2); }
+.splitter-x { top: 0; bottom: 0; width: 7px; cursor: col-resize; }
+.splitter-y { left: 0; right: 0; height: 7px; cursor: row-resize; }
+.splitter-x::after { left: 3px; right: 3px; }
+.splitter-y::after { top: 3px; bottom: 3px; }
+/* While dragging, the cursor must not flicker as it crosses other panes and
+   a stray text selection must not start. */
+body.splitting { user-select: none; }
+body.splitting-x, body.splitting-x * { cursor: col-resize !important; }
+body.splitting-y, body.splitting-y * { cursor: row-resize !important; }
+
+.workspace > .splitter-x { right: var(--inspector-w); margin-right: -3px; }
+.stage-bar > .splitter-y { top: 0; margin-top: -3px; }
+.feeds-drawer > .splitter-y { top: 0; margin-top: -3px; }
+.viewer-section > .splitter-y { position: relative; height: 9px; margin: 0 -16px; }
 .section-label {
   color: var(--dim);
   font: 600 9px/1 var(--mono);
@@ -103,6 +135,7 @@ button { cursor: pointer; }
    One chip per stage in pipeline order; the canvas keeps the whole width.
    =========================================================================== */
 .stage-bar {
+  position: relative;
   height: var(--stage-bar-h);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -298,7 +331,7 @@ select:disabled { opacity: 0.35; }
 .art-link { color: var(--text); text-decoration: none; font: 9px var(--mono); border-bottom: 1px solid var(--hair-2); }
 .art-link:hover { border-color: #fff; }
 .viewer-section { padding-bottom: 16px; }
-.viewer-host { height: 250px; position: relative; overflow: hidden; background: #050505; border: 1px solid var(--hair); }
+.viewer-host { height: var(--viewer-h); position: relative; overflow: hidden; background: #050505; border: 1px solid var(--hair); }
 .viewer-status { margin-top: 6px; color: var(--dim); font-size: 8.5px; letter-spacing: 0.07em; }
 #thermal-btn.on { color: #000; background: var(--warn); border-color: var(--warn); }
 #depth-btn.on { color: #000; background: #7ec8ff; border-color: #7ec8ff; }
@@ -435,7 +468,7 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
   left: 0;
   right: 0;
   bottom: var(--stage-bar-h);
-  height: min(440px, calc(100vh - 110px));
+  height: min(var(--feeds-h), calc(100vh - 110px));
   display: flex;
   flex-direction: column;
   background: rgba(0, 0, 0, 0.98);

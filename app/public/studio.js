@@ -35,6 +35,7 @@ import { mountOutputSurface } from "./output-view.js";
 import { feedsOpenDefault } from "./inspector-ux.js";
 import { mountStageBar } from "./bottom-bar.js";
 import { pollDelay, statusLabel, statusTone } from "./status.js";
+import { mountSplitters } from "./splitters.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -583,6 +584,32 @@ function renderGraph() {
   if (state.selected) renderInspectorStatus(statusOf(state.selected.id));
 }
 
+// The graph is re-fitted, not left where it was, when the canvas changes
+// size: a splitter drag that halves the width would otherwise leave the
+// pipeline hanging off the edge. Debounced so a drag costs one fit, not sixty.
+let canvasFitTimer = null;
+function scheduleCanvasFit() {
+  clearTimeout(canvasFitTimer);
+  canvasFitTimer = setTimeout(() => {
+    if (state.graph) fitGraph();
+  }, 120);
+}
+
+function observeCanvasSize() {
+  const canvas = $("#graph-canvas");
+  if (!canvas || typeof ResizeObserver !== "function") return;
+  let first = true;
+  new ResizeObserver(() => {
+    // The observer fires once on attach; that is the initial layout, not a
+    // resize, and boot already fits the graph itself.
+    if (first) {
+      first = false;
+      return;
+    }
+    scheduleCanvasFit();
+  }).observe(canvas);
+}
+
 function centerNode(node) {
   const canvas = $("#graph-canvas");
   state.view.x = canvas.clientWidth / 2 - (node.position.x + NODE_W / 2) * state.view.k;
@@ -592,6 +619,10 @@ function centerNode(node) {
 
 function fitGraph() {
   if (!state.graph?.nodes.length) return;
+  // Positions are seeded by the first renderGraph; a resize that lands before
+  // it (the splitters apply their stored sizes during boot) has nothing to
+  // fit yet.
+  if (!state.graph.nodes.every((node) => Number.isFinite(node.position?.x))) return;
   const canvas = $("#graph-canvas");
   const xs = state.graph.nodes.map((node) => node.position.x);
   const ys = state.graph.nodes.map((node) => node.position.y);
@@ -2263,6 +2294,10 @@ async function boot() {
     onLoadPly: (url) => loadPly(url).catch((error) => setViewerStatus(`load failed: ${error.message || error}`)),
     onSelectNode: (id) => focusNode(id),
   });
+  // Adjustable windows. The canvas re-fits whenever its box changes, so
+  // widening the inspector never pushes the graph off the visible area.
+  mountSplitters({ site: health.site, onResize: scheduleCanvasFit });
+  observeCanvasSize();
   bindEditor();
   bindFeeds();
   adoptSavedCombine(graph);

@@ -850,7 +850,11 @@ const server = http.createServer(async (req, res) => {
     if (!full || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
       return send(res, 404, { error: "not found" });
     }
-    res.writeHead(200, { "Content-Type": mime(full) });
+    // The shell's own modules carried no cache directive, so a browser applied
+    // heuristic caching and kept serving the previous studio.js after an edit —
+    // the app looked broken until a hard reload. Vendored libraries above are
+    // still cached for a year; these files are the ones that change.
+    res.writeHead(200, { "Content-Type": mime(full), "Cache-Control": "no-cache" });
     fs.createReadStream(full).pipe(res);
   } catch (err) {
     send(res, 500, { error: String(err?.message || err) });

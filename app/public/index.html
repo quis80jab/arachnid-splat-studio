@@ -28,6 +28,7 @@
   </header>
 
   <main class="workspace">
+    <div class="splitter splitter-x" data-splitter="inspector" role="separator" aria-orientation="vertical" aria-label="Resize inspector"></div>
     <section id="graph-canvas" class="graph-canvas" aria-label="Editable pipeline graph">
       <div id="graph-world" class="graph-world">
         <svg id="edge-layer" class="edge-layer" aria-hidden="true">
@@ -81,6 +82,7 @@
           <button id="depth-btn" type="button" title="Recolor same RGB geometry from depth">DEPTH</button>
         </div>
         <div id="viewer" class="viewer-host"></div>
+        <div class="splitter splitter-y" data-splitter="viewer" role="separator" aria-orientation="horizontal" aria-label="Resize artifact viewer"></div>
         <div id="viewer-status" class="viewer-status mono">—</div>
       </section>
 
@@ -120,6 +122,7 @@
   </main>
 
   <footer id="stage-bar" class="stage-bar" aria-label="Pipeline stages">
+    <div class="splitter splitter-y" data-splitter="stage-bar" role="separator" aria-orientation="horizontal" aria-label="Resize stage bar"></div>
     <span class="stage-bar-label section-label">PIPELINE</span>
     <div id="stage-chips" class="stage-chips"></div>
     <div class="legend">
@@ -131,6 +134,7 @@
   </footer>
 
   <section id="feeds-drawer" class="feeds-drawer open" aria-label="Capture source browser">
+    <div class="splitter splitter-y" data-splitter="feeds" role="separator" aria-orientation="horizontal" aria-label="Resize capture drawer"></div>
     <header class="feeds-head">
       <div>
         <span class="section-label">CAPTURE SOURCES</span>
@@ -216,6 +220,7 @@
   </section>
 
   <section id="models-drawer" class="feeds-drawer models-drawer" aria-label="Model registry">
+    <div class="splitter splitter-y" data-splitter="feeds" role="separator" aria-orientation="horizontal" aria-label="Resize model drawer"></div>
     <header class="feeds-head">
       <div>
         <span class="section-label">MODELS</span>
