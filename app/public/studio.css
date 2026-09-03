@@ -925,3 +925,131 @@ body.geo-expanded .geo-host { flex: 1; height: auto; }
 .report-numbers { color: var(--text-2); }
 .report-numbers div { margin-bottom: 3px; }
 .report-markdown { max-height: 40vh; margin-bottom: 16px; }
+
+/* ── INPUT PICKER (T5) ─────────────────────────────────────────────────────
+   A path param is chosen, not typed. The chip names what is bound; the modal
+   lists the candidates that param can legally take. */
+.param-chip-field { grid-column: 1 / -1; }
+.param-chip-row { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+.param-chip {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  overflow: hidden;
+  color: var(--text);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--panel-2);
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  cursor: pointer;
+  font: 10px var(--mono);
+}
+.param-chip:hover { border-color: var(--hair-2); }
+.param-chip.empty { color: var(--dim); border-style: dashed; }
+.param-chip-change {
+  flex: none;
+  padding: 0 8px;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  cursor: pointer;
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.1em;
+}
+.param-chip-change:hover { color: var(--text); border-color: var(--hair-2); }
+
+.port.pickable { cursor: pointer; }
+.port.pickable:hover { background: #fff; }
+
+.picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+}
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 60px));
+  padding: 14px 16px 12px;
+  background: var(--panel);
+  border: 1px solid var(--hair-2);
+  border-radius: 3px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+.picker-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.picker-slot { display: block; margin-top: 5px; color: var(--text); font-size: 12px; }
+.picker-close {
+  color: var(--dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+.picker-close:hover { color: var(--text); }
+.picker-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.picker-slot-chip {
+  padding: 4px 8px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  cursor: pointer;
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.1em;
+}
+.picker-slot-chip.active { color: var(--text); border-color: var(--text); }
+.picker-search {
+  padding: 7px 9px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  outline: 0;
+  font: 10px var(--mono);
+}
+.picker-search:focus { border-color: #fff; }
+.picker-list { flex: 1; min-height: 120px; overflow: auto; }
+.picker-group { position: sticky; top: 0; padding: 8px 0 4px; background: var(--panel); }
+.picker-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 10px;
+  width: 100%;
+  padding: 7px 8px;
+  color: var(--text-2);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--hair);
+  cursor: pointer;
+}
+.picker-row:hover { color: var(--text); background: var(--panel-2); }
+.picker-row.selected { color: var(--text); border-color: var(--text); }
+.picker-row b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px var(--sans); }
+.picker-row small { grid-column: 1 / -1; color: var(--dim); font: 8px var(--mono); overflow-wrap: anywhere; }
+.picker-badges { display: flex; gap: 4px; justify-self: end; }
+.picker-badge {
+  padding: 2px 5px;
+  color: var(--dim);
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  font: 600 7.5px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+}
+.picker-badge.ok { color: var(--text); border-color: var(--hair-2); }
+.picker-badge.warn { color: var(--warn); border-color: var(--warn); }
+.picker-badge.role { color: var(--text-2); }
+.picker-foot { display: flex; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid var(--hair); }
+.picker-note { flex: 1; min-width: 0; color: var(--dim); font-size: 8px; overflow-wrap: anywhere; }
+.picker-note.error { color: var(--armed); }
+.picker-actions { display: flex; gap: 8px; }

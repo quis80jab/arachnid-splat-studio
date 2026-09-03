@@ -36,6 +36,7 @@ import {
 import { encodeFrameForWire, fileSource, firstFrames, indexBag } from "./lib/rosbag.mjs";
 import { fetchOsmTile, reverseGeocodeArea } from "./lib/geo.mjs";
 import { buildGeoTrack, resolveTilesKey } from "./lib/geo-track.mjs";
+import { posesSiteCandidates } from "./lib/poses-sites.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
@@ -689,6 +690,13 @@ const server = http.createServer(async (req, res) => {
       } catch (error) {
         return send(res, 400, { error: error.message });
       }
+    }
+
+    // Reconstruction trees the mcap-merge `reconstruction` param may name —
+    // this site and its siblings, and only ones that actually carry a
+    // sparse_geo model the assembler could read.
+    if (pathname === "/api/sites/poses" && req.method === "GET") {
+      return send(res, 200, { sites: posesSiteCandidates(SITE) });
     }
 
     if (pathname === "/api/state") {

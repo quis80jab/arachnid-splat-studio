@@ -33,6 +33,7 @@ import {
 import { drawOsmTrack, gpsPoints } from "./osm-map.js";
 import { mountOutputSurface } from "./output-view.js";
 import { feedsOpenDefault, railNodeIdFrom } from "./inspector-ux.js";
+import { initInputPicker, inputSlotsFor, openInputPicker, paramChip } from "./input-picker.js";
 import { detectGaussianSplat, parseGaussianSplatBuffer } from "./gaussian-ply.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -571,6 +572,24 @@ function renderGraph() {
       el.onclick = () => selectNode(node.id);
       $(".node-head", el).addEventListener("pointerdown", (event) => startNodeDrag(node, event));
       $(".port.out", el).addEventListener("pointerdown", (event) => startWire(node, event));
+      // The input port is where a file enters the pipeline — clicking it asks
+      // WHICH file, from the candidates that param can legally take. A stage
+      // that only consumes upstream artifacts has no slots and stays inert.
+      const inPort = $(".port.in", el);
+      const slots = inputSlotsFor(node);
+      inPort.classList.toggle("pickable", slots.length > 0);
+      inPort.title = slots.length
+        ? `choose input · ${slots.map((slot) => slot.label).join(" / ")}`
+        : "upstream artifacts only — nothing to choose here";
+      if (slots.length) {
+        inPort.addEventListener("click", (event) => {
+          event.stopPropagation();
+          selectNode(node.id);
+          openInputPicker(node.id, slots[0].key, { x: event.clientX, y: event.clientY }).catch((error) => {
+            $("#job-log").textContent = `Picker failed: ${error.message || error}`;
+          });
+        });
+      }
       host.appendChild(el);
       nodeEls.set(node.id, el);
       positionNode(node);
@@ -620,6 +639,13 @@ function renderParams(node) {
   const host = $("#params-form");
   host.innerHTML = "";
   for (const [key, value] of Object.entries(node.params || {})) {
+    // A path-valued param is chosen, never typed: the picker owns it and
+    // renders a named chip in place of the old free-text box.
+    const chip = paramChip(node, key, value);
+    if (chip) {
+      host.appendChild(chip);
+      continue;
+    }
     const label = document.createElement("label");
     label.className = "param-field" + (typeof value === "boolean" ? " boolean" : "");
     const caption = document.createElement("span");
@@ -2256,6 +2282,16 @@ async function boot() {
   output = mountOutputSurface({
     onLoadPly: (url) => loadPly(url).catch((error) => setViewerStatus(`load failed: ${error.message || error}`)),
     onSelectNode: (id) => focusNode(id),
+  });
+  initInputPicker({
+    state,
+    apiJson,
+    saveGraph,
+    setDirty,
+    renderParams,
+    renderRecentInputs,
+    selectNode,
+    models: () => modelsSnapshot(),
   });
   bindEditor();
   bindFeeds();
