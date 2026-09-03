@@ -17,6 +17,20 @@ import {
   emitLichtfeldConfig,
 } from "./lib/runners.mjs";
 import { createSourceRegistry } from "./lib/sources.mjs";
+import {
+  authorizeModelPath,
+  cachedProbe,
+  consumeModelToken,
+  copyIntoRegistry,
+  importModel,
+  listModels,
+  modelRoots,
+  probeModel,
+  readRegistry,
+  resolveModelId,
+  segmentRuntime,
+  storeProbe,
+} from "./lib/models.mjs";
 import { encodeFrameForWire, fileSource, firstFrames, indexBag } from "./lib/rosbag.mjs";
 import { fetchOsmTile, reverseGeocodeArea } from "./lib/geo.mjs";
 import { buildGeoTrack, resolveTilesKey } from "./lib/geo-track.mjs";
@@ -549,6 +563,45 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // ── models ────────────────────────────────────────────────────────────
+    // Enumeration is cheap and never spawns: a model shows its cached probe
+    // or an unprobed state, never an invented card. POST /api/models/probe
+    // is what actually loads a file, out of process.
+    if (pathname === "/api/models" && req.method === "GET") {
+      return send(res, 200, {
+        roots: modelRoots({ siteDir: SITE }),
+        models: listModels({ siteDir: SITE }),
+        runtime: segmentRuntime(process.env),
+      });
+    }
+
+    if (pathname === "/api/models/probe" && req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        const resolved = resolveModelId(body.id, { siteDir: SITE });
+        const registry = readRegistry();
+        const cached = body.force ? null : cachedProbe(registry, resolved);
+        const probe = cached || (await probeModel(resolved.path));
+        if (!cached) storeProbe(resolved, probe);
+        return send(res, 200, { id: resolved.id, cached: Boolean(cached), probe });
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
+    if (pathname === "/api/models/import" && req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        if (body.token) {
+          const full = consumeModelToken(body.token);
+          return send(res, 201, await copyIntoRegistry(full, { sourceRoot: "picker" }));
+        }
+        return send(res, 201, await importModel({ id: body.id, siteDir: SITE }));
+      } catch (error) {
+        return send(res, 400, { error: error.message });
+      }
+    }
+
     if (pathname === "/api/state") {
       const graph = readGraph();
       return send(res, 200, {
@@ -698,4 +751,5 @@ export const ready = new Promise((resolve, reject) => {
 });
 
 export const authorizeLocalSource = (selectedPath) => sources.authorizeLocalPath(selectedPath);
+export const authorizeModelFile = (selectedPath) => authorizeModelPath(selectedPath);
 export { server };
