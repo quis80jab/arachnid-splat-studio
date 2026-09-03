@@ -4,6 +4,15 @@ Standalone macOS studio per `HANDOFF.md` §4:
 
 - **FlowForge editor** — draggable nodes, pan/zoom, port wiring, edit/operate modes
 - **Mac UI** — per-node params, `where` target, explicit graph save
+- **Stage bar** — the pipeline node list runs along the bottom, one chip per stage in
+  pipeline order with its `where` target and status; the canvas keeps the full width
+- **Status vocabulary** — green = done/rendered, orange blinking = a job running now,
+  dim = idle, red = failed, the same on the stage chip, the canvas node, the inspector
+  badge and the OUTPUT chips (`public/status.js`)
+- **Adjustable windows** — inspector width, drawer height, artifact-viewer height and
+  stage-bar height are drag handles; sizes persist per site, double-click resets
+- **FILE menu** — new / open / save / save as / recent over named pipelines under
+  `<site>/pipelines/` and an app-wide library, with a dirty indicator on the title
 - **Runners** — local ffmpeg ingest, LichtFeld config emit + train CLI, real VGGT depth + TSDF mesh spawns
 - **Dispatch** — one submit/sync contract; `2080` / `l4` use SSH + rsync when host env is set
 - **Viewer** — PLY + THERMAL (`window.__arachnidSetThermal`); pre/post artifact bindings from disk. Trained 3DGS splat PLYs (`f_dc_0..2`, no red/green/blue) are detected from the header and read by a dedicated streaming parser (`public/gaussian-ply.js`) that converts SH band-0 to RGB — the stock PLYLoader path never finds a color property for these and drew nothing; a status line under the viewer tracks fetch/parse progress and says so if the display is subsampled past `MAX_SPLAT_POINTS` (2,000,000).
@@ -129,10 +138,46 @@ rendered in the page instead of being lost.
 
 Two papercuts fixed alongside: the FEEDS drawer remembers open/closed in
 `localStorage` and defaults to **closed** once a site has imported inputs
-(it used to open over the graph on every load), and the left rail's stage list
-selects and centres its node — the click is handled by delegation on
-`#node-library`, because selecting re-renders the rail and used to destroy the
-button mid-click.
+(it used to open over the graph on every load), and the stage list selects and
+centres its node — the click is handled by delegation, because selecting
+re-renders the list and used to destroy the button mid-click.
+
+## Shell — stage bar, status, splitters, pipelines
+
+The pipeline node list is a **bottom stage bar**, not a left rail: one chip per
+stage in topological order (`pipelineOrder` in `public/bottom-bar.js`), each
+showing its `where` target and status, clicking one selects and centres that
+node. The canvas gets the width the rail used to take.
+
+**Status** is one vocabulary everywhere (`public/status.js`): `done`/`ready` →
+green, `running` → orange and blinking, `idle` → dim, `failed` → red. Running
+and failed come from the live job record on the server, never from a guess in
+the browser — `/api/state` takes the newest job for each stage, and the browser
+polls at 900 ms while anything runs and 5 s when quiet. `prefers-reduced-motion`
+swaps the blink for a solid orange dot with a ring.
+
+**Splitters** (`public/splitters.js`) make the inspector width, drawer height,
+artifact-viewer height and stage-bar height draggable. Sizes are stored per site
+under `arachnid.splat-studio.layout:<site>`, re-clamped against the window that
+exists now rather than the one they were chosen on, and double-click removes the
+override so the stylesheet default returns. The graph re-fits, debounced, when
+the canvas box changes.
+
+**Pipelines** are named graph files — the same JSON as `studio-graph.json`.
+`FILE` offers `NEW` (the shipped default graph), `OPEN…`, `SAVE`, `SAVE AS…`
+and the last ten opened or saved across every site; the title beside the button
+carries `●` while there are unwritten edits. Files live in `<site>/pipelines/`
+or, for the app-wide library, under `SPLAT_STUDIO_APP_DIR` (default
+`~/Library/Application Support/ARACHNID Splat Studio`), with `recent.json`
+beside the library. Names are slugged before they touch the filesystem — a
+traversal name becomes an ordinary filename inside `pipelines/`, and a name that
+slugs to nothing is refused. Opening a pipeline applies it through
+`PUT /api/graph`, so the node normalisation and param migrations run in exactly
+one place and a pipeline written by an older build still loads.
+
+API: `GET /api/pipelines` (catalogue + recent), `GET|PUT
+/api/pipelines/:scope/:name` where scope is `site` or `library`,
+`GET|POST /api/recent`, and `GET /api/graph?defaults=1` for `NEW`.
 
 ## GEO panel
 
@@ -605,7 +650,12 @@ app/
   public/combine.js       # COMBINE tray: slots, clock verdict, bind + assemble
   public/output-report.js # shared formatting + the RUN REPORT markdown (pure)
   public/output-view.js   # OUTPUT tab + RUN REPORT overlay
-  public/inspector-ux.js  # feeds-drawer default + rail click resolution (pure)
+  public/inspector-ux.js  # feeds-drawer default + stage click resolution (pure)
+  public/bottom-bar.js    # bottom stage bar + pipelineOrder (pure)
+  public/status.js        # the status → tone/label vocabulary + poll cadence (pure)
+  public/splitters.js     # pane sizes: clamp, per-site persistence, drag handles
+  public/file-menu.js     # FILE: new / open / save / save as / recent
+  lib/pipelines.mjs       # named pipeline files, slugged paths, recent rotation
   test/                   # generated MCAP fixture + provider/reader tests
   server.test.mjs         # backend, local assets, source APIs, graph persistence
 ```
