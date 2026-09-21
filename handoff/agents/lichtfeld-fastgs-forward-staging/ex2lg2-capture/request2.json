@@ -1,0 +1,75 @@
+{
+ "array_fields": [],
+ "guards": [],
+ "inputs": [],
+ "attempt_identity": {
+  "prepared_at_utc": "2026-09-21T16:35:43.260251+00:00",
+  "uuid": "5cbc1577-33c4-4bfa-9383-ff7dbaada3a5"
+ },
+ "not_validated": [
+  "Not pinned math: an authored probe of sm_75 fast-math ex2/lg2 under the oracle's exact NVRTC 12.8 options",
+  "Table is one GPU model (RTX 2080, driver as recorded); other GPUs may differ",
+  "No Apple execution"
+ ],
+ "packages": [
+  {
+   "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+   "author": "Nvidia CUDA Installer Team",
+   "author_email": "compute_installer@nvidia.com",
+   "cache_used": true,
+   "filename": "nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+   "metadata_sha256": "5404b710ff4b2bea9098ccb0a4347500fdbcfa8c457961e9e9893fc65ee9ae18",
+   "metadata_url": "https://pypi.org/pypi/nvidia-cuda-nvrtc-cu12/12.8.93/json",
+   "name": "nvidia-cuda-nvrtc-cu12",
+   "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+   "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+   "sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+   "size": 73586838,
+   "url": "https://files.pythonhosted.org/packages/45/51/52a3d84baa2136cc8df15500ad731d74d3a1114d4c123e043cb608d4a32b/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+   "verified_sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+   "version": "12.8.93",
+   "wheel_metadata": {
+    "Author": "Nvidia CUDA Installer Team",
+    "Author-email": "compute_installer@nvidia.com",
+    "Name": "nvidia-cuda-nvrtc-cu12",
+    "Version": "12.8.93"
+   }
+  },
+  {
+   "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+   "author": "Nvidia CUDA Installer Team",
+   "author_email": "compute_installer@nvidia.com",
+   "cache_used": true,
+   "filename": "nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+   "metadata_sha256": "c744f37747722fc1bfd2a2ed3af3fd064cc0cabf5f9edbd7bc8e0d2b67c9144a",
+   "metadata_url": "https://pypi.org/pypi/nvidia-cuda-cccl-cu12/12.8.90/json",
+   "name": "nvidia-cuda-cccl-cu12",
+   "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+   "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+   "sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+   "size": 2938943,
+   "url": "https://files.pythonhosted.org/packages/9e/26/2ff0322bee20945d2009b49de51149acb18308097481cd239d7fb0fb5913/nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+   "verified_sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+   "version": "12.8.90",
+   "wheel_metadata": {
+    "Author": "Nvidia CUDA Installer Team",
+    "Author-email": "compute_installer@nvidia.com",
+    "Name": "nvidia-cuda-cccl-cu12",
+    "Version": "12.8.90"
+   }
+  }
+ ],
+ "source": {
+  "pinned_ref": "none: authored hardware probe, not pinned LichtFeld math",
+  "sha256": "b53f9dcc6b3a6073809e704952451337dd6efc7aad549218f128e339854445d9",
+  "symbols": {
+   "ex2_structure": "ex2_structure",
+   "ex2_integer_masks": "ex2_integer_masks",
+   "lg2_structure": "lg2_structure",
+   "lg2_table_em1": "lg2_table_em1",
+   "ex2_table": "ex2_table",
+   "lg2_table": "lg2_table"
+  },
+  "text": "// Authored hardware-arithmetic probe (second pass) for sm_75 under --use_fast_math. NOT pinned LichtFeld math.\n// Structural tests of ex2.approx.ftz.f32 / lg2.approx.ftz.f32 after the first capture refuted the naive\n// \"2^floor(x) * T[frac]\" and \"fadd.rn(e, T[m])\" decompositions.\n#include <cuda/std/cstdint>\n__device__ __forceinline__ float ex2_approx(float x) { float y; asm(\"ex2.approx.ftz.f32 %0, %1;\" : \"=f\"(y) : \"f\"(x)); return y; }\n__device__ __forceinline__ float lg2_approx(float x) { float y; asm(\"lg2.approx.ftz.f32 %0, %1;\" : \"=f\"(y) : \"f\"(x)); return y; }\n__device__ __forceinline__ unsigned hash32(unsigned x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }\n__device__ __forceinline__ float scale_pow2(float t, int i) {\n    unsigned ut = __float_as_uint(t); if (ut == 0u) return 0.0f; int e = int((ut >> 23) & 255u) + i;\n    if (e <= 0) return 0.0f;\n    if (e >= 255) return __uint_as_float(0x7f800000u);\n    return __uint_as_float((unsigned(e) << 23) | (ut & 0x7fffffu));\n}\n__device__ __forceinline__ unsigned bits(float f) { return __float_as_uint(f); }\n// Words 0..: ex2 structure.\n//  [0..1]  coarse samples: mismatch count of the frac/table model for even / odd floor(x)\n//  [2..3]  coarse sample count even / odd\n//  [4..15] mismatch count by |floor(x)| bin (0,1,2-3,4-7,8-15,16-31,32-63,64-127) even/odd interleaved? no: bins only (8 words 4..11)\n//  [12..17] modulo-period model mismatches for q = 1..6 (reduce x by 2^q floor(x/2^q)), coarse samples with |x| < 120\n//  [18..22] hardware - correctly rounded 2^x in ulps histogram {-2,-1,0,+1,+2} (coarse, |x|<120)\n//  [23..27] same histogram for fine x in (-1,1)\n//  [28]    count where hw == RZ(2^x) (double-based), [29] == RN, [30] == RU (all samples)\n//  [31]    samples used for 18..30\nextern \"C\" __global__ void ex2_structure(const float* T, unsigned* c, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    unsigned h = hash32(i * 7u + 1001u), h2 = hash32(i * 7u + 1002u);\n    unsigned e = 96u + (h2 % 38u);                       // |x| in [2^-31, 2^7)\n    float x = __uint_as_float((h & 0x007fffffu) | (e << 23) | ((h2 & 0x100u) << 23));\n    float r = ex2_approx(x);\n    double xd = double(x), id = floor(xd), fd = xd - id;\n    int ii = int(id); double kd = fd * 8388608.0; bool coarse = (kd == floor(kd));\n    if (coarse) {\n        unsigned k = unsigned(kd); float m = scale_pow2(T[k], ii);\n        unsigned odd = unsigned(ii & 1);\n        atomicAdd(&c[2 + odd], 1u);\n        if (bits(r) != bits(m)) {\n            atomicAdd(&c[0 + odd], 1u);\n            int a = ii < 0 ? -ii : ii; unsigned bin = a == 0 ? 0u : a == 1 ? 1u : a < 4 ? 2u : a < 8 ? 3u : a < 16 ? 4u : a < 32 ? 5u : a < 64 ? 6u : 7u;\n            atomicAdd(&c[4 + bin], 1u);\n        }\n        if (fabs(xd) < 120.0) {\n            for (int q = 1; q <= 6; ++q) {\n                double period = double(1 << q);\n                double base = period * floor(xd / period);\n                float reduced = float(xd - base);           // exact: fewer bits than x\n                float mq = scale_pow2(ex2_approx(reduced), int(base));\n                if (bits(r) != bits(mq)) atomicAdd(&c[12 + q - 1], 1u);\n            }\n        }\n    }\n    if (fabs(xd) < 120.0) {\n        double exact = exp2(xd);                              // binary64 exp2: error far below 2^-24 relative\n        float rn = float(exact);                              // RN\n        float rz = __double2float_rz(exact), ru = __double2float_ru(exact);\n        int d = (int(bits(r)) - int(bits(rn)));\n        unsigned slot = d <= -2 ? 0u : d == -1 ? 1u : d == 0 ? 2u : d == 1 ? 3u : 4u;\n        if (coarse) atomicAdd(&c[18 + slot], 1u); else atomicAdd(&c[23 + slot], 1u);\n        if (bits(r) == bits(rz)) atomicAdd(&c[28], 1u);\n        if (bits(r) == bits(rn)) atomicAdd(&c[29], 1u);\n        if (bits(r) == bits(ru)) atomicAdd(&c[30], 1u);\n        atomicAdd(&c[31], 1u);\n    }\n}\n// Per-fraction integer-part masks: 64 coarse fractions f = k*2^-23 with k a multiple of 128 (so i+f is exact for |i| < 128);\n// for i in [-126,126], bit (i+126) set when ex2(i+f)*2^-i != ex2(f). Output: 64 fractions x 8 words (253 bits) + k values.\nextern \"C\" __global__ void ex2_integer_masks(unsigned* masks, unsigned* ks, unsigned n_fracs) {\n    unsigned f_idx = blockIdx.x * blockDim.x + threadIdx.x; if (f_idx >= n_fracs) return;\n    unsigned k = (hash32(f_idx * 13u + 77u) % 65536u) * 128u;   // multiple of 128 in [0, 2^23)\n    ks[f_idx] = k;\n    float f = __uint2float_rn(k) * 0x1p-23f;\n    float base = ex2_approx(f);\n    for (int w = 0; w < 8; ++w) masks[f_idx * 8 + w] = 0u;\n    for (int ii = -126; ii <= 126; ++ii) {\n        float x = float(ii) + f;                               // exact\n        float r = ex2_approx(x);\n        float m = scale_pow2(base, ii);\n        if (bits(r) != bits(m)) { unsigned b = unsigned(ii + 126); masks[f_idx * 8 + b / 32] |= 1u << (b % 32); }\n    }\n}\n// lg2 rounding-direction candidates: r vs RZ/RD/RU/RN of (e + T0[m]) in binary64; plus vs correctly rounded log2.\n//  [32..35] mismatches RZ/RD/RU/RN, [36] samples; [37..41] hw - RN(log2 exact) ulps histogram; [42] == RZ(exact) [43] == RN(exact) [44] == RU(exact)\n//  [45..48] same four candidate mismatches restricted to exponent 0..7 (FastGS logf domain), [49] samples in that domain\nextern \"C\" __global__ void lg2_structure(const float* T, unsigned* c, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    unsigned h = hash32(i * 3u + 2005u), h2 = hash32(i * 3u + 2006u);\n    unsigned e = 1u + (h2 % 254u), m = h & 0x007fffffu;\n    float x = __uint_as_float(m | (e << 23));\n    float r = lg2_approx(x);\n    double s = double(int(e) - 127) + double(T[m]);\n    float cz = __double2float_rz(s), cd = __double2float_rd(s), cu = __double2float_ru(s), cn = float(s);\n    bool dom = (e >= 127u && e < 135u);\n    if (bits(r) != bits(cz)) { atomicAdd(&c[32], 1u); if (dom) atomicAdd(&c[45], 1u); }\n    if (bits(r) != bits(cd)) { atomicAdd(&c[33], 1u); if (dom) atomicAdd(&c[46], 1u); }\n    if (bits(r) != bits(cu)) { atomicAdd(&c[34], 1u); if (dom) atomicAdd(&c[47], 1u); }\n    if (bits(r) != bits(cn)) { atomicAdd(&c[35], 1u); if (dom) atomicAdd(&c[48], 1u); }\n    atomicAdd(&c[36], 1u); if (dom) atomicAdd(&c[49], 1u);\n    double exact = log2(double(x));\n    float rn = float(exact); int d = int(bits(r)) - int(bits(rn));\n    unsigned slot = d <= -2 ? 0u : d == -1 ? 1u : d == 0 ? 2u : d == 1 ? 3u : 4u;\n    atomicAdd(&c[37 + slot], 1u);\n    if (bits(r) == bits(__double2float_rz(exact))) atomicAdd(&c[42], 1u);\n    if (bits(r) == bits(rn)) atomicAdd(&c[43], 1u);\n    if (bits(r) == bits(__double2float_ru(exact))) atomicAdd(&c[44], 1u);\n}\n// lg2 second table: lg2.approx of 0.5*1.m (exponent -1). Together with T0 this bounds the internal value near m -> 2.\nextern \"C\" __global__ void lg2_table_em1(float* out, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    out[i] = lg2_approx(__uint_as_float(0x3f000000u | i));\n}\n// Tables re-captured in this run (same kernels as the first probe) so the structure checks read device memory.\nextern \"C\" __global__ void ex2_table(float* out, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    out[i] = ex2_approx(__uint2float_rn(i) * 0x1p-23f);\n}\nextern \"C\" __global__ void lg2_table(float* out, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    out[i] = lg2_approx(__uint_as_float(0x3f800000u | i));\n}\n"
+ }
+}

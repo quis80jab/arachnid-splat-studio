@@ -1,0 +1,5042 @@
+{
+  "appleForward": "Session::forward (vksplat legacy projection/sort/rasterize) + Depth::forward replay for the weighted depth sum",
+  "cases": [
+    {
+      "activeAppleOnly": 0,
+      "activeBoth": 64,
+      "activeCudaOnly": 0,
+      "activeNeither": 0,
+      "appleForwardMs": 17.954083,
+      "appleInstances": 94,
+      "cudaInstances": 93,
+      "height": 15,
+      "n": 64,
+      "name": "n64_17x15_cam0_sh0",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 0,
+          "equal": 1,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 255,
+          "differing": 221,
+          "equal": 34,
+          "first": {
+            "apple": 0.995672881603241,
+            "appleBits": 1065280619,
+            "cuda": 0.9956640601158142,
+            "cudaBits": 1065280471,
+            "ulps": 148,
+            "where": "n64_17x15_cam0_sh0 px1"
+          },
+          "maxUlp": 55853,
+          "nonfinite": 0,
+          "within1Ulp": 5,
+          "within4Ulp": 6,
+          "within64Ulp": 29
+        },
+        "blend.color": {
+          "compared": 765,
+          "differing": 765,
+          "equal": 0,
+          "first": {
+            "apple": 0.43812209367752075,
+            "appleBits": 1054888330,
+            "cuda": 0.5608267188072205,
+            "cudaBits": 1057985111,
+            "ulps": 3096781,
+            "where": "n64_17x15_cam0_sh0 px0 ch0"
+          },
+          "maxUlp": 3096781,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.contributions": {
+          "compared": 255,
+          "differing": 187,
+          "equal": 68,
+          "first": {
+            "apple": 64,
+            "cuda": 60,
+            "where": "n64_17x15_cam0_sh0 px9"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 2.9537384510040283,
+            "appleBits": 1077742093,
+            "cuda": 2.9322240352630615,
+            "cudaBits": 1077651855,
+            "ulps": 90238,
+            "where": "n64_17x15_cam0_sh0 px0"
+          },
+          "maxUlp": 124476,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 1
+        },
+        "blend.transmittance": {
+          "compared": 255,
+          "differing": 248,
+          "equal": 7,
+          "first": {
+            "apple": 0.006645460147410631,
+            "appleBits": 1004126761,
+            "cuda": 0.006645461544394493,
+            "cudaBits": 1004126764,
+            "ulps": 3,
+            "where": "n64_17x15_cam0_sh0 px0"
+          },
+          "maxUlp": 55753350,
+          "nonfinite": 0,
+          "within1Ulp": 11,
+          "within4Ulp": 21,
+          "within64Ulp": 32
+        },
+        "instances.tile_count": {
+          "compared": 2,
+          "differing": 1,
+          "equal": 1,
+          "first": {
+            "apple": 30,
+            "cuda": 29,
+            "where": "n64_17x15_cam0_sh0 tile1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_17x15_cam0_sh0 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 192,
+          "differing": 0,
+          "equal": 192,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 192,
+          "differing": 0,
+          "equal": 192,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 192,
+          "differing": 68,
+          "equal": 124,
+          "first": {
+            "apple": 0.19097694754600525,
+            "appleBits": 1044615030,
+            "cuda": 0.19097696244716644,
+            "cudaBits": 1044615031,
+            "ulps": 1,
+            "where": "n64_17x15_cam0_sh0 g1 c1"
+          },
+          "maxUlp": 71,
+          "nonfinite": 0,
+          "within1Ulp": 37,
+          "within4Ulp": 55,
+          "within64Ulp": 67
+        },
+        "projection.depth": {
+          "compared": 64,
+          "differing": 0,
+          "equal": 64,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 128,
+          "differing": 0,
+          "equal": 128,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 64,
+          "differing": 0,
+          "equal": 64,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 256,
+          "differing": 1,
+          "equal": 255,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_17x15_cam0_sh0 g16 b1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 64,
+          "differing": 1,
+          "equal": 63,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_17x15_cam0_sh0 g16"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 2,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 1,
+      "width": 17
+    },
+    {
+      "activeAppleOnly": 0,
+      "activeBoth": 64,
+      "activeCudaOnly": 0,
+      "activeNeither": 0,
+      "appleForwardMs": 10.787625,
+      "appleInstances": 96,
+      "cudaInstances": 91,
+      "height": 15,
+      "n": 64,
+      "name": "n64_17x15_cam1_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 0,
+          "equal": 1,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 255,
+          "differing": 205,
+          "equal": 50,
+          "first": {
+            "apple": 0.5395181775093079,
+            "appleBits": 1057627613,
+            "cuda": 0.5374040603637695,
+            "cudaBits": 1057592144,
+            "ulps": 35469,
+            "where": "n64_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 41818,
+          "nonfinite": 0,
+          "within1Ulp": 3,
+          "within4Ulp": 4,
+          "within64Ulp": 60
+        },
+        "blend.color": {
+          "compared": 765,
+          "differing": 765,
+          "equal": 0,
+          "first": {
+            "apple": 0.24445289373397827,
+            "appleBits": 1048203740,
+            "cuda": 0.24310512840747833,
+            "cudaBits": 1048113293,
+            "ulps": 90447,
+            "where": "n64_17x15_cam1_sh3 px0 ch0"
+          },
+          "maxUlp": 2347578,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.contributions": {
+          "compared": 255,
+          "differing": 252,
+          "equal": 3,
+          "first": {
+            "apple": 57,
+            "cuda": 54,
+            "where": "n64_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 3.3939156532287598,
+            "appleBits": 1079588330,
+            "cuda": 3.389137029647827,
+            "cudaBits": 1079568287,
+            "ulps": 20043,
+            "where": "n64_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 130264,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.transmittance": {
+          "compared": 255,
+          "differing": 253,
+          "equal": 2,
+          "first": {
+            "apple": 0.46048182249069214,
+            "appleBits": 1055638598,
+            "cuda": 0.46259596943855286,
+            "cudaBits": 1055709537,
+            "ulps": 70939,
+            "where": "n64_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 27631590,
+          "nonfinite": 0,
+          "within1Ulp": 13,
+          "within4Ulp": 37,
+          "within64Ulp": 52
+        },
+        "instances.tile_count": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 57,
+            "cuda": 54,
+            "where": "n64_17x15_cam1_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_17x15_cam1_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 192,
+          "differing": 0,
+          "equal": 192,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 192,
+          "differing": 0,
+          "equal": 192,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 192,
+          "differing": 55,
+          "equal": 137,
+          "first": {
+            "apple": -0.014310525730252266,
+            "appleBits": 3161093810,
+            "cuda": -0.01431052666157484,
+            "cudaBits": 3161093811,
+            "ulps": 1,
+            "where": "n64_17x15_cam1_sh3 g0 c1"
+          },
+          "maxUlp": 188,
+          "nonfinite": 0,
+          "within1Ulp": 23,
+          "within4Ulp": 44,
+          "within64Ulp": 54
+        },
+        "projection.depth": {
+          "compared": 64,
+          "differing": 0,
+          "equal": 64,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 128,
+          "differing": 0,
+          "equal": 128,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 64,
+          "differing": 0,
+          "equal": 64,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 256,
+          "differing": 5,
+          "equal": 251,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_17x15_cam1_sh3 g9 b1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 64,
+          "differing": 5,
+          "equal": 59,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_17x15_cam1_sh3 g9"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 2,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 17
+    },
+    {
+      "activeAppleOnly": 2,
+      "activeBoth": 61,
+      "activeCudaOnly": 0,
+      "activeNeither": 1,
+      "appleForwardMs": 2.993958,
+      "appleInstances": 157,
+      "cudaInstances": 146,
+      "height": 32,
+      "n": 64,
+      "name": "n64_33x32_cam0_sh0",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 2,
+            "cuda": 0,
+            "where": "n64_33x32_cam0_sh0 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 1056,
+          "differing": 806,
+          "equal": 250,
+          "first": {
+            "apple": 0.49757111072540283,
+            "appleBits": 1056883108,
+            "cuda": 0.49757105112075806,
+            "cudaBits": 1056883106,
+            "ulps": 2,
+            "where": "n64_33x32_cam0_sh0 px1"
+          },
+          "maxUlp": 955064,
+          "nonfinite": 0,
+          "within1Ulp": 73,
+          "within4Ulp": 148,
+          "within64Ulp": 159
+        },
+        "blend.color": {
+          "compared": 3168,
+          "differing": 2958,
+          "equal": 210,
+          "first": {
+            "apple": 0.21370929479599,
+            "appleBits": 1046140572,
+            "cuda": 0.21370930969715118,
+            "cudaBits": 1046140573,
+            "ulps": 1,
+            "where": "n64_33x32_cam0_sh0 px0 ch0"
+          },
+          "maxUlp": 2988068,
+          "nonfinite": 0,
+          "within1Ulp": 243,
+          "within4Ulp": 358,
+          "within64Ulp": 368
+        },
+        "blend.contributions": {
+          "compared": 1056,
+          "differing": 1039,
+          "equal": 17,
+          "first": {
+            "apple": 35,
+            "cuda": 26,
+            "where": "n64_33x32_cam0_sh0 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 1056,
+          "differing": 983,
+          "equal": 73,
+          "first": {
+            "apple": 2.3631997108459473,
+            "appleBits": 1075265194,
+            "cuda": 2.363199472427368,
+            "cudaBits": 1075265193,
+            "ulps": 1,
+            "where": "n64_33x32_cam0_sh0 px1"
+          },
+          "maxUlp": 1072603,
+          "nonfinite": 0,
+          "within1Ulp": 72,
+          "within4Ulp": 116,
+          "within64Ulp": 132
+        },
+        "blend.transmittance": {
+          "compared": 1056,
+          "differing": 900,
+          "equal": 156,
+          "first": {
+            "apple": 0.5024288892745972,
+            "appleBits": 1057005358,
+            "cuda": 0.5024289488792419,
+            "cudaBits": 1057005359,
+            "ulps": 1,
+            "where": "n64_33x32_cam0_sh0 px1"
+          },
+          "maxUlp": 222840,
+          "nonfinite": 0,
+          "within1Ulp": 134,
+          "within4Ulp": 234,
+          "within64Ulp": 251
+        },
+        "instances.tile_count": {
+          "compared": 6,
+          "differing": 4,
+          "equal": 2,
+          "first": {
+            "apple": 35,
+            "cuda": 33,
+            "where": "n64_33x32_cam0_sh0 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_33x32_cam0_sh0 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 183,
+          "differing": 0,
+          "equal": 183,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 183,
+          "differing": 0,
+          "equal": 183,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 183,
+          "differing": 74,
+          "equal": 109,
+          "first": {
+            "apple": -0.005897957365959883,
+            "appleBits": 3150005159,
+            "cuda": -0.00589795783162117,
+            "cudaBits": 3150005160,
+            "ulps": 1,
+            "where": "n64_33x32_cam0_sh0 g1 c1"
+          },
+          "maxUlp": 773,
+          "nonfinite": 0,
+          "within1Ulp": 40,
+          "within4Ulp": 63,
+          "within64Ulp": 72
+        },
+        "projection.depth": {
+          "compared": 61,
+          "differing": 0,
+          "equal": 61,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 122,
+          "differing": 0,
+          "equal": 122,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 61,
+          "differing": 0,
+          "equal": 61,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 244,
+          "differing": 7,
+          "equal": 237,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_33x32_cam0_sh0 g5 b1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 61,
+          "differing": 8,
+          "equal": 53,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_33x32_cam0_sh0 g5"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 6,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 2,
+      "width": 33
+    },
+    {
+      "activeAppleOnly": 1,
+      "activeBoth": 63,
+      "activeCudaOnly": 0,
+      "activeNeither": 0,
+      "appleForwardMs": 2.543875,
+      "appleInstances": 173,
+      "cudaInstances": 158,
+      "height": 32,
+      "n": 64,
+      "name": "n64_33x32_cam1_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_33x32_cam1_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 1056,
+          "differing": 786,
+          "equal": 270,
+          "first": {
+            "apple": 0.005124449729919434,
+            "appleBits": 1000860416,
+            "cuda": 0.0,
+            "cudaBits": 0,
+            "ulps": 1000860416,
+            "where": "n64_33x32_cam1_sh3 px1"
+          },
+          "maxUlp": 1003506432,
+          "nonfinite": 0,
+          "within1Ulp": 61,
+          "within4Ulp": 116,
+          "within64Ulp": 120
+        },
+        "blend.color": {
+          "compared": 3168,
+          "differing": 2987,
+          "equal": 181,
+          "first": {
+            "apple": 0.003766294801607728,
+            "appleBits": 997643249,
+            "cuda": 0.0,
+            "cudaBits": 0,
+            "ulps": 997643249,
+            "where": "n64_33x32_cam1_sh3 px1 ch0"
+          },
+          "maxUlp": 1000456141,
+          "nonfinite": 0,
+          "within1Ulp": 141,
+          "within4Ulp": 185,
+          "within64Ulp": 189
+        },
+        "blend.contributions": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 21,
+            "cuda": 0,
+            "where": "n64_33x32_cam1_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 1056,
+          "differing": 994,
+          "equal": 62,
+          "first": {
+            "apple": 0.028779616579413414,
+            "appleBits": 1022083899,
+            "cuda": 0.0,
+            "cudaBits": 0,
+            "ulps": 1022083899,
+            "where": "n64_33x32_cam1_sh3 px1"
+          },
+          "maxUlp": 1024995530,
+          "nonfinite": 0,
+          "within1Ulp": 49,
+          "within4Ulp": 60,
+          "within64Ulp": 63
+        },
+        "blend.transmittance": {
+          "compared": 1056,
+          "differing": 878,
+          "equal": 178,
+          "first": {
+            "apple": 0.9948755502700806,
+            "appleBits": 1065267242,
+            "cuda": 1.0,
+            "cudaBits": 1065353216,
+            "ulps": 85974,
+            "where": "n64_33x32_cam1_sh3 px1"
+          },
+          "maxUlp": 223022,
+          "nonfinite": 0,
+          "within1Ulp": 104,
+          "within4Ulp": 187,
+          "within64Ulp": 212
+        },
+        "instances.tile_count": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 21,
+            "cuda": 19,
+            "where": "n64_33x32_cam1_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_33x32_cam1_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 189,
+          "differing": 0,
+          "equal": 189,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 189,
+          "differing": 0,
+          "equal": 189,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 189,
+          "differing": 91,
+          "equal": 98,
+          "first": {
+            "apple": 0.051446858793497086,
+            "appleBits": 1028831729,
+            "cuda": 0.05144684761762619,
+            "cudaBits": 1028831726,
+            "ulps": 3,
+            "where": "n64_33x32_cam1_sh3 g0 c0"
+          },
+          "maxUlp": 40,
+          "nonfinite": 0,
+          "within1Ulp": 42,
+          "within4Ulp": 74,
+          "within64Ulp": 91
+        },
+        "projection.depth": {
+          "compared": 63,
+          "differing": 0,
+          "equal": 63,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 126,
+          "differing": 0,
+          "equal": 126,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 63,
+          "differing": 0,
+          "equal": 63,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 252,
+          "differing": 13,
+          "equal": 239,
+          "first": {
+            "apple": 1,
+            "cuda": 2,
+            "where": "n64_33x32_cam1_sh3 g3 b0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 63,
+          "differing": 11,
+          "equal": 52,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_33x32_cam1_sh3 g3"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 6,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 33
+    },
+    {
+      "activeAppleOnly": 1,
+      "activeBoth": 60,
+      "activeCudaOnly": 0,
+      "activeNeither": 3,
+      "appleForwardMs": 2.5495,
+      "appleInstances": 168,
+      "cudaInstances": 157,
+      "height": 48,
+      "n": 64,
+      "name": "n64_64x48_cam0_sh0",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_64x48_cam0_sh0 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 3072,
+          "differing": 1990,
+          "equal": 1082,
+          "first": {
+            "apple": 0.059410035610198975,
+            "appleBits": 1030969328,
+            "cuda": 0.051784634590148926,
+            "cudaBits": 1028922400,
+            "ulps": 2046928,
+            "where": "n64_64x48_cam0_sh0 px0"
+          },
+          "maxUlp": 4528464,
+          "nonfinite": 0,
+          "within1Ulp": 176,
+          "within4Ulp": 571,
+          "within64Ulp": 622
+        },
+        "blend.color": {
+          "compared": 9216,
+          "differing": 7710,
+          "equal": 1506,
+          "first": {
+            "apple": 0.01845986396074295,
+            "appleBits": 1016543524,
+            "cuda": 0.01491162832826376,
+            "cudaBits": 1014255591,
+            "ulps": 2287933,
+            "where": "n64_64x48_cam0_sh0 px0 ch0"
+          },
+          "maxUlp": 8559591,
+          "nonfinite": 0,
+          "within1Ulp": 1534,
+          "within4Ulp": 2280,
+          "within64Ulp": 2374
+        },
+        "blend.contributions": {
+          "compared": 3072,
+          "differing": 2406,
+          "equal": 666,
+          "first": {
+            "apple": 16,
+            "cuda": 14,
+            "where": "n64_64x48_cam0_sh0 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 3072,
+          "differing": 2529,
+          "equal": 543,
+          "first": {
+            "apple": 0.19358348846435547,
+            "appleBits": 1044789952,
+            "cuda": 0.17006084322929382,
+            "cudaBits": 1043211374,
+            "ulps": 1578578,
+            "where": "n64_64x48_cam0_sh0 px0"
+          },
+          "maxUlp": 4650603,
+          "nonfinite": 0,
+          "within1Ulp": 508,
+          "within4Ulp": 723,
+          "within64Ulp": 758
+        },
+        "blend.transmittance": {
+          "compared": 3072,
+          "differing": 2143,
+          "equal": 929,
+          "first": {
+            "apple": 0.940589964389801,
+            "appleBits": 1064356481,
+            "cuda": 0.9482153654098511,
+            "cudaBits": 1064484414,
+            "ulps": 127933,
+            "where": "n64_64x48_cam0_sh0 px0"
+          },
+          "maxUlp": 283029,
+          "nonfinite": 0,
+          "within1Ulp": 539,
+          "within4Ulp": 749,
+          "within64Ulp": 775
+        },
+        "instances.tile_count": {
+          "compared": 12,
+          "differing": 8,
+          "equal": 4,
+          "first": {
+            "apple": 14,
+            "cuda": 12,
+            "where": "n64_64x48_cam0_sh0 tile1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_64x48_cam0_sh0 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 180,
+          "differing": 0,
+          "equal": 180,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 180,
+          "differing": 0,
+          "equal": 180,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 180,
+          "differing": 77,
+          "equal": 103,
+          "first": {
+            "apple": 0.03327878937125206,
+            "appleBits": 1023954775,
+            "cuda": 0.03327878192067146,
+            "cudaBits": 1023954773,
+            "ulps": 2,
+            "where": "n64_64x48_cam0_sh0 g4 c1"
+          },
+          "maxUlp": 46,
+          "nonfinite": 0,
+          "within1Ulp": 30,
+          "within4Ulp": 66,
+          "within64Ulp": 77
+        },
+        "projection.depth": {
+          "compared": 60,
+          "differing": 0,
+          "equal": 60,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 120,
+          "differing": 0,
+          "equal": 120,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 60,
+          "differing": 0,
+          "equal": 60,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 240,
+          "differing": 10,
+          "equal": 230,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_64x48_cam0_sh0 g0 b3"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 60,
+          "differing": 8,
+          "equal": 52,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_64x48_cam0_sh0 g7"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 12,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 4,
+      "width": 64
+    },
+    {
+      "activeAppleOnly": 1,
+      "activeBoth": 57,
+      "activeCudaOnly": 0,
+      "activeNeither": 6,
+      "appleForwardMs": 2.40975,
+      "appleInstances": 140,
+      "cudaInstances": 129,
+      "height": 48,
+      "n": 64,
+      "name": "n64_64x48_cam1_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_64x48_cam1_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 3072,
+          "differing": 1454,
+          "equal": 1618,
+          "first": {
+            "apple": 0.4555530548095703,
+            "appleBits": 1055473216,
+            "cuda": 0.45555293560028076,
+            "cudaBits": 1055473212,
+            "ulps": 4,
+            "where": "n64_64x48_cam1_sh3 px10"
+          },
+          "maxUlp": 1005752832,
+          "nonfinite": 0,
+          "within1Ulp": 164,
+          "within4Ulp": 490,
+          "within64Ulp": 626
+        },
+        "blend.color": {
+          "compared": 9216,
+          "differing": 6341,
+          "equal": 2875,
+          "first": {
+            "apple": 0.005381064489483833,
+            "appleBits": 1001411492,
+            "cuda": 0.005381063558161259,
+            "cudaBits": 1001411490,
+            "ulps": 2,
+            "where": "n64_64x48_cam1_sh3 px6 ch0"
+          },
+          "maxUlp": 1006387767,
+          "nonfinite": 0,
+          "within1Ulp": 1510,
+          "within4Ulp": 2569,
+          "within64Ulp": 3039
+        },
+        "blend.contributions": {
+          "compared": 3072,
+          "differing": 2791,
+          "equal": 281,
+          "first": {
+            "apple": 4,
+            "cuda": 0,
+            "where": "n64_64x48_cam1_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 3072,
+          "differing": 2115,
+          "equal": 957,
+          "first": {
+            "apple": 0.03892982006072998,
+            "appleBits": 1025471712,
+            "cuda": 0.03892981633543968,
+            "cudaBits": 1025471711,
+            "ulps": 1,
+            "where": "n64_64x48_cam1_sh3 px6"
+          },
+          "maxUlp": 1022293916,
+          "nonfinite": 0,
+          "within1Ulp": 465,
+          "within4Ulp": 829,
+          "within64Ulp": 1030
+        },
+        "blend.transmittance": {
+          "compared": 3072,
+          "differing": 1551,
+          "equal": 1521,
+          "first": {
+            "apple": 0.5444469451904297,
+            "appleBits": 1057710304,
+            "cuda": 0.5444470643997192,
+            "cudaBits": 1057710306,
+            "ulps": 2,
+            "where": "n64_64x48_cam1_sh3 px10"
+          },
+          "maxUlp": 149382,
+          "nonfinite": 0,
+          "within1Ulp": 416,
+          "within4Ulp": 685,
+          "within64Ulp": 725
+        },
+        "instances.tile_count": {
+          "compared": 12,
+          "differing": 8,
+          "equal": 4,
+          "first": {
+            "apple": 13,
+            "cuda": 12,
+            "where": "n64_64x48_cam1_sh3 tile1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 12,
+          "differing": 9,
+          "equal": 3,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n64_64x48_cam1_sh3 tile1 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 171,
+          "differing": 0,
+          "equal": 171,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 171,
+          "differing": 0,
+          "equal": 171,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 171,
+          "differing": 57,
+          "equal": 114,
+          "first": {
+            "apple": -0.050741445273160934,
+            "appleBits": 3176126019,
+            "cuda": -0.05074142664670944,
+            "cudaBits": 3176126014,
+            "ulps": 5,
+            "where": "n64_64x48_cam1_sh3 g0 c1"
+          },
+          "maxUlp": 24,
+          "nonfinite": 0,
+          "within1Ulp": 19,
+          "within4Ulp": 49,
+          "within64Ulp": 57
+        },
+        "projection.depth": {
+          "compared": 57,
+          "differing": 0,
+          "equal": 57,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 114,
+          "differing": 0,
+          "equal": 114,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 57,
+          "differing": 0,
+          "equal": 57,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 228,
+          "differing": 9,
+          "equal": 219,
+          "first": {
+            "apple": 2,
+            "cuda": 3,
+            "where": "n64_64x48_cam1_sh3 g5 b0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 57,
+          "differing": 9,
+          "equal": 48,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n64_64x48_cam1_sh3 g5"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 12,
+      "tilesIdenticalSequence": 3,
+      "tilesSameSet": 4,
+      "width": 64
+    },
+    {
+      "activeAppleOnly": 0,
+      "activeBoth": 257,
+      "activeCudaOnly": 0,
+      "activeNeither": 0,
+      "appleForwardMs": 3.993042,
+      "appleInstances": 388,
+      "cudaInstances": 379,
+      "height": 15,
+      "n": 257,
+      "name": "n257_17x15_cam0_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 0,
+          "equal": 1,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.9997578263282776,
+            "appleBits": 1065349153,
+            "cuda": 0.9999555349349976,
+            "cudaBits": 1065352470,
+            "ulps": 3317,
+            "where": "n257_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 38371,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 2
+        },
+        "blend.color": {
+          "compared": 765,
+          "differing": 765,
+          "equal": 0,
+          "first": {
+            "apple": 0.27777889370918274,
+            "appleBits": 1049508105,
+            "cuda": 0.2929939329624176,
+            "cudaBits": 1050018637,
+            "ulps": 510532,
+            "where": "n257_17x15_cam0_sh3 px0 ch0"
+          },
+          "maxUlp": 15831348,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.contributions": {
+          "compared": 255,
+          "differing": 227,
+          "equal": 28,
+          "first": {
+            "apple": 127,
+            "cuda": 120,
+            "where": "n257_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 2.2320775985717773,
+            "appleBits": 1074715228,
+            "cuda": 2.229860782623291,
+            "cudaBits": 1074705930,
+            "ulps": 9298,
+            "where": "n257_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 119749,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.transmittance": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.00024217063037212938,
+            "appleBits": 964554543,
+            "cuda": 4.443590296432376e-05,
+            "cudaBits": 943349936,
+            "ulps": 21204607,
+            "where": "n257_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 51069854,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_count": {
+          "compared": 2,
+          "differing": 1,
+          "equal": 1,
+          "first": {
+            "apple": 132,
+            "cuda": 123,
+            "where": "n257_17x15_cam0_sh3 tile1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n257_17x15_cam0_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 771,
+          "differing": 0,
+          "equal": 771,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 771,
+          "differing": 0,
+          "equal": 771,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 771,
+          "differing": 327,
+          "equal": 444,
+          "first": {
+            "apple": 0.14638395607471466,
+            "appleBits": 1041622445,
+            "cuda": 0.14638394117355347,
+            "cudaBits": 1041622444,
+            "ulps": 1,
+            "where": "n257_17x15_cam0_sh3 g0 c0"
+          },
+          "maxUlp": 155,
+          "nonfinite": 0,
+          "within1Ulp": 146,
+          "within4Ulp": 270,
+          "within64Ulp": 324
+        },
+        "projection.depth": {
+          "compared": 257,
+          "differing": 0,
+          "equal": 257,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 514,
+          "differing": 0,
+          "equal": 514,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 257,
+          "differing": 0,
+          "equal": 257,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 1028,
+          "differing": 9,
+          "equal": 1019,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n257_17x15_cam0_sh3 g20 b1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 257,
+          "differing": 9,
+          "equal": 248,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n257_17x15_cam0_sh3 g20"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 2,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 1,
+      "width": 17
+    },
+    {
+      "activeAppleOnly": 1,
+      "activeBoth": 256,
+      "activeCudaOnly": 0,
+      "activeNeither": 0,
+      "appleForwardMs": 2.586458,
+      "appleInstances": 411,
+      "cudaInstances": 394,
+      "height": 15,
+      "n": 257,
+      "name": "n257_17x15_cam1_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n257_17x15_cam1_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.9777452945709229,
+            "appleBits": 1064979844,
+            "cuda": 0.9775087237358093,
+            "cudaBits": 1064975875,
+            "ulps": 3969,
+            "where": "n257_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 27056,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 1,
+          "within64Ulp": 8
+        },
+        "blend.color": {
+          "compared": 765,
+          "differing": 765,
+          "equal": 0,
+          "first": {
+            "apple": 0.5301467180252075,
+            "appleBits": 1057470386,
+            "cuda": 0.5277784466743469,
+            "cudaBits": 1057430653,
+            "ulps": 39733,
+            "where": "n257_17x15_cam1_sh3 px0 ch0"
+          },
+          "maxUlp": 8401646,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.contributions": {
+          "compared": 255,
+          "differing": 248,
+          "equal": 7,
+          "first": {
+            "apple": 243,
+            "cuda": 232,
+            "where": "n257_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 4.354560375213623,
+            "appleBits": 1082873999,
+            "cuda": 4.3510918617248535,
+            "cudaBits": 1082866725,
+            "ulps": 7274,
+            "where": "n257_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 242082,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.transmittance": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.02225467562675476,
+            "appleBits": 1018580848,
+            "cuda": 0.02249128185212612,
+            "cudaBits": 1018707875,
+            "ulps": 127027,
+            "where": "n257_17x15_cam1_sh3 px0"
+          },
+          "maxUlp": 57928652,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_count": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 243,
+            "cuda": 232,
+            "where": "n257_17x15_cam1_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n257_17x15_cam1_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 768,
+          "differing": 0,
+          "equal": 768,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 768,
+          "differing": 0,
+          "equal": 768,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 768,
+          "differing": 304,
+          "equal": 464,
+          "first": {
+            "apple": 0.030345158651471138,
+            "appleBits": 1022924393,
+            "cuda": 0.030345086008310318,
+            "cudaBits": 1022924354,
+            "ulps": 39,
+            "where": "n257_17x15_cam1_sh3 g0 c1"
+          },
+          "maxUlp": 170,
+          "nonfinite": 0,
+          "within1Ulp": 136,
+          "within4Ulp": 267,
+          "within64Ulp": 303
+        },
+        "projection.depth": {
+          "compared": 256,
+          "differing": 0,
+          "equal": 256,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 512,
+          "differing": 0,
+          "equal": 512,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 256,
+          "differing": 0,
+          "equal": 256,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 1024,
+          "differing": 16,
+          "equal": 1008,
+          "first": {
+            "apple": 0,
+            "cuda": 1,
+            "where": "n257_17x15_cam1_sh3 g0 b0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 256,
+          "differing": 16,
+          "equal": 240,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n257_17x15_cam1_sh3 g0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 2,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 17
+    },
+    {
+      "activeAppleOnly": 3,
+      "activeBoth": 244,
+      "activeCudaOnly": 0,
+      "activeNeither": 10,
+      "appleForwardMs": 2.593958,
+      "appleInstances": 657,
+      "cudaInstances": 617,
+      "height": 32,
+      "n": 257,
+      "name": "n257_33x32_cam0_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 3,
+            "cuda": 0,
+            "where": "n257_33x32_cam0_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 1056,
+          "differing": 1040,
+          "equal": 16,
+          "first": {
+            "apple": 0.9991823434829712,
+            "appleBits": 1065339498,
+            "cuda": 0.9991787075996399,
+            "cudaBits": 1065339437,
+            "ulps": 61,
+            "where": "n257_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 39151,
+          "nonfinite": 0,
+          "within1Ulp": 1,
+          "within4Ulp": 2,
+          "within64Ulp": 213
+        },
+        "blend.color": {
+          "compared": 3168,
+          "differing": 3168,
+          "equal": 0,
+          "first": {
+            "apple": 0.7641987800598145,
+            "appleBits": 1061397128,
+            "cuda": 0.7644065618515015,
+            "cudaBits": 1061400614,
+            "ulps": 3486,
+            "where": "n257_33x32_cam0_sh3 px0 ch0"
+          },
+          "maxUlp": 5612684,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 2
+        },
+        "blend.contributions": {
+          "compared": 1056,
+          "differing": 1029,
+          "equal": 27,
+          "first": {
+            "apple": 130,
+            "cuda": 116,
+            "where": "n257_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 2.9380197525024414,
+            "appleBits": 1077676164,
+            "cuda": 2.9378209114074707,
+            "cudaBits": 1077675330,
+            "ulps": 834,
+            "where": "n257_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 92156,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 8
+        },
+        "blend.transmittance": {
+          "compared": 1056,
+          "differing": 1054,
+          "equal": 2,
+          "first": {
+            "apple": 0.0008176597184501588,
+            "appleBits": 978737207,
+            "cuda": 0.0008212952525354922,
+            "cudaBits": 978799665,
+            "ulps": 62458,
+            "where": "n257_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 49197564,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 8,
+          "within64Ulp": 15
+        },
+        "instances.tile_count": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 130,
+            "cuda": 120,
+            "where": "n257_33x32_cam0_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n257_33x32_cam0_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 732,
+          "differing": 0,
+          "equal": 732,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 732,
+          "differing": 0,
+          "equal": 732,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 732,
+          "differing": 306,
+          "equal": 426,
+          "first": {
+            "apple": 0.03480121120810509,
+            "appleBits": 1024363447,
+            "cuda": 0.034801214933395386,
+            "cudaBits": 1024363448,
+            "ulps": 1,
+            "where": "n257_33x32_cam0_sh3 g0 c0"
+          },
+          "maxUlp": 2351,
+          "nonfinite": 0,
+          "within1Ulp": 143,
+          "within4Ulp": 261,
+          "within64Ulp": 304
+        },
+        "projection.depth": {
+          "compared": 244,
+          "differing": 0,
+          "equal": 244,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 488,
+          "differing": 0,
+          "equal": 488,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 244,
+          "differing": 0,
+          "equal": 244,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 976,
+          "differing": 30,
+          "equal": 946,
+          "first": {
+            "apple": 0,
+            "cuda": 1,
+            "where": "n257_33x32_cam0_sh3 g15 b2"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 244,
+          "differing": 31,
+          "equal": 213,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n257_33x32_cam0_sh3 g15"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 6,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 33
+    },
+    {
+      "activeAppleOnly": 4,
+      "activeBoth": 251,
+      "activeCudaOnly": 0,
+      "activeNeither": 2,
+      "appleForwardMs": 2.595125,
+      "appleInstances": 651,
+      "cudaInstances": 585,
+      "height": 32,
+      "n": 257,
+      "name": "n257_33x32_cam1_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 4,
+            "cuda": 0,
+            "where": "n257_33x32_cam1_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 1056,
+          "differing": 1026,
+          "equal": 30,
+          "first": {
+            "apple": 0.07724273204803467,
+            "appleBits": 1033777520,
+            "cuda": 0.07404029369354248,
+            "cudaBits": 1033347696,
+            "ulps": 429824,
+            "where": "n257_33x32_cam1_sh3 px0"
+          },
+          "maxUlp": 429824,
+          "nonfinite": 0,
+          "within1Ulp": 6,
+          "within4Ulp": 23,
+          "within64Ulp": 95
+        },
+        "blend.color": {
+          "compared": 3168,
+          "differing": 3168,
+          "equal": 0,
+          "first": {
+            "apple": 0.03696747496724129,
+            "appleBits": 1024944949,
+            "cuda": 0.03472937270998955,
+            "cudaBits": 1024344163,
+            "ulps": 600786,
+            "where": "n257_33x32_cam1_sh3 px0 ch0"
+          },
+          "maxUlp": 1514229,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 7
+        },
+        "blend.contributions": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 85,
+            "cuda": 67,
+            "where": "n257_33x32_cam1_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 0.4942462742328644,
+            "appleBits": 1056771545,
+            "cuda": 0.4753530025482178,
+            "cudaBits": 1056137592,
+            "ulps": 633953,
+            "where": "n257_33x32_cam1_sh3 px0"
+          },
+          "maxUlp": 633953,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 9
+        },
+        "blend.transmittance": {
+          "compared": 1056,
+          "differing": 1043,
+          "equal": 13,
+          "first": {
+            "apple": 0.9227572679519653,
+            "appleBits": 1064057298,
+            "cuda": 0.9259597063064575,
+            "cudaBits": 1064111026,
+            "ulps": 53728,
+            "where": "n257_33x32_cam1_sh3 px0"
+          },
+          "maxUlp": 34669247,
+          "nonfinite": 0,
+          "within1Ulp": 14,
+          "within4Ulp": 36,
+          "within64Ulp": 40
+        },
+        "instances.tile_count": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 85,
+            "cuda": 69,
+            "where": "n257_33x32_cam1_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n257_33x32_cam1_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 753,
+          "differing": 0,
+          "equal": 753,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 753,
+          "differing": 0,
+          "equal": 753,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 753,
+          "differing": 314,
+          "equal": 439,
+          "first": {
+            "apple": -0.03330962359905243,
+            "appleBits": 3171446700,
+            "cuda": -0.033309612423181534,
+            "cudaBits": 3171446697,
+            "ulps": 3,
+            "where": "n257_33x32_cam1_sh3 g0 c1"
+          },
+          "maxUlp": 515,
+          "nonfinite": 0,
+          "within1Ulp": 148,
+          "within4Ulp": 265,
+          "within64Ulp": 312
+        },
+        "projection.depth": {
+          "compared": 251,
+          "differing": 0,
+          "equal": 251,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 502,
+          "differing": 0,
+          "equal": 502,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 251,
+          "differing": 0,
+          "equal": 251,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 1004,
+          "differing": 44,
+          "equal": 960,
+          "first": {
+            "apple": 1,
+            "cuda": 2,
+            "where": "n257_33x32_cam1_sh3 g0 b0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 251,
+          "differing": 51,
+          "equal": 200,
+          "first": {
+            "apple": 3,
+            "cuda": 2,
+            "where": "n257_33x32_cam1_sh3 g0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 6,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 33
+    },
+    {
+      "activeAppleOnly": 4,
+      "activeBoth": 221,
+      "activeCudaOnly": 0,
+      "activeNeither": 32,
+      "appleForwardMs": 2.45625,
+      "appleInstances": 650,
+      "cudaInstances": 590,
+      "height": 48,
+      "n": 257,
+      "name": "n257_64x48_cam0_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 4,
+            "cuda": 0,
+            "where": "n257_64x48_cam0_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 3072,
+          "differing": 2746,
+          "equal": 326,
+          "first": {
+            "apple": 0.9389397501945496,
+            "appleBits": 1064328795,
+            "cuda": 0.9387221336364746,
+            "cudaBits": 1064325144,
+            "ulps": 3651,
+            "where": "n257_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 1821336,
+          "nonfinite": 0,
+          "within1Ulp": 95,
+          "within4Ulp": 111,
+          "within64Ulp": 142
+        },
+        "blend.color": {
+          "compared": 9216,
+          "differing": 9136,
+          "equal": 80,
+          "first": {
+            "apple": 0.5962880253791809,
+            "appleBits": 1058580053,
+            "cuda": 0.5959686040878296,
+            "cudaBits": 1058574694,
+            "ulps": 5359,
+            "where": "n257_64x48_cam0_sh3 px0 ch0"
+          },
+          "maxUlp": 6553947,
+          "nonfinite": 0,
+          "within1Ulp": 79,
+          "within4Ulp": 106,
+          "within64Ulp": 158
+        },
+        "blend.contributions": {
+          "compared": 3072,
+          "differing": 3072,
+          "equal": 0,
+          "first": {
+            "apple": 55,
+            "cuda": 43,
+            "where": "n257_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 3072,
+          "differing": 3044,
+          "equal": 28,
+          "first": {
+            "apple": 2.8048722743988037,
+            "appleBits": 1077117703,
+            "cuda": 2.8035600185394287,
+            "cudaBits": 1077112199,
+            "ulps": 5504,
+            "where": "n257_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 1503704,
+          "nonfinite": 0,
+          "within1Ulp": 34,
+          "within4Ulp": 46,
+          "within64Ulp": 125
+        },
+        "blend.transmittance": {
+          "compared": 3072,
+          "differing": 2989,
+          "equal": 83,
+          "first": {
+            "apple": 0.06106024235486984,
+            "appleBits": 1031412302,
+            "cuda": 0.06127787381410599,
+            "cudaBits": 1031470722,
+            "ulps": 58420,
+            "where": "n257_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 397765,
+          "nonfinite": 0,
+          "within1Ulp": 122,
+          "within4Ulp": 290,
+          "within64Ulp": 355
+        },
+        "instances.tile_count": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 55,
+            "cuda": 47,
+            "where": "n257_64x48_cam0_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n257_64x48_cam0_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 663,
+          "differing": 0,
+          "equal": 663,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 663,
+          "differing": 0,
+          "equal": 663,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 663,
+          "differing": 218,
+          "equal": 445,
+          "first": {
+            "apple": 0.003175709629431367,
+            "appleBits": 995106705,
+            "cuda": 0.003175710327923298,
+            "cudaBits": 995106708,
+            "ulps": 3,
+            "where": "n257_64x48_cam0_sh3 g0 c1"
+          },
+          "maxUlp": 173,
+          "nonfinite": 0,
+          "within1Ulp": 92,
+          "within4Ulp": 174,
+          "within64Ulp": 216
+        },
+        "projection.depth": {
+          "compared": 221,
+          "differing": 0,
+          "equal": 221,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 442,
+          "differing": 0,
+          "equal": 442,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 221,
+          "differing": 0,
+          "equal": 221,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 884,
+          "differing": 37,
+          "equal": 847,
+          "first": {
+            "apple": 3,
+            "cuda": 2,
+            "where": "n257_64x48_cam0_sh3 g7 b3"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 221,
+          "differing": 40,
+          "equal": 181,
+          "first": {
+            "apple": 6,
+            "cuda": 4,
+            "where": "n257_64x48_cam0_sh3 g7"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 12,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 64
+    },
+    {
+      "activeAppleOnly": 5,
+      "activeBoth": 212,
+      "activeCudaOnly": 0,
+      "activeNeither": 40,
+      "appleForwardMs": 2.496167,
+      "appleInstances": 627,
+      "cudaInstances": 569,
+      "height": 48,
+      "n": 257,
+      "name": "n257_64x48_cam1_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 5,
+            "cuda": 0,
+            "where": "n257_64x48_cam1_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 3072,
+          "differing": 2603,
+          "equal": 469,
+          "first": {
+            "apple": 0.0027979016304016113,
+            "appleBits": 993484032,
+            "cuda": 0.0,
+            "cudaBits": 0,
+            "ulps": 993484032,
+            "where": "n257_64x48_cam1_sh3 px5"
+          },
+          "maxUlp": 1005231360,
+          "nonfinite": 0,
+          "within1Ulp": 100,
+          "within4Ulp": 157,
+          "within64Ulp": 189
+        },
+        "blend.color": {
+          "compared": 9216,
+          "differing": 8862,
+          "equal": 354,
+          "first": {
+            "apple": 0.0015443102456629276,
+            "appleBits": 986344052,
+            "cuda": 0.0,
+            "cudaBits": 0,
+            "ulps": 986344052,
+            "where": "n257_64x48_cam1_sh3 px5 ch0"
+          },
+          "maxUlp": 1005339136,
+          "nonfinite": 0,
+          "within1Ulp": 391,
+          "within4Ulp": 650,
+          "within64Ulp": 724
+        },
+        "blend.contributions": {
+          "compared": 3072,
+          "differing": 3072,
+          "equal": 0,
+          "first": {
+            "apple": 21,
+            "cuda": 0,
+            "where": "n257_64x48_cam1_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 3072,
+          "differing": 2935,
+          "equal": 137,
+          "first": {
+            "apple": 0.013705163262784481,
+            "appleBits": 1012960159,
+            "cuda": 0.0,
+            "cudaBits": 0,
+            "ulps": 1012960159,
+            "where": "n257_64x48_cam1_sh3 px5"
+          },
+          "maxUlp": 1025108526,
+          "nonfinite": 0,
+          "within1Ulp": 150,
+          "within4Ulp": 211,
+          "within64Ulp": 307
+        },
+        "blend.transmittance": {
+          "compared": 3072,
+          "differing": 2805,
+          "equal": 267,
+          "first": {
+            "apple": 0.9972020983695984,
+            "appleBits": 1065306275,
+            "cuda": 1.0,
+            "cudaBits": 1065353216,
+            "ulps": 46941,
+            "where": "n257_64x48_cam1_sh3 px5"
+          },
+          "maxUlp": 346511,
+          "nonfinite": 0,
+          "within1Ulp": 158,
+          "within4Ulp": 314,
+          "within64Ulp": 375
+        },
+        "instances.tile_count": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 21,
+            "cuda": 18,
+            "where": "n257_64x48_cam1_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n257_64x48_cam1_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 636,
+          "differing": 0,
+          "equal": 636,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 636,
+          "differing": 0,
+          "equal": 636,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 636,
+          "differing": 253,
+          "equal": 383,
+          "first": {
+            "apple": 0.15597106516361237,
+            "appleBits": 1042265825,
+            "cuda": 0.15597103536128998,
+            "cudaBits": 1042265823,
+            "ulps": 2,
+            "where": "n257_64x48_cam1_sh3 g2 c0"
+          },
+          "maxUlp": 1209,
+          "nonfinite": 0,
+          "within1Ulp": 111,
+          "within4Ulp": 214,
+          "within64Ulp": 250
+        },
+        "projection.depth": {
+          "compared": 212,
+          "differing": 0,
+          "equal": 212,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 424,
+          "differing": 0,
+          "equal": 424,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 212,
+          "differing": 0,
+          "equal": 212,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 848,
+          "differing": 37,
+          "equal": 811,
+          "first": {
+            "apple": 2,
+            "cuda": 3,
+            "where": "n257_64x48_cam1_sh3 g0 b0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 212,
+          "differing": 42,
+          "equal": 170,
+          "first": {
+            "apple": 4,
+            "cuda": 2,
+            "where": "n257_64x48_cam1_sh3 g0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 12,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 64
+    },
+    {
+      "activeAppleOnly": 3,
+      "activeBoth": 1020,
+      "activeCudaOnly": 0,
+      "activeNeither": 1,
+      "appleForwardMs": 3.645125,
+      "appleInstances": 1551,
+      "cudaInstances": 1517,
+      "height": 15,
+      "n": 1024,
+      "name": "n1024_17x15_cam0_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 3,
+            "cuda": 0,
+            "where": "n1024_17x15_cam0_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.9998430609703064,
+            "appleBits": 1065350583,
+            "cuda": 0.9999289512634277,
+            "cudaBits": 1065352024,
+            "ulps": 1441,
+            "where": "n1024_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 53091,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 1
+        },
+        "blend.color": {
+          "compared": 765,
+          "differing": 765,
+          "equal": 0,
+          "first": {
+            "apple": 0.6130829453468323,
+            "appleBits": 1058861825,
+            "cuda": 0.681347668170929,
+            "cudaBits": 1060007117,
+            "ulps": 1145292,
+            "where": "n1024_17x15_cam0_sh3 px0 ch0"
+          },
+          "maxUlp": 25300805,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.contributions": {
+          "compared": 255,
+          "differing": 243,
+          "equal": 12,
+          "first": {
+            "apple": 158,
+            "cuda": 153,
+            "where": "n1024_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 2.0993356704711914,
+            "appleBits": 1074158468,
+            "cuda": 2.087937831878662,
+            "cudaBits": 1074110662,
+            "ulps": 47806,
+            "where": "n1024_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 136647,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.transmittance": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.00015696865739300847,
+            "appleBits": 958699508,
+            "cuda": 7.103797543095425e-05,
+            "cudaBits": 949287481,
+            "ulps": 9412027,
+            "where": "n1024_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 70318487,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_count": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1023,
+            "cuda": 1009,
+            "where": "n1024_17x15_cam0_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n1024_17x15_cam0_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 3060,
+          "differing": 0,
+          "equal": 3060,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 3060,
+          "differing": 0,
+          "equal": 3060,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 3060,
+          "differing": 1229,
+          "equal": 1831,
+          "first": {
+            "apple": 0.1185278594493866,
+            "appleBits": 1039318716,
+            "cuda": 0.11852782219648361,
+            "cudaBits": 1039318711,
+            "ulps": 5,
+            "where": "n1024_17x15_cam0_sh3 g7 c1"
+          },
+          "maxUlp": 4086,
+          "nonfinite": 0,
+          "within1Ulp": 537,
+          "within4Ulp": 1058,
+          "within64Ulp": 1219
+        },
+        "projection.depth": {
+          "compared": 1020,
+          "differing": 0,
+          "equal": 1020,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 2040,
+          "differing": 0,
+          "equal": 2040,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 1020,
+          "differing": 0,
+          "equal": 1020,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 4080,
+          "differing": 32,
+          "equal": 4048,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n1024_17x15_cam0_sh3 g28 b1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 1020,
+          "differing": 31,
+          "equal": 989,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n1024_17x15_cam0_sh3 g40"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 2,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 17
+    },
+    {
+      "activeAppleOnly": 2,
+      "activeBoth": 1022,
+      "activeCudaOnly": 0,
+      "activeNeither": 0,
+      "appleForwardMs": 3.113833,
+      "appleInstances": 1659,
+      "cudaInstances": 1590,
+      "height": 15,
+      "n": 1024,
+      "name": "n1024_17x15_cam1_sh0",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 2,
+            "cuda": 0,
+            "where": "n1024_17x15_cam1_sh0 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.9998933672904968,
+            "appleBits": 1065351427,
+            "cuda": 0.9999184608459473,
+            "cudaBits": 1065351848,
+            "ulps": 421,
+            "where": "n1024_17x15_cam1_sh0 px0"
+          },
+          "maxUlp": 29415,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 6
+        },
+        "blend.color": {
+          "compared": 765,
+          "differing": 765,
+          "equal": 0,
+          "first": {
+            "apple": 0.48988398909568787,
+            "appleBits": 1056625171,
+            "cuda": 0.47425633668899536,
+            "cudaBits": 1056100794,
+            "ulps": 524377,
+            "where": "n1024_17x15_cam1_sh0 px0 ch0"
+          },
+          "maxUlp": 6926175,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.contributions": {
+          "compared": 255,
+          "differing": 250,
+          "equal": 5,
+          "first": {
+            "apple": 759,
+            "cuda": 780,
+            "where": "n1024_17x15_cam1_sh0 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 3.4734628200531006,
+            "appleBits": 1079921975,
+            "cuda": 3.4736342430114746,
+            "cudaBits": 1079922694,
+            "ulps": 719,
+            "where": "n1024_17x15_cam1_sh0 px0"
+          },
+          "maxUlp": 250563,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 2
+        },
+        "blend.transmittance": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.00010665122681530192,
+            "appleBits": 954182129,
+            "cuda": 8.154071838362142e-05,
+            "cudaBits": 950730967,
+            "ulps": 3451162,
+            "where": "n1024_17x15_cam1_sh0 px0"
+          },
+          "maxUlp": 51589997,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_count": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 954,
+            "cuda": 904,
+            "where": "n1024_17x15_cam1_sh0 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n1024_17x15_cam1_sh0 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 3066,
+          "differing": 0,
+          "equal": 3066,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 3066,
+          "differing": 0,
+          "equal": 3066,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 3066,
+          "differing": 1226,
+          "equal": 1840,
+          "first": {
+            "apple": -0.0047695692628622055,
+            "appleBits": 3147581964,
+            "cuda": -0.004769570659846067,
+            "cudaBits": 3147581967,
+            "ulps": 3,
+            "where": "n1024_17x15_cam1_sh0 g0 c1"
+          },
+          "maxUlp": 613,
+          "nonfinite": 0,
+          "within1Ulp": 551,
+          "within4Ulp": 1064,
+          "within64Ulp": 1213
+        },
+        "projection.depth": {
+          "compared": 1022,
+          "differing": 0,
+          "equal": 1022,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 2044,
+          "differing": 0,
+          "equal": 2044,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 1022,
+          "differing": 0,
+          "equal": 1022,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 4088,
+          "differing": 66,
+          "equal": 4022,
+          "first": {
+            "apple": 0,
+            "cuda": 1,
+            "where": "n1024_17x15_cam1_sh0 g37 b0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 1022,
+          "differing": 65,
+          "equal": 957,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n1024_17x15_cam1_sh0 g37"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 2,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 17
+    },
+    {
+      "activeAppleOnly": 17,
+      "activeBoth": 979,
+      "activeCudaOnly": 0,
+      "activeNeither": 28,
+      "appleForwardMs": 2.8785,
+      "appleInstances": 2619,
+      "cudaInstances": 2437,
+      "height": 32,
+      "n": 1024,
+      "name": "n1024_33x32_cam0_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 17,
+            "cuda": 0,
+            "where": "n1024_33x32_cam0_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 0.9997673630714417,
+            "appleBits": 1065349313,
+            "cuda": 0.9999066591262817,
+            "cudaBits": 1065351650,
+            "ulps": 2337,
+            "where": "n1024_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 74780,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 18
+        },
+        "blend.color": {
+          "compared": 3168,
+          "differing": 3168,
+          "equal": 0,
+          "first": {
+            "apple": 0.2047858089208603,
+            "appleBits": 1045541727,
+            "cuda": 0.18596073985099792,
+            "cudaBits": 1044278398,
+            "ulps": 1263329,
+            "where": "n1024_33x32_cam0_sh3 px0 ch0"
+          },
+          "maxUlp": 11246495,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 1
+        },
+        "blend.contributions": {
+          "compared": 1056,
+          "differing": 1034,
+          "equal": 22,
+          "first": {
+            "apple": 202,
+            "cuda": 157,
+            "where": "n1024_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 2.1721129417419434,
+            "appleBits": 1074463718,
+            "cuda": 2.1651723384857178,
+            "cudaBits": 1074434607,
+            "ulps": 29111,
+            "where": "n1024_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 331027,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 2
+        },
+        "blend.transmittance": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 0.00023263876209966838,
+            "appleBits": 963899518,
+            "cuda": 9.332374611403793e-05,
+            "cudaBits": 952350414,
+            "ulps": 11549104,
+            "where": "n1024_33x32_cam0_sh3 px0"
+          },
+          "maxUlp": 57228726,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_count": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 519,
+            "cuda": 471,
+            "where": "n1024_33x32_cam0_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n1024_33x32_cam0_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 2937,
+          "differing": 0,
+          "equal": 2937,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 2937,
+          "differing": 0,
+          "equal": 2937,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 2937,
+          "differing": 1141,
+          "equal": 1796,
+          "first": {
+            "apple": 0.05163987725973129,
+            "appleBits": 1028883542,
+            "cuda": 0.051639873534440994,
+            "cudaBits": 1028883541,
+            "ulps": 1,
+            "where": "n1024_33x32_cam0_sh3 g0 c0"
+          },
+          "maxUlp": 1891,
+          "nonfinite": 0,
+          "within1Ulp": 538,
+          "within4Ulp": 984,
+          "within64Ulp": 1131
+        },
+        "projection.depth": {
+          "compared": 979,
+          "differing": 0,
+          "equal": 979,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 1958,
+          "differing": 0,
+          "equal": 1958,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 979,
+          "differing": 0,
+          "equal": 979,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 3916,
+          "differing": 119,
+          "equal": 3797,
+          "first": {
+            "apple": 0,
+            "cuda": 1,
+            "where": "n1024_33x32_cam0_sh3 g2 b2"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 979,
+          "differing": 131,
+          "equal": 848,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n1024_33x32_cam0_sh3 g2"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 6,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 33
+    },
+    {
+      "activeAppleOnly": 7,
+      "activeBoth": 1003,
+      "activeCudaOnly": 0,
+      "activeNeither": 14,
+      "appleForwardMs": 2.871958,
+      "appleInstances": 2641,
+      "cudaInstances": 2432,
+      "height": 32,
+      "n": 1024,
+      "name": "n1024_33x32_cam1_sh0",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 7,
+            "cuda": 0,
+            "where": "n1024_33x32_cam1_sh0 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 0.4337632656097412,
+            "appleBits": 1054742072,
+            "cuda": 0.42845046520233154,
+            "cudaBits": 1054563804,
+            "ulps": 178268,
+            "where": "n1024_33x32_cam1_sh0 px0"
+          },
+          "maxUlp": 178268,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 22
+        },
+        "blend.color": {
+          "compared": 3168,
+          "differing": 3168,
+          "equal": 0,
+          "first": {
+            "apple": 0.270885169506073,
+            "appleBits": 1049276790,
+            "cuda": 0.26781830191612244,
+            "cudaBits": 1049173883,
+            "ulps": 102907,
+            "where": "n1024_33x32_cam1_sh0 px0 ch0"
+          },
+          "maxUlp": 6741969,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 2
+        },
+        "blend.contributions": {
+          "compared": 1056,
+          "differing": 1044,
+          "equal": 12,
+          "first": {
+            "apple": 351,
+            "cuda": 292,
+            "where": "n1024_33x32_cam1_sh0 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 2.6660118103027344,
+            "appleBits": 1076535280,
+            "cuda": 2.6313636302948,
+            "cudaBits": 1076389955,
+            "ulps": 145325,
+            "where": "n1024_33x32_cam1_sh0 px0"
+          },
+          "maxUlp": 176359,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 4
+        },
+        "blend.transmittance": {
+          "compared": 1056,
+          "differing": 1056,
+          "equal": 0,
+          "first": {
+            "apple": 0.5662367343902588,
+            "appleBits": 1058075876,
+            "cuda": 0.5715495347976685,
+            "cudaBits": 1058165010,
+            "ulps": 89134,
+            "where": "n1024_33x32_cam1_sh0 px0"
+          },
+          "maxUlp": 61836558,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_count": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 351,
+            "cuda": 306,
+            "where": "n1024_33x32_cam1_sh0 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 6,
+          "differing": 6,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n1024_33x32_cam1_sh0 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 3009,
+          "differing": 0,
+          "equal": 3009,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 3009,
+          "differing": 0,
+          "equal": 3009,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 3009,
+          "differing": 1305,
+          "equal": 1704,
+          "first": {
+            "apple": 0.14621670544147491,
+            "appleBits": 1041611221,
+            "cuda": 0.1462167203426361,
+            "cudaBits": 1041611222,
+            "ulps": 1,
+            "where": "n1024_33x32_cam1_sh0 g0 c0"
+          },
+          "maxUlp": 235,
+          "nonfinite": 0,
+          "within1Ulp": 586,
+          "within4Ulp": 1102,
+          "within64Ulp": 1295
+        },
+        "projection.depth": {
+          "compared": 1003,
+          "differing": 0,
+          "equal": 1003,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 2006,
+          "differing": 0,
+          "equal": 2006,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 1003,
+          "differing": 0,
+          "equal": 1003,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 4012,
+          "differing": 145,
+          "equal": 3867,
+          "first": {
+            "apple": 1,
+            "cuda": 2,
+            "where": "n1024_33x32_cam1_sh0 g6 b0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 1003,
+          "differing": 158,
+          "equal": 845,
+          "first": {
+            "apple": 4,
+            "cuda": 2,
+            "where": "n1024_33x32_cam1_sh0 g6"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 6,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 33
+    },
+    {
+      "activeAppleOnly": 22,
+      "activeBoth": 891,
+      "activeCudaOnly": 0,
+      "activeNeither": 111,
+      "appleForwardMs": 2.71625,
+      "appleInstances": 2437,
+      "cudaInstances": 2214,
+      "height": 48,
+      "n": 1024,
+      "name": "n1024_64x48_cam0_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 22,
+            "cuda": 0,
+            "where": "n1024_64x48_cam0_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 3072,
+          "differing": 3071,
+          "equal": 1,
+          "first": {
+            "apple": 0.9998747110366821,
+            "appleBits": 1065351114,
+            "cuda": 0.9999165534973145,
+            "cudaBits": 1065351816,
+            "ulps": 702,
+            "where": "n1024_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 115394,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 332
+        },
+        "blend.color": {
+          "compared": 9216,
+          "differing": 9216,
+          "equal": 0,
+          "first": {
+            "apple": 0.8616176247596741,
+            "appleBits": 1063031545,
+            "cuda": 0.8686285614967346,
+            "cudaBits": 1063149169,
+            "ulps": 117624,
+            "where": "n1024_64x48_cam0_sh3 px0 ch0"
+          },
+          "maxUlp": 8750540,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 2,
+          "within64Ulp": 15
+        },
+        "blend.contributions": {
+          "compared": 3072,
+          "differing": 3037,
+          "equal": 35,
+          "first": {
+            "apple": 168,
+            "cuda": 153,
+            "where": "n1024_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 3072,
+          "differing": 3072,
+          "equal": 0,
+          "first": {
+            "apple": 2.6114673614501953,
+            "appleBits": 1076306504,
+            "cuda": 2.6106460094451904,
+            "cudaBits": 1076303059,
+            "ulps": 3445,
+            "where": "n1024_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 165430,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 20
+        },
+        "blend.transmittance": {
+          "compared": 3072,
+          "differing": 3072,
+          "equal": 0,
+          "first": {
+            "apple": 0.0001253031805390492,
+            "appleBits": 956523473,
+            "cuda": 8.347535913344473e-05,
+            "cudaBits": 950996862,
+            "ulps": 5526611,
+            "where": "n1024_64x48_cam0_sh3 px0"
+          },
+          "maxUlp": 56469418,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 1
+        },
+        "instances.tile_count": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 209,
+            "cuda": 195,
+            "where": "n1024_64x48_cam0_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n1024_64x48_cam0_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 2673,
+          "differing": 0,
+          "equal": 2673,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 2673,
+          "differing": 0,
+          "equal": 2673,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 2673,
+          "differing": 1105,
+          "equal": 1568,
+          "first": {
+            "apple": -0.004034651909023523,
+            "appleBits": 3146003741,
+            "cuda": -0.00403465423732996,
+            "cudaBits": 3146003746,
+            "ulps": 5,
+            "where": "n1024_64x48_cam0_sh3 g1 c1"
+          },
+          "maxUlp": 774,
+          "nonfinite": 0,
+          "within1Ulp": 461,
+          "within4Ulp": 950,
+          "within64Ulp": 1093
+        },
+        "projection.depth": {
+          "compared": 891,
+          "differing": 0,
+          "equal": 891,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 1782,
+          "differing": 0,
+          "equal": 1782,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 891,
+          "differing": 0,
+          "equal": 891,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 3564,
+          "differing": 147,
+          "equal": 3417,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n1024_64x48_cam0_sh3 g5 b3"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 891,
+          "differing": 157,
+          "equal": 734,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n1024_64x48_cam0_sh3 g5"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 12,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 64
+    },
+    {
+      "activeAppleOnly": 19,
+      "activeBoth": 815,
+      "activeCudaOnly": 0,
+      "activeNeither": 190,
+      "appleForwardMs": 2.746791,
+      "appleInstances": 2348,
+      "cudaInstances": 2109,
+      "height": 48,
+      "n": 1024,
+      "name": "n1024_64x48_cam1_sh0",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 19,
+            "cuda": 0,
+            "where": "n1024_64x48_cam1_sh0 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 3072,
+          "differing": 3043,
+          "equal": 29,
+          "first": {
+            "apple": 0.1861448884010315,
+            "appleBits": 1044290756,
+            "cuda": 0.18379706144332886,
+            "cudaBits": 1044133196,
+            "ulps": 157560,
+            "where": "n1024_64x48_cam1_sh0 px1"
+          },
+          "maxUlp": 1564784,
+          "nonfinite": 0,
+          "within1Ulp": 6,
+          "within4Ulp": 13,
+          "within64Ulp": 281
+        },
+        "blend.color": {
+          "compared": 9216,
+          "differing": 9206,
+          "equal": 10,
+          "first": {
+            "apple": 0.08908661454916,
+            "appleBits": 1035367179,
+            "cuda": 0.0890866070985794,
+            "cudaBits": 1035367178,
+            "ulps": 1,
+            "where": "n1024_64x48_cam1_sh0 px0 ch0"
+          },
+          "maxUlp": 5219728,
+          "nonfinite": 0,
+          "within1Ulp": 8,
+          "within4Ulp": 8,
+          "within64Ulp": 22
+        },
+        "blend.contributions": {
+          "compared": 3072,
+          "differing": 3061,
+          "equal": 11,
+          "first": {
+            "apple": 88,
+            "cuda": 68,
+            "where": "n1024_64x48_cam1_sh0 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 3072,
+          "differing": 3071,
+          "equal": 1,
+          "first": {
+            "apple": 0.8408014178276062,
+            "appleBits": 1062682307,
+            "cuda": 0.8408013582229614,
+            "cudaBits": 1062682306,
+            "ulps": 1,
+            "where": "n1024_64x48_cam1_sh0 px0"
+          },
+          "maxUlp": 1276102,
+          "nonfinite": 0,
+          "within1Ulp": 4,
+          "within4Ulp": 7,
+          "within64Ulp": 38
+        },
+        "blend.transmittance": {
+          "compared": 3072,
+          "differing": 3057,
+          "equal": 15,
+          "first": {
+            "apple": 0.8138551115989685,
+            "appleBits": 1062230223,
+            "cuda": 0.8162029385566711,
+            "cudaBits": 1062269613,
+            "ulps": 39390,
+            "where": "n1024_64x48_cam1_sh0 px1"
+          },
+          "maxUlp": 59831247,
+          "nonfinite": 0,
+          "within1Ulp": 10,
+          "within4Ulp": 20,
+          "within64Ulp": 24
+        },
+        "instances.tile_count": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 88,
+            "cuda": 74,
+            "where": "n1024_64x48_cam1_sh0 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 12,
+          "differing": 12,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "n1024_64x48_cam1_sh0 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 2445,
+          "differing": 0,
+          "equal": 2445,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 2445,
+          "differing": 0,
+          "equal": 2445,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 2445,
+          "differing": 946,
+          "equal": 1499,
+          "first": {
+            "apple": 0.30089831352233887,
+            "appleBits": 1050283864,
+            "cuda": 0.30089834332466125,
+            "cudaBits": 1050283865,
+            "ulps": 1,
+            "where": "n1024_64x48_cam1_sh0 g2 c0"
+          },
+          "maxUlp": 749,
+          "nonfinite": 0,
+          "within1Ulp": 418,
+          "within4Ulp": 798,
+          "within64Ulp": 934
+        },
+        "projection.depth": {
+          "compared": 815,
+          "differing": 0,
+          "equal": 815,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 1630,
+          "differing": 0,
+          "equal": 1630,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 815,
+          "differing": 0,
+          "equal": 815,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 3260,
+          "differing": 159,
+          "equal": 3101,
+          "first": {
+            "apple": 1,
+            "cuda": 2,
+            "where": "n1024_64x48_cam1_sh0 g1 b2"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 815,
+          "differing": 162,
+          "equal": 653,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "n1024_64x48_cam1_sh0 g1"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 12,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 64
+    },
+    {
+      "activeAppleOnly": 0,
+      "activeBoth": 2,
+      "activeCudaOnly": 1,
+      "activeNeither": 5,
+      "appleForwardMs": 2.323292,
+      "appleInstances": 3,
+      "cudaInstances": 5,
+      "height": 15,
+      "n": 8,
+      "name": "edge_n8_17x15_cam0_sh3",
+      "stages": {
+        "activity": {
+          "compared": 1,
+          "differing": 1,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "edge_n8_17x15_cam0_sh3 active-set disagreement (cudaOnly+appleOnly)"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.alpha": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.7310585975646973,
+            "appleBits": 1060841128,
+            "cuda": 0.07263928651809692,
+            "cudaBits": 1033159656,
+            "ulps": 27681472,
+            "where": "edge_n8_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 29099080,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.color": {
+          "compared": 765,
+          "differing": 765,
+          "equal": 0,
+          "first": {
+            "apple": 0.4581611752510071,
+            "appleBits": 1055560730,
+            "cuda": 0.05901980400085449,
+            "cudaBits": 1030864576,
+            "ulps": 24696154,
+            "where": "edge_n8_17x15_cam0_sh3 px0 ch0"
+          },
+          "maxUlp": 1041244863,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.contributions": {
+          "compared": 255,
+          "differing": 240,
+          "equal": 15,
+          "first": {
+            "apple": 2,
+            "cuda": 1,
+            "where": "edge_n8_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.depth_weighted_sum": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 2.9642200469970703,
+            "appleBits": 1077786056,
+            "cuda": 0.000726392725482583,
+            "cudaBits": 977169252,
+            "ulps": 100616804,
+            "where": "edge_n8_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 102395034,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "blend.transmittance": {
+          "compared": 255,
+          "differing": 255,
+          "equal": 0,
+          "first": {
+            "apple": 0.26894140243530273,
+            "appleBits": 1049211568,
+            "cuda": 0.9273607134819031,
+            "cudaBits": 1064134531,
+            "ulps": 14922963,
+            "where": "edge_n8_17x15_cam0_sh3 px0"
+          },
+          "maxUlp": 15096618,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_count": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 2,
+            "cuda": 3,
+            "where": "edge_n8_17x15_cam0_sh3 tile0"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "instances.tile_sequence": {
+          "compared": 2,
+          "differing": 2,
+          "equal": 0,
+          "first": {
+            "apple": 1,
+            "cuda": 0,
+            "where": "edge_n8_17x15_cam0_sh3 tile0 order"
+          },
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_blend_clamped": {
+          "compared": 6,
+          "differing": 0,
+          "equal": 6,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.color_raw": {
+          "compared": 6,
+          "differing": 0,
+          "equal": 6,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.conic": {
+          "compared": 6,
+          "differing": 2,
+          "equal": 4,
+          "first": {
+            "apple": -0.07655230164527893,
+            "appleBits": 3181168500,
+            "cuda": -0.07655231654644012,
+            "cudaBits": 3181168502,
+            "ulps": 2,
+            "where": "edge_n8_17x15_cam0_sh3 g7 c1"
+          },
+          "maxUlp": 2,
+          "nonfinite": 0,
+          "within1Ulp": 1,
+          "within4Ulp": 2,
+          "within64Ulp": 2
+        },
+        "projection.depth": {
+          "compared": 2,
+          "differing": 0,
+          "equal": 2,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.mean2d": {
+          "compared": 4,
+          "differing": 0,
+          "equal": 4,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.opacity": {
+          "compared": 2,
+          "differing": 0,
+          "equal": 2,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tile_box": {
+          "compared": 8,
+          "differing": 0,
+          "equal": 8,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        },
+        "projection.tiles_touched": {
+          "compared": 2,
+          "differing": 0,
+          "equal": 2,
+          "first": null,
+          "maxUlp": 0,
+          "nonfinite": 0,
+          "within1Ulp": 0,
+          "within4Ulp": 0,
+          "within64Ulp": 0
+        }
+      },
+      "tiles": 2,
+      "tilesIdenticalSequence": 0,
+      "tilesSameSet": 0,
+      "width": 17
+    }
+  ],
+  "comparedWords": 321890,
+  "device": "Apple M1 Pro",
+  "differingWords": 181461,
+  "equalWords": 140429,
+  "fastgsForwardParity": false,
+  "fixture": "/Users/ben/work/lichtfeld-wt-fastgs/tests/cuda_fixtures/fastgs_forward/cuda-fastgs-forward-20260921T164549689486Z.bin",
+  "fixtureSha256": "a64fcfba735eb5f906e1d3f69533b3c9ae009b514dc8d5b0a1e2d12c7207c689",
+  "fullTrainingParity": false,
+  "gate": "exact equality of every compared word; no tolerance",
+  "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "projectionVariant": "projection_forward_fastgs_sm75",
+  "schema": "apple-cuda-fastgs-forward-comparison-v1",
+  "sourceSha256": "469f5c7001be7658277d8de5ed6126e4c8245a147c6b6175a806617857698687",
+  "stages": {
+    "activity": {
+      "compared": 19,
+      "differing": 16,
+      "equal": 3,
+      "first": {
+        "apple": 2,
+        "cuda": 0,
+        "where": "n64_33x32_cam0_sh0 active-set disagreement (cudaOnly+appleOnly)"
+      },
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "blend.alpha": {
+      "compared": 26553,
+      "differing": 22378,
+      "equal": 4175,
+      "first": {
+        "apple": 0.995672881603241,
+        "appleBits": 1065280619,
+        "cuda": 0.9956640601158142,
+        "cudaBits": 1065280471,
+        "ulps": 148,
+        "where": "n64_17x15_cam0_sh0 px1"
+      },
+      "maxUlp": 1005752832,
+      "nonfinite": 0,
+      "within1Ulp": 690,
+      "within4Ulp": 1642,
+      "within64Ulp": 2925
+    },
+    "blend.color": {
+      "compared": 79659,
+      "differing": 74443,
+      "equal": 5216,
+      "first": {
+        "apple": 0.43812209367752075,
+        "appleBits": 1054888330,
+        "cuda": 0.5608267188072205,
+        "cudaBits": 1057985111,
+        "ulps": 3096781,
+        "where": "n64_17x15_cam0_sh0 px0 ch0"
+      },
+      "maxUlp": 1041244863,
+      "nonfinite": 0,
+      "within1Ulp": 3906,
+      "within4Ulp": 6158,
+      "within64Ulp": 6901
+    },
+    "blend.contributions": {
+      "compared": 26553,
+      "differing": 25344,
+      "equal": 1209,
+      "first": {
+        "apple": 64,
+        "cuda": 60,
+        "where": "n64_17x15_cam0_sh0 px9"
+      },
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "blend.depth_weighted_sum": {
+      "compared": 26553,
+      "differing": 24752,
+      "equal": 1801,
+      "first": {
+        "apple": 2.9537384510040283,
+        "appleBits": 1077742093,
+        "cuda": 2.9322240352630615,
+        "cudaBits": 1077651855,
+        "ulps": 90238,
+        "where": "n64_17x15_cam0_sh0 px0"
+      },
+      "maxUlp": 1025108526,
+      "nonfinite": 0,
+      "within1Ulp": 1282,
+      "within4Ulp": 1992,
+      "within64Ulp": 2499
+    },
+    "blend.transmittance": {
+      "compared": 26553,
+      "differing": 23380,
+      "equal": 3173,
+      "first": {
+        "apple": 0.006645460147410631,
+        "appleBits": 1004126761,
+        "cuda": 0.006645461544394493,
+        "cudaBits": 1004126764,
+        "ulps": 3,
+        "where": "n64_17x15_cam0_sh0 px0"
+      },
+      "maxUlp": 70318487,
+      "nonfinite": 0,
+      "within1Ulp": 1521,
+      "within4Ulp": 2581,
+      "within64Ulp": 2857
+    },
+    "instances.tile_count": {
+      "compared": 122,
+      "differing": 110,
+      "equal": 12,
+      "first": {
+        "apple": 30,
+        "cuda": 29,
+        "where": "n64_17x15_cam0_sh0 tile1"
+      },
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "instances.tile_sequence": {
+      "compared": 122,
+      "differing": 119,
+      "equal": 3,
+      "first": {
+        "apple": 1,
+        "cuda": 0,
+        "where": "n64_17x15_cam0_sh0 tile0 order"
+      },
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "projection.color_blend_clamped": {
+      "compared": 22626,
+      "differing": 0,
+      "equal": 22626,
+      "first": null,
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "projection.color_raw": {
+      "compared": 22626,
+      "differing": 0,
+      "equal": 22626,
+      "first": null,
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "projection.conic": {
+      "compared": 22626,
+      "differing": 9098,
+      "equal": 13528,
+      "first": {
+        "apple": 0.19097694754600525,
+        "appleBits": 1044615030,
+        "cuda": 0.19097696244716644,
+        "cudaBits": 1044615031,
+        "ulps": 1,
+        "where": "n64_17x15_cam0_sh0 g1 c1"
+      },
+      "maxUlp": 4086,
+      "nonfinite": 0,
+      "within1Ulp": 4059,
+      "within4Ulp": 7760,
+      "within64Ulp": 9014
+    },
+    "projection.depth": {
+      "compared": 7542,
+      "differing": 0,
+      "equal": 7542,
+      "first": null,
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "projection.mean2d": {
+      "compared": 15084,
+      "differing": 0,
+      "equal": 15084,
+      "first": null,
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "projection.opacity": {
+      "compared": 7542,
+      "differing": 0,
+      "equal": 7542,
+      "first": null,
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "projection.tile_box": {
+      "compared": 30168,
+      "differing": 886,
+      "equal": 29282,
+      "first": {
+        "apple": 2,
+        "cuda": 1,
+        "where": "n64_17x15_cam0_sh0 g16 b1"
+      },
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    },
+    "projection.tiles_touched": {
+      "compared": 7542,
+      "differing": 935,
+      "equal": 6607,
+      "first": {
+        "apple": 2,
+        "cuda": 1,
+        "where": "n64_17x15_cam0_sh0 g16"
+      },
+      "maxUlp": 0,
+      "nonfinite": 0,
+      "within1Ulp": 0,
+      "within4Ulp": 0,
+      "within64Ulp": 0
+    }
+  }
+}

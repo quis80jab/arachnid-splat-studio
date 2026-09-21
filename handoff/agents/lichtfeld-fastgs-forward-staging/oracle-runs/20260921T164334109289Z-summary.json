@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "fixture_path": "tools/training_parity/evidence/cuda-fastgs-forward-20260921T164334109289Z/fixtures.json",
+  "fixture_sha256": "0bbdee833a737c3f32e89a0943874ddc0e157e0b60ba59011f678579da6efbaf",
+  "repeat_equal": null,
+  "repeat_sha256": null,
+  "full_cuda_app_parity": false,
+  "cases": 0,
+  "source_sha256": "588a3f0df90bd8b610eb7de41749fb11d1aafa334d11389d6bf0b2df03e6b0e1",
+  "audits": [],
+  "error": {
+    "type": "RuntimeError",
+    "message": "nvrtcCompileProgram: 6 NVRTC_ERROR_COMPILATION"
+  }
+}

@@ -1,0 +1,390 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-fastgs-forward-staging",
+ "policy": "Coordinator archive of the C05 FastGS-forward oracle worker staging: grants, findings, probe/oracle sources, run and comparison JSON <= 512 KiB, build logs; large arrays and binaries stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/FINDINGS-20260921.md",
+   "bytes": 10699,
+   "sha256": "fe4648982128578b124226d499b81af1dbbf858ec5729abf0d2877420b2e3e8c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/GRANTS.jsonl",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/GRANTS.jsonl",
+   "bytes": 1497,
+   "sha256": "7221aee5048bd379f471b4cf2ec8d29775058ac33f5ea8822d7e47ad6c72275a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-after-v1.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-after-v1.json",
+   "bytes": 139956,
+   "sha256": "9c5270351610250ea54b56cf6a7327f9bbf66c39566124a818b4b0ba89a38920"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-after-v2.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-after-v2.json",
+   "bytes": 133382,
+   "sha256": "c6ff6fcadc70d89ca91cb359f29d22556bd05e1d0daf078229a1d08fc96c3a6a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-after.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-after.json",
+   "bytes": 133304,
+   "sha256": "41fda17d4b13e8fcd942b66e6601edb3c16befb67535ce3fcf70944197411589"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-before.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-before.json",
+   "bytes": 154185,
+   "sha256": "7253a65b433b53d7174818c73f6f906f13e5bf439f6b58eaf38b6f4ba16e5cdf"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/GRANTS.jsonl",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/GRANTS.jsonl",
+   "bytes": 1032,
+   "sha256": "71d4c0207246955e04bf1b4159d0636f56c6e85abad0c2f32ee9fc4bb4ab7275"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/bootstrap.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/bootstrap.py",
+   "bytes": 1286,
+   "sha256": "6c0719151c058d5ecaa26a4af5142e6550508794710a4182331ef4a172119552"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/probe.cu",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/probe.cu",
+   "bytes": 6125,
+   "sha256": "7a33dfef8daa29fca85b3bbcfdcd91a0f9f7ac09c10521bef648b6ed2199490a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/probe2.cu",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/probe2.cu",
+   "bytes": 7570,
+   "sha256": "b53f9dcc6b3a6073809e704952451337dd6efc7aad549218f128e339854445d9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/probe3.cu",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/probe3.cu",
+   "bytes": 6182,
+   "sha256": "58ac27e83b3c7b094d7bc80a39a7073aff4e228e51db383653543eac831180a2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/request.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/request.json",
+   "bytes": 9730,
+   "sha256": "8203c38b2b71a5f2cd3cb52b1694a98d8e41b160727aff69fef17d20ea715831"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/request2.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/request2.json",
+   "bytes": 11276,
+   "sha256": "e398c978fd0b14a5e12338eeddcf3ce1605f42364fa287cd7715ba72940cb284"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/request3.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/request3.json",
+   "bytes": 9837,
+   "sha256": "1d8e2d174ecb19eb17d7c6c1a3b2fd05c15c69da5759876030d01e3a847286fa"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture.log",
+   "bytes": 3076,
+   "sha256": "af80acb8b8c627c7dde509c7f7f6a1e943fc5414ccd2c54961198d7cedc8e9ae"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture.py",
+   "bytes": 2828,
+   "sha256": "64e0e206172377c006bb67d59f59b3c357b5fe925f52208a9848f7b6a64ab655"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture2.log",
+   "bytes": 398,
+   "sha256": "91b3b15aaf0734a8699c3ec6f60691492f8bd91eca5de16a6ecbdf61c9f57dca"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture2.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture2.py",
+   "bytes": 2833,
+   "sha256": "599e88b95ea636f733df7ae2c3988e1f49b66068385f62cc54ff6b65d70bee99"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture3.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture3.log",
+   "bytes": 3076,
+   "sha256": "214b06b6a2c96658bd40b9bf894bda1db71270abe36e361354a092c266e59eb1"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture3.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture3.py",
+   "bytes": 2879,
+   "sha256": "339bc712b8c7f00e45c5e16f400980159e9827c650f72b1dc6942d0278fa837b"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/windows_ui_admission.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/windows_ui_admission.py",
+   "bytes": 9946,
+   "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker-sqrt-template.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker-sqrt-template.py",
+   "bytes": 14825,
+   "sha256": "967244922a01875af96ecb0e9c13d5a3e798d22a4d2e9ca89ced28fb0690d760"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker.py",
+   "bytes": 15466,
+   "sha256": "dc0d0eb925df74e68af4fa66b465784b95392c58b5e50b69e210a21c4336fa2e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker2.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker2.py",
+   "bytes": 14807,
+   "sha256": "bbcf08312ad8b315502a5109f532288e8cc5f3d012f08a0fbcc1c7805f91436f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker3.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/worker3.py",
+   "bytes": 14412,
+   "sha256": "3e788956cff2f1d07349f36e07b72ed991c26b653836e075b334712b0c17a2d6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/preflight.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/preflight.txt",
+   "bytes": 3502,
+   "sha256": "778692be17ca3b10af3f1d84f3febc1af5d64ee1fe6b2cf9d1a3c982c80933ae"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/probe.ptx",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/probe.ptx",
+   "bytes": 13143,
+   "sha256": "4026093e42b623dfb796f7727438eeac2d4b08963467b4baea71c5a0e8d45766"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/remote-stderr.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/remote-stderr.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/summary.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/summary.json",
+   "bytes": 7506,
+   "sha256": "27e76a9d561ea5dfe0fcaebbdea8dc38cb4212f77bc82bb7136f75ac10f0c8fe"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/preflight.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/preflight.txt",
+   "bytes": 3502,
+   "sha256": "a21abb9549992c4ff27b1a6c6219ee2b25f77b08d791b553c9311bcd001ddb8e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/probe2.ptx",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/probe2.ptx",
+   "bytes": 27012,
+   "sha256": "e0bcfbf615f7957471efb12bf370f0ef23cb3fbb5a01e8bf36480568f3ea33d3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/remote-stderr.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/remote-stderr.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/summary.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/summary.json",
+   "bytes": 14965,
+   "sha256": "f0cdec0d6c6482dc9f006a8678921a815cc8b37b35c6b9026345f256a183b654"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/preflight.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/preflight.txt",
+   "bytes": 3502,
+   "sha256": "91eca6f714d5df5a6461f1106c7ba527dfa40bc814c571fe95a52637a3d25213"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/probe.ptx",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/probe.ptx",
+   "bytes": 12905,
+   "sha256": "e9d486bf0e2d9e7c7ab461d74e9398b2cf732365c6077a6b22086eda9ba65297"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/remote-stderr.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/remote-stderr.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/summary.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/summary.json",
+   "bytes": 6588,
+   "sha256": "7ae8ec0ffad3c35557ee40443872485e3e6bdbf33b8ce653b528988f30b13e27"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-preflight.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-preflight.json",
+   "bytes": 4520,
+   "sha256": "2d40f205379288981556d4b01d2f7027846c34052d43e9a48bdddaf855e9b001"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-remote-stderr.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-remote-stderr.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-summary.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-summary.json",
+   "bytes": 531,
+   "sha256": "91b297edc174de31350ecd14ee09aa1bed9af7a5a5ce822fd9b0ff0e02983116"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164334109289Z-preflight.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164334109289Z-preflight.json",
+   "bytes": 4520,
+   "sha256": "e890b47dd9dba5d26db1b3608f223ec1bca0cce05b712e91fdedbdee95b08850"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164334109289Z-remote-stderr.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164334109289Z-remote-stderr.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164334109289Z-summary.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164334109289Z-summary.json",
+   "bytes": 531,
+   "sha256": "bde36adf38238b2389855078aa41130d4633a7c66d8217dfaa2830e278e1ac6a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164549689486Z-preflight.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164549689486Z-preflight.json",
+   "bytes": 4520,
+   "sha256": "c9ea22739be134bacd5ceda427f21fff5f443852515ff4c821dcda99a42de6be"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164549689486Z-remote-stderr.txt",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164549689486Z-remote-stderr.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164549689486Z-summary.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164549689486Z-summary.json",
+   "bytes": 3544,
+   "sha256": "2a2abd5bc42f0ed4ebea484ae718508f03dd844605e57c148353c085a0553b24"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/oracle-run-1.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/oracle-run-1.log",
+   "bytes": 531,
+   "sha256": "91b297edc174de31350ecd14ee09aa1bed9af7a5a5ce822fd9b0ff0e02983116"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/oracle-run-2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/oracle-run-2.log",
+   "bytes": 531,
+   "sha256": "bde36adf38238b2389855078aa41130d4633a7c66d8217dfaa2830e278e1ac6a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/oracle-run-3.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/oracle-run-3.log",
+   "bytes": 3544,
+   "sha256": "2a2abd5bc42f0ed4ebea484ae718508f03dd844605e57c148353c085a0553b24"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/build",
+   "reason": "dependency/cache/build directory or symlink"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/ex2_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/lg2_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 12904
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 30616639
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/lg2_em1_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/probe2.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 23656
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt2/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 16096870
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/ex2_neg_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 16936
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/attempt3/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 14642622
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-request.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 6982783
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164334109289Z-request.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 6984500
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164549689486Z-request.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 6984271
+  }
+ ]
+}

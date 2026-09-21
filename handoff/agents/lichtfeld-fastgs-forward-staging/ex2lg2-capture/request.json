@@ -1,0 +1,74 @@
+{
+ "array_fields": [],
+ "guards": [],
+ "inputs": [],
+ "attempt_identity": {
+  "prepared_at_utc": "2026-09-21T16:28:25.408330+00:00",
+  "uuid": "cac63e53-bdb6-4ff9-a2bd-8c00efca8122"
+ },
+ "not_validated": [
+  "Not pinned math: an authored probe of sm_75 fast-math ex2/lg2 under the oracle's exact NVRTC 12.8 options",
+  "Table is one GPU model (RTX 2080, driver as recorded); other GPUs may differ",
+  "No Apple execution"
+ ],
+ "packages": [
+  {
+   "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+   "author": "Nvidia CUDA Installer Team",
+   "author_email": "compute_installer@nvidia.com",
+   "cache_used": true,
+   "filename": "nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+   "metadata_sha256": "5404b710ff4b2bea9098ccb0a4347500fdbcfa8c457961e9e9893fc65ee9ae18",
+   "metadata_url": "https://pypi.org/pypi/nvidia-cuda-nvrtc-cu12/12.8.93/json",
+   "name": "nvidia-cuda-nvrtc-cu12",
+   "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+   "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+   "sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+   "size": 73586838,
+   "url": "https://files.pythonhosted.org/packages/45/51/52a3d84baa2136cc8df15500ad731d74d3a1114d4c123e043cb608d4a32b/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+   "verified_sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+   "version": "12.8.93",
+   "wheel_metadata": {
+    "Author": "Nvidia CUDA Installer Team",
+    "Author-email": "compute_installer@nvidia.com",
+    "Name": "nvidia-cuda-nvrtc-cu12",
+    "Version": "12.8.93"
+   }
+  },
+  {
+   "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+   "author": "Nvidia CUDA Installer Team",
+   "author_email": "compute_installer@nvidia.com",
+   "cache_used": true,
+   "filename": "nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+   "metadata_sha256": "c744f37747722fc1bfd2a2ed3af3fd064cc0cabf5f9edbd7bc8e0d2b67c9144a",
+   "metadata_url": "https://pypi.org/pypi/nvidia-cuda-cccl-cu12/12.8.90/json",
+   "name": "nvidia-cuda-cccl-cu12",
+   "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+   "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+   "sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+   "size": 2938943,
+   "url": "https://files.pythonhosted.org/packages/9e/26/2ff0322bee20945d2009b49de51149acb18308097481cd239d7fb0fb5913/nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+   "verified_sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+   "version": "12.8.90",
+   "wheel_metadata": {
+    "Author": "Nvidia CUDA Installer Team",
+    "Author-email": "compute_installer@nvidia.com",
+    "Name": "nvidia-cuda-cccl-cu12",
+    "Version": "12.8.90"
+   }
+  }
+ ],
+ "source": {
+  "pinned_ref": "none: authored hardware probe, not pinned LichtFeld math",
+  "sha256": "7a33dfef8daa29fca85b3bbcfdcd91a0f9f7ac09c10521bef648b6ed2199490a",
+  "symbols": {
+   "ex2_table": "ex2_table",
+   "lg2_table": "lg2_table",
+   "ex2_checks": "ex2_checks",
+   "expf_checks": "expf_checks",
+   "lg2_checks": "lg2_checks"
+  },
+  "text": "// Authored hardware-arithmetic probe for sm_75 under --use_fast_math. NOT pinned LichtFeld math.\n// Captures the MUFU.EX2 / MUFU.LG2 behaviour that the pinned FastGS forward reaches through\n// expf/__expf (ex2.approx.ftz.f32 of x*log2e) and logf (lg2.approx.ftz.f32 times ln2), and\n// tests candidate table decompositions on the device before any table is relied upon.\n#include <cuda/std/cstdint>\n__device__ __forceinline__ float ex2_approx(float x) { float y; asm(\"ex2.approx.ftz.f32 %0, %1;\" : \"=f\"(y) : \"f\"(x)); return y; }\n__device__ __forceinline__ float lg2_approx(float x) { float y; asm(\"lg2.approx.ftz.f32 %0, %1;\" : \"=f\"(y) : \"f\"(x)); return y; }\n__device__ __forceinline__ unsigned hash32(unsigned x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }\n// ex2 table: ex2.approx.ftz.f32 of every dyadic fraction k*2^-23 in [0,1) (input exact in binary32).\nextern \"C\" __global__ void ex2_table(float* out, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    out[i] = ex2_approx(__uint2float_rn(i) * 0x1p-23f);\n}\n// lg2 table: lg2.approx.ftz.f32 of every binary32 mantissa 1.m (exponent 0).\nextern \"C\" __global__ void lg2_table(float* out, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    out[i] = lg2_approx(__uint_as_float(0x3f800000u | i));\n}\n// Scale a table value t in [1,2) by 2^i with FTZ semantics (results below 2^-126 flush to +0).\n__device__ __forceinline__ float scale_pow2(float t, int i) {\n    unsigned ut = __float_as_uint(t); int e = int((ut >> 23) & 255u) + i;\n    if (e <= 0) return 0.0f;\n    if (e >= 255) return __uint_as_float(0x7f800000u);\n    return __uint_as_float((unsigned(e) << 23) | (ut & 0x7fffffu));\n}\n__device__ __forceinline__ void first(unsigned* c, unsigned slot, float x, float observed, float model) {\n    if (atomicAdd(&c[slot], 1u) == 0u) { c[slot + 1] = __float_as_uint(x); c[slot + 2] = __float_as_uint(observed); c[slot + 3] = __float_as_uint(model); }\n}\n// Random x with |x| in [2^-31, 2^8): exact integer/fraction split in binary64 (x has <= 24 significant bits).\nextern \"C\" __global__ void ex2_checks(const float* T, unsigned* c, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    unsigned h = hash32(i * 7u + 101u), h2 = hash32(i * 7u + 102u);\n    unsigned e = 96u + (h2 % 39u);                       // 2^-31 .. 2^7\n    float x = __uint_as_float((h & 0x007fffffu) | (e << 23) | ((h2 & 0x100u) << 23));\n    float r = ex2_approx(x);\n    double xd = double(x), id = floor(xd), fd = xd - id;   // exact\n    int ii = int(id);\n    double kd = fd * 8388608.0;\n    unsigned k_tr = unsigned(floor(kd));\n    double kr = floor(kd + 0.5); unsigned k_rn = unsigned(kr); int i_rn = ii; if (k_rn == 8388608u) { k_rn = 0u; i_rn = ii + 1; }\n    bool fine = (kd != floor(kd));                       // fraction has bits below 2^-23\n    float m_tr = scale_pow2(T[k_tr], ii), m_rn = scale_pow2(T[k_rn], i_rn);\n    float fi = floorf(x), ff = x - fi;                   // binary32 fraction (rounded)\n    unsigned kA = unsigned(ff * 8388608.0f); if (kA >= 8388608u) kA = 8388607u;\n    float m_A = scale_pow2(T[kA], int(fi));\n    if (fine) atomicAdd(&c[12], 1u);\n    if (__float_as_uint(r) != __float_as_uint(m_tr)) { first(c, 0, x, r, m_tr); if (!fine) atomicAdd(&c[13], 1u); else atomicAdd(&c[15], 1u); }\n    if (__float_as_uint(r) != __float_as_uint(m_rn)) { first(c, 4, x, r, m_rn); if (fine) atomicAdd(&c[14], 1u); }\n    if (__float_as_uint(r) != __float_as_uint(m_A)) first(c, 8, x, r, m_A);\n}\n// Source-level expf/__expf under --use_fast_math versus ex2.approx.ftz.f32(x * log2e).\nextern \"C\" __global__ void expf_checks(unsigned* c, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    unsigned h = hash32(i * 5u + 303u);\n    float x = (float(h & 0xffffffu) / 16777216.0f - 0.5f) * 200.0f;   // [-100, 100)\n    float a = expf(x), b = ex2_approx(x * 1.4426950408889634f), cc = __expf(x);\n    if (__float_as_uint(a) != __float_as_uint(b)) first(c, 16, x, a, b);\n    if (__float_as_uint(cc) != __float_as_uint(b)) first(c, 20, x, cc, b);\n    // FastGS argument shapes: expf(2*s) with s <= 20, expf(-raw) for the sigmoid, __expf(-sigma).\n    float s = (float(h >> 8 & 0xffffu) / 65536.0f) * 40.0f - 20.0f;\n    float a2 = expf(2.0f * s), b2 = ex2_approx((2.0f * s) * 1.4426950408889634f);\n    if (__float_as_uint(a2) != __float_as_uint(b2)) first(c, 24, s, a2, b2);\n}\n// lg2.approx.ftz.f32 of random normals versus fadd.rn(exponent, T[mantissa]); logf versus lg2*ln2.\nextern \"C\" __global__ void lg2_checks(const float* T, unsigned* c, unsigned n) {\n    unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;\n    unsigned h = hash32(i * 3u + 505u), h2 = hash32(i * 3u + 506u);\n    unsigned e = 1u + (h2 % 254u);\n    float x = __uint_as_float((h & 0x007fffffu) | (e << 23));\n    float r = lg2_approx(x);\n    float model = __fadd_rn(float(int(e) - 127), T[h & 0x007fffffu]);\n    if (__float_as_uint(r) != __float_as_uint(model)) { first(c, 28, x, r, model); if (e >= 127u && e < 135u) atomicAdd(&c[32], 1u); }\n    if (e >= 127u && e < 135u) atomicAdd(&c[33], 1u);\n    float a = logf(x), b = lg2_approx(x) * 0.6931471805599453f, cc = __logf(x);\n    if (__float_as_uint(a) != __float_as_uint(b)) first(c, 36, x, a, b);\n    if (__float_as_uint(cc) != __float_as_uint(b)) first(c, 40, x, cc, b);\n    // FastGS argument shape: logf(opacity * 255) with opacity in (1/255, 1].\n    float op = 0.00392156862f + (float(h2 & 0xffffffu) / 16777216.0f) * (1.0f - 0.00392156862f);\n    float a3 = logf(op * 255.0f), b3 = lg2_approx(op * 255.0f) * 0.6931471805599453f;\n    if (__float_as_uint(a3) != __float_as_uint(b3)) first(c, 44, op, a3, b3);\n    // Alternative lg2 model: single rounding of the exact e + T[m] sum in binary64 (differs from fadd.rn only if the table value carries no extra bits; recorded for the report).\n    float model2 = float(double(int(e) - 127) + double(T[h & 0x007fffffu]));\n    if (__float_as_uint(r) != __float_as_uint(model2)) atomicAdd(&c[48], 1u);\n}\n"
+ }
+}

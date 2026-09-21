@@ -1,0 +1,153 @@
+{
+  "status": "bounded_cuda_fastgs_forward_oracle_verified",
+  "fixture_path": "tools/training_parity/evidence/cuda-fastgs-forward-20260921T164549689486Z/fixtures.json",
+  "fixture_sha256": "b0bd2b14fb5a1dd454e401249ff7a44621e56914ba2846b4c2b54a600deb0c97",
+  "repeat_equal": true,
+  "repeat_sha256": [
+    "1e779be1bf3ce5b142a39a5d510369c9999fae6d49953d8082e32fa5ebf36a73",
+    "1e779be1bf3ce5b142a39a5d510369c9999fae6d49953d8082e32fa5ebf36a73"
+  ],
+  "full_cuda_app_parity": false,
+  "cases": 19,
+  "source_sha256": "469f5c7001be7658277d8de5ed6126e4c8245a147c6b6175a806617857698687",
+  "audits": [
+    {
+      "name": "n64_17x15_cam0_sh0",
+      "passed": true,
+      "errors": [],
+      "active": 64,
+      "instances": 93
+    },
+    {
+      "name": "n64_17x15_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 64,
+      "instances": 91
+    },
+    {
+      "name": "n64_33x32_cam0_sh0",
+      "passed": true,
+      "errors": [],
+      "active": 61,
+      "instances": 146
+    },
+    {
+      "name": "n64_33x32_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 63,
+      "instances": 158
+    },
+    {
+      "name": "n64_64x48_cam0_sh0",
+      "passed": true,
+      "errors": [],
+      "active": 60,
+      "instances": 157
+    },
+    {
+      "name": "n64_64x48_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 57,
+      "instances": 129
+    },
+    {
+      "name": "n257_17x15_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 257,
+      "instances": 379
+    },
+    {
+      "name": "n257_17x15_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 256,
+      "instances": 394
+    },
+    {
+      "name": "n257_33x32_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 244,
+      "instances": 617
+    },
+    {
+      "name": "n257_33x32_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 251,
+      "instances": 585
+    },
+    {
+      "name": "n257_64x48_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 221,
+      "instances": 590
+    },
+    {
+      "name": "n257_64x48_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 212,
+      "instances": 569
+    },
+    {
+      "name": "n1024_17x15_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 1020,
+      "instances": 1517
+    },
+    {
+      "name": "n1024_17x15_cam1_sh0",
+      "passed": true,
+      "errors": [],
+      "active": 1022,
+      "instances": 1590
+    },
+    {
+      "name": "n1024_33x32_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 979,
+      "instances": 2437
+    },
+    {
+      "name": "n1024_33x32_cam1_sh0",
+      "passed": true,
+      "errors": [],
+      "active": 1003,
+      "instances": 2432
+    },
+    {
+      "name": "n1024_64x48_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 891,
+      "instances": 2214
+    },
+    {
+      "name": "n1024_64x48_cam1_sh0",
+      "passed": true,
+      "errors": [],
+      "active": 815,
+      "instances": 2109
+    },
+    {
+      "name": "edge_n8_17x15_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "active": 3,
+      "instances": 5
+    }
+  ],
+  "error": null,
+  "binary_path": "tests/cuda_fixtures/fastgs_forward/cuda-fastgs-forward-20260921T164549689486Z.bin",
+  "binary_sha256": "a64fcfba735eb5f906e1d3f69533b3c9ae009b514dc8d5b0a1e2d12c7207c689",
+  "header_path": "tests/mac_fastgs_forward_cuda_fixture.hpp",
+  "header_sha256": "999aad41678a024e2e69c0b9a6eff37f766fa4af78c77df810068fbc8d5c5932"
+}

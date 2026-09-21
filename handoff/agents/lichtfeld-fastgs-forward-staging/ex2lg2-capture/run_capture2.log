@@ -1,0 +1,5 @@
+CAPTURE: one cache-only NVRTC ex2/lg2 probe on scanstation2, bounded 120 s
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/run_capture2.py", line 25, in <module>
+    raw=zlib.decompress(base64.b64decode(row['zlib_base64']));assert hashlib.sha256(raw).hexdigest()==row['sha256'] and len(raw)==res['table_entries']*4
+KeyError: 'zlib_base64'
