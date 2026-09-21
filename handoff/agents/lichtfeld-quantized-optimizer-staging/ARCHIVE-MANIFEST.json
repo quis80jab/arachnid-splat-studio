@@ -1,0 +1,200 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-quantized-optimizer-staging",
+ "policy": "Coordinator archive of the C07 quantized-optimizer worker staging: findings, run reports and logs <= 512 KiB; PLYs/checkpoints stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/FINDINGS-20260921.md",
+   "bytes": 7536,
+   "sha256": "7e8593395c97087ee72d45f6b72af300bf6a2e08e8e4e781abd64a0120c39216"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/build-ckpt.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/build-ckpt.log",
+   "bytes": 308,
+   "sha256": "30cb1e5fd4e2b28dea44852cf8d8a4d63388283c0c21f53f655c817e733fbbf0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/build-test.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/build-test.log",
+   "bytes": 308,
+   "sha256": "cb37736068277bca163375ed07cfa5fdf437756d7bb3c69d7161978558258d05"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/build.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/build.log",
+   "bytes": 5052,
+   "sha256": "34a682c3be2eb523dff3ccc5b717f1b4ce1faccccd97d949918d51e245ccedaa"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/build2.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/build2.log",
+   "bytes": 2903,
+   "sha256": "e91c2ef0c466cada6a7a335850bbc34f54d115c7c548c30f2dc3a8e34753754a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/cli-joint.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/cli-joint.log",
+   "bytes": 1831,
+   "sha256": "03b5e9c1d7177ed48ebeaa73f927fb1c522a9b3bf362e0fa546c2861a0daa849"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/cli-test.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/cli-test.log",
+   "bytes": 1467,
+   "sha256": "63be7c368526c881adeed9c733b47a2edc047141327e5db0bed288b2412b9860"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/ctest-checkpoint-rerun.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/ctest-checkpoint-rerun.log",
+   "bytes": 587,
+   "sha256": "3dfd194b12cf09f5ae38ab3660295e9a3be752383f3e404f5759ea81eeb37dfa"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/ctest-full.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/ctest-full.log",
+   "bytes": 45517,
+   "sha256": "fd2f762f3d1ffb105624129db4a67cdfd7158c8fa5f071a450492aaf281e42f6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/ctest-harness-rerun.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/ctest-harness-rerun.log",
+   "bytes": 265,
+   "sha256": "02727ec9080d3da613a9db646c53d2abffb9ab3022ae29e6b99667bac4ff9568"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200.log",
+   "bytes": 9663,
+   "sha256": "bdf65b5d70ea1d95d9e0fcbfbbf128a613efbe10e38fecf260171ac5b3cd4fb8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B.log",
+   "bytes": 14606,
+   "sha256": "31493605c9a8459c77935b894302da5c53cb300b38c2455b0812355b7361c4f7"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200.log",
+   "bytes": 14602,
+   "sha256": "53ba6ce2351b600eeec4395ff9f40ed629bccd74ecaf1044da5ebe037db91faf"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/summarize.py",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/summarize.py",
+   "bytes": 2249,
+   "sha256": "eba4c4d5ae80ae5d08748f2d97b62f567d3c804be79ea0639c757bd241549e67"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/summary.json",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/summary.json",
+   "bytes": 4742,
+   "sha256": "12bfe76c19c2fccba9088d2e74f15290c703076e464c3d79ebb468d07401521f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/test-cpu.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/test-cpu.log",
+   "bytes": 146,
+   "sha256": "4f9b8621704b4174a229be8ee3add745162fcea5164308acff55c1d6e45af31e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/test-gpu.log",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/test-gpu.log",
+   "bytes": 915,
+   "sha256": "4fb0c7aa217c0804d9d61fd405dcb20b4d055ff4a7857bca2b2e43f69c9daca5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200/capabilities.json",
+   "bytes": 1944,
+   "sha256": "14bc852c3d7933810a3169ac1bc0129df247be2feab4f16960f5d8198928036c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200/report.json",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200/report.json",
+   "bytes": 1578,
+   "sha256": "e4470f214f2c00c288e806e142cbf48b7a1a187245f6c5444ad85180aa3c2713"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200/capabilities.json",
+   "bytes": 1944,
+   "sha256": "462de4920eb4176491a56f3da685a25f54d96dacb7ec2ae2bc8f216613ece735"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200/report.json",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200/report.json",
+   "bytes": 3533,
+   "sha256": "13b69365253cf194a3a7bb55dac16487bbda4e19c6fbe43c4e9d8cddecf6fd04"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B/capabilities.json",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B/capabilities.json",
+   "bytes": 1944,
+   "sha256": "462de4920eb4176491a56f3da685a25f54d96dacb7ec2ae2bc8f216613ece735"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B/report.json",
+   "path": "handoff/agents/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B/report.json",
+   "bytes": 3533,
+   "sha256": "b4797b033a69b12c46768adf6a85e5bc87bf2af2ef096772041091b220f9a41f"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 462
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008181
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/dense200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200197745
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200197745
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-quantized-optimizer-staging/evidence-v1/joint200-B/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  }
+ ]
+}

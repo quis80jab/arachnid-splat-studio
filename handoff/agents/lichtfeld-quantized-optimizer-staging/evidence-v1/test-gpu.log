@@ -1,0 +1,14 @@
+PASS cpu: CLI, LR table, scheduler, bias corrections, gates, layout
+PASS cpu: checkpoint wire v3 round trip and refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS gpu: swizzled q8/q16 == contiguous under the shAt permutation (slots<=4), padding rows and active-slot gate
+PASS gpu: degree-3 swizzled rows (48 cells) against the independent CPU model, exact code re-encode
+PASS gpu: pinned CUDA joint fixtures replayed (q8/q16, 3 steps, exact packed bytes)
+  cosine(quantized, dense) after 6 steps, xyz: 0.999941
+  cosine(quantized, dense) after 6 steps, sh0: 1
+  cosine(quantized, dense) after 6 steps, scaling: 1
+  cosine(quantized, dense) after 6 steps, rotation: 0.999995
+  cosine(quantized, dense) after 6 steps, opacity: 1
+PASS gpu: trainer step versus dense Adam (finite, same direction), warmup, last-iteration rule
+PASS gpu: checkpoint snapshot/restore round trip
+PASS quantized optimizer: 118013 checks

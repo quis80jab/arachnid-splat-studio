@@ -1,0 +1,3 @@
+PASS cpu: CLI, LR table, scheduler, bias corrections, gates, layout
+PASS cpu: checkpoint wire v3 round trip and refusals
+PASS cpu-only: 20 checks

@@ -1,0 +1,13 @@
+Test project /Users/ben/work/lichtfeld-local-build-fm/training
+    Start 11: mac_training_checkpoint
+1/4 Test #11: mac_training_checkpoint ..........   Passed    0.53 sec
+    Start 15: mac_training_resume_inspection
+2/4 Test #15: mac_training_resume_inspection ...   Passed    1.27 sec
+    Start 55: mac_quantized_optimizer_cpu
+3/4 Test #55: mac_quantized_optimizer_cpu ......   Passed    0.01 sec
+    Start 56: mac_quantized_optimizer
+4/4 Test #56: mac_quantized_optimizer ..........   Passed    0.69 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   2.50 sec

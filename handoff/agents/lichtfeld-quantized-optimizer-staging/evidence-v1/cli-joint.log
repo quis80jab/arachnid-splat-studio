@@ -1,0 +1,38 @@
+test_joint_quantized_optimizer_runs_checkpoints_and_refuses (__main__.CLITest) ... FAIL
+test_joint_quantized_shN_warmup_gate (__main__.CLITest) ... FAIL
+
+======================================================================
+FAIL: test_joint_quantized_optimizer_runs_checkpoints_and_refuses (__main__.CLITest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_training_cli_test.py", line 469, in test_joint_quantized_optimizer_runs_checkpoints_and_refuses
+    self.assertEqual(rb[0]['iteration'],4);self.assertEqual(rb[0]['optimizer']['xyzStepCount'],3);self.assertEqual(rb[-1]['optimizer']['stepsApplied'],4)
+AssertionError: 6 != 4
+
+======================================================================
+FAIL: test_joint_quantized_shN_warmup_gate (__main__.CLITest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_training_cli_test.py", line 486, in test_joint_quantized_shN_warmup_gate
+    seed=self.values('joint-sh');self.assertEqual(seed[6:15],tuple(.01*(k%5-2) for k in range(9)))   # shN untouched during warmup
+AssertionError: Tuples differ: (0.3925114870071411, -0.20749853551387787,[134 chars]5164) != (-0.02, -0.01, 0.0, 0.01, 0.02, -0.02, -0.01, 0.0, 0.01)
+
+First differing element 0:
+0.3925114870071411
+-0.02
+
++ (-0.02, -0.01, 0.0, 0.01, 0.02, -0.02, -0.01, 0.0, 0.01)
+- (0.3925114870071411,
+-  -0.20749853551387787,
+-  -0.3074992597103119,
+-  -0.019999999552965164,
+-  -0.009999999776482582,
+-  0.0,
+-  0.009999999776482582,
+-  0.019999999552965164,
+-  -0.019999999552965164)
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.322s
+
+FAILED (failures=2)
