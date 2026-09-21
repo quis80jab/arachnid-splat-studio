@@ -25,7 +25,9 @@ function modelConfig(v,ids){
  const t=topic(v.topic),base=modelNodeDefaults(captureId,t,nodeId),adapter=['auto','onnx','depth-anything'].includes(v.adapter)?v.adapter:'auto';
  const x=plain(v.onnx),norm=(a,d)=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)?[...a]:[...d];
  const modelId=text(v.modelId,512);if(modelId&&(modelId.startsWith('/')||modelId.includes('://')||/^[A-Za-z]:/.test(modelId)))bad('Models must use registry ids, not paths or URLs');
- return {...base,adapter,modelId,requiredModel:filename(v.requiredModel||modelId||'').replace(/^Unnamed recording$/,''),
+ // Custom node instances are model nodes bound to a saved custom node TYPE (custom-nodes.mjs).
+ const customNodeId=typeof v.customNodeId==='string'&&/^[a-z0-9][a-z0-9-]{1,63}$/.test(v.customNodeId)?v.customNodeId:null;
+ return {...base,adapter,modelId,requiredModel:filename(v.requiredModel||modelId||'').replace(/^Unnamed recording$/,''),...(customNodeId?{customNodeId}:{}),
   output:['overlay','labels','confidence','depth','json'].includes(v.output)?v.output:base.output,
   route:v.route==='replace'?'replace':'add',outputTopic:topic(v.outputTopic||base.outputTopic),
   confidence:num(v.confidence,.25,0,1),imgsz:Math.round(num(v.imgsz,512,140,1024)),device:['auto','mps','cpu'].includes(v.device)?v.device:'auto',
