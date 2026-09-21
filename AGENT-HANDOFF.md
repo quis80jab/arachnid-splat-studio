@@ -66,9 +66,12 @@ live synchronization service.
 - `handoff/evidence/studio/` and `handoff/evidence/native/` preserve test logs,
   admissions, runtime identities and CUDA fixture data. Larger omitted raw
   arrays are still on this workstation and referenced by original manifests.
-- Real MCAP/ROS bags, images, trained splats/checkpoints, neural model weights,
-  build products, Python environments and credentials are excluded from Git.
-  Nothing was deleted. The real user workspace is about 39 GB.
+- Real user MCAP/ROS bags, images, trained splats/checkpoints, uploaded neural
+  model weights, application builds, Python environments and credentials are
+  excluded from this snapshot. Nothing was deleted. The real user workspace is
+  about 39 GB. The native fork retains upstream history, including its existing
+  LPIPS weight asset; checksum-bound CUDA oracle blobs and tiny synthetic
+  checkpoint fixtures are deliberately retained as test evidence.
 - Secrets remain at
   `~/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/secrets/arachnid-secrets.env`.
   Use environment variables or the existing external loader. Never paste its

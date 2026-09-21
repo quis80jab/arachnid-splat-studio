@@ -1,0 +1,34 @@
+{
+  "verified_at_utc": "2026-09-21T06:42:09.971385+00:00",
+  "note": "Verified source snapshot commits. This receipt is published in a following Studio commit; resolve the handoff branch for its latest receipt. All pushes are new branches, not force pushes.",
+  "repositories": [
+    {
+      "repository": "https://github.com/quis80jab/arachnid-lichtfeld",
+      "local_checkout": "/Users/ben/dev/arachnid-lichtfeld",
+      "remote": "arachnid",
+      "branch": "codex/apple-training-handoff-20260921",
+      "source_snapshot_commit": "247526436e1f1069d9e2aa431d48bfeecc8cbf6e",
+      "verified_remote_commit": "247526436e1f1069d9e2aa431d48bfeecc8cbf6e"
+    },
+    {
+      "repository": "https://github.com/quis80jab/Development",
+      "local_checkout": "/Users/ben/work/splatstudio-build",
+      "remote": "origin",
+      "branch": "codex/splatstudio-worker-handoff-20260921",
+      "source_snapshot_commit": "b61f53b087fcae42deebafa2b161fa50b6ab8ad5",
+      "verified_remote_commit": "b61f53b087fcae42deebafa2b161fa50b6ab8ad5"
+    },
+    {
+      "repository": "https://github.com/quis80jab/arachnid-splat-studio",
+      "local_checkout": "/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/Development/arachnid-splat-studio",
+      "remote": "origin",
+      "branch": "codex/studio-apple-handoff-20260921",
+      "source_snapshot_commit": "36c25a45d2fa2c1f527c0eee712f977b5c7eadf2",
+      "verified_remote_commit": "36c25a45d2fa2c1f527c0eee712f977b5c7eadf2"
+    }
+  ],
+  "live_site_http_status": 200,
+  "unchanged_native_executable_sha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+  "heartbeat": "PAUSED",
+  "workers": "closed"
+}
