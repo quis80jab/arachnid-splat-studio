@@ -1,0 +1,73 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (0.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fm/training
+[0/2] Re-checking globbed directories...
+[1/65] Generating training-shaders/normal_consistency_gather.spv
+[2/65] Generating training-shaders/normal_consistency_finalize.spv
+[3/65] Generating training-shaders/normal_consistency_finalize_sm75.spv
+[4/65] Generating training-shaders/normal_consistency_gradient.spv
+[5/65] Generating training-shaders/normal_consistency_loss_sm75.spv
+[6/65] Generating training-shaders/normal_consistency_loss.spv
+[7/65] Generating training-shaders/normal_consistency_probe.spv
+[8/65] Generating training-shaders/normal_consistency_gradient_sm75.spv
+[9/65] Generating training-shaders/normal_consistency_stats.spv
+[10/65] Generating training-shaders/normal_consistency_stats_sm75.spv
+[11/65] Generating training-shaders/normal_loss_finalize.spv
+[12/65] Generating training-shaders/normal_loss_gradient.spv
+[13/65] Generating training-shaders/normal_loss_loss.spv
+[14/65] Generating training-shaders/normal_loss_probe.spv
+[15/65] Generating training-shaders/normal_loss_stats.spv
+[16/65] Generating training-shaders/normal_prior_depth_finalize.spv
+[17/65] Generating training-shaders/normal_prior_depth_finalize_sm75.spv
+[18/65] Generating training-shaders/normal_prior_depth_gather.spv
+[19/65] Generating training-shaders/normal_prior_depth_loss_sm75.spv
+[20/65] Generating training-shaders/normal_prior_depth_loss.spv
+[21/65] Generating training-shaders/normal_prior_depth_gradient.spv
+[22/65] Generating training-shaders/normal_prior_depth_gradient_sm75.spv
+[23/65] Generating training-shaders/normal_prior_depth_probe.spv
+[24/65] Generating training-shaders/normal_prior_depth_stats.spv
+[25/65] Generating training-shaders/normal_prior_depth_stats_sm75.spv
+[26/65] Building CXX object CMakeFiles/lichtfeld_mac_normal_soft64_test.dir/tests/normal_loss_soft64_test.cpp.o
+[27/65] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_consistency.cpp.o
+[28/65] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_prior_depth.cpp.o
+[29/65] Linking CXX static library liblfs_vulkan_training.a
+[30/65] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o
+FAILED: [code=1] CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o 
+/opt/homebrew/opt/llvm/bin/clang++ -DFMT_SHARED -DLFS_DIAGNOSTICS_NO_CUDA=1 -DLFS_SM75_RCP_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/rcp_table_sm75.f32\" -DLFS_SM75_RCP_TABLE_SHA256=\"c408381446132e07fa5581e930dc33fb790bea7ec4276ef3621e322df2492a55\" -DLFS_SM75_SQRT_EVEN_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_even_sm75.f32\" -DLFS_SM75_SQRT_EVEN_TABLE_SHA256=\"dc6925bfdd56d604760414da31328a657d4585a92e6285b7106eea847b864ab1\" -DLFS_SM75_SQRT_ODD_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_odd_sm75.f32\" -DLFS_SM75_SQRT_ODD_TABLE_SHA256=\"ffc55416e1586610267a0adf5b3a14983317cc4bfeac3272c865098345f56199\" -DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build-fm/training/src/rendering/rasterizer/vulkan/shader/\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan -I/Users/ben/work/lichtfeld-wt-fastmath/src -I/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/src -I/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan -I/Users/ben/work/lichtfeld-wt-fastmath/src/core/include -I/Users/ben/work/lichtfeld-wt-fastmath/src/diagnostics/include -isystem /opt/homebrew/include -isystem /Users/ben/work/lichtfeld-local-build-fm/deps/vma -O3 -DNDEBUG -std=gnu++23 -arch arm64 -MD -MT CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o -MF CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o.d -o CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o -c /Users/ben/work/lichtfeld-wt-fastmath/tests/mac_normal_consistency_test.cpp
+In file included from /Users/ben/work/lichtfeld-wt-fastmath/tests/mac_normal_consistency_test.cpp:4:
+/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_sm75_fast_math_tables.hpp:18:14: error: no template named 'Buffer' in namespace 'lfs::training::vulkan'; did you mean simply 'Buffer'?
+   18 | inline const lfs::training::vulkan::Buffer<float>& load_one(lfs::training::vulkan::Session& s,const char* key,const char* path,const std::string& sha){
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |              Buffer
+/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/src/buffer.h:95:7: note: 'Buffer' declared here
+   95 | class Buffer : public std::vector<T> {
+      |       ^
+1 error generated.
+[31/65] Building CXX object CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o
+FAILED: [code=1] CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o 
+/opt/homebrew/opt/llvm/bin/clang++ -DFMT_SHARED -DLFS_DIAGNOSTICS_NO_CUDA=1 -DLFS_SM75_RCP_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/rcp_table_sm75.f32\" -DLFS_SM75_RCP_TABLE_SHA256=\"c408381446132e07fa5581e930dc33fb790bea7ec4276ef3621e322df2492a55\" -DLFS_SM75_SQRT_EVEN_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_even_sm75.f32\" -DLFS_SM75_SQRT_EVEN_TABLE_SHA256=\"dc6925bfdd56d604760414da31328a657d4585a92e6285b7106eea847b864ab1\" -DLFS_SM75_SQRT_ODD_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_odd_sm75.f32\" -DLFS_SM75_SQRT_ODD_TABLE_SHA256=\"ffc55416e1586610267a0adf5b3a14983317cc4bfeac3272c865098345f56199\" -DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build-fm/training/src/rendering/rasterizer/vulkan/shader/\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan -I/Users/ben/work/lichtfeld-wt-fastmath/src -I/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/src -I/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan -I/Users/ben/work/lichtfeld-wt-fastmath/src/core/include -I/Users/ben/work/lichtfeld-wt-fastmath/src/diagnostics/include -isystem /opt/homebrew/include -isystem /Users/ben/work/lichtfeld-local-build-fm/deps/vma -O3 -DNDEBUG -std=gnu++23 -arch arm64 -MD -MT CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o -MF CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o.d -o CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o -c /Users/ben/work/lichtfeld-wt-fastmath/tests/mac_normal_prior_depth_test.cpp
+In file included from /Users/ben/work/lichtfeld-wt-fastmath/tests/mac_normal_prior_depth_test.cpp:4:
+/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_sm75_fast_math_tables.hpp:18:14: error: no template named 'Buffer' in namespace 'lfs::training::vulkan'; did you mean simply 'Buffer'?
+   18 | inline const lfs::training::vulkan::Buffer<float>& load_one(lfs::training::vulkan::Session& s,const char* key,const char* path,const std::string& sha){
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |              Buffer
+/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/src/buffer.h:95:7: note: 'Buffer' declared here
+   95 | class Buffer : public std::vector<T> {
+      |       ^
+1 error generated.
+[32/65] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_cuda_test.dir/tests/mac_normal_consistency_cuda_test.cpp.o
+FAILED: [code=1] CMakeFiles/lichtfeld_mac_normal_consistency_cuda_test.dir/tests/mac_normal_consistency_cuda_test.cpp.o 
+/opt/homebrew/opt/llvm/bin/clang++ -DFMT_SHARED -DLFS_DIAGNOSTICS_NO_CUDA=1 -DLFS_SM75_RCP_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/rcp_table_sm75.f32\" -DLFS_SM75_RCP_TABLE_SHA256=\"c408381446132e07fa5581e930dc33fb790bea7ec4276ef3621e322df2492a55\" -DLFS_SM75_SQRT_EVEN_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_even_sm75.f32\" -DLFS_SM75_SQRT_EVEN_TABLE_SHA256=\"dc6925bfdd56d604760414da31328a657d4585a92e6285b7106eea847b864ab1\" -DLFS_SM75_SQRT_ODD_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_odd_sm75.f32\" -DLFS_SM75_SQRT_ODD_TABLE_SHA256=\"ffc55416e1586610267a0adf5b3a14983317cc4bfeac3272c865098345f56199\" -DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build-fm/training/src/rendering/rasterizer/vulkan/shader/\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/Users/ben/work/lichtfeld-wt-fastmath/src -I/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/src -I/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan -I/Users/ben/work/lichtfeld-wt-fastmath/src/core/include -I/Users/ben/work/lichtfeld-wt-fastmath/src/diagnostics/include -isystem /opt/homebrew/include -isystem /Users/ben/work/lichtfeld-local-build-fm/deps/vma -O3 -DNDEBUG -std=gnu++23 -arch arm64 -MD -MT CMakeFiles/lichtfeld_mac_normal_consistency_cuda_test.dir/tests/mac_normal_consistency_cuda_test.cpp.o -MF CMakeFiles/lichtfeld_mac_normal_consistency_cuda_test.dir/tests/mac_normal_consistency_cuda_test.cpp.o.d -o CMakeFiles/lichtfeld_mac_normal_consistency_cuda_test.dir/tests/mac_normal_consistency_cuda_test.cpp.o -c /Users/ben/work/lichtfeld-wt-fastmath/tests/mac_normal_consistency_cuda_test.cpp
+In file included from /Users/ben/work/lichtfeld-wt-fastmath/tests/mac_normal_consistency_cuda_test.cpp:7:
+/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_sm75_fast_math_tables.hpp:18:14: error: no template named 'Buffer' in namespace 'lfs::training::vulkan'; did you mean simply 'Buffer'?
+   18 | inline const lfs::training::vulkan::Buffer<float>& load_one(lfs::training::vulkan::Session& s,const char* key,const char* path,const std::string& sha){
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |              Buffer
+/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/src/buffer.h:95:7: note: 'Buffer' declared here
+   95 | class Buffer : public std::vector<T> {
+      |       ^
+1 error generated.
+[33/65] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+ninja: build stopped: subcommand failed.

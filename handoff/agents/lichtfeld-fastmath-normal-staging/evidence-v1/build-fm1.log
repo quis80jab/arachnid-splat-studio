@@ -1,0 +1,31 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (0.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fm/training
+[0/2] Re-checking globbed directories...
+[1/65] Generating training-shaders/normal_consistency_finalize_sm75.spv
+FAILED: [code=255] training-shaders/normal_consistency_finalize_sm75.spv /Users/ben/work/lichtfeld-local-build-fm/training/training-shaders/normal_consistency_finalize_sm75.spv 
+cd /Users/ben/work/lichtfeld-local-build-fm/training && /Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc /Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/normal_consistency.slang -stage compute -target spirv -O -fp-mode precise -line-directive-mode none -entry normal_consistency_finalize_main -DNORMAL_CONSISTENCY_PASS=1 -DLFS_SM75_FAST_MATH=1 -o /Users/ben/work/lichtfeld-local-build-fm/training/training-shaders/normal_consistency_finalize_sm75.spv
+error[E30015]: undefined identifier
+  --> /Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/normal_consistency.slang:91:12
+   |
+91 | uint r=rcp_table[m];int re=int((r>>23)&255u)-(int(e)-127);
+   |        ^^^^^^^^^ undefined identifier 'rcp_table'.
+---'
+error[E30015]: undefined identifier
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/normal_consistency.slang:102:22
+    |
+102 | uint r=parity!=0?sqrt_odd_table[m]:sqrt_even_table[m];
+    |                  ^^^^^^^^^^^^^^ undefined identifier 'sqrt_odd_table'.
+----'
+error[E30015]: undefined identifier
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/normal_consistency.slang:102:40
+    |
+102 | uint r=parity!=0?sqrt_odd_table[m]:sqrt_even_table[m];
+    |                                    ^^^^^^^^^^^^^^^ undefined identifier 'sqrt_even_table'.
+----'
+[2/65] Generating training-shaders/normal_consistency_gather.spv
+[3/65] Generating training-shaders/normal_consistency_finalize.spv
+[4/65] Generating training-shaders/normal_consistency_gradient.spv
+ninja: build stopped: subcommand failed.

@@ -60,6 +60,39 @@ diagnostic and the 1.9 MB `runs.json` stay local, see each
   per repeat); it exceeds the v4 256-case bound, so it is seven requests or a
   reviewed bound change. Not sealed, not executed.
 
+### Later the same day — CUDA checklist items closed (coordinator)
+
+Native branch `codex/apple-training-handoff-20260921` is now at `e169e7bf`
+(pushed to `arachnid`); ledger entries in `docs/MAC-PARITY-LOOP.md`.
+
+- **Root cause found for the exact-word gaps:** the pinned CUDA reference is
+  built with `--use_fast_math`, so every `/` is `div.approx.ftz.f32` =
+  `mul·rcp.approx` (hardware MUFU.RCP), `sqrt.approx`, FTZ, and ptxas FMA
+  contraction. The full sm_75 reciprocal and sqrt tables were measured on
+  the RTX 2080 through the frozen NVRTC worker (32 MiB each, SHA-pinned,
+  local under `lichtfeld-local-build/training-evidence/sm75-fast-math/`).
+- **SH q16 gates closed (C07):** `sh_value_encode_sm75` binds the reciprocal
+  table; both strict SH CTest gates pass 0/793,413 and 0/442,688 on the
+  separate `-sh` build root (56/59). Write-up:
+  `handoff/agents/lichtfeld-sh-rounding-staging/FINDINGS-20260921.md`.
+- **Complete-term accumulation capture (C10):** 16 sealed chunks; all 1,014
+  failing depth words reachable from bit-identical terms, 64/64 runs
+  satisfiable, warp order class `[1,0,2,3]` fits all 58 four-warp runs
+  (`handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/`).
+- **Fast-math-faithful DepthConsistency/PriorDepth merged (`61bf3b52`):**
+  `*_sm75` shader variants follow the captured PTX with the measured tables;
+  `mac_normal_consistency_cuda` **5,328 → 1,048** failures, normal/loss/
+  diagnostic words → 0, every remaining word an `atomicAdd`-order effect
+  (0 unexplained). CTest 56/61 on the `-fm` root; new `_precise` entries keep
+  the IEEE baseline visible. Contraction rule fitted, not SASS-proven.
+  Evidence: `handoff/agents/lichtfeld-fastmath-normal-staging/`.
+- **Masked CLI (C09) qualified under a re-cut control:** harness v2 run
+  `gpu-d04b9ddb…` passed, 18/18 processes, 17 audited checkpoints, 4/4
+  post-GPU inspections (`handoff/agents/lichtfeld-masked-boundary-staging/`).
+- **Still Ben's decisions:** how the DepthConsistency gate treats
+  schedule-dependent words; promoting the `-sh`/`-fm` builds over the pinned
+  executable; merging `claude/studio-integration` into this branch.
+
 ## Studio feature team — 2026-09-21 (coordinator record)
 
 Ben asked for five Studio features by a team of agents. Six workers ran in

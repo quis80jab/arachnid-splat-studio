@@ -1,0 +1,33 @@
+Test project /Users/ben/work/lichtfeld-local-build-fm/training
+    Start 45: mac_normal_soft64
+1/5 Test #45: mac_normal_soft64 ................   Passed    0.44 sec
+    Start 46: mac_normal_consistency_cpu
+2/5 Test #46: mac_normal_consistency_cpu .......   Passed    0.24 sec
+    Start 47: mac_normal_consistency
+3/5 Test #47: mac_normal_consistency ...........***Failed    0.47 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+FAIL DepthConsistency: fma probe must include cases where fusion changes the result
+
+    Start 48: mac_normal_prior_depth_cpu
+4/5 Test #48: mac_normal_prior_depth_cpu .......   Passed    0.25 sec
+    Start 49: mac_normal_prior_depth
+5/5 Test #49: mac_normal_prior_depth ...........***Failed    1.74 sec
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+FAIL PriorDepth: fma probe must include cases where fusion changes the result
+
+
+60% tests passed, 2 tests failed out of 5
+
+Total Test time (real) =   3.15 sec
+
+The following tests FAILED:
+	 47 - mac_normal_consistency (Failed)
+	 49 - mac_normal_prior_depth (Failed)
+Errors while running CTest
+exit=8

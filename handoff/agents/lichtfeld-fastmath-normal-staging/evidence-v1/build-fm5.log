@@ -1,0 +1,32 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (0.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fm/training
+[0/2] Re-checking globbed directories...
+[1/27] Generating training-shaders/normal_consistency_gather.spv
+[2/27] Generating training-shaders/normal_consistency_finalize.spv
+[3/27] Generating training-shaders/normal_consistency_finalize_sm75.spv
+[4/27] Generating training-shaders/normal_consistency_gradient.spv
+[5/27] Generating training-shaders/normal_consistency_loss_sm75.spv
+[6/27] Generating training-shaders/normal_consistency_loss.spv
+[7/27] Generating training-shaders/normal_consistency_probe.spv
+[8/27] Generating training-shaders/normal_consistency_gradient_sm75.spv
+[9/27] Generating training-shaders/normal_consistency_stats.spv
+[10/27] Generating training-shaders/normal_consistency_stats_sm75.spv
+[11/27] Generating training-shaders/normal_prior_depth_finalize.spv
+[12/27] Generating training-shaders/normal_prior_depth_finalize_sm75.spv
+[13/27] Generating training-shaders/normal_prior_depth_gather.spv
+[14/27] Generating training-shaders/normal_prior_depth_loss.spv
+[15/27] Generating training-shaders/normal_prior_depth_gradient.spv
+[16/27] Generating training-shaders/normal_prior_depth_loss_sm75.spv
+[17/27] Generating training-shaders/normal_prior_depth_gradient_sm75.spv
+[18/27] Generating training-shaders/normal_prior_depth_probe.spv
+[19/27] Generating training-shaders/normal_prior_depth_stats.spv
+[20/27] Generating training-shaders/normal_prior_depth_stats_sm75.spv
+[21/27] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o
+[22/27] Building CXX object CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o
+[23/27] Linking CXX executable lichtfeld_mac_normal_consistency_test
+[24/27] Linking CXX executable lichtfeld_mac_normal_prior_depth_test
+[25/27] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[26/27] Linking CXX executable lichtfeld_mac_train

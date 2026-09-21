@@ -1,0 +1,1657 @@
+-- The C compiler identification is Clang 22.1.8
+-- The CXX compiler identification is Clang 22.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/homebrew/opt/llvm/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/homebrew/opt/llvm/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Vulkan: /opt/homebrew/lib/libvulkan.dylib (found version "1.4.357") found components: glslangValidator missing components: glslc
+-- Found nlohmann_json: /opt/homebrew/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake (found version "3.12.0")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Found Python3: /opt/homebrew/Frameworks/Python.framework/Versions/3.14/bin/python3.14 (found version "3.14.7") found components: Interpreter
+-- Configuring done (5.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fm/training
+[0/2] Re-checking globbed directories...
+[1/280] Building CXX object CMakeFiles/lfs_core.dir/src/core/memory_domain.cpp.o
+[2/280] Building CXX object CMakeFiles/lfs_diagnostics.dir/src/diagnostics/vram_ledger_model.cpp.o
+[3/280] Building CXX object CMakeFiles/lfs_core.dir/src/core/error.cpp.o
+[4/280] Building CXX object CMakeFiles/lfs_core.dir/src/core/failure_report.cpp.o
+[5/280] slangc apply_depth_ordering.spv
+[6/280] slangc compact_visible_primitives.spv
+[7/280] slangc compose_tile_batches_plain.spv
+[8/280] slangc compose_tile_batches.spv
+[9/280] slangc compute_macro_ranges.spv
+[10/280] slangc compute_tile_ranges.spv
+[11/280] slangc copy_visible_indices.spv
+[12/280] slangc compute_tile_ranges_and_batch_counts.spv
+[13/280] Building CXX object CMakeFiles/lfs_diagnostics.dir/src/diagnostics/vram_profiler.cpp.o
+[14/280] slangc cull_prepare.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[15/280] Linking CXX static library liblfs_diagnostics.a
+[16/280] slangc cumsum_add_block_offsets.spv
+[17/280] slangc cumsum_add_block_offsets_indirect.spv
+[18/280] slangc cull_splats.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[19/280] slangc cumsum_block_scan.spv
+[20/280] slangc cumsum_block_scan_indirect.spv
+[21/280] slangc cumsum_scan_block_sums.spv
+[22/280] slangc cumsum_single_pass.spv
+[23/280] slangc cumsum_scan_block_sums_indirect.spv
+[24/280] slangc expected_depth_finalize.spv
+[25/280] slangc lod_compact_touch.spv
+[26/280] slangc lod_map_indices.spv
+[27/280] slangc generate_macro_keys_wave.spv
+[28/280] slangc generate_keys_wave.spv
+[29/280] slangc lod_select_threshold.spv
+[30/280] slangc macro_batch_prepare.spv
+[31/280] slangc macro_compose.spv
+[32/280] slangc macro_compose_overlays.spv
+[33/280] slangc macro_coverage.spv
+[34/280] slangc macro_raster.spv
+[35/280] slangc macro_raster_fp32.spv
+[36/280] slangc prepare_tile_sort.spv
+[37/280] slangc macro_raster_overlays.spv
+[38/280] slangc prepare_tile_sort_visible.spv
+[39/280] slangc macro_raster_overlays_fp32.spv
+[40/280] slangc prepare_visible_chain.spv
+[41/280] slangc prepare_visible_sort.spv
+[42/280] slangc projection_forward.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[43/280] Building CXX object CMakeFiles/lfs_core.dir/src/core/logger.cpp.o
+[44/280] slangc projection_forward_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[45/280] slangc projection_backward.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[46/280] slangc projection_forward_quant.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[47/280] slangc projection_forward_quant_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[48/280] slangc projection_forward_quant_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[49/280] slangc projection_forward_shn_f16.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[50/280] slangc projection_forward_shn_f16_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[51/280] slangc projection_forward_shn_f16_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[52/280] slangc projection_forward_shn_q16.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[53/280] slangc radix_histogram_clear.spv
+[54/280] slangc projection_forward_shn_q16_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[55/280] slangc rasterize_backward.spv
+[56/280] slangc projection_forward_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[57/280] slangc projection_forward_shn_q16_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[58/280] slangc rasterize_forward.spv
+[59/280] slangc rasterize_forward_3dgut.spv
+[60/280] slangc rasterize_forward_batches.spv
+[61/280] slangc rasterize_forward_3dgut_plain.spv
+[62/280] slangc rasterize_forward_batches_plain.spv
+[63/280] slangc rasterize_forward_light_plain.spv
+[64/280] slangc rasterize_forward_light.spv
+[65/280] slangc rasterize_forward_plain.spv
+[66/280] slangc selection_polygon_rasterize.spv
+[67/280] slangc visible_flags.spv
+[68/280] slangc tile_batch_descriptors.spv
+[69/280] slangc selection_mask.spv
+[70/280] slangc wave_partition.spv
+[71/280] slangc wave_partition_visible.spv
+[72/280] glslang spine_indirect.spv
+/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/radix_sort/spine.comp
+[73/280] glslang downsweep_indirect.spv
+/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/radix_sort/downsweep.comp
+[74/280] Linking CXX static library liblfs_core.a
+[75/280] glslang upsweep_indirect.spv
+/Users/ben/work/lichtfeld-wt-fastmath/src/rendering/rasterizer/vulkan/shader/src/radix_sort/upsweep.comp
+[76/280] Generating training-shaders/adam.spv
+[77/280] Generating training-shaders/depth_backward.spv
+[78/280] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/barrier_planner.cpp.o
+[79/280] Building CXX object CMakeFiles/lfs_mac_preview_camera.dir/src/mac_preview/camera.cpp.o
+[80/280] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/buffer.cpp.o
+[81/280] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/gs_pipeline.cpp.o
+[82/280] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/perf_timer.cpp.o
+[83/280] Linking CXX static library liblfs_mac_preview_camera.a
+[84/280] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/vma_implementation.cpp.o
+[85/280] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/gs_renderer.cpp.o
+[86/280] Generating training-shaders/depth_finalize.spv
+[87/280] Generating training-shaders/depth_forward.spv
+[88/280] Generating training-shaders/depth_loss.spv
+[89/280] Generating training-shaders/depth_project.spv
+[90/280] Generating training-shaders/depth_reduce.spv
+[91/280] Building CXX object CMakeFiles/lfs_mac_preview_host.dir/src/mac_preview/ply_scene.cpp.o
+[92/280] Generating training-shaders/joint_decode.spv
+[93/280] Generating training-shaders/joint_encode.spv
+[94/280] Generating training-shaders/joint_update.spv
+[95/280] Generating training-shaders/mask_background.spv
+[96/280] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/__/__/vulkan_wait.cpp.o
+[97/280] Generating training-shaders/loss.spv
+[98/280] Generating training-shaders/mask_reduce.spv
+[99/280] Generating training-shaders/mask_prepare.spv
+[100/280] Generating training-shaders/mask_evaluate.spv
+[101/280] Generating training-shaders/masked_image_bridge_adjoint.spv
+[102/280] Generating training-shaders/masked_image_bridge_compose.spv
+[103/280] Generating training-shaders/masked_image_bridge_transpose.spv
+[104/280] Generating training-shaders/masked_loss_sum.spv
+[105/280] Generating training-shaders/masked_photometric_backward.spv
+[106/280] Generating training-shaders/masked_photometric_backward_horizontal.spv
+[107/280] Generating training-shaders/masked_photometric_horizontal.spv
+[108/280] Generating training-shaders/masked_photometric_normalize.spv
+[109/280] Generating training-shaders/masked_photometric_statistics.spv
+[110/280] Generating training-shaders/masked_photometric_sum.spv
+[111/280] Generating training-shaders/normal_consistency_finalize.spv
+[112/280] Generating training-shaders/normal_consistency_gather.spv
+[113/280] Generating training-shaders/normal_consistency_loss.spv
+[114/280] Generating training-shaders/normal_consistency_probe.spv
+[115/280] Generating training-shaders/normal_consistency_gradient.spv
+[116/280] Generating training-shaders/normal_loss_finalize.spv
+[117/280] Generating training-shaders/normal_flatten_add.spv
+[118/280] Generating training-shaders/normal_consistency_stats.spv
+[119/280] Generating training-shaders/normal_loss_loss.spv
+[120/280] Generating training-shaders/normal_loss_gradient.spv
+[121/280] Generating training-shaders/normal_loss_probe.spv
+[122/280] Building CXX object CMakeFiles/lfs_mac_preview_host.dir/src/mac_preview/vulkan_preview.cpp.o
+[123/280] Generating training-shaders/normal_prior_depth_gather.spv
+[124/280] Generating training-shaders/normal_loss_stats.spv
+[125/280] Generating training-shaders/normal_prior_depth_finalize.spv
+[126/280] Generating training-shaders/normal_prior_depth_probe.spv
+[127/280] Generating training-shaders/normal_prior_depth_loss.spv
+[128/280] Generating training-shaders/normal_prior_depth_gradient.spv
+[129/280] Generating training-shaders/normal_prior_depth_stats.spv
+[130/280] Generating training-shaders/reduce.spv
+[131/280] Generating training-shaders/refine_accumulate.spv
+[132/280] Generating training-shaders/primitive_normal_forward.spv
+[133/280] Generating training-shaders/primitive_normal_backward.spv
+[134/280] Generating training-shaders/refine_classify.spv
+[135/280] Generating training-shaders/refine_counts.spv
+[136/280] Generating training-shaders/refine_histogram.spv
+[137/280] Generating training-shaders/refine_map.spv
+[138/280] Generating training-shaders/refine_select.spv
+[139/280] Generating training-shaders/refine_threshold.spv
+[140/280] Generating training-shaders/refine_ties.spv
+[141/280] Generating training-shaders/regularization_finalize.spv
+[142/280] Generating training-shaders/regularization_commit.spv
+[143/280] Generating training-shaders/regularization_reduce.spv
+[144/280] Generating training-shaders/regularization_prepare.spv
+[145/280] Generating training-shaders/sh_value_bounds.spv
+[146/280] Generating training-shaders/sh_value_encode.spv
+[147/280] Generating training-shaders/sh_value_mark.spv
+[148/280] Generating training-shaders/sh_value_encode_sm75.spv
+[149/280] Generating training-shaders/ssi_anchor_collect.spv
+[150/280] Generating training-shaders/sh_value_transform.spv
+[151/280] Generating training-shaders/ssi_depth_alignment.spv
+[152/280] Generating training-shaders/ssi_depth_gradient.spv
+[153/280] Generating training-shaders/ssi_depth_inverse.spv
+[154/280] Generating training-shaders/ssi_depth_loss_reduce.spv
+[155/280] Generating training-shaders/ssi_depth_primary.spv
+[156/280] Generating training-shaders/ssim_backward.spv
+[157/280] Generating training-shaders/ssi_depth_primary_reduce.spv
+[158/280] Generating training-shaders/ssim_backward_horizontal.spv
+[159/280] Generating training-shaders/validate.spv
+[160/280] Generating training-shaders/ssim_forward.spv
+[161/280] Generating training-shaders/topology.spv
+[162/280] Generating training-shaders/ssim_horizontal.spv
+[163/280] Linking CXX static library src/rendering/rasterizer/vulkan/liblfs_vulkan_rasterizer.a
+[164/280] Generating training-shaders/zero_grad.spv
+[165/280] Linking CXX static library liblfs_mac_preview_host.a
+[166/280] Building CXX object CMakeFiles/lichtfeld_mac_gpu_smoke.dir/tests/mac_preview_smoke.cpp.o
+[167/280] Building CXX object CMakeFiles/lichtfeld_mac_camera_test.dir/tests/mac_reference_camera_test.cpp.o
+[168/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/operations.cpp.o
+[169/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/runtime.cpp.o
+[170/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/refinement.cpp.o
+[171/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/depth.cpp.o
+[172/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/regularization.cpp.o
+[173/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/sh_value.cpp.o
+[174/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/mask.cpp.o
+[175/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/masked_photometric.cpp.o
+[176/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/masked_image_bridge.cpp.o
+[177/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/masked_loss.cpp.o
+[178/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_depth.cpp.o
+[179/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_anchor_host.cpp.o
+[180/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_anchor.cpp.o
+[181/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_loss.cpp.o
+[182/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_consistency.cpp.o
+[183/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_flatten.cpp.o
+[184/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_prior_depth.cpp.o
+[185/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/primitive_normal.cpp.o
+[186/280] Building CXX object CMakeFiles/lichtfeld_mac_camera_gpu_test.dir/tests/mac_camera_gpu_test.cpp.o
+[187/280] Building CXX object CMakeFiles/lichtfeld_mac_ply_test.dir/src/mac_preview/tests/ply_scene_test.cpp.o
+[188/280] Building CXX object CMakeFiles/lichtfeld_mac_ply_test.dir/src/mac_preview/ply_scene.cpp.o
+[189/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/checkpoint.cpp.o
+[190/280] Building CXX object CMakeFiles/LichtFeld-Mac-Preview.dir/src/mac_preview/main.cpp.o
+[191/280] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/resume_inspection.cpp.o
+[192/280] Building CXX object CMakeFiles/lichtfeld_mac_diagnostics_test.dir/tests/mac_diagnostics_test.cpp.o
+[193/280] Linking CXX static library liblfs_vulkan_training.a
+[194/280] Building CXX object CMakeFiles/lichtfeld_mac_optimizer_reference.dir/tests/mac_training_optimizer_reference.cpp.o
+[195/280] Building CXX object CMakeFiles/lichtfeld_mac_training_runtime_test.dir/tests/mac_training_runtime_test.cpp.o
+[196/280] Building CXX object CMakeFiles/lichtfeld_mac_training_gradient_test.dir/tests/mac_training_gradient_test.cpp.o
+[197/280] Building CXX object CMakeFiles/lichtfeld_mac_training_gpu_numerics.dir/tests/mac_training_gpu_numerics.cpp.o
+[198/280] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/masked_cli.cpp.o
+[199/280] Building CXX object CMakeFiles/lichtfeld_mac_training_checkpoint_test.dir/tests/mac_training_checkpoint_test.cpp.o
+[200/280] Building CXX object CMakeFiles/lichtfeld_mac_masked_cli_cpu_test.dir/tests/mac_masked_cli_test.cpp.o
+[201/280] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[202/280] Building CXX object CMakeFiles/lichtfeld_mac_masked_cli_cpu_test.dir/src/training/vulkan/masked_cli.cpp.o
+[203/280] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_reference.dir/tests/mac_joint_adam_reference.cpp.o
+[204/280] Building CXX object CMakeFiles/lichtfeld_mac_ssim_gpu_test.dir/tests/mac_ssim_gpu_test.cpp.o
+[205/280] Building CXX object CMakeFiles/lichtfeld_mac_training_composite_test.dir/tests/mac_training_composite_test.cpp.o
+[206/280] Building CXX object CMakeFiles/lichtfeld_mac_schedule_test.dir/tests/mac_schedule_test.cpp.o
+[207/280] Building CXX object CMakeFiles/lichtfeld_mac_ssim_reference.dir/tests/mac_ssim_reference.cpp.o
+[208/280] Building CXX object CMakeFiles/lichtfeld_mac_topology_reference.dir/tests/mac_topology_reference.cpp.o
+[209/280] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_gpu_test.dir/tests/mac_joint_adam_gpu_test.cpp.o
+[210/280] Building CXX object CMakeFiles/lichtfeld_mac_refinement_test.dir/tests/mac_refinement_test.cpp.o
+[211/280] Building CXX object CMakeFiles/lichtfeld_mac_uint8_loss_reference.dir/tests/mac_uint8_loss_reference.cpp.o
+[212/280] Building CXX object CMakeFiles/lichtfeld_mac_training_depth_test.dir/tests/mac_training_depth_test.cpp.o
+[213/280] Building CXX object CMakeFiles/lichtfeld_mac_training_regularization_test.dir/tests/mac_training_regularization_test.cpp.o
+[214/280] Building CXX object CMakeFiles/lichtfeld_mac_sh_value_cuda_test.dir/tests/mac_sh_value_cuda_test.cpp.o
+[215/280] Building CXX object CMakeFiles/lichtfeld_mac_sh_value_test.dir/tests/mac_sh_value_test.cpp.o
+[216/280] Building CXX object CMakeFiles/lichtfeld_mac_sh_rounding_cuda_test.dir/tests/mac_sh_value_cuda_test.cpp.o
+[217/280] Building CXX object CMakeFiles/lichtfeld_mac_mask_cuda_test.dir/tests/mac_mask_cuda_test.cpp.o
+[218/280] Building CXX object CMakeFiles/lichtfeld_mac_training_mask_test.dir/tests/mac_training_mask_test.cpp.o
+[219/280] Building CXX object CMakeFiles/lichtfeld_mac_masked_photometric_test.dir/tests/mac_masked_photometric_test.cpp.o
+[220/280] Building CXX object CMakeFiles/lichtfeld_mac_masked_photometric_cuda_test.dir/tests/mac_masked_photometric_cuda_test.cpp.o
+[221/280] Building CXX object CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o
+[222/280] Building CXX object CMakeFiles/lichtfeld_mac_masked_image_bridge_test.dir/tests/mac_masked_image_bridge_test.cpp.o
+[223/280] Building CXX object CMakeFiles/lichtfeld_mac_ssi_depth_test.dir/tests/mac_ssi_depth_test.cpp.o
+[224/280] Building CXX object CMakeFiles/lichtfeld_mac_ssi_depth_cuda_test.dir/tests/mac_ssi_depth_cuda_test.cpp.o
+[225/280] Building CXX object CMakeFiles/lichtfeld_mac_normal_soft64_test.dir/tests/normal_loss_soft64_test.cpp.o
+[226/280] Building CXX object CMakeFiles/lichtfeld_mac_normal_loss_test.dir/tests/mac_normal_loss_test.cpp.o
+[227/280] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o
+[228/280] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_cuda_test.dir/tests/mac_normal_consistency_cuda_test.cpp.o
+[229/280] Building CXX object CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o
+[230/280] Building CXX object CMakeFiles/lichtfeld_mac_normal_flatten_test.dir/tests/mac_normal_flatten_test.cpp.o
+[231/280] Building CXX object CMakeFiles/lichtfeld_mac_primitive_normal_cuda_test.dir/tests/mac_primitive_normal_cuda_test.cpp.o
+[232/280] Building CXX object CMakeFiles/lichtfeld_mac_primitive_normal_fixture_test.dir/tests/primitive_normal_fixture_test.cpp.o
+[233/280] Building CXX object CMakeFiles/lichtfeld_mac_ssi_anchor_test.dir/tests/mac_ssi_anchor_test.cpp.o
+[234/280] Building CXX object CMakeFiles/lichtfeld_mac_primitive_normal_test.dir/tests/mac_primitive_normal_test.cpp.o
+[235/280] Linking CXX executable lichtfeld_mac_gpu_smoke
+[236/280] Linking CXX executable lichtfeld_mac_camera_test
+[237/280] Linking CXX executable lichtfeld_mac_camera_gpu_test
+[238/280] Linking CXX executable lichtfeld_mac_ply_test
+[239/280] Linking CXX executable lichtfeld_mac_optimizer_reference
+[240/280] Linking CXX executable lichtfeld_mac_diagnostics_test
+[241/280] Linking CXX executable LichtFeld-Mac-Preview.app/Contents/MacOS/LichtFeld-Mac-Preview
+[242/280] Linking CXX executable lichtfeld_mac_training_runtime_test
+[243/280] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+[244/280] Linking CXX executable lichtfeld_mac_training_gradient_test
+[245/280] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+[246/280] Linking CXX executable lichtfeld_mac_masked_cli_cpu_test
+[247/280] Linking CXX executable lichtfeld_mac_train
+[248/280] Linking CXX executable lichtfeld_mac_training_composite_test
+[249/280] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+[250/280] Linking CXX executable lichtfeld_mac_joint_adam_reference
+[251/280] Linking CXX executable lichtfeld_mac_ssim_gpu_test
+[252/280] Linking CXX executable lichtfeld_mac_ssim_reference
+[253/280] Linking CXX executable lichtfeld_mac_training_depth_test
+[254/280] Linking CXX executable lichtfeld_mac_refinement_test
+[255/280] Linking CXX executable lichtfeld_mac_topology_reference
+[256/280] Linking CXX executable lichtfeld_mac_schedule_test
+[257/280] Linking CXX executable lichtfeld_mac_uint8_loss_reference
+[258/280] Linking CXX executable lichtfeld_mac_sh_value_test
+[259/280] Linking CXX executable lichtfeld_mac_sh_value_cuda_test
+[260/280] Linking CXX executable lichtfeld_mac_training_regularization_test
+[261/280] Linking CXX executable lichtfeld_mac_training_mask_test
+[262/280] Linking CXX executable lichtfeld_mac_masked_photometric_test
+[263/280] Linking CXX executable lichtfeld_mac_mask_cuda_test
+[264/280] Linking CXX executable lichtfeld_mac_sh_rounding_cuda_test
+[265/280] Linking CXX executable lichtfeld_mac_masked_loss_operation_test
+[266/280] Linking CXX executable lichtfeld_mac_masked_photometric_cuda_test
+[267/280] Linking CXX executable lichtfeld_mac_ssi_depth_test
+[268/280] Linking CXX executable lichtfeld_mac_masked_image_bridge_test
+[269/280] Linking CXX executable lichtfeld_mac_normal_consistency_test
+[270/280] Linking CXX executable lichtfeld_mac_normal_loss_test
+[271/280] Linking CXX executable lichtfeld_mac_ssi_depth_cuda_test
+[272/280] Linking CXX executable lichtfeld_mac_normal_soft64_test
+[273/280] Linking CXX executable lichtfeld_mac_normal_prior_depth_test
+[274/280] Linking CXX executable lichtfeld_mac_normal_flatten_test
+[275/280] Linking CXX executable lichtfeld_mac_primitive_normal_test
+[276/280] Linking CXX executable lichtfeld_mac_normal_consistency_cuda_test
+[277/280] Linking CXX executable lichtfeld_mac_ssi_anchor_test
+[278/280] Linking CXX executable lichtfeld_mac_primitive_normal_cuda_test
+[279/280] Linking CXX executable lichtfeld_mac_primitive_normal_fixture_test
+exit=0

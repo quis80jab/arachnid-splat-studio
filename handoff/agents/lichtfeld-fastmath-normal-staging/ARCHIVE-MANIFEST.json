@@ -1,0 +1,149 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-fastmath-normal-staging",
+ "policy": "Coordinator archive of the fast-math worker build-root evidence: findings, CPU model, fit notes and build/ctest transcripts <= 512 KiB. The four multi-MB comparison reports (nc-cuda-*.json) stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/FINDINGS-20260921.md",
+   "bytes": 2027,
+   "sha256": "fe0b016f36b0746135437c14efd0433fe63e4c99372de0f47a6b934a7ce62bf9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/build-baseline.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/build-baseline.log",
+   "bytes": 86533,
+   "sha256": "0c4f70c3dec92853599070cb21f59813c62907e2d23247ab299302a9af8eaa01"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm1.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm1.log",
+   "bytes": 2151,
+   "sha256": "ba58f3fd98f459377abb2be2ce77e7952c85e41347c496e1241cfa3d4d1ab4ee"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm2.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm2.log",
+   "bytes": 3671,
+   "sha256": "291f63ea5c3d132f671b4ee1f2d765080ca653a903c2d3d497f4ac13c3be3d31"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm3.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm3.log",
+   "bytes": 10758,
+   "sha256": "5f9748002df0c8b98b8a6135c52a5d1dc131f2f66b462cf896b2ba0b4f740240"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm4.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm4.log",
+   "bytes": 2814,
+   "sha256": "d1361ce765371ca6e5456f27c2dff079846bb28282a25d5d32fd3f947faed40e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm5.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm5.log",
+   "bytes": 2191,
+   "sha256": "a6d7a8dfaaf087cf590548f0482b2a5aa27bfef00440e00cd5067f30039f7202"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm6.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/build-fm6.log",
+   "bytes": 640,
+   "sha256": "fa0071f5ea835ede2a24f5e0a8d377bda259c08cf97a2c71841f83819b27d8f9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/ctest-full-v2.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/ctest-full-v2.log",
+   "bytes": 24377,
+   "sha256": "53ea267001a094f5813281102801f040111aac0a63a375e8dfd3b8d17bbcc512"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/ctest-full-v3.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/ctest-full-v3.log",
+   "bytes": 35128,
+   "sha256": "b36a3e7ff1f68f31b4e2c03018f72bb2a8f4b69762788ef6754ce456704051f9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/fit.txt",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/fit.txt",
+   "bytes": 27814,
+   "sha256": "a03de88c22396b3ffd04563ad146d1ed86bf1b000f87a3b58ac1d7125dfb44ea"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/model-v2.txt",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/model-v2.txt",
+   "bytes": 7423,
+   "sha256": "c8192333eb61e940d92b8bc9015c7fab65a61fd8624afe571af1fdc608bd3afc"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/native-fm1.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/native-fm1.log",
+   "bytes": 1522,
+   "sha256": "42fe0591c2c75513bda1bbaaa82ee8c86851c0a9d535224a4239e5f250ea5c93"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/native-fm2.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/native-fm2.log",
+   "bytes": 860,
+   "sha256": "0d3e1299bc14b65c75f9c6e31664bab0cad48a00aae9d2480403ffb4724ed003"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/nc_fm_model.cpp",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/nc_fm_model.cpp",
+   "bytes": 18004,
+   "sha256": "9877017de06421bb7149fee78e4e55fb5d4c91311a75643a5ad9586a57ba9524"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/precise-v2.log",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/precise-v2.log",
+   "bytes": 120,
+   "sha256": "e2986893eeee4721f49597a63642589eb1f310c979352591267df0217852d6f2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/tabulate.py",
+   "path": "handoff/agents/lichtfeld-fastmath-normal-staging/evidence-v1/tabulate.py",
+   "bytes": 1169,
+   "sha256": "d9d4174aa41a6443a03e8c6c00454e52f481cdd84621064c25263fd2b6a8e328"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/nc-cuda-baseline.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 7086246
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/nc-cuda-precise-v2.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 7086271
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/nc-cuda-sm75-v1.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 4850465
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastmath-normal-staging/evidence-v1/nc-cuda-sm75-v2.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 2614215
+  }
+ ]
+}
