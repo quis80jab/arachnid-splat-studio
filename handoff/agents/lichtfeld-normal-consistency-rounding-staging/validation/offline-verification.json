@@ -1,0 +1,628 @@
+{
+  "gpu_executed": false,
+  "remote_executed": false,
+  "central_build_executed": false,
+  "commands": [
+    {
+      "name": "rounding-cpu-compile",
+      "args": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "test_rounding_cpu.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding-cpu"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding-cpu-repeat-1",
+      "args": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding-cpu",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "17612836410702631837"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding-cpu-repeat-2",
+      "args": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding-cpu",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "6568609268283255781"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding-cpu-sanitized-compile",
+      "args": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "test_rounding_cpu.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding-cpu-sanitized"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding-cpu-sanitized-repeat-1",
+      "args": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding-cpu-sanitized",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "17612836410702631837"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding-cpu-sanitized-repeat-2",
+      "args": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding-cpu-sanitized",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "6568609268283255781"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "python-tests",
+      "args": [
+        "python3",
+        "-m",
+        "unittest",
+        "-v",
+        "test_rounding_evidence"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "apple-probe-syntax",
+      "args": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-I/Users/ben/work/lichtfeld-normal-consistency-rounding-staging",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-fsyntax-only",
+        "mac_normal_consistency_rounding_probe.cpp"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-stats",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency.slang",
+        "-entry",
+        "normal_consistency_stats_main",
+        "-DNORMAL_CONSISTENCY_PASS=0",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_stats.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-stats-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_stats.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-finalize",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency.slang",
+        "-entry",
+        "normal_consistency_finalize_main",
+        "-DNORMAL_CONSISTENCY_PASS=1",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_finalize.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-finalize-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_finalize.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-gradient",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency.slang",
+        "-entry",
+        "normal_consistency_gradient_main",
+        "-DNORMAL_CONSISTENCY_PASS=2",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_gradient.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-gradient-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_gradient.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-loss",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency.slang",
+        "-entry",
+        "normal_consistency_loss_main",
+        "-DNORMAL_CONSISTENCY_PASS=3",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_loss.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-loss-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_loss.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-gather",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency.slang",
+        "-entry",
+        "normal_consistency_gather_main",
+        "-DNORMAL_CONSISTENCY_PASS=4",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_gather.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-gather-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_gather.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-probe",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency.slang",
+        "-entry",
+        "normal_consistency_probe_main",
+        "-DNORMAL_CONSISTENCY_PASS=5",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_probe.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_consistency-probe-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_consistency_probe.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-stats",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_prior_depth.slang",
+        "-entry",
+        "normal_prior_depth_stats_main",
+        "-DNORMAL_PRIOR_DEPTH_PASS=0",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_stats.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-stats-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_stats.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-finalize",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_prior_depth.slang",
+        "-entry",
+        "normal_prior_depth_finalize_main",
+        "-DNORMAL_PRIOR_DEPTH_PASS=1",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_finalize.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-finalize-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_finalize.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-gradient",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_prior_depth.slang",
+        "-entry",
+        "normal_prior_depth_gradient_main",
+        "-DNORMAL_PRIOR_DEPTH_PASS=2",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_gradient.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-gradient-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_gradient.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-loss",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_prior_depth.slang",
+        "-entry",
+        "normal_prior_depth_loss_main",
+        "-DNORMAL_PRIOR_DEPTH_PASS=3",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_loss.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-loss-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_loss.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-gather",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_prior_depth.slang",
+        "-entry",
+        "normal_prior_depth_gather_main",
+        "-DNORMAL_PRIOR_DEPTH_PASS=4",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_gather.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "normal_prior_depth-gather-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/candidate/normal_prior_depth_gather.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding_probe_candidate",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency_rounding_probe.slang",
+        "-entry",
+        "normal_consistency_rounding_probe_main",
+        "-DROUNDING_BASELINE=0",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding_probe_candidate.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding_probe_candidate-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding_probe_candidate.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding_probe_baseline",
+      "args": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/normal_consistency_rounding_probe.slang",
+        "-entry",
+        "normal_consistency_rounding_probe_main",
+        "-DROUNDING_BASELINE=1",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding_probe_baseline.spv"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "rounding_probe_baseline-val",
+      "args": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation/rounding_probe_baseline.spv"
+      ],
+      "exit": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "validation/candidate/normal_consistency_stats.spv",
+      "sha256": "4f40b6cccc9f419ab4c2086c42e49c16cde0041e7a04d3456ac98ee08a0e6c4b",
+      "explicit_fma_count": 6,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_consistency_finalize.spv",
+      "sha256": "577dae7d459d599f68f79a001ef25c70438095965aab321e1c3e8cce1a87e0f4",
+      "explicit_fma_count": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_consistency_gradient.spv",
+      "sha256": "8ea52505e23adaa4f4981593f6b8db3e64be28db1a215ee2caec676a465a1033",
+      "explicit_fma_count": 6,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_consistency_loss.spv",
+      "sha256": "75645c09a3c39f775de4b12d7c0d05a76c07282d51e6863fa9387f470c1d972b",
+      "explicit_fma_count": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_consistency_gather.spv",
+      "sha256": "ccbecfbf0b5fe1be022d88cc6b48b87e26fad0b6ac15a86be3b39454781285d7",
+      "explicit_fma_count": 0,
+      "capabilities": [
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_consistency_probe.spv",
+      "sha256": "909a8f1ce299257b702c96e755ed86981e0186176cb1e6d10ab4c5ef9c814ad6",
+      "explicit_fma_count": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_prior_depth_stats.spv",
+      "sha256": "3d1fd0ba801d7d07be678fe3cef5df41a6ba72cdbad32576964016f0424d101c",
+      "explicit_fma_count": 6,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_prior_depth_finalize.spv",
+      "sha256": "283805aed5da133c8497c6717e45d0513bbe0785c737070a75fa73b887f3fe3f",
+      "explicit_fma_count": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_prior_depth_gradient.spv",
+      "sha256": "d84e8fb079119569ae7f8e380a0e5f0fa3fa8c75eadc4508686593c820d4a543",
+      "explicit_fma_count": 6,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_prior_depth_loss.spv",
+      "sha256": "c28f7d73f3bea02b30ef14a7efcae1e941e56dcdf3e0140a1998ca5adb6b7f49",
+      "explicit_fma_count": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/candidate/normal_prior_depth_gather.spv",
+      "sha256": "7ff3a8e477fb569d5314108fbff14d14df203a42500410d5dd976351b636c63f",
+      "explicit_fma_count": 0,
+      "capabilities": [
+        "Shader"
+      ]
+    },
+    {
+      "path": "validation/rounding_probe_candidate.spv",
+      "sha256": "51f1bf53653836d93bf28a48adc1e85f50ac5554a48020f03206890f77c4c53f",
+      "explicit_fma_count": 6
+    },
+    {
+      "path": "validation/rounding_probe_baseline.spv",
+      "sha256": "6d7111b4eb8e111405bc5fd65c266bd91737c939f720c3621e5e955388c9b151",
+      "explicit_fma_count": 0
+    }
+  ]
+}

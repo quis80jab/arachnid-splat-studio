@@ -1,0 +1,35 @@
+{
+  "status": "actual_cuda_repeated_numeric_discrepancies_open",
+  "repeat_equal": true,
+  "repeat_sha256": [
+    "b56f60b4eb0061c4f2e858d3fa1331462d83b4fad1d472ead5c32298740a2fdd",
+    "b56f60b4eb0061c4f2e858d3fa1331462d83b4fad1d472ead5c32298740a2fdd"
+  ],
+  "evidence_integrity_passed": true,
+  "numeric_policy_passed": false,
+  "fixture_path": "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-masked-photometric-reference/20260920T233743704449Z/fixtures.json",
+  "fixture_sha256": "40777e6c4456eeaadc38875d9c06f3042c068bcf8eb35b7db6f177984f265709",
+  "source_sha256": "f593ad383713f8612b049c59323db01615b6c61a5e74d6d60a042c528a552f0c",
+  "cases": 105,
+  "actual_kernel_cases": 98,
+  "launches_per_workload": 485,
+  "full_trainer_parity": false,
+  "apple_gpu_executed": false,
+  "numeric_discrepancy_cases": [
+    "subnormal_lambda0",
+    "subnormal_lambda0.2",
+    "input_bits_nan",
+    "input_bits_infinity",
+    "target_words_nan",
+    "target_words_infinity",
+    "mask_words_nan",
+    "mask_words_infinity",
+    "finite_boundary_10000000000.0",
+    "finite_boundary_3.4028234663852886e+38",
+    "weight_reduction_overflow"
+  ],
+  "binary_path": "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-masked-photometric-reference/20260920T233743704449Z/fixtures.bin",
+  "binary_sha256": "91d3d883b2061b1908d0894c547986c099ce5d5d6d320de38b1550fb5bb4ed3f",
+  "header_path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_masked_photometric_cuda_fixture.hpp",
+  "header_sha256": "ae42ade1deb8a34c04888b883513b03af5fb035cf24c44525e8f13d4f57fade7"
+}

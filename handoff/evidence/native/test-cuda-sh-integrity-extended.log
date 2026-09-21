@@ -1,0 +1,19 @@
+test_actual_cuda_source_options_and_compiled_artifacts (test_cuda_sh_rounding_fixture.RoundingFixtureTests.test_actual_cuda_source_options_and_compiled_artifacts) ... ok
+test_both_runs_and_preservation_are_authenticated (test_cuda_sh_rounding_fixture.RoundingFixtureTests.test_both_runs_and_preservation_are_authenticated) ... ok
+test_header_binary_and_every_case_audit (test_cuda_sh_rounding_fixture.RoundingFixtureTests.test_header_binary_and_every_case_audit) ... ok
+test_input_generation_does_not_use_outputs (test_cuda_sh_rounding_fixture.RoundingFixtureTests.test_input_generation_does_not_use_outputs) ... ok
+test_reciprocal_multiply_is_not_a_general_exact_cuda_substitute (test_cuda_sh_rounding_fixture.RoundingFixtureTests.test_reciprocal_multiply_is_not_a_general_exact_cuda_substitute) ... ok
+test_actual_cuda_pin_compiler_and_scope (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_actual_cuda_pin_compiler_and_scope) ... ok
+test_audits_reject_corrupted_codes_bounds_canaries_remaps (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_audits_reject_corrupted_codes_bounds_canaries_remaps) ... ok
+test_boundary_patterns_shapes_and_independent_audits (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_boundary_patterns_shapes_and_independent_audits) ... ok
+test_compiled_ptx_cubin_and_compiler_hashes (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_compiled_ptx_cubin_and_compiler_hashes) ... ok
+test_fixture_header_binary_content_and_summary (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_fixture_header_binary_content_and_summary) ... ok
+test_remap_reencoding_has_destination_bounds_codes_and_zero_padding (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_remap_reencoding_has_destination_bounds_codes_and_zero_padding) ... ok
+test_request_transport_and_prior_artifact_preservation (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_request_transport_and_prior_artifact_preservation) ... ok
+test_two_actual_repeated_payloads_and_bit_hashes (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_two_actual_repeated_payloads_and_bit_hashes) ... ok
+test_verbatim_source_anchors_and_scaffold (test_cuda_sh_value_fixture.CudaShValueFixtureTests.test_verbatim_source_anchors_and_scaffold) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.743s
+
+OK

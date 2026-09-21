@@ -1,0 +1,43 @@
+        // ones and disabled terms; no multiplication by zero hides NaN/Inf.
+        if (!isfinite(m) || !isfinite(r) || !isfinite(a)) bad();
+        float mf = pc.dtype == 0 ? m : (m != 0 ? 1.0f : 0.0f);
+        float w = 1;
+        if (pc.has_mask != 0 && (pc.mode == 1 || pc.mode == 2 || pc.mode == 3))
+            w = pc.mode == 3 ? (m > 250 ? 1.0f : 0.0f) : mf;
+        photo[i] = w*r;
+        float g = 0, term = 0;
+        if (pc.has_mask != 0 && pc.has_alpha != 0) {
+            if ((pc.mode == 1 || pc.mode == 3) && pc.scale != 0) {
+                float bg = pc.mode == 3 ? ((m >= 128 && m <= 250) ? 1.0f : 0.0f) : 1.0f-mf;
+                // Preserve CUDA's piecewise shortcut, including power<=0 and
+                // soft masks outside [0,1]; this is NOT simply pow(1-m,p).
+                float pen;
+                if (bg <= 0) pen = 0;
+                else if (bg >= 1 && pc.power > 0) pen = 1;
+                else pen = pow(bg, pc.power);
+                pen *= r;
+                g = pen*(pc.scale/float(pc.n));
+                term = a*pen;
+                if (!isfinite(bg) || !isfinite(pen)) bad();
+            } else if (pc.mode == 4) {
+                float diff = a-mf;
+                float sign = diff > 0 ? 1.0f : (diff < 0 ? -1.0f : 0.0f);
+                g = sign*r*(pc.weight/float(pc.n));
+                term = abs(diff)*r;
+                if (!isfinite(diff)) bad();
+            }
+        }
+        gradient[i] = g;
+        local += term;
+        if (!isfinite(photo[i]) || !isfinite(g) || !isfinite(term) || !isfinite(local)) bad();
+    }
+    sums[tid.x] = local;
+    GroupMemoryBarrierWithGroupSync();
+    for (uint stride=128; stride>0; stride>>=1) {
+        if (tid.x < stride) {
+            sums[tid.x] += sums[tid.x+stride];
+            if (!isfinite(sums[tid.x])) bad();
+        }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if (tid.x == 0) partial[gid.x] = sums[0];

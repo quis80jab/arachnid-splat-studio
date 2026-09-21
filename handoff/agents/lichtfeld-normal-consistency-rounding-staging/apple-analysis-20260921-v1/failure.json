@@ -1,0 +1,6 @@
+{
+  "phase": "offline postprocessing only",
+  "error": "whole normal tensor identity is intentionally false for isolated CUDA fixture: 131 other centers have zero normals",
+  "resolution": "compare all depth/alpha/roi/intrinsic inputs and the three locally-read center normal words, assert every other isolated normal is zero; retain this failed analysis and original GPU evidence",
+  "new_gpu_execution": false
+}

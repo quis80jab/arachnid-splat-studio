@@ -1,0 +1,22 @@
+{
+  "recorded_at_utc": "2026-09-21T06:16:14.911203+00:00",
+  "frozen": true,
+  "owned_live_children": [],
+  "outstanding_execution_grants": [],
+  "gpu_slot_released": true,
+  "no_commits_or_push": true,
+  "files": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/manifest.json": "7c5b4383d3606e3a6bb6a11eaef8cae4dc4cdfc32d546cba0215af9589af30c7",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analysis-v2/manifest.json": "3f9d0bc1ed4ff3e5b0039c4834b283a4471c5131de69d3afbf0da2b7eb62bf6b",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/result-delivery-manifest.json": "55423426ea8e6382b95503252848912806964b4860ada97eb0c83b77fa3e1b81",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/accumulation-order-v5/evidence-v1/manifest.json": "6622f4ffedb748855a9903e04c87a1ec5e208dd8a3ac6267c6944a60b3e0dfb2",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/result-delivery-manifest.json": "0dfcf96bc8923cb008c1ac89e50f4da5047962905b3f97b12cb4bd7e3090d645",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/result-delivery-manifest.json": "a6a1abf878b5bd1e1ae1e92f903c681303f7123378d0c4d046f652edb763ee87",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/FINAL-HANDOFF-20260921.md": "6eb00722e42a5094a43492826e4ed31100730c354067f08d46c9143c0ba0703b",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/FINAL-HANDOFF-20260921-commit-allowlist.json": "ae70b271f5263e7d30c45e89a7a050127a7ff9a623df2882f6e0694da2cbc650"
+  },
+  "unexecuted_proposal_sources": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-dot-v5/prepare_candidate.py": "8623680f109ed7bb894a21cde57ac55daec5fb0a89e2bf7cd4dee3606960bc6c",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-dot-v5/validate_shader.py": "c604b6b9592aa86809cb52a4d83f4bbfa7be9816dceea0e6135737c68a42a515"
+  }
+}

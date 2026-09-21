@@ -1,0 +1,14 @@
+{
+  "deliveryHashes": 45,
+  "pinnedFiles": 8,
+  "verbatimFitExcerpts": true,
+  "copied": {
+    "ssi_anchor.hpp": "src/training/vulkan/ssi_anchor.hpp",
+    "ssi_anchor.cpp": "src/training/vulkan/ssi_anchor.cpp",
+    "ssi_anchor_host.cpp": "src/training/vulkan/ssi_anchor_host.cpp",
+    "ssi_anchor_pinned.inc": "src/training/vulkan/ssi_anchor_pinned.inc",
+    "ssi_anchor.slang": "src/training/vulkan/shaders/ssi_anchor.slang",
+    "mac_ssi_anchor_test.cpp": "tests/mac_ssi_anchor_test.cpp",
+    "MAC-SSI-ANCHOR-ABI.md": "docs/MAC-SSI-ANCHOR-ABI.md"
+  }
+}

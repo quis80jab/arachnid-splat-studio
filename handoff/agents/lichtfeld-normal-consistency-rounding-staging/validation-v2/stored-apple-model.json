@@ -1,0 +1,418 @@
+{
+  "authority": "Offline CPU hypothesis compared with stored original actual Apple report; no new Apple execution",
+  "source_report": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-consistency-cuda-apple-initial-20260921.json",
+  "source_report_sha256": "7e7d3dd15b3ec93c7427e43eea35074a50f1c033dd3b9b9e4230b1a1cd1f5296",
+  "components": 80079,
+  "raw_differences": 0,
+  "outside_field_policy": 0,
+  "cases": [
+    {
+      "name": "small_depth_exact_seeded",
+      "differences": []
+    },
+    {
+      "name": "small_depth_zero_seed",
+      "differences": []
+    },
+    {
+      "name": "small_depth_seeded_two_applications",
+      "differences": []
+    },
+    {
+      "name": "small_depth_all_ulp_-1",
+      "differences": []
+    },
+    {
+      "name": "small_depth_all_ulp_1",
+      "differences": []
+    },
+    {
+      "name": "small_depth_all_ulp_2",
+      "differences": []
+    },
+    {
+      "name": "small_depth_all_ulp_8",
+      "differences": []
+    },
+    {
+      "name": "small_depth_all_ulp_64",
+      "differences": []
+    },
+    {
+      "name": "small_depth_factor_1.0001",
+      "differences": []
+    },
+    {
+      "name": "small_depth_factor_1.01",
+      "differences": []
+    },
+    {
+      "name": "small_depth_factor_1.05",
+      "differences": []
+    },
+    {
+      "name": "small_depth_factor_2.0",
+      "differences": []
+    },
+    {
+      "name": "small_depth_factor_16.0",
+      "differences": []
+    },
+    {
+      "name": "small_depth_factor_1024.0",
+      "differences": []
+    },
+    {
+      "name": "small_fx_bits_1065353215",
+      "differences": []
+    },
+    {
+      "name": "small_fx_bits_1065353217",
+      "differences": []
+    },
+    {
+      "name": "small_fx_bits_1056964608",
+      "differences": []
+    },
+    {
+      "name": "small_fx_bits_1073741824",
+      "differences": []
+    },
+    {
+      "name": "small_fy_bits_1065353215",
+      "differences": []
+    },
+    {
+      "name": "small_fy_bits_1065353217",
+      "differences": []
+    },
+    {
+      "name": "small_fy_bits_1056964608",
+      "differences": []
+    },
+    {
+      "name": "small_fy_bits_1073741824",
+      "differences": []
+    },
+    {
+      "name": "small_cx_bits_981668463",
+      "differences": []
+    },
+    {
+      "name": "small_cx_bits_1056964608",
+      "differences": []
+    },
+    {
+      "name": "small_cx_bits_1086324736",
+      "differences": []
+    },
+    {
+      "name": "small_cy_bits_981668463",
+      "differences": []
+    },
+    {
+      "name": "small_cy_bits_1056964608",
+      "differences": []
+    },
+    {
+      "name": "small_cy_bits_1085276160",
+      "differences": []
+    },
+    {
+      "name": "small_single_depth_14_-1",
+      "differences": []
+    },
+    {
+      "name": "small_single_depth_14_1",
+      "differences": []
+    },
+    {
+      "name": "small_single_depth_14_64",
+      "differences": []
+    },
+    {
+      "name": "small_single_depth_65_-1",
+      "differences": []
+    },
+    {
+      "name": "small_single_depth_65_1",
+      "differences": []
+    },
+    {
+      "name": "small_single_depth_65_64",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_1x1",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_3x3",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_9x10",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_10x10",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_11x12",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_15x17",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_16x16",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_1x257",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_17x19",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w0_32x33",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_1x1",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_3x3",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_9x10",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_10x10",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_11x12",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_15x17",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_16x16",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_1x257",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_17x19",
+      "differences": []
+    },
+    {
+      "name": "ordinary_w1_32x33",
+      "differences": []
+    },
+    {
+      "name": "ordinary_zero_seed",
+      "differences": []
+    },
+    {
+      "name": "ordinary_seeded_two_applications",
+      "differences": []
+    },
+    {
+      "name": "inclusive_count64_weight16",
+      "differences": []
+    },
+    {
+      "name": "weight_just_below16_rounds16",
+      "differences": []
+    },
+    {
+      "name": "weight_just_above16",
+      "differences": []
+    },
+    {
+      "name": "count63",
+      "differences": []
+    },
+    {
+      "name": "count65",
+      "differences": []
+    },
+    {
+      "name": "loss_weight_0.0",
+      "differences": []
+    },
+    {
+      "name": "flat_normal_z_-1.0",
+      "differences": []
+    },
+    {
+      "name": "flat_normal_z_1.0",
+      "differences": []
+    },
+    {
+      "name": "normal_bits_nan",
+      "differences": []
+    },
+    {
+      "name": "normal_bits_posinf",
+      "differences": []
+    },
+    {
+      "name": "normal_bits_neginf",
+      "differences": []
+    },
+    {
+      "name": "depth_bits_nan",
+      "differences": []
+    },
+    {
+      "name": "depth_bits_posinf",
+      "differences": []
+    },
+    {
+      "name": "depth_bits_neginf",
+      "differences": []
+    },
+    {
+      "name": "alpha_bits_nan",
+      "differences": []
+    },
+    {
+      "name": "alpha_bits_posinf",
+      "differences": []
+    },
+    {
+      "name": "alpha_bits_neginf",
+      "differences": []
+    },
+    {
+      "name": "roi_bits_nan",
+      "differences": []
+    },
+    {
+      "name": "roi_bits_posinf",
+      "differences": []
+    },
+    {
+      "name": "roi_bits_neginf",
+      "differences": []
+    },
+    {
+      "name": "alpha_boundary_0",
+      "differences": []
+    },
+    {
+      "name": "alpha_boundary_1056964607",
+      "differences": []
+    },
+    {
+      "name": "alpha_boundary_1056964608",
+      "differences": []
+    },
+    {
+      "name": "alpha_boundary_1056964609",
+      "differences": []
+    },
+    {
+      "name": "depth_boundary_3212836864",
+      "differences": []
+    },
+    {
+      "name": "depth_boundary_0",
+      "differences": []
+    },
+    {
+      "name": "depth_boundary_889599932",
+      "differences": []
+    },
+    {
+      "name": "depth_boundary_889599933",
+      "differences": []
+    },
+    {
+      "name": "normal_norm_boundary_1036831948",
+      "differences": []
+    },
+    {
+      "name": "normal_norm_boundary_1036831949",
+      "differences": []
+    },
+    {
+      "name": "normal_norm_boundary_1036831950",
+      "differences": []
+    },
+    {
+      "name": "jump_boundary_1093140479",
+      "differences": []
+    },
+    {
+      "name": "jump_boundary_1093140480",
+      "differences": []
+    },
+    {
+      "name": "jump_boundary_1093140481",
+      "differences": []
+    },
+    {
+      "name": "all_roi_zero",
+      "differences": []
+    },
+    {
+      "name": "all_roi_negative",
+      "differences": []
+    },
+    {
+      "name": "all_roi_subnormal",
+      "differences": []
+    },
+    {
+      "name": "all_roi_minnormal",
+      "differences": []
+    },
+    {
+      "name": "all_roi_soft",
+      "differences": []
+    },
+    {
+      "name": "all_roi_over_one",
+      "differences": []
+    },
+    {
+      "name": "roi_center_excluded_receiver_live",
+      "differences": []
+    },
+    {
+      "name": "roi_border_zero_receivers_live",
+      "differences": []
+    },
+    {
+      "name": "cross_below_floor",
+      "differences": []
+    },
+    {
+      "name": "cross_boundary_near",
+      "differences": []
+    },
+    {
+      "name": "cross_valid",
+      "differences": []
+    },
+    {
+      "name": "diagnostic_weight_bits_zero",
+      "differences": []
+    }
+  ]
+}

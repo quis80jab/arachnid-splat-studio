@@ -1,0 +1,72 @@
+{
+  "authority": "ACTUAL Apple full public Foundation vs both ACTUAL immutable pinned CUDA repeats",
+  "gpu_slot_released": true,
+  "live_owned_child_processes": [],
+  "request_sha256": "d9c4236cf2ef20569123d9472536f068987fc802170814bc294f31f6de0758ba",
+  "elapsed_seconds": 5.029604041999846,
+  "repeats": [
+    {
+      "apple_repeat": 1,
+      "compared_components": 160158,
+      "finite_components": 160158,
+      "raw_differences": 14074,
+      "failed_components": 1668,
+      "cpu_model_output_words_compared": 160158,
+      "cpu_model_output_word_mismatches": 0
+    },
+    {
+      "apple_repeat": 2,
+      "compared_components": 160158,
+      "finite_components": 160158,
+      "raw_differences": 14074,
+      "failed_components": 1668,
+      "cpu_model_output_words_compared": 160158,
+      "cpu_model_output_word_mismatches": 0
+    }
+  ],
+  "primary_cuda_qualified": false,
+  "original_cuda_tolerances_unchanged": true,
+  "independent_math_role": "Separate independent diagnostic; original numeric bounds/results remain unchanged",
+  "baseline_failures": 5328,
+  "candidate_failures_each": 1668,
+  "transitions_per_apple_repeat": {
+    "resolved": 3742,
+    "still_failed": 1586,
+    "newly_failed": 82,
+    "new_failures_by_case": {
+      "small_cx_bits_1056964608": 4,
+      "small_cx_bits_1086324736": 2,
+      "small_cx_bits_981668463": 6,
+      "small_cy_bits_1056964608": 8,
+      "small_cy_bits_981668463": 4,
+      "small_depth_all_ulp_1": 10,
+      "small_depth_all_ulp_64": 10,
+      "small_depth_factor_1.01": 12,
+      "small_fx_bits_1065353215": 8,
+      "small_fx_bits_1065353217": 4,
+      "small_fy_bits_1065353215": 14
+    }
+  },
+  "failed_cases": 33,
+  "failure_fields": {
+    "depth": 1668
+  },
+  "failures_on_border": 0,
+  "cpu_model_serial_order_classification": {
+    "authority": "CPU enumeration using predicted local contributions; all public output words now match actual Apple exactly; not direct measurement of every local contribution or CUDA scheduling",
+    "unexplained_by_any_enumerated_order": 526,
+    "compatible_with_some_enumerated_order": 1142
+  },
+  "apple_raw_repeat_differences": 0,
+  "entire_reports_byte_identical": true,
+  "ordinary_case_failures": 0,
+  "diagnostics_failures": 0,
+  "explicit_api_gaps": 4,
+  "refusals_each": 13,
+  "test_count_correction": {
+    "cpu-static-tests.log": 8,
+    "cpu-static-tests-v2.log": 10,
+    "HANDOFF_10_refers_to": "cpu-static-tests-v2.log",
+    "no_test_run_to_change_count": true
+  }
+}

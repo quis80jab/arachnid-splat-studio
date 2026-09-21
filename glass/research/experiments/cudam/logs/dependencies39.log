@@ -1,0 +1,14 @@
+Collecting setuptools==80.9.0
+  Downloading setuptools-80.9.0-py3-none-any.whl (1.2 MB)
+Collecting wheel==0.45.1
+  Downloading wheel-0.45.1-py3-none-any.whl (72 kB)
+Collecting libclang==18.1.1
+  Downloading libclang-18.1.1-1-py2.py3-none-macosx_11_0_arm64.whl (25.8 MB)
+Installing collected packages: wheel, setuptools, libclang
+  Attempting uninstall: setuptools
+    Found existing installation: setuptools 58.0.4
+    Uninstalling setuptools-58.0.4:
+      Successfully uninstalled setuptools-58.0.4
+Successfully installed libclang-18.1.1 setuptools-80.9.0 wheel-0.45.1
+WARNING: You are using pip version 21.2.4; however, version 26.0.1 is available.
+You should consider upgrading via the '/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python -m pip install --upgrade pip' command.

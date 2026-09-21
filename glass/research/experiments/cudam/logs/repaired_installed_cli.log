@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/cuda_to_metal_mps", line 5, in <module>
+    from CUDAM.cli.cli import main
+  File "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/lib/python3.9/site-packages/CUDAM/__init__.py", line 1, in <module>
+    from .translator import CudaTranslator
+  File "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/lib/python3.9/site-packages/CUDAM/translator/__init__.py", line 1, in <module>
+    from core import CudaTranslator
+ModuleNotFoundError: No module named 'core'

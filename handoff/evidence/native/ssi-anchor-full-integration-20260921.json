@@ -1,0 +1,137 @@
+{
+  "recordedAt": "2026-09-21T02:36:02.564264+00:00",
+  "reference": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "buildId": "337bcf25f17830d4dacc791a85191383ad9e499e42ca3aa7117d7efb7c9b898d",
+  "nativeSuite": {
+    "pass": 47,
+    "total": 52,
+    "failed": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact",
+      "mac_normal_consistency",
+      "mac_normal_prior_depth",
+      "mac_normal_consistency_cuda"
+    ],
+    "seconds": 55.09,
+    "exitCode": 8
+  },
+  "ssiAnchor": {
+    "cpuChecks": 524,
+    "gpuModeTotalChecks": 7078859,
+    "failures": 0,
+    "initialFailure": "positive subnormal prior predicate before bit guard",
+    "actualCudaCompared": false,
+    "trainerWired": false
+  },
+  "productionTraining": false,
+  "fullTrainingParity": false,
+  "cudaCheckpointTransfer": false,
+  "liveServerRestarted": false,
+  "artifacts": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+      "bytes": 24676,
+      "sha256": "3bde2dff4b4e52c9d4b0548d78a3127d0cf996269658d2f0a16bcca8df0e4cf2"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/ssi_anchor.hpp",
+      "bytes": 5428,
+      "sha256": "9bdb9172ba8075238f418e6b77b175d35d596a8b39702c498fe345fbac4d2ace"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/ssi_anchor.cpp",
+      "bytes": 6393,
+      "sha256": "c5d8b51ccc4d6df11ec7f963bbb9ef13978ffbbf2da21e9d5e75bed0f915cb7a"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/ssi_anchor_host.cpp",
+      "bytes": 7296,
+      "sha256": "236444f74e2ce8250ea2f5e516fc72885499d4a98099c36bb721dc83841df610"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/ssi_anchor_pinned.inc",
+      "bytes": 8428,
+      "sha256": "38cdf5c09155a28353cbf1af4a07a9ccaae11a8ed3e2a306ba0635d5f6bf53e8"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/ssi_anchor.slang",
+      "bytes": 2622,
+      "sha256": "1bc6958a2dc9e002ad6399555dd0e72445d946e241c9dd2368a8d51ce18c77f1"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_ssi_anchor_test.cpp",
+      "bytes": 22843,
+      "sha256": "bb1d2d9deabd6736a1f0fdea84e12e5e9e8d46505df1472db0cfb01a2593fd35"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/docs/MAC-SSI-ANCHOR-ABI.md",
+      "bytes": 23018,
+      "sha256": "d4c10df0594231bd8fcce379cb7727442e1494c95344aacf72d606ff56e73f23"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/build_identity.hpp",
+      "bytes": 114,
+      "sha256": "0b441c4d9910dbcebce9edf5cd62e579c1a103ab692aea9e13e5ffc4209a8802"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+      "bytes": 1732624,
+      "sha256": "a54937633876d029f537480ceed1c3d56662496184eb44bd718bf2953d92b69c"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ssi_anchor_test",
+      "bytes": 1333792,
+      "sha256": "ae197254395dc5d744720c174b7474d3d1700de40377071f294721a0acf2b336"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_anchor_collect.spv",
+      "bytes": 11808,
+      "sha256": "4f6f1fe1054229526fe5310f624a8420f2eae0c7730a02f6d47e5ec6ed7566df"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-anchor-delivery-check-20260921.json",
+      "bytes": 555,
+      "sha256": "4ff01fa2458388417ef7b680bc5f66286bc33739e7e67f7ec5d321eac5ae08ee"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-ssi-anchor-20260921.log",
+      "bytes": 4873,
+      "sha256": "bc5969c62fd25f3c9ec80eb06d583c03aaf2ded55be070809898aa146379e350"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-ssi-anchor-initial-20260921.log",
+      "bytes": 605,
+      "sha256": "888d69dc1114faa8ee870577b9b3175eeb3cc9ae542b1876ea26fe4c9758bae8"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-anchor-initial-LastTest-20260921.log",
+      "bytes": 1639,
+      "sha256": "b10dba166c5f2f973070d6bfde9a632ab791fb9300e8a258695a23d10217f011"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-ssi-anchor-prior-refusal-20260921.log",
+      "bytes": 825,
+      "sha256": "7b1ad8217007acf617af56be058d5a2e3d6f189e4d6a842ff142f8def7f04606"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-ssi-anchor-prior-refusal-20260921.log",
+      "bytes": 343,
+      "sha256": "5e5f7f3caa61194f33559c38cee62e91874f8ef9d8e5a78186f213b659c33afb"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-anchor-prior-refusal-LastTest-20260921.log",
+      "bytes": 1648,
+      "sha256": "e242a1cbb446fa6b5b8f677beaf160dc2a60e8095a0050bf6b7e9e1499d375ed"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-ssi-anchor-full-20260921.log",
+      "bytes": 28116,
+      "sha256": "9db11bf38c8cac31815909f43b53a36f92d00bd77ad2149b73b96b956ea553c0"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-anchor-full-LastTest-20260921.log",
+      "bytes": 83392,
+      "sha256": "50d92e35f6918990e390d84c017cdde4189cf47d833d1906a04c77c4cc24ebfd"
+    }
+  ]
+}

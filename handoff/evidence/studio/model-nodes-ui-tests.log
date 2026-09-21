@@ -1,0 +1,16 @@
+✔ new model output has a distinct topic; replacement explicitly uses the source name (1.076625ms)
+✔ preview has one frame while a whole-topic run retains full coverage settings (0.136333ms)
+✔ Depth Anything always uses float relative depth and the pinned model (0.221959ms)
+✔ custom models retain the explicit ONNX preprocessing contract (1.428167ms)
+✔ bad routes and sampling refuse before submitting (0.631041ms)
+✔ PRE/POST requires capture, topic, ordinal and capture clock together (0.261083ms)
+✔ restored model nodes are scoped to actual recording topics (0.26775ms)
+✔ iPad BGRA images keep pixels exact while excluding row padding (81.553917ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.958333

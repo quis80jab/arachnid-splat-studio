@@ -1,0 +1,27 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (1.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/22] Generating training-shaders/refine_accumulate.spv
+[2/22] Generating training-shaders/refine_classify.spv
+[3/22] Generating training-shaders/refine_counts.spv
+[4/22] Generating training-shaders/refine_histogram.spv
+[5/22] Generating training-shaders/refine_map.spv
+[6/22] Generating training-shaders/refine_select.spv
+[7/22] Generating training-shaders/refine_threshold.spv
+[8/22] Generating training-shaders/refine_ties.spv
+[9/22] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/refinement.cpp.o
+[10/22] Linking CXX static library liblfs_vulkan_training.a
+[11/22] Building CXX object CMakeFiles/lichtfeld_mac_refinement_test.dir/tests/mac_refinement_test.cpp.o
+[12/22] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[13/22] Linking CXX executable lichtfeld_mac_training_runtime_test
+[14/22] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+[15/22] Linking CXX executable lichtfeld_mac_training_gradient_test
+[16/22] Linking CXX executable lichtfeld_mac_train
+[17/22] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+[18/22] Linking CXX executable lichtfeld_mac_training_composite_test
+[19/22] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+[20/22] Linking CXX executable lichtfeld_mac_ssim_gpu_test
+[21/22] Linking CXX executable lichtfeld_mac_refinement_test

@@ -1,0 +1,9 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 27: mac_training_mask_cpu
+1/2 Test #27: mac_training_mask_cpu ............   Passed    0.42 sec
+    Start 28: mac_training_mask
+2/2 Test #28: mac_training_mask ................   Passed    1.51 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.93 sec

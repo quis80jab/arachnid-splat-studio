@@ -1,0 +1,16 @@
+test_compiled_cas_location_and_immutable_previous_delivery (__main__.Prepared.test_compiled_cas_location_and_immutable_previous_delivery) ... ok
+test_exact_commands_and_budgets (__main__.Prepared.test_exact_commands_and_budgets) ... ok
+test_exact_readonly_admission (__main__.Prepared.test_exact_readonly_admission) ... ok
+test_module_admission_before_after_records_exact_files (__main__.Prepared.test_module_admission_before_after_records_exact_files) ... ok
+test_numeric_failure_runs_exact_designed_repeat_cpu_mock (__main__.Prepared.test_numeric_failure_runs_exact_designed_repeat_cpu_mock) ... GPU SLOT RELEASED; no live owned child; no retry: /Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/cpu-mock-indre93p/attempt/gpu-slot-release.json
+ok
+test_private_accumulation_and_transactional_publication (__main__.Prepared.test_private_accumulation_and_transactional_publication) ... ok
+test_timeout_reaps_owned_mock_and_does_not_repeat (__main__.Prepared.test_timeout_reaps_owned_mock_and_does_not_repeat) ... GPU SLOT RELEASED; no live owned child; no retry: /Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/cpu-mock-fehkt68_/attempt/gpu-slot-release.json
+ok
+test_unchanged_policy_fixture_and_comparator (__main__.Prepared.test_unchanged_policy_fixture_and_comparator) ... ok
+test_wrong_hash_refuses_without_attempt (__main__.Prepared.test_wrong_hash_refuses_without_attempt) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.341s
+
+OK

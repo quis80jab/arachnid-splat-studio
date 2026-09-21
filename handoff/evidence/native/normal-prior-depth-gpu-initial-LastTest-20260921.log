@@ -1,0 +1,22 @@
+Start testing: Sep 20 21:45 EDT
+----------------------------------------------------------
+47/47 Testing: mac_normal_prior_depth
+47/47 Test: mac_normal_prior_depth
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_prior_depth_test" "--shader-dir" "/Users/ben/work/lichtfeld-local-build/training/training-shaders"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_normal_prior_depth" start time: Sep 20 21:45 EDT
+Output:
+----------------------------------------------------------
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+PriorDepth shared tiny-depth regression: 11x12, D=.5e-6, alpha=.5, prior=(1,0,0), K={1,1,0,0}, weight=.05, depth seed=-.02; inspect index14
+FAIL PriorDepth: GPU additive accumulated depth index 14 got=-0.020081 want=-0.020000
+<end of output>
+Test time =   2.38 sec
+----------------------------------------------------------
+Test Failed.
+"mac_normal_prior_depth" end time: Sep 20 21:45 EDT
+"mac_normal_prior_depth" time elapsed: 00:00:02
+----------------------------------------------------------
+
+End testing: Sep 20 21:45 EDT

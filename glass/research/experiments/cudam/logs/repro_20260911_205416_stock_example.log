@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/source/examples/simple_vector_add/vector_add.py", line 2, in <module>
+    from CUDAM.parser.clang_integration import CUDAClangParser
+ModuleNotFoundError: No module named 'CUDAM'

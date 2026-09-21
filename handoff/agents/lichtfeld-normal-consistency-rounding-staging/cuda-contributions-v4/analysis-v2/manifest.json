@@ -1,0 +1,30 @@
+{
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analyze_capture_v2.py": "9185d69462270c8a2625d494b9cfec86714689824bc3a388039e283adbfe7c79",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/request.json": "6e732dd40f7de4d7db5a60b812e1641543d01cd669d67c31a58faf0a1b246871",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/cpu-predictions-NOT-CUDA.json": "b86af787e89f8f6b979becc420e266d38ae785b1b5f83ca5fd5b6fdc0efb4d72",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/manifest.json": "7c5b4383d3606e3a6bb6a11eaef8cae4dc4cdfc32d546cba0215af9589af30c7",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/raw-remote-result.json": "0700419e475f1e3e35e89088ed7588630c95ed2b1197a4c9ee832d414b704e73",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/run-1.json": "4930f13857f25b0b3125a5528db89ce2b0d1f72466a84ad6f2eb8e412ca6ed43",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/run-2.json": "a56815e3e3a92f0b86edb3ec11db2d122040e2dcdf667444ff0d4e07eac72605",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/compiled.ptx": "21506f2d2265fc9b73b8dbcd6d7593c6e9e7ebea9a9506c1992d9401ed14627b",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/compiled.cubin": "d15c44213adac875a0fab1ad3318fc84e381a708c4430cb7a69e112f17a474b7",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/manifest.json": "78a930b6888ab2444c27a4196e82ee3d8360fd26bbac441c99063ccc9e9ffd34",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/compiled.ptx": "9b2d4e5b9f22b8962cd2f26f099fbf068642b196c01e5b14b3b82faa5e143c2f",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/compiled.cubin": "b73573c5fb3b5ccba4af82384dcd017d65ab70e07cedc6ce6cb674164b9db24b",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-1.json": "127c52b43c23243ba3ea8aa6383d477158ea6f0425af8f12a959fa68a0604c01",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-2.json": "867ded58d720d8ca00f3301588b3a0b4cce039116902f9f243e0e6ff16ca9c7e",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/inline_atomic-repeat-1.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/site_model.py": "88b032bf731bd12b133c381595766373f618c41c5bc749b554c2f3767fff0e50",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/arithmetic_model.py": "3dec4e65d4c27b3ab2db997138687c0f0e2b76a590a27786754e400cc6504b6b"
+  },
+  "files": {
+    "actual-term-recombinations.json": "48737be2de092c17a4480786d65460ed631ee6e0fde24540de9e92ebe616ca44",
+    "all-local-comparisons.json": "9a2020eb78be68e68700aed899bf7d6bcb58e5428889f98f47c993c0c4e211b0",
+    "all-primary-baseline-differences.json": "13608d3a2b1229d2e0139f7ec66332fe5ebf458d390aa2ab88f317cc4fe1f8f7",
+    "compiler-code-audit.json": "f7659db11faeb95472ba913f7bf068979ee05cc474f07f836ed8c492ab68e996",
+    "local-topology.json": "c7b5c2fe5e0b4137a8b6a03542d5ef4cd6b44d9cde40f220e1fa43dd863fe200",
+    "ptx-dot-cpu-hypotheses.json": "965e5be4fca0692cc3a927ac000a15bc4bef5d520bd7f3c902eb05bf50d4e396",
+    "summary.json": "aad4cd4fc6831b977362700ab23c0b10eded7f680a7c8cd82c888aac1badb614"
+  }
+}

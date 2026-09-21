@@ -1,0 +1,193 @@
+{
+  "kind": "masked-operation-and-ssi-foundation-verification",
+  "capabilities": {
+    "backend": "apple-vulkan-experimental",
+    "bufferBudgetBytes": 25769803776,
+    "buildIdentity": "3645398e569093bab2d10304c0490e6c3e4d43aa9142975c8ba19016d49bbf5f",
+    "checkpointFormat": "apple-fp32-v1",
+    "checkpointInspection": "apple-resume-inspection-v1",
+    "cudaCheckpointTransfer": false,
+    "cudaRuntimeRequired": false,
+    "experimentalTraining": true,
+    "fullTrainingParity": false,
+    "label": "This Mac \u00b7 Apple GPU (experimental)",
+    "losses": [
+      "l1",
+      "l2",
+      "l1-ssim"
+    ],
+    "maxRefinementGaussians": 2000000,
+    "metricDepthLoss": "expected-camera-z-l1-experimental",
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "precision": "fp32; Metal fast math disabled",
+    "productionTraining": false,
+    "rasterizers": [
+      "vulkan-pinhole"
+    ],
+    "refinementCheckpointFormat": "apple-fp32-v2",
+    "regularization": [
+      "scale-activated-mean",
+      "opacity-activated-mean"
+    ],
+    "schemaVersion": 1,
+    "strategies": [
+      "fixed-count",
+      "gradient-refine"
+    ],
+    "unsupported": [
+      "fastgs-parity",
+      "gsplat-3dgut-parity",
+      "edge-parity",
+      "mrnf",
+      "mcmc",
+      "igs+",
+      "masks",
+      "depth-loss-cuda-parity",
+      "normal-loss",
+      "bilateral-grid",
+      "ppisp",
+      "sparsity",
+      "multi-depth-wave",
+      "CUDA-resume"
+    ]
+  },
+  "native": {
+    "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+    "bytes": 1732624,
+    "sha256": "11aad95854ad136fded12cb6de3781009426b495ddc586f466bd348f9f0f6831"
+  },
+  "linkedLibraries": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train:\n\t/opt/homebrew/opt/vulkan-loader/lib/libvulkan.1.dylib (compatibility version 1.0.0, current version 1.4.0)\n\t/opt/homebrew/opt/spdlog/lib/libspdlog.1.17.dylib (compatibility version 1.17.0, current version 1.17.0)\n\t/opt/homebrew/opt/fmt/lib/libfmt.12.dylib (compatibility version 12.0.0, current version 12.2.0)\n\t/opt/homebrew/opt/sdl3/lib/libSDL3.0.dylib (compatibility version 401.0.0, current version 401.14.0)\n\t/opt/homebrew/opt/glm/lib/libglm.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n",
+  "suite": {
+    "passed": 37,
+    "failed": 2,
+    "targets": 39,
+    "seconds": 45.97,
+    "failures": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact"
+    ]
+  },
+  "maskedOperation": {
+    "checks": 5022,
+    "syntheticAdamUpdates": 3,
+    "observedLossBefore": 1.33162,
+    "observedLossAfter": 1.33152,
+    "cliEnabled": false,
+    "realRecordingTest": false
+  },
+  "ssi": {
+    "cpuChecks": 102681,
+    "cpuPlusGPUChecks": 163780,
+    "actualCudaCompared": false,
+    "startupAnchorsImplemented": false
+  },
+  "sourceFiles": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/operations.hpp",
+      "bytes": 2383,
+      "sha256": "9bdbeccc4a867228e961035987b9b649fb536622e5520b447ed67abfb6dc5120"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/operations.cpp",
+      "bytes": 14378,
+      "sha256": "0798a3385f119862277ade1c778e0e493fe0d7fe8e82fe847858819b878a5292"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/masked_loss.hpp",
+      "bytes": 1792,
+      "sha256": "eee38b8fc1e73de121e07e49cee8f8b650e514c97ddebb258413911920392ee2"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/masked_loss.cpp",
+      "bytes": 7400,
+      "sha256": "2bea065015bcfdc4e309474a38d1f36d5af8d8dea9b2bf825bf8d1e3c753276f"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/masked_loss.slang",
+      "bytes": 593,
+      "sha256": "66710c22a02535482cd352171de01181c3275ada37021ff160ea66c66d4162e6"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_masked_loss_operation_test.cpp",
+      "bytes": 13738,
+      "sha256": "311c4bb3413d6ced1ee36fb3c4b744d88cf43ed6a8411b185dffe7d0234946e2"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/ssi_depth.hpp",
+      "bytes": 3319,
+      "sha256": "1510b0757865ee39799dadd6c1b6924437681df33333820a97bc7997ffe6bae7"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/ssi_depth.cpp",
+      "bytes": 7485,
+      "sha256": "a1b20c2bcdcd9ec711ae94145e99110cc648e6e463285edb7fbef989c7b0105a"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/ssi_depth.slang",
+      "bytes": 14533,
+      "sha256": "e45e3177c96978249a2f194b00d7b9564e0aa790946c07bdadbabef74f000f73"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_ssi_depth_test.cpp",
+      "bytes": 23691,
+      "sha256": "d68a3ce98dbd6c552abdb14cd9dcf103b2164c35a47a591730dbbef201301b41"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+      "bytes": 16746,
+      "sha256": "93ef77f3ff434f09e328427a8ff93af5cb37d019c0b327f2dd858da288c0e3fe"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-masked-operation-initial-20260921.log",
+      "bytes": 3573,
+      "sha256": "9f1d456746fbf016b1379e1afa45ae805763157612f9cbe5e88f0cc951b71241"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-masked-operation-20260921.log",
+      "bytes": 3414,
+      "sha256": "51fcb49c65a9b5a03adafc838f8c7034730adcc53fcaefae362386377ded926f"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-masked-operation-initial-20260921.log",
+      "bytes": 251,
+      "sha256": "e65f5e6a33bcd292648ddd307cbbfa832c7db6db832cfa8347a92192e4a6ed36"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/masked-operation-initial-LastTest-20260921.log",
+      "bytes": 985,
+      "sha256": "35fe5b7f71452fa192c7cfab1bd55462e0e64b18f2c52c746263cbb86c1a3952"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-ssi-depth-initial-20260921.log",
+      "bytes": 4050,
+      "sha256": "562f9b93399d95898d508cffd57b4d5daba4bc6b0c2c436c56000a8f4f6b0290"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-depth-initial-LastTest-20260921.log",
+      "bytes": 1730,
+      "sha256": "61435efd28b9bebc30992697b8b2d7d06f0c6513eca4d36fee59ca7694b6dd22"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-masked-ssi-final-20260921.log",
+      "bytes": 3714,
+      "sha256": "eafb8449650b15cad5318d70d71f9afc0d5d300f03a761901ed83ced69b4eade"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-masked-ssi-identity-refresh-20260921.log",
+      "bytes": 4923,
+      "sha256": "3bf82632623f1d3106aa2fb8783c1aab88ac132035166371670b6434e3a8ac0f"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-masked-ssi-full-20260921.log",
+      "bytes": 9846,
+      "sha256": "b90c73b8329b6f9882b1ed4bd2b7c982ab8d194f988963a0c4728680dac5d416"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/masked-ssi-full-LastTest-20260921.log",
+      "bytes": 52108,
+      "sha256": "fd36f2dd5fcf7223fb58dba98533de6c34bdde2a3d5019be8144ecc4bd2a4037"
+    }
+  ]
+}

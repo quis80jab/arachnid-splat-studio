@@ -1,0 +1,26 @@
+DEVICE Apple M1 Pro
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=0 completed=true duration_ns=10500
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=0 completed=true duration_ns=714292
+CASE_PASS n=0 outputs=0 guard_bytes=256
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=1 completed=true duration_ns=8833
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=1 completed=true duration_ns=8625
+CASE_PASS n=1 outputs=2 guard_bytes=256
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=37 completed=true duration_ns=9625
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=37 completed=true duration_ns=8417
+CASE_PASS n=37 outputs=74 guard_bytes=256
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=255 completed=true duration_ns=9875
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=255 completed=true duration_ns=8750
+CASE_PASS n=255 outputs=510 guard_bytes=256
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=256 completed=true duration_ns=9875
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=256 completed=true duration_ns=8667
+CASE_PASS n=256 outputs=512 guard_bytes=256
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=257 completed=true duration_ns=9625
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=257 completed=true duration_ns=9375
+CASE_PASS n=257 outputs=514 guard_bytes=256
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=1031 completed=true duration_ns=10667
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=1031 completed=true duration_ns=9417
+CASE_PASS n=1031 outputs=2062 guard_bytes=256
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf n=65537 completed=true duration_ns=25958
+METAL_GPU_PROVENANCE device="Apple M1 Pro" kernel=_ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm n=65537 completed=true duration_ns=17917
+CASE_PASS n=65537 outputs=131074 guard_bytes=256
+PASS LICHTFELD_STOCK_METALLIB outputs=134748 cases=8 dispatches=16

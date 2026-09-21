@@ -1,0 +1,7 @@
+{
+  "time": "2026-09-21T04:21:31.482632+00:00",
+  "gpu_slot_held": false,
+  "gpu_executed": false,
+  "live_owned_child_processes": [],
+  "reason": "offline resumed audit complete; diagnostic prepared, not executed; no remote query"
+}

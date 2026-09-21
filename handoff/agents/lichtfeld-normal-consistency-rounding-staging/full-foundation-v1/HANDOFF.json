@@ -1,0 +1,29 @@
+{
+  "status": "READY; exact new Apple-only grant required",
+  "acceptance_policy": "acceptance-policy.json",
+  "primary": "Unchanged actual pinned CUDA tolerances and both repeats",
+  "independent_math": "Separate diagnostic, all original bounds/results preserved",
+  "request": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/request.json",
+  "request_sha256": "d9c4236cf2ef20569123d9472536f068987fc802170814bc294f31f6de0758ba",
+  "candidate_patch": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/candidate-only.patch",
+  "limits": {
+    "slot_seconds": 60,
+    "device_seconds_total": 30,
+    "attempts": 1,
+    "apple_repeats": 2,
+    "fixture_cases_per_repeat": 119,
+    "pixels_per_case": 1056,
+    "evaluate_calls_per_repeat_upper": 117,
+    "dispatches_total_upper": 1170,
+    "session_budget_bytes": 268435456,
+    "report_bytes_each": 16777216,
+    "log_bytes_total": 262144
+  },
+  "offline_tests_passed": 10,
+  "shaders_compiled_validated": 5,
+  "gpu_executed": false,
+  "gpu_slot_held": false,
+  "live_owned_children": [],
+  "masked_cli_parked_unchanged": true,
+  "next_release_path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/attempt/gpu-slot-release.json"
+}

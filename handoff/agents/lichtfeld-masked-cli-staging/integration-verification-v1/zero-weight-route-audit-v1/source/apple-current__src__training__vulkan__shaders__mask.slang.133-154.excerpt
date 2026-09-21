@@ -1,0 +1,22 @@
+    float v = 0;
+    for (uint i=tid.x; i<pc.groups; i+=256) { v += partial[i]; if (!isfinite(v)) bad(); }
+    sums[tid.x] = v;
+    GroupMemoryBarrierWithGroupSync();
+    for (uint stride=128; stride>0; stride>>=1) {
+        if (tid.x < stride) {
+            sums[tid.x] += sums[tid.x+stride];
+            if (!isfinite(sums[tid.x])) bad();
+        }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if (tid.x == 0) {
+        float scale = pc.mode == 4 ? pc.weight : pc.scale;
+        float result = 0;
+        if (pc.has_mask != 0 && pc.has_alpha != 0 && (pc.mode == 1 || pc.mode == 3 || pc.mode == 4))
+            result = scale*(sums[0]/float(pc.n));
+        loss[0] = result;
+        if (!isfinite(result)) bad();
+    }
+}
+#elif MASK_PASS == 3
+[[vk::binding(0,0)]] StructuredBuffer<float> grad_image;

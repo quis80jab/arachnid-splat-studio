@@ -1,0 +1,12 @@
+{
+  "deliveryHashes": 59,
+  "sourceBlobs": 14,
+  "sourcePin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "copied": {
+    "primitive_normal.hpp": "src/training/vulkan/primitive_normal.hpp",
+    "primitive_normal.cpp": "src/training/vulkan/primitive_normal.cpp",
+    "primitive_normal.slang": "src/training/vulkan/shaders/primitive_normal.slang",
+    "mac_primitive_normal_test.cpp": "tests/mac_primitive_normal_test.cpp",
+    "MAC-PRIMITIVE-NORMAL-HANDOFF.md": "docs/MAC-PRIMITIVE-NORMAL-HANDOFF.md"
+  }
+}

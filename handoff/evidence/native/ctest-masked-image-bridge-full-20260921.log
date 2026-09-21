@@ -1,0 +1,193 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+      Start  1: mac_preview_gpu
+ 1/36 Test  #1: mac_preview_gpu .......................   Passed    0.20 sec
+      Start  2: mac_preview_camera
+ 2/36 Test  #2: mac_preview_camera ....................   Passed    0.02 sec
+      Start  3: mac_preview_camera_gpu
+ 3/36 Test  #3: mac_preview_camera_gpu ................   Passed    0.19 sec
+      Start  4: mac_preview_ply
+ 4/36 Test  #4: mac_preview_ply .......................   Passed    0.01 sec
+      Start  5: mac_preview_cli
+ 5/36 Test  #5: mac_preview_cli .......................   Passed    0.57 sec
+      Start  6: mac_training_runtime
+ 6/36 Test  #6: mac_training_runtime ..................   Passed    0.38 sec
+      Start  7: mac_training_diagnostics
+ 7/36 Test  #7: mac_training_diagnostics ..............   Passed    0.01 sec
+      Start  8: mac_training_optimizer_reference
+ 8/36 Test  #8: mac_training_optimizer_reference ......   Passed    0.01 sec
+      Start  9: mac_training_gpu_numerics
+ 9/36 Test  #9: mac_training_gpu_numerics .............   Passed    0.50 sec
+      Start 10: mac_training_gradients
+10/36 Test #10: mac_training_gradients ................   Passed    0.90 sec
+      Start 11: mac_training_checkpoint
+11/36 Test #11: mac_training_checkpoint ...............   Passed    0.40 sec
+      Start 12: mac_training_cli
+12/36 Test #12: mac_training_cli ......................   Passed    9.21 sec
+      Start 13: mac_training_resume_inspection
+13/36 Test #13: mac_training_resume_inspection ........   Passed    1.83 sec
+      Start 14: mac_training_composite
+14/36 Test #14: mac_training_composite ................   Passed   11.40 sec
+      Start 15: mac_training_joint_adam
+15/36 Test #15: mac_training_joint_adam ...............   Passed    0.42 sec
+      Start 16: mac_training_joint_adam_reference
+16/36 Test #16: mac_training_joint_adam_reference .....   Passed    0.03 sec
+      Start 17: mac_training_ssim
+17/36 Test #17: mac_training_ssim .....................   Passed    0.67 sec
+      Start 18: mac_training_ssim_reference
+18/36 Test #18: mac_training_ssim_reference ...........   Passed    1.74 sec
+      Start 19: mac_training_topology_reference
+19/36 Test #19: mac_training_topology_reference .......   Passed    0.02 sec
+      Start 20: mac_training_schedule
+20/36 Test #20: mac_training_schedule .................   Passed    0.01 sec
+      Start 21: mac_training_refinement
+21/36 Test #21: mac_training_refinement ...............   Passed    0.87 sec
+      Start 22: mac_training_depth
+22/36 Test #22: mac_training_depth ....................   Passed    2.74 sec
+      Start 23: mac_training_uint8_loss_reference
+23/36 Test #23: mac_training_uint8_loss_reference .....   Passed    0.02 sec
+      Start 24: mac_training_regularization
+24/36 Test #24: mac_training_regularization ...........   Passed    0.77 sec
+      Start 25: mac_training_sh_value_cpu
+25/36 Test #25: mac_training_sh_value_cpu .............   Passed    0.26 sec
+      Start 26: mac_training_sh_value
+26/36 Test #26: mac_training_sh_value .................   Passed    0.90 sec
+      Start 27: mac_training_sh_value_cuda_exact
+27/36 Test #27: mac_training_sh_value_cuda_exact ......***Failed    0.83 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+boundary_n0_k0: PASS mismatches=0
+boundary_n0_k3: PASS mismatches=0
+boundary_n0_k8: PASS mismatches=0
+boundary_n0_k15: PASS mismatches=0
+boundary_n1_k0: PASS mismatches=0
+boundary_n1_k3: PASS mismatches=0
+boundary_n1_k8: PASS mismatches=0
+boundary_n1_k15: PASS mismatches=0
+boundary_n31_k0: PASS mismatches=0
+boundary_n31_k3: PASS mismatches=0
+boundary_n31_k8: PASS mismatches=0
+boundary_n31_k15: PASS mismatches=0
+boundary_n32_k0: PASS mismatches=0
+boundary_n32_k3: PASS mismatches=0
+boundary_n32_k8: PASS mismatches=0
+boundary_n32_k15: PASS mismatches=0
+boundary_n33_k0: PASS mismatches=0
+boundary_n33_k3: PASS mismatches=0
+boundary_n33_k8: PASS mismatches=0
+boundary_n33_k15: PASS mismatches=0
+boundary_n255_k0: PASS mismatches=0
+boundary_n255_k3: PASS mismatches=0
+boundary_n255_k8: PASS mismatches=0
+boundary_n255_k15: PASS mismatches=0
+boundary_n256_k0: PASS mismatches=0
+boundary_n256_k3: PASS mismatches=0
+boundary_n256_k8: PASS mismatches=0
+boundary_n256_k15: PASS mismatches=0
+boundary_n257_k0: PASS mismatches=0
+boundary_n257_k3: PASS mismatches=0
+boundary_n257_k8: encode codes word=3216 actual=2774171648 cuda=2774171647
+boundary_n257_k8: FAIL mismatches=1
+boundary_n257_k15: PASS mismatches=0
+zero_n33_k15: PASS mismatches=0
+constant_n33_k15: PASS mismatches=0
+sentinel_pos_n33_k15: PASS mismatches=0
+sentinel_neg_n33_k15: PASS mismatches=0
+epsilon_n33_k15: PASS mismatches=0
+ties_n33_k15: PASS mismatches=0
+numerator_overflow_n33_k15: PASS mismatches=0
+range_overflow_n33_k15: PASS mismatches=0
+padding_poison_n33_k15: PASS mismatches=0
+nan_active_n33_k15: PASS mismatches=0
+inf_active_n33_k15: PASS mismatches=0
+initialized_zero_n33_k15: PASS mismatches=0
+gather_i32_n257_k15: PASS mismatches=0
+gather_i64_n257_k15: PASS mismatches=0
+zero_i32_n257_k15: PASS mismatches=0
+zero_i64_n257_k15: PASS mismatches=0
+Actual CUDA SH comparison: 48 cases, 793413 checks, 1 mismatches in 1 cases
+
+      Start 28: mac_training_sh_rounding_cuda_exact
+28/36 Test #28: mac_training_sh_rounding_cuda_exact ...***Failed    0.69 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+rounding_exp-16_00: encode codes word=3 actual=2919044072 cuda=2919044073
+rounding_exp-16_00: encode codes word=38 actual=2273999242 cuda=2273999243
+rounding_exp-16_00: encode codes word=110 actual=723201865 cuda=723267401
+rounding_exp-16_00: encode codes word=529 actual=3473110637 cuda=3473176173
+rounding_exp-16_00: FAIL mismatches=4
+rounding_exp-15_01: encode codes word=3 actual=2090547097 cuda=2090481561
+rounding_exp-15_01: encode codes word=4 actual=3991775346 cuda=3991775345
+rounding_exp-15_01: encode codes word=5 actual=1020711668 cuda=1020646132
+rounding_exp-15_01: encode codes word=7 actual=2660436799 cuda=2660371263
+rounding_exp-15_01: encode codes word=10 actual=1086055778 cuda=1085990242
+rounding_exp-15_01: encode codes word=14 actual=4058426162 cuda=4058426161
+rounding_exp-15_01: encode codes word=51 actual=1356529101 cuda=1356529100
+rounding_exp-15_01: encode codes word=54 actual=3506720660 cuda=3506720659
+rounding_exp-15_01: encode codes word=57 actual=1830168847 cuda=1830103311
+rounding_exp-15_01: encode codes word=63 actual=1468626716 cuda=1468626715
+rounding_exp-15_01: encode codes word=101 actual=20340930 cuda=20340929
+rounding_exp-15_01: encode codes word=105 actual=3513510195 cuda=3513444659
+rounding_exp-15_01: encode codes word=107 actual=1547739177 cuda=1547739176
+rounding_exp-15_01: encode codes word=145 actual=1614578856 cuda=1614578855
+rounding_exp-15_01: encode codes word=146 actual=2658180244 cuda=2658114708
+rounding_exp-15_01: encode codes word=148 actual=549636209 cuda=549570673
+rounding_exp-15_01: FAIL mismatches=73
+rounding_exp-14_02: FAIL mismatches=22
+rounding_exp-13_03: FAIL mismatches=169
+rounding_exp-12_04: FAIL mismatches=57
+rounding_exp-11_05: FAIL mismatches=28
+rounding_exp-10_06: FAIL mismatches=93
+rounding_exp-9_07: FAIL mismatches=52
+rounding_exp-8_08: FAIL mismatches=112
+rounding_exp-7_09: FAIL mismatches=102
+rounding_exp-6_10: FAIL mismatches=23
+rounding_exp-5_11: FAIL mismatches=50
+rounding_exp-4_12: FAIL mismatches=88
+rounding_exp-3_13: FAIL mismatches=12
+rounding_exp-2_14: FAIL mismatches=77
+rounding_exp-1_15: FAIL mismatches=55
+rounding_exp+0_16: FAIL mismatches=31
+rounding_exp+1_17: FAIL mismatches=201
+rounding_exp+2_18: FAIL mismatches=5
+rounding_exp+3_19: FAIL mismatches=12
+rounding_exp+4_20: FAIL mismatches=51
+rounding_exp+5_21: FAIL mismatches=145
+rounding_exp+6_22: FAIL mismatches=75
+rounding_exp+7_23: FAIL mismatches=58
+rounding_exp+8_24: PASS mismatches=0
+rounding_exp+9_25: FAIL mismatches=60
+rounding_exp+10_26: FAIL mismatches=73
+rounding_exp+11_27: FAIL mismatches=386
+rounding_exp+12_28: FAIL mismatches=154
+rounding_exp+13_29: FAIL mismatches=154
+rounding_exp+14_30: FAIL mismatches=3
+rounding_exp+15_31: FAIL mismatches=146
+Actual CUDA SH comparison: 32 cases, 442688 checks, 2571 mismatches in 31 cases
+
+      Start 29: mac_training_mask_cpu
+29/36 Test #29: mac_training_mask_cpu .................   Passed    0.22 sec
+      Start 30: mac_training_mask
+30/36 Test #30: mac_training_mask .....................   Passed    1.26 sec
+      Start 31: mac_training_mask_cuda
+31/36 Test #31: mac_training_mask_cuda ................   Passed    0.97 sec
+      Start 32: mac_masked_photometric_cpu
+32/36 Test #32: mac_masked_photometric_cpu ............   Passed    0.25 sec
+      Start 33: mac_masked_photometric
+33/36 Test #33: mac_masked_photometric ................   Passed    0.56 sec
+      Start 34: mac_masked_photometric_cuda
+34/36 Test #34: mac_masked_photometric_cuda ...........   Passed    0.63 sec
+      Start 35: mac_masked_image_bridge_cpu
+35/36 Test #35: mac_masked_image_bridge_cpu ...........   Passed    0.02 sec
+      Start 36: mac_masked_image_bridge
+36/36 Test #36: mac_masked_image_bridge ...............   Passed    3.35 sec
+
+94% tests passed, 2 tests failed out of 36
+
+Label Time Summary:
+cuda-reference    =   2.49 sec*proc (3 tests)
+qualification     =   2.49 sec*proc (3 tests)
+
+Total Test time (real) =  42.88 sec
+
+The following tests FAILED:
+	 27 - mac_training_sh_value_cuda_exact (Failed)         cuda-reference qualification
+	 28 - mac_training_sh_rounding_cuda_exact (Failed)      cuda-reference qualification
+Errors while running CTest

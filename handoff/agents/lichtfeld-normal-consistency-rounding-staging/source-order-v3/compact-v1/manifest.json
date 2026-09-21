@@ -1,0 +1,11 @@
+{
+  "authority": "Compact CPU-derived interpretation of actual raw words, not measured scheduling",
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-order-v3/compact_evidence.py": "e9f07d14411335d54847d507a40dd712c557458bf103ca4321ec5c84ffb72da2",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-order-v3/evidence-v1/residuals.json": "92099ee1eb228c72b34c4d820e510dd8c2c3f6d5c5ec952aa8a20bf24a197b69"
+  },
+  "files": {
+    "witnesses.json": "2f06695ed1e3b7d0e9daba21f1d1f026d4b429260b020ccab6514f5a31ca3bec",
+    "residual-components.json": "0092b1111c557ea7e284fee61e4122a5a7615baa6d0c1b189d313e8c1bbff057"
+  }
+}

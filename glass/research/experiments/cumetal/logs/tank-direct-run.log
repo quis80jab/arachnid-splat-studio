@@ -1,0 +1,14 @@
+DEVICE backend=direct_metal name="Apple M1 Pro" registry_id=4294969608
+CASE_BEGIN 6
+DIRECT_METAL_PROVENANCE case=6 iteration=0 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=30625
+DIRECT_METAL_PROVENANCE case=6 iteration=1 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=26750
+DIRECT_METAL_PROVENANCE case=6 iteration=2 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=26792
+DIRECT_METAL_PROVENANCE case=6 iteration=3 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=27083
+DIRECT_METAL_PROVENANCE case=6 iteration=4 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=27625
+DIRECT_METAL_PROVENANCE case=6 iteration=5 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=36333
+DIRECT_METAL_PROVENANCE case=6 iteration=6 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=27000
+DIRECT_METAL_PROVENANCE case=6 iteration=7 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=26958
+DIRECT_METAL_PROVENANCE case=6 iteration=8 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=115917
+DIRECT_METAL_PROVENANCE case=6 iteration=9 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=27000
+RESULT {"backend":"direct_metal","case":6,"width":256,"height":192,"stride":256,"block":160,"elements":49152,"checked_float_components":196608,"invalid_pixels":14194,"failures":0,"guard_failures":0,"max_abs_error":9.53674316e-07,"warm_dispatch_sync_median_ms":0.254,"cpu_scalar_median_ms":0.122833,"copy_roundtrip_with_launch_ms":0.220291,"warm_samples":7,"gpu_median_ms":0.0270833334}
+PASS: ARACHNID direct Metal deprojection all cases

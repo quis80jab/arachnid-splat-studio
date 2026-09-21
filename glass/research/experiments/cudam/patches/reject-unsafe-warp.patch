@@ -1,0 +1,52 @@
+--- a/core/translator/kernel_translator.py
++++ b/core/translator/kernel_translator.py
+@@ -748,6 +748,12 @@
+         return f"{base}{operator_str}{member}"
+ 
+     def _map_cuda_function_to_metal(self, func_name: str) -> str:
++        if func_name in {
++            "__ballot", "__all", "__any", "__shfl", "__shfl_up", "__shfl_down", "__shfl_xor",
++            "__ballot_sync", "__all_sync", "__any_sync", "__shfl_sync", "__shfl_up_sync",
++            "__shfl_down_sync", "__shfl_xor_sync", "__activemask", "__syncwarp"
++        }:
++            raise CudaTranslationError("Unsupported CUDA warp operation: " + func_name)
+         cuda_to_metal_func = {
+             "__sinf": "sin",
+             "__cosf": "cos",
+@@ -983,35 +989,7 @@
+ }"""
+ 
+     def _generate_simd_utilities(self) -> str:
+-        return """// SIMD utility stubs for warp-level operations
+-inline uint simd_ballot(bool predicate) {
+-    // Implementation placeholder
+-    return predicate ? 0xFFFFFFFF : 0;
+-}
+-inline bool simd_all(bool predicate) {
+-    // Implementation placeholder
+-    return predicate;
+-}
+-inline bool simd_any(bool predicate) {
+-    // Implementation placeholder
+-    return predicate;
+-}
+-inline uint simd_shuffle(uint value, uint lane) {
+-    // Implementation placeholder
+-    return value;
+-}
+-inline uint simd_shuffle_up(uint value, uint delta) {
+-    // Implementation placeholder
+-    return value;
+-}
+-inline uint simd_shuffle_down(uint value, uint delta) {
+-    // Implementation placeholder
+-    return value;
+-}
+-inline uint simd_shuffle_xor(uint value, uint mask) {
+-    // Implementation placeholder
+-    return value;
+-}"""
++        raise CudaTranslationError("Warp helpers are unsupported until CUDA lane semantics are validated")
+ 
+     def _generate_shared_memory_utilities(self) -> str:
+         return """// Shared memory utility stubs

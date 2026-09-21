@@ -1,0 +1,272 @@
+{
+  "authority": "Previously stored offline binary32 arithmetic hypothesis; NOT a new actual GPU result",
+  "predicted_failed_components": 1668,
+  "cases_with_predicted_failures": 33,
+  "cases": [
+    {
+      "name": "small_depth_exact_seeded",
+      "outside": 46,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_depth_zero_seed",
+      "outside": 46,
+      "not_any_serial_order": 12,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_depth_seeded_two_applications",
+      "outside": 92,
+      "not_any_serial_order": 22,
+      "field_counts": {
+        "depth": 92
+      }
+    },
+    {
+      "name": "small_depth_all_ulp_1",
+      "outside": 34,
+      "not_any_serial_order": 0,
+      "field_counts": {
+        "depth": 34
+      }
+    },
+    {
+      "name": "small_depth_all_ulp_2",
+      "outside": 34,
+      "not_any_serial_order": 0,
+      "field_counts": {
+        "depth": 34
+      }
+    },
+    {
+      "name": "small_depth_all_ulp_8",
+      "outside": 34,
+      "not_any_serial_order": 0,
+      "field_counts": {
+        "depth": 34
+      }
+    },
+    {
+      "name": "small_depth_all_ulp_64",
+      "outside": 80,
+      "not_any_serial_order": 30,
+      "field_counts": {
+        "depth": 80
+      }
+    },
+    {
+      "name": "small_depth_factor_1.0001",
+      "outside": 78,
+      "not_any_serial_order": 36,
+      "field_counts": {
+        "depth": 78
+      }
+    },
+    {
+      "name": "small_depth_factor_1.01",
+      "outside": 46,
+      "not_any_serial_order": 14,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_depth_factor_1.05",
+      "outside": 36,
+      "not_any_serial_order": 2,
+      "field_counts": {
+        "depth": 36
+      }
+    },
+    {
+      "name": "small_depth_factor_2.0",
+      "outside": 46,
+      "not_any_serial_order": 8,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_depth_factor_16.0",
+      "outside": 12,
+      "not_any_serial_order": 12,
+      "field_counts": {
+        "depth": 12
+      }
+    },
+    {
+      "name": "small_fx_bits_1065353215",
+      "outside": 130,
+      "not_any_serial_order": 126,
+      "field_counts": {
+        "depth": 130
+      }
+    },
+    {
+      "name": "small_fx_bits_1065353217",
+      "outside": 66,
+      "not_any_serial_order": 24,
+      "field_counts": {
+        "depth": 66
+      }
+    },
+    {
+      "name": "small_fx_bits_1056964608",
+      "outside": 46,
+      "not_any_serial_order": 8,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_fx_bits_1073741824",
+      "outside": 46,
+      "not_any_serial_order": 12,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_fy_bits_1065353215",
+      "outside": 104,
+      "not_any_serial_order": 22,
+      "field_counts": {
+        "depth": 104
+      }
+    },
+    {
+      "name": "small_fy_bits_1065353217",
+      "outside": 62,
+      "not_any_serial_order": 34,
+      "field_counts": {
+        "depth": 62
+      }
+    },
+    {
+      "name": "small_fy_bits_1056964608",
+      "outside": 46,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_fy_bits_1073741824",
+      "outside": 46,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_cx_bits_981668463",
+      "outside": 56,
+      "not_any_serial_order": 20,
+      "field_counts": {
+        "depth": 56
+      }
+    },
+    {
+      "name": "small_cx_bits_1056964608",
+      "outside": 54,
+      "not_any_serial_order": 16,
+      "field_counts": {
+        "depth": 54
+      }
+    },
+    {
+      "name": "small_cx_bits_1086324736",
+      "outside": 34,
+      "not_any_serial_order": 0,
+      "field_counts": {
+        "depth": 34
+      }
+    },
+    {
+      "name": "small_cy_bits_981668463",
+      "outside": 22,
+      "not_any_serial_order": 18,
+      "field_counts": {
+        "depth": 22
+      }
+    },
+    {
+      "name": "small_cy_bits_1056964608",
+      "outside": 42,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 42
+      }
+    },
+    {
+      "name": "small_cy_bits_1085276160",
+      "outside": 14,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 14
+      }
+    },
+    {
+      "name": "small_single_depth_14_-1",
+      "outside": 32,
+      "not_any_serial_order": 0,
+      "field_counts": {
+        "depth": 32
+      }
+    },
+    {
+      "name": "small_single_depth_14_1",
+      "outside": 50,
+      "not_any_serial_order": 14,
+      "field_counts": {
+        "depth": 50
+      }
+    },
+    {
+      "name": "small_single_depth_14_64",
+      "outside": 46,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_single_depth_65_-1",
+      "outside": 42,
+      "not_any_serial_order": 0,
+      "field_counts": {
+        "depth": 42
+      }
+    },
+    {
+      "name": "small_single_depth_65_1",
+      "outside": 46,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 46
+      }
+    },
+    {
+      "name": "small_single_depth_65_64",
+      "outside": 54,
+      "not_any_serial_order": 16,
+      "field_counts": {
+        "depth": 54
+      }
+    },
+    {
+      "name": "cross_valid",
+      "outside": 46,
+      "not_any_serial_order": 10,
+      "field_counts": {
+        "depth": 46
+      }
+    }
+  ],
+  "next_experiment": "Full unchanged Foundation reductions + adjoints + gather + publication with only tangent FMA patch, compared against both actual CUDA repeats"
+}

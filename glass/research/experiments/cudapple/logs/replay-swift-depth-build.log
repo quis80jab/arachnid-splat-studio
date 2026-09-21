@@ -1,0 +1,32 @@
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift:36:24: warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 34 |         // Create pipeline state from generated shader
+ 35 |         let compileOptions = MTLCompileOptions()
+ 36 |         compileOptions.fastMathEnabled = false
+    |                        `- warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 37 |         compileOptions.languageVersion = .version2_4
+ 38 | 
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift:181:16: warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+179 |         if inputs.count == 4, 
+180 |            let batchSize = inputs[2].data as? UInt32,
+181 |            let numClasses = inputs[3].data as? UInt32 {
+    |                `- warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+182 |             // This is likely a softmax kernel, use batch_size as problem size
+183 |             adjustedProblemSize = Int(batchSize)
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift:77:53: warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 75 |         print("  └─ Size: \(MemoryLayout<T>.stride * data.count) bytes")
+ 76 |         
+ 77 |         guard let buffer = device.makeBuffer(bytes: data,
+    |                                                     `- warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 78 |                                            length: MemoryLayout<T>.stride * data.count,
+ 79 |                                            options: .storageModeShared) else {
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/depth/main.swift:16:13: warning: immutable value 'b' was never used; consider replacing with '_' or removing it [#no-usage]
+14 |             return Float((i*37)%2003+1)/113.0
+15 |         }
+16 |         let b: [Float] = (0..<count).map { Float(($0*61)%1009-504)/64.0 }
+   |             `- warning: immutable value 'b' was never used; consider replacing with '_' or removing it [#no-usage]
+17 |         let initial = [Float](repeating: sentinel, count: count)
+18 |         let scale: Float = 1.003

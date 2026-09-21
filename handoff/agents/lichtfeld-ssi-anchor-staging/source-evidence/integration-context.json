@@ -1,0 +1,27 @@
+[
+  {
+    "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/runtime.hpp",
+    "sha256": "8bad7dec68b621ac9652bad5b12329e4f4cce322cb47ac343101020d9d56a789",
+    "authority": "read-only integration API/document context; current dirty tree, NOT pinned source"
+  },
+  {
+    "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/runtime.cpp",
+    "sha256": "c9a0843fa477aae1c32e2c1e4d6fd823c6ee98cc43b9db951426251aa0b069e4",
+    "authority": "read-only integration API/document context; current dirty tree, NOT pinned source"
+  },
+  {
+    "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+    "sha256": "92f826ec86faae026d2dad5b5441d4f1b5820dc70bb11a348c3769b5604777d4",
+    "authority": "read-only integration API/document context; current dirty tree, NOT pinned source"
+  },
+  {
+    "path": "/Users/ben/dev/arachnid-lichtfeld/AGENTS.md",
+    "sha256": "b2e10178a2bae7ef751d76a69be3668cc13a9f5dd8897a86bb795ea006fa0847",
+    "authority": "read-only integration API/document context; current dirty tree, NOT pinned source"
+  },
+  {
+    "path": "/Users/ben/dev/arachnid-lichtfeld/docs/MAC-TRAINING-PARITY.md",
+    "sha256": "f88afea3ccff7341a48907a406ae6caa083933ce37f3394829927117291880ca",
+    "authority": "read-only integration API/document context; current dirty tree, NOT pinned source"
+  }
+]

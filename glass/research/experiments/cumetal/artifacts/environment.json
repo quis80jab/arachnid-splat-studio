@@ -1,0 +1,126 @@
+{
+  "captured_utc": "2026-09-12T00:55:40.664731+00:00",
+  "started_utc": "2026-09-12T00:43:11Z",
+  "source_url": "https://github.com/Lulzx/cuda-metal",
+  "scope": "Only research/experiments/cumetal; no production app/LichtFeld edit, no global installs/settings changes, no data uploads, no model weights",
+  "toolchain": {
+    "macos": {
+      "command": [
+        "sw_vers"
+      ],
+      "exit_code": 0,
+      "output": "ProductName:\t\tmacOS\nProductVersion:\t\t26.2\nBuildVersion:\t\t25C56\n"
+    },
+    "model": {
+      "command": [
+        "sysctl",
+        "-n",
+        "hw.model"
+      ],
+      "exit_code": 0,
+      "output": "MacBookPro18,1\n"
+    },
+    "memory": {
+      "command": [
+        "sysctl",
+        "-n",
+        "hw.memsize"
+      ],
+      "exit_code": 0,
+      "output": "34359738368\n"
+    },
+    "apple_clang": {
+      "command": [
+        "/usr/bin/clang++",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\n"
+    },
+    "llvm": {
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "Homebrew clang version 22.1.8\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm/22.1.8/bin\nConfiguration file: /opt/homebrew/Cellar/llvm/22.1.8/etc/clang/arm64-apple-darwin25.cfg\n"
+    },
+    "llvm_config": {
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/llvm-config",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "22.1.8\n"
+    },
+    "metal": {
+      "command": [
+        "xcrun",
+        "metal",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "Apple metal version 32023.883 (metalfe-32023.883)\nTarget: air64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.ApNsv4/Metal.xctoolchain/usr/metal/current/bin\n"
+    },
+    "xcode": {
+      "command": [
+        "xcodebuild",
+        "-version"
+      ],
+      "exit_code": 0,
+      "output": "Xcode 26.6\nBuild version 17F113\n"
+    },
+    "cmake": {
+      "command": [
+        "cmake",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "cmake version 4.3.4\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n"
+    },
+    "cpu_load": {
+      "command": [
+        "sysctl",
+        "-n",
+        "vm.loadavg"
+      ],
+      "exit_code": 0,
+      "output": "{ 5.91 7.63 12.62 }\n"
+    },
+    "commit": {
+      "command": [
+        "git",
+        "-C",
+        "source",
+        "show",
+        "-s",
+        "--format=%H%n%cI%n%s",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "output": "a67d5d31f517e6d41558baf09a5ca23ff593eeb3\n2026-09-08T13:26:56+05:30\nphysx: run PBD cloth, inflatable, and frog recreations on the Apple GPU\n"
+    },
+    "submodule": {
+      "command": [
+        "git",
+        "-C",
+        "source",
+        "submodule",
+        "status"
+      ],
+      "exit_code": 0,
+      "output": " 729021777455da72db8809d9ef1269c677d88b3f third_party/VF64-metal (heads/main)\n"
+    },
+    "source_status": {
+      "command": [
+        "git",
+        "-C",
+        "source",
+        "status",
+        "--short"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  }
+}

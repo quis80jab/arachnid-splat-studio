@@ -1,0 +1,487 @@
+{
+  "schema": "arachnid.workspace.share",
+  "version": 1,
+  "name": "Tank \u2014 node workflow upgrade",
+  "sharedAt": "2026-09-21T06:28:53.633Z",
+  "mediaIncluded": false,
+  "modelsIncluded": false,
+  "state": {
+    "version": 1,
+    "captures": [
+      {
+        "captureId": "media-1",
+        "ref": null,
+        "identity": {
+          "name": "tank-real.mcap",
+          "kind": "mcap",
+          "bytes": 18914591
+        },
+        "inFlow": true,
+        "sourceBox": {
+          "x": 178,
+          "y": 43,
+          "width": 260,
+          "height": 236
+        },
+        "dataBox": {
+          "x": 488,
+          "y": 178,
+          "width": 350,
+          "height": 143
+        },
+        "dataExpanded": false,
+        "removedTopics": [],
+        "topics": [
+          {
+            "topic": "/d455/color",
+            "box": {
+              "x": 488,
+              "y": 43,
+              "width": 350,
+              "height": 35
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/d455/depth",
+            "box": {
+              "x": 488,
+              "y": 84,
+              "width": 350,
+              "height": 70
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/arkit/pose",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/d455/color/camera_info",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/d455/depth/camera_info",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/arachnid/meta/relay_info",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          }
+        ]
+      },
+      {
+        "captureId": "media-2",
+        "ref": null,
+        "identity": {
+          "name": "tank-real-overlay.mcap",
+          "kind": "mcap",
+          "bytes": 137500
+        },
+        "inFlow": false,
+        "sourceBox": {
+          "x": 0,
+          "y": 0,
+          "width": 260,
+          "height": 0
+        },
+        "dataBox": {
+          "x": 0,
+          "y": 0,
+          "width": 260,
+          "height": 0
+        },
+        "dataExpanded": false,
+        "removedTopics": [],
+        "topics": []
+      },
+      {
+        "captureId": "media-3",
+        "ref": null,
+        "identity": {
+          "name": "tank-real-overlay.mcap",
+          "kind": "mcap",
+          "bytes": 143143
+        },
+        "inFlow": false,
+        "sourceBox": {
+          "x": 0,
+          "y": 0,
+          "width": 260,
+          "height": 0
+        },
+        "dataBox": {
+          "x": 0,
+          "y": 0,
+          "width": 260,
+          "height": 0
+        },
+        "dataExpanded": false,
+        "removedTopics": [],
+        "topics": []
+      },
+      {
+        "captureId": "media-4",
+        "ref": null,
+        "identity": {
+          "name": "tank-real-depth.mcap",
+          "kind": "mcap",
+          "bytes": 266574
+        },
+        "inFlow": false,
+        "sourceBox": {
+          "x": 0,
+          "y": 0,
+          "width": 260,
+          "height": 0
+        },
+        "dataBox": {
+          "x": 0,
+          "y": 0,
+          "width": 260,
+          "height": 0
+        },
+        "dataExpanded": false,
+        "removedTopics": [],
+        "topics": []
+      }
+    ],
+    "models": [
+      {
+        "nodeId": "f510b9c4-6d0b-4a4e-8309-c070ef923c5f",
+        "captureId": "media-1",
+        "topic": "/d455/color",
+        "adapter": "auto",
+        "modelId": "",
+        "output": "overlay",
+        "route": "add",
+        "outputTopic": "/nn/d455_color/f510b9c4",
+        "confidence": 0.25,
+        "imgsz": 512,
+        "device": "auto",
+        "startSec": 0,
+        "durationSec": 0,
+        "stride": 1,
+        "maxFrames": 0,
+        "onnx": {
+          "task": "segmentation",
+          "layout": "NCHW",
+          "outputLayout": "NCHW",
+          "scale": 0.00392156862745098,
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "std": [
+            1,
+            1,
+            1
+          ],
+          "inputName": "",
+          "outputName": ""
+        },
+        "requiredModel": "CrackSeg-YoloV8n-best.pt",
+        "x": 144,
+        "y": 477,
+        "width": 310,
+        "height": 245,
+        "inputConnected": true,
+        "depthEnhancement": false,
+        "depthSourceTopic": null,
+        "requiresAlignedColor": false,
+        "depthReferenceConnected": false,
+        "lastJobId": null,
+        "connected": false
+      },
+      {
+        "nodeId": "730f0a9f-f293-4ecc-938e-949e6a3e4aeb",
+        "captureId": "media-1",
+        "topic": "/d455/color",
+        "adapter": "auto",
+        "modelId": "",
+        "output": "overlay",
+        "route": "add",
+        "outputTopic": "/nn/d455_color/730f0a9f",
+        "confidence": 0.25,
+        "imgsz": 512,
+        "device": "auto",
+        "startSec": 0,
+        "durationSec": 0,
+        "stride": 1,
+        "maxFrames": 0,
+        "onnx": {
+          "task": "segmentation",
+          "layout": "NCHW",
+          "outputLayout": "NCHW",
+          "scale": 0.00392156862745098,
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "std": [
+            1,
+            1,
+            1
+          ],
+          "inputName": "",
+          "outputName": ""
+        },
+        "requiredModel": "segformer_best_weights.pt",
+        "x": 475,
+        "y": 478,
+        "width": 310,
+        "height": 245,
+        "inputConnected": true,
+        "depthEnhancement": false,
+        "depthSourceTopic": null,
+        "requiresAlignedColor": false,
+        "depthReferenceConnected": false,
+        "lastJobId": null,
+        "connected": false
+      },
+      {
+        "nodeId": "6edd92bd-aaeb-457a-94bd-dee5edb88812",
+        "captureId": "media-1",
+        "topic": "/d455/color",
+        "adapter": "depth-anything",
+        "modelId": "",
+        "output": "depth",
+        "route": "add",
+        "outputTopic": "/nn/d455_color/6edd92bd",
+        "confidence": 0.25,
+        "imgsz": 512,
+        "device": "auto",
+        "startSec": 0,
+        "durationSec": 0,
+        "stride": 1,
+        "maxFrames": 0,
+        "onnx": {
+          "task": "segmentation",
+          "layout": "NCHW",
+          "outputLayout": "NCHW",
+          "scale": 0.00392156862745098,
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "std": [
+            1,
+            1,
+            1
+          ],
+          "inputName": "",
+          "outputName": ""
+        },
+        "requiredModel": "da3-small",
+        "x": 810,
+        "y": 478,
+        "width": 310,
+        "height": 297,
+        "inputConnected": true,
+        "depthEnhancement": true,
+        "depthSourceTopic": "/d455/depth",
+        "requiresAlignedColor": false,
+        "depthReferenceConnected": true,
+        "lastJobId": null,
+        "connected": false
+      }
+    ],
+    "graph": {
+      "version": 1,
+      "edges": [
+        {
+          "from": {
+            "kind": "topic",
+            "captureId": "media-1",
+            "topic": "/d455/color"
+          },
+          "to": {
+            "kind": "model",
+            "nodeId": "f510b9c4-6d0b-4a4e-8309-c070ef923c5f"
+          }
+        },
+        {
+          "from": {
+            "kind": "topic",
+            "captureId": "media-1",
+            "topic": "/d455/color"
+          },
+          "to": {
+            "kind": "model",
+            "nodeId": "730f0a9f-f293-4ecc-938e-949e6a3e4aeb"
+          }
+        },
+        {
+          "from": {
+            "kind": "capture",
+            "captureId": "media-1"
+          },
+          "to": {
+            "kind": "slam",
+            "nodeId": "e3d8c86c-a89f-4230-a1e5-53b1ae55e754"
+          }
+        },
+        {
+          "from": {
+            "kind": "topic",
+            "captureId": "media-1",
+            "topic": "/d455/color"
+          },
+          "to": {
+            "kind": "model",
+            "nodeId": "6edd92bd-aaeb-457a-94bd-dee5edb88812"
+          }
+        },
+        {
+          "from": {
+            "kind": "topic",
+            "captureId": "media-1",
+            "topic": "/d455/depth"
+          },
+          "to": {
+            "kind": "model",
+            "nodeId": "6edd92bd-aaeb-457a-94bd-dee5edb88812",
+            "port": "depth-reference"
+          }
+        }
+      ],
+      "slam": [
+        {
+          "id": "e3d8c86c-a89f-4230-a1e5-53b1ae55e754",
+          "captureId": "media-1",
+          "topic": null,
+          "box": {
+            "x": 898,
+            "y": 233,
+            "width": 265,
+            "height": 193
+          }
+        }
+      ]
+    },
+    "weave": {
+      "kind": "topics",
+      "sources": [
+        {
+          "captureId": "media-1",
+          "topics": [],
+          "prefix": "",
+          "role": "color"
+        },
+        {
+          "captureId": "media-2",
+          "topics": [
+            "/nn/d455_color/730f0a9f"
+          ],
+          "prefix": "",
+          "role": "color"
+        },
+        {
+          "captureId": "media-3",
+          "topics": [
+            "/nn/d455_color/f510b9c4"
+          ],
+          "prefix": "",
+          "role": "color"
+        },
+        {
+          "captureId": "media-4",
+          "topics": [
+            "/nn/d455_color/6edd92bd"
+          ],
+          "prefix": "",
+          "role": "color"
+        }
+      ],
+      "replacements": [],
+      "startSec": 0,
+      "durationSec": 0,
+      "fps": 2,
+      "maxFrames": 0,
+      "srt": ""
+    },
+    "reviews": [
+      {
+        "captureId": "media-1",
+        "topic": "/d455/color",
+        "frameIndex": 0,
+        "relativeSec": 0,
+        "markers": [
+          {
+            "topic": "/d455/color",
+            "frame": 2,
+            "relativeSec": 6.2920143604278564,
+            "name": "Inspect turret seam"
+          }
+        ]
+      }
+    ],
+    "view": {
+      "captureId": "media-1",
+      "mode": "flow",
+      "mapMode": "2d",
+      "modelNodeId": null
+    },
+    "canvas": {
+      "zoom": 0.8087431693989071,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "scrollLeft": 81.5,
+      "scrollTop": 19
+    },
+    "collector": {
+      "x": 886,
+      "y": 43,
+      "width": 190,
+      "height": 169
+    },
+    "notes": [],
+    "panes": {
+      "version": 1,
+      "sourceWidth": 270,
+      "dockHeight": 280,
+      "reviewWidths": {
+        "pre": 0.32051282051282054,
+        "post": 0.32051282051282054,
+        "map": 0.358974358974359
+      },
+      "visible": {
+        "sources": true,
+        "review": true,
+        "pre": true,
+        "post": true,
+        "map": true
+      },
+      "maximized": "workspace"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "source": "src/training/rasterization/fastgs/rasterization/include/kernel_utils.cuh",
+  "first_line": 385,
+  "last_line": 405,
+  "unmodified_body_sha256": "d7fca8f8027619e5aa92bd376380b09d2dd8c3c067cbb7972e71f56809b9f61b",
+  "adaptation": "Erase __device__ qualifier; provide unsigned int uint alias; include actual pinned FusedAdam declarations; host libm only"
+}

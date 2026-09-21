@@ -1,0 +1,21 @@
+# Unexecuted co-located atomic candidate
+
+This staged candidate follows pinned `normal_consistency_loss.cu:387–415`: the per-center gradient computes neighbor contributions and performs its depth/alpha atomic additions before block reduction, within the same kernel. The completed source-ops-v2 experiment instead used a later CAS pass. That pass produced the same output words as deterministic direction gather and still failed 1,048 original CUDA comparisons. Static executable/path/SPIR-V audit found no substitution; it did not establish a scheduler explanation.
+
+Files under `candidate/`: `normal_consistency.cpp`, `normal_consistency.slang`, unchanged `normal_depth_tangent.slangh`, unchanged `normal_loss_soft64.slangh`. `incremental.patch` is against the exact executed source-ops-v2 CAS candidate, not directly against the fork's older baseline. `prepare_candidate.py` records the exact construction and input/output hashes. No PriorDepth changes.
+
+The two existing CAS functions move byte-for-byte into pass2. At each active center, the loop computes depth term → adds depth → computes alpha term → adds alpha for +x,−x,+y,−y. The original numeric helpers, tangent FMA, reciprocal hypothesis, reductions, rejection thresholds, source sampling and normal/loss math are unchanged. Private seed copies remain before device work. The gradient pipeline gains RW bindings11/12 for private depth/alpha destinations; its binding count is13. The final ABI entry `normal_consistency_gather_main` remains a finite caller-seed validation pass and performs no accumulation. Publication still follows global status readback. Caller outputs remain transactional on failure.
+
+To keep this experiment bounded, existing contribution/active scratch allocation and writes remain as scaffold behavior. They are not present in CUDA and may affect timing. This is not a claim to reproduce CUDA instruction scheduling. Source `atomicAdd` is implemented as the same Slang CAS loop because this backend route uses core32-bit storage atomics; that difference remains explicit. No fixed direction order is chosen to fit captured values. No case-specific branch, tolerance change, fixture edit or reference substitution was added.
+
+Offline validation completed:
+
+- Five shaders compile under the same Slang flags (`-O -fp-mode precise`, existing entry names and pass defines) and pass SPIR-V validation.
+- Stats/finalize/loss are byte-identical to the executed variant; only gradient/last validation modules change.
+- Exactly two CAS sites are present, both in gradient; output bindings11/12 are verified. Tangent explicit FMA count remains six in stats and six in gradient; no native float64 added.
+- Strict C++ syntax passes against existing headers; no executable linked or invoked.
+- The combined evidence/candidate suite at `../source-ops-v2/test_result_audit.py` passes12tests. Existing independent mathematical diagnostics remain separate under the user's CUDA-first acceptance choice.
+
+The next proposed GPU request, **not sealed or granted**, would use the unmodified parent comparator, both fixed actual CUDA fixtures, this one candidate, and two repeats:119cases/repeat, <=234Foundation calls/1170compute dispatches,256MiB Session, hard30s total device deadline and60s slot. Reports<=16MiB each; aggregate logs<=256KiB. Admission would include the fresh parent identity, exact staged binary/shader/dependency hashes and explicit shader path, with no remote activity or retries. To strengthen dispatch evidence, the controller should record the admitted module hashes immediately before and after each child, separate from the unchanged comparator's report. These hashes are path admission, not per-dispatch runtime tracing.
+
+**Wait for the parent startup-library descriptor build identity before linking/sealing.** No new GPU request or executable exists in this directory. The current candidate is unqualified. An actual result must pass both immutable CUDA repeats under their original bounds; mathematical diagnostics are reported separately without changing their original criteria. If this co-location experiment still fails, the next useful measurement is per-center arithmetic/order observability; any atomic tracing can perturb scheduling and must be labeled accordingly. Repeated guessing of fixture-specific schedules is not a correction.

@@ -1,0 +1,5 @@
+cudam-isolated-experiment @ file:///Users/ben/work/splat-glass-mockup/research/experiments/cudam/repaired
+libclang==18.1.1
+pip==21.2.4
+setuptools==80.9.0
+wheel==0.45.1

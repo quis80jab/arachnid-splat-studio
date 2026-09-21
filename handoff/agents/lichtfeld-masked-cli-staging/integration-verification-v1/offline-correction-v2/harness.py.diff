@@ -1,0 +1,131 @@
+--- original-prepared/harness.py
++++ corrected/harness.py
+@@ -16,7 +16,7 @@
+ import time
+ import uuid
+ 
+-from artifact_checks import (PIN, SEED, MAX_ARTIFACT, audit_success, capabilities,
++from artifact_checks import (PIN, SEED, MAX_ARTIFACT, RNG_PROFILE, audit_success, capabilities,
+                              checkpoint, expected_recipe, f32, ply, require, sha, strict_json)
+ ROOT = Path(__file__).resolve().parent
+ FROZEN = ROOT.parent
+@@ -262,7 +262,7 @@
+     request=dict(schema=SCHEMA,prepared=str(target),binary=binding,runtime=read_runtime_evidence(runtime_evidence,binding) if runtime_evidence else None,limits=LIMITS,sourceSHA256=sources(),
+         frozenDeliverySHA256=sha((FROZEN/'DELIVERY-SHA256.json').read_bytes()),gpuEnvironment={k:os.environ.get(k) for k in ('VK_ICD_FILENAMES','VK_DRIVER_FILES')},cpu=cpu,gpu=gpu,inventory=tree_inventory(data),
+         postGPU=['masked-flags-refusal','masked-kind-refusal','unmasked-real-inspection','unmasked-recipe-mismatch'],
+-        fixtureKind='authored-synthetic-inputs-not-native-produced',gpuExecuted=False,fullParity=False,cudaCheckpointTransfer=False)
++        checkpointRNGProfile=RNG_PROFILE,fixtureKind='authored-synthetic-inputs-not-native-produced',gpuExecuted=False,fullParity=False,cudaCheckpointTransfer=False)
+     put(target/'request.json',encode(request));put(target/'request.sha256',(sha(encode(request))+'\n').encode())
+     # Read-only sealing is an accidental-mutation guard, not an authority claim.
+     for p in data.rglob('*'):
+@@ -276,6 +276,7 @@
+     raw=stable_file(path/'request.json')[1];require(sha(raw)==digest,'request SHA mismatch')
+     r=strict_json(raw)
+     require(r['schema']==SCHEMA and r['prepared']==str(path) and r['limits']==LIMITS and r['sourceSHA256']==sources(),'request schema/limits/source changed')
++    require(r['checkpointRNGProfile']==RNG_PROFILE,'unverified checkpoint RNG library profile')
+     require(r['frozenDeliverySHA256']==sha((FROZEN/'DELIVERY-SHA256.json').read_bytes()),'frozen manifest changed')
+     require(r['gpu']==gpu_cases() and [(x['name'],x['message']) for x in r['cpu']]==CPU_CASES,'workload changed')
+     require(r['postGPU']==['masked-flags-refusal','masked-kind-refusal','unmasked-real-inspection','unmasked-recipe-mismatch'],'post-check workload changed')
+@@ -374,6 +375,41 @@
+             r['rngStateSha256']==sha(cp['metadata']['random_state']['mt19937_64'].encode()),'inspection header/metadata/RNG digest binding')
+     return r
+ 
++def observe_checkpoint_file(path):
++    """Record file production before parsing, without masking an earlier failure."""
++    try:
++        p, _ = stable_file(path, collect=False)
++        return {'status':'bytes-proven','proof':p}
++    except FileNotFoundError:
++        return {'status':'absent'}
++    except (ValueError, OSError) as error:
++        return {'status':'unverified','error':type(error).__name__+': '+str(error)}
++
++def execution_evidence(mode, records, training):
++    """Evidence stages remain independent of run success and artifact parsing."""
++    processes=[r for r in records if r.get('cpuOnly') is False]
++    observed=[]
++    for r in processes:
++        # Best-effort observation only: normal output validation still fails
++        # closed separately. An exit code or a device-selection log alone does
++        # not establish GPU training. A native train progress event does.
++        for line in r.get('stdout','').splitlines():
++            try: event=strict_json(line)
++            except (ValueError, RecursionError):continue
++            if type(event) is dict and event.get('stage')=='train' and type(event.get('iteration')) is int and event['iteration']>0:
++                observed.append(r.get('case','unnamed'));break
++    return dict(nativeTrainingProcessAttempts=len(processes),
++        nativeTrainingProcessesSucceeded=sum(r.get('reason')=='exit' and r.get('returncode')==0 for r in processes),
++        gpuExecutionAttempted=bool(processes),
++        gpuExecuted=True if observed else None if processes else False,
++        gpuExecutionEvidence='native-training-progress-observed' if observed else 'unconfirmed' if processes else 'no-training-process-attempt',
++        gpuObservedCases=observed,
++        checkpointFilesProduced=sum(e['checkpointFile']['status']=='bytes-proven' for e in training.values()),
++        checkpointFileObservationsUnverified=sum(e['checkpointFile']['status']=='unverified' for e in training.values()),
++        checkpointsParsed=sum(e['checkpointParsed'] for e in training.values()),
++        checkpointsFullyAudited=sum(e['checkpointFullyAudited'] for e in training.values()),
++        trainingEvidence=training)
++
+ def execute(prepared,digest,mode,authorized=False):
+     require(authorized,'separate explicit execution authorization required');require(mode in ('cpu','gpu'),'unknown execution mode')
+     request=verify_prepared(prepared,digest);binding=request['binary'];require(binding is not None,'unbound preparation cannot execute')
+@@ -382,7 +418,7 @@
+     binary=Path(binding['path']);build=binding['buildIdentity'];inputs=Path(prepared)/'inputs'
+     if mode=='gpu':require(request['runtime'] is not None,'GPU execution requires a separately sealed CPU runtime inventory proof')
+     root=ROOT/'runs';root.mkdir(exist_ok=True);run=root/(mode+'-'+uuid.uuid4().hex);run.mkdir(mode=0o700)
+-    deadline=time.monotonic()+LIMITS[mode+'_wall_seconds'];records=[];audits={};cps={};status='failed';error=None
++    deadline=time.monotonic()+LIMITS[mode+'_wall_seconds'];records=[];audits={};cps={};training={};status='failed';error=None
+     env={k:v for k,v in os.environ.items() if not k.startswith(('DYLD_','LD_','VK_'))}
+     # A deliberately absent ICD disables the future CPU mode; we don't weaken it
+     # to make a loader failure count as a semantic refusal.
+@@ -400,10 +436,10 @@
+             result=child([str(binary),*args],cpuenv if cpumode else gpuenv,min(LIMITS['child_seconds'],deadline-time.monotonic()),run)
+         except BaseException as error:
+             # Never turn a missing cleanup result into a vacuous slot release.
+-            result=dict(argv=[str(binary),*args],leaderReaped=False,ownedGroupGone=False,reason='ownership-unresolved',error=type(error).__name__+': '+str(error))
++            result=dict(argv=[str(binary),*args],case=name,cpuOnly=cpumode,leaderReaped=False,ownedGroupGone=False,reason='ownership-unresolved',error=type(error).__name__+': '+str(error))
+             records.append(result);put(run/(name+'.process.json'),encode(result));raise
+         # Termination evidence is saved BEFORE parsing native output/artifacts.
+-        result['cpuOnly']=cpumode;records.append(result);put(run/(name+'.process.json'),encode(result))
++        result['case']=name;result['cpuOnly']=cpumode;records.append(result);put(run/(name+'.process.json'),encode(result))
+         require(result['leaderReaped'] and result['ownedGroupGone'],'owned process termination unresolved')
+         require(result['reason']=='exit','child deadline/output/cancellation failure')
+         require(result['outputUTF8Valid'],'native output is not UTF-8')
+@@ -434,16 +470,24 @@
+         else:
+             for case in request['gpu']:
+                 name=case['name'];directory=inputs/('gpu-'+name);output=run/('output-'+name)
+-                result=invoke(name,['--experimental','--dataset',str(directory/'dataset.json'),'--seed-ply',str(inputs/'seed.ply'),
+-                    '--output',str(output),'--iterations','2','--seed','1','--budget-mib','256',*recipe_args(case)],False)
++                entry=dict(checkpointFile={'status':'not-observed'},checkpointParsed=False,checkpointFullyAudited=False)
++                training[name]=entry
++                try:
++                    result=invoke(name,['--experimental','--dataset',str(directory/'dataset.json'),'--seed-ply',str(inputs/'seed.ply'),
++                        '--output',str(output),'--iterations','2','--seed','1','--budget-mib','256',*recipe_args(case)],False)
++                finally:
++                    entry['checkpointFile']=observe_checkpoint_file(output/'state.lfapple')
+                 require(result['returncode']==0,'native GPU CLI failed')
+                 require(output.is_dir() and not output.is_symlink() and set(p.name for p in output.iterdir())=={'capabilities.json','report.json','state.lfapple','trained.ply'},'unexpected/missing output tree')
+                 require(sum(p.stat().st_size for p in output.iterdir())<=LIMITS['max_case_output_bytes'],'case output byte limit')
+                 blobs={p.name:stable_file(p)[1] for p in output.iterdir()}
+-                cp=checkpoint(blobs['state.lfapple']);cps[name]=cp
++                require(entry['checkpointFile']['status']=='bytes-proven' and
++                        sha(blobs['state.lfapple'])==entry['checkpointFile']['proof']['sha256'],'checkpoint changed after production observation')
++                cp=checkpoint(blobs['state.lfapple']);cps[name]=cp;entry['checkpointParsed']=True
+                 events=json_lines(result['stdout']);progress=[e for e in events if e.get('stage')=='train']
+                 report=strict_json(blobs['report.json']);require(events[-1]==report,'stdout/file final report differs')
+                 audits[name]=audit_success(case,build,proof(directory/'dataset.json')['sha256'],cp,ply(blobs['trained.ply']),report,strict_json(blobs['capabilities.json']),progress)
++                entry['checkpointFullyAudited']=True
+             for a,b in (('zero-roi-a','zero-roi-b'),('zero-alpha','none-float32'),('zero-opacity','none-float32')):
+                 require(cps[a]['words']==cps[b]['words'],'zero-weight equivalent state/moment control failed: '+a)
+                 require(cps[a]['metadata']['random_state']==cps[b]['metadata']['random_state'],'control RNG draws differ')
+@@ -474,8 +518,8 @@
+                      gpuSlotReleased=mode=='gpu' and all(r['ownedGroupGone'] for r in records),timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat())
+         put(run/'RELEASE.json',encode(release))
+         summary=dict(status=status,error=error,mode=mode,requestSHA256=digest,binary=binding,cases=audits,
+-                     nativeProcessCount=len(records),gpuExecutionAttempted=any(not r.get('cpuOnly',True) for r in records),gpuExecuted=bool(cps),nativeCheckpointCount=len(cps),fixtureInputs='authored synthetic',
+-                     artifacts='native-produced only for successful actual GPU children',fullParity=False,cudaCheckpointTransfer=False)
++                     nativeProcessCount=len(records),**execution_evidence(mode,records,training),fixtureInputs='authored synthetic',
++                     artifacts='native file production, parsing and full auditing counted separately',fullParity=False,cudaCheckpointTransfer=False)
+         put(run/'summary.json',encode(summary))
+     if status!='passed':raise RuntimeError(str(run)+': '+str(error))
+     return run

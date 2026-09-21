@@ -1,0 +1,91 @@
+{
+  "authority": "Actual Apple Foundation outputs compared to both immutable actual CUDA repeats",
+  "request_sha256": "853b3fc9c880044378d96f7d5ab8c1a5c8647c420eff6e51407220d282d30836",
+  "slot_released": true,
+  "live_owned_children": [],
+  "elapsed_seconds": 7.276315916002204,
+  "results": [
+    {
+      "variant": "division_gather",
+      "repeat": 1,
+      "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+      "checks": 162022,
+      "refusals": 13,
+      "api_gaps": 4,
+      "applications": 104,
+      "model_words": 80079,
+      "model_word_mismatches": 0,
+      "finite_components": 160158,
+      "raw_differences": 4725,
+      "failures": 1048
+    },
+    {
+      "variant": "division_gather",
+      "repeat": 2,
+      "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+      "checks": 162022,
+      "refusals": 13,
+      "api_gaps": 4,
+      "applications": 104,
+      "model_words": 80079,
+      "model_word_mismatches": 0,
+      "finite_components": 160158,
+      "raw_differences": 4725,
+      "failures": 1048
+    },
+    {
+      "variant": "division_atomic",
+      "repeat": 1,
+      "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+      "checks": 162022,
+      "refusals": 13,
+      "api_gaps": 4,
+      "applications": 104,
+      "model_words": 80079,
+      "model_word_mismatches": 0,
+      "finite_components": 160158,
+      "raw_differences": 4725,
+      "failures": 1048
+    },
+    {
+      "variant": "division_atomic",
+      "repeat": 2,
+      "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+      "checks": 162022,
+      "refusals": 13,
+      "api_gaps": 4,
+      "applications": 104,
+      "model_words": 80079,
+      "model_word_mismatches": 0,
+      "finite_components": 160158,
+      "raw_differences": 4725,
+      "failures": 1048
+    }
+  ],
+  "transitions": {
+    "original": {
+      "previous": 5328,
+      "resolved": 4316,
+      "persistent": 1012,
+      "new": 36
+    },
+    "tangent_fma": {
+      "previous": 1668,
+      "resolved": 620,
+      "persistent": 1048,
+      "new": 0
+    }
+  },
+  "failed_cases": 32,
+  "failed_fields": {
+    "depth": 1048
+  },
+  "all_report_bytes_identical": true,
+  "raw_output_repeat_or_variant_differences": 0,
+  "primary_cuda_qualified": false,
+  "independent_math": "Separate diagnostic under explicit user choice; original bounds, results and disjoint intervals preserved",
+  "no_new_execution": true,
+  "no_tolerance_changes": true,
+  "no_fixture_changes": true,
+  "ordinary_failures": 0
+}

@@ -1,0 +1,83 @@
+{
+  "capturedAt": "2026-09-20T21:44:54.630868+00:00",
+  "script": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/updated-preflight-source.py",
+  "scriptSha256": "cd9593ab458b9b36a7e0e6e473ca33f6b728eafc61d834878b5d619a5110918b",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 60,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": {
+    "script": "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\windows-dll-debug\\bootstrap_windows_reference.py",
+    "sha256": "bb753bbe181f95b8c43f79d13cd5c35a6d41ed9cf447eff3ce21a387d968e1dc",
+    "command": [
+      "C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\windows-dll-debug\\bootstrap_windows_reference.py",
+      "--preflight-only"
+    ],
+    "exit": 2,
+    "preflight": {
+      "passed": false,
+      "checks": [
+        {
+          "command": [
+            "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "-NoLogo",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "[Console]::WriteLine(\"LICHTFELD_CLR_OK=\" + [Environment]::Version.ToString())"
+          ],
+          "exit": 4294901760,
+          "stdout": "",
+          "stderr": "Version v4.0.30319 of the .NET Framework is not installed and it is required to run version 3 of Windows PowerShell.\r\n",
+          "architecture": "x64",
+          "passed": false
+        },
+        {
+          "command": [
+            "C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "-NoLogo",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "[Console]::WriteLine(\"LICHTFELD_CLR_OK=\" + [Environment]::Version.ToString())"
+          ],
+          "exit": 4294901760,
+          "stdout": "",
+          "stderr": "Version v4.0.30319 of the .NET Framework is not installed and it is required to run version 3 of Windows PowerShell.\r\n",
+          "architecture": "x86",
+          "passed": false
+        }
+      ]
+    },
+    "compilers": [],
+    "vcvars": false,
+    "installLockExists": false,
+    "stderr": ""
+  }
+}

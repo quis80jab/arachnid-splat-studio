@@ -1,0 +1,18 @@
++ submodule
++ configure
++ build
++ vector-compile
++ deproject-compile
++ reduction-compile
++ direct-metal-compile
++ direct-metallib
++ direct-host-compile
++ load-before
++ vector-run
++ deproject-run
++ direct-run
++ tank-cumetal-run
++ tank-direct-run
++ reduction-run
++ load-after
+PASS: numerical and per-kernel GPU provenance gates. Results: /Users/ben/work/splat-glass-mockup/research/experiments/cumetal/logs/repro-20260912T005539Z/results.json

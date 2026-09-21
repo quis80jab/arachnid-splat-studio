@@ -1,0 +1,386 @@
+{
+  "method": "Read-only GitHub API/raw source and local file inspection. No repository code imported or executed; no installations, builds, benchmarks, training, or device capture.",
+  "captured_utc": "2026-09-11T06:18:03.085303+00:00",
+  "files": [
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/package.json",
+      "bytes": 278,
+      "sha256": "43960f885f719d3a157f78b4159656fd6af9adb176c76c3f019d99941b8ba323",
+      "mtime_utc": "2026-09-09T20:09:46.099789+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/transport.js",
+      "bytes": 32435,
+      "sha256": "fde435a8837bcdbda92107a239208bc2735cf0a7fa0aa329a5101822dc1119dc",
+      "mtime_utc": "2026-09-11T03:02:59.315169+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/bag-review.mjs",
+      "bytes": 16201,
+      "sha256": "dcf40b7f7df85e7ad145a94be01eec9222d8683ff3015f9e5cdc6e52be384c95",
+      "mtime_utc": "2026-09-09T04:05:56.456109+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/tools/model_node_runtime.py",
+      "bytes": 50810,
+      "sha256": "7308e7180e48976e2e9014b38bd32b823d88c6f8951f91c4d8c7db6bf1f148ee",
+      "mtime_utc": "2026-09-11T03:09:54.350109+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/tools/segmentation_runtime.py",
+      "bytes": 28074,
+      "sha256": "096e8bd41e691ca6c7684ffa1df9c4336af78ed8bca41a56747e5ac6d64ec98b",
+      "mtime_utc": "2026-09-09T20:09:05.967568+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/tools/depth_anything_export.py",
+      "bytes": 22249,
+      "sha256": "cb3a5c3da98cbbe4b554f8cb472a25a6dcc9c867c9f964eba55b288916d8680a",
+      "mtime_utc": "2026-09-08T22:53:21.725468+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/segmentation-inference.mjs",
+      "bytes": 9854,
+      "sha256": "f5546bb2d84bb05a0b236521062ff0d152dba355ea0d3d4fe198b421f4872db4",
+      "mtime_utc": "2026-09-09T20:14:50.957588+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/lichtfeld-viewer.mjs",
+      "bytes": 3064,
+      "sha256": "2129bf50f4b825e0588d7206a13435bde656e1e2aa9cf716ad2c00f84dcb85e2",
+      "mtime_utc": "2026-09-08T23:48:46.188081+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/reconstruction-service.mjs",
+      "bytes": 17903,
+      "sha256": "67c6aaeb77100764b046d368b48b2efecc7b2d3e03cad94ba8f1acd876cca023",
+      "mtime_utc": "2026-09-09T03:40:50.400700+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/research/V2.1-WORKER.md",
+      "bytes": 8452,
+      "sha256": "d3bedd101a6f960d04645190d9f9c101caa5fb7db4bf0b0e3bb83799a9a45f36",
+      "mtime_utc": "2026-09-09T03:47:54.288582+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/research/KNOWN-GOOD-CAPTURES.md",
+      "bytes": 18481,
+      "sha256": "ab113509bc52f61651c1d9d0b49f466e8a804a774daefb1d15112e83185ca4df",
+      "mtime_utc": "2026-09-08T23:05:07.560121+00:00"
+    },
+    {
+      "checkout": "studio",
+      "path": "/Users/ben/work/splat-glass-mockup/tools/depth_anything_smoke_report.md",
+      "bytes": 3449,
+      "sha256": "4dd7e5773836eabe7014b09d469e3e45b78ef4408333fc42d4ee99a1c607475f",
+      "mtime_utc": "2026-09-08T22:54:52.538669+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/CMakeLists.txt",
+      "bytes": 77438,
+      "sha256": "eacaf21a9b5f58f794f8f65a61d1d90c2ef678fb3b46aef70240df4f9fc95a8f",
+      "mtime_utc": "2026-08-19T08:27:53.569748+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/core/CMakeLists.txt",
+      "bytes": 8501,
+      "sha256": "847f09efdf9361036c60da690afd741e93527067569655d963849efc6b07a187",
+      "mtime_utc": "2026-08-19T07:39:06.131513+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/tensor_fwd.hpp",
+      "bytes": 1690,
+      "sha256": "3e9c35b6109e6e0d8282e87848b8b328efffd8fa875e848dbede6700d79e6554",
+      "mtime_utc": "2026-08-19T07:27:53.132803+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/core/tensor/CMakeLists.txt",
+      "bytes": 3058,
+      "sha256": "9891f61040e315dce906090bd2b7f8fb70a61039ff1a2d41e46a2949011e1184",
+      "mtime_utc": "2026-08-19T07:27:53.139700+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/CMakeLists.txt",
+      "bytes": 6658,
+      "sha256": "25538503ee7383354dee065528fd902865eb268afe31d7e45fa23d3db453afd1",
+      "mtime_utc": "2026-08-19T07:27:53.231964+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/rendering/CMakeLists.txt",
+      "bytes": 2012,
+      "sha256": "18506d589966f65e7ada0e2dfef924c901f579a1ec340b47a2fc85cef99bc0cd",
+      "mtime_utc": "2026-08-19T07:27:53.215485+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/rendering/cuda_vulkan_interop.cpp",
+      "bytes": 51589,
+      "sha256": "fed4410d7d65e8ffd8e64b030e4dc2cc121bad6403f21a637c7481f9acf21efe",
+      "mtime_utc": "2026-08-19T07:27:53.215621+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/CMakeLists.txt",
+      "bytes": 14174,
+      "sha256": "fa6f3e20cddab8decd91940f849d59148102737190c2f80da6f5d8c5de45aab7",
+      "mtime_utc": "2026-08-19T07:27:53.218152+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/rasterization/fastgs/rasterization/src/backward.cu",
+      "bytes": 8410,
+      "sha256": "6f153e5f58015912a1f3163b19edfc26169d5a6291c45a817a883b93bc18ff55",
+      "mtime_utc": "2026-08-19T07:27:53.253876+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/docs/METAL-PORT.md",
+      "bytes": 8035,
+      "sha256": "0354999e9242cf5737e33e33c239da3b0e98c9c659674882d25dcb7f85025ca2",
+      "mtime_utc": "2026-08-19T08:28:17.894211+00:00"
+    },
+    {
+      "checkout": "lichtfeld",
+      "path": "/Users/ben/dev/arachnid-lichtfeld/vcpkg.json",
+      "bytes": 3669,
+      "sha256": "782654873a56df57a453d986232e74ed2b7355a56deea9c2268bd9bcb5c26cd6",
+      "mtime_utc": "2026-08-19T07:39:40.331787+00:00"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "/Users/ben/Downloads/orin-bags/ipad-tank.bag",
+      "exists": true,
+      "bytes": 2328204276
+    },
+    {
+      "path": "/Users/ben/Downloads/tank_crop.ply",
+      "exists": true,
+      "bytes": 12201586
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/workspace/depth-anything-test/orin32/report.json",
+      "exists": true,
+      "bytes": 69883
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/workspace/depth-anything-test/rig-orin-01-jun13-8frames/report.json",
+      "exists": true,
+      "bytes": 19012
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "Lulzx/cuda-metal",
+      "head": "a67d5d31f517e6d41558baf09a5ca23ff593eeb3",
+      "commit_date_utc": "2026-09-08T07:56:56Z",
+      "created_at": "2026-02-18T07:21:26Z",
+      "pushed_at": "2026-09-08T07:57:02Z",
+      "branch": "main",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "releases": [
+        {
+          "tag_name": "v0.5.0",
+          "published_at": "2026-09-05T11:29:17Z",
+          "prerelease": false,
+          "html_url": "https://github.com/Lulzx/cuda-metal/releases/tag/v0.5.0"
+        },
+        {
+          "tag_name": "v0.4.0",
+          "published_at": "2026-08-31T02:38:10Z",
+          "prerelease": false,
+          "html_url": "https://github.com/Lulzx/cuda-metal/releases/tag/v0.4.0"
+        },
+        {
+          "tag_name": "v0.3.0",
+          "published_at": "2026-08-29T11:22:23Z",
+          "prerelease": false,
+          "html_url": "https://github.com/Lulzx/cuda-metal/releases/tag/v0.3.0"
+        },
+        {
+          "tag_name": "v0.2.1",
+          "published_at": "2026-08-26T04:05:10Z",
+          "prerelease": false,
+          "html_url": "https://github.com/Lulzx/cuda-metal/releases/tag/v0.2.1"
+        },
+        {
+          "tag_name": "v0.2.0",
+          "published_at": "2026-08-25T18:38:31Z",
+          "prerelease": false,
+          "html_url": "https://github.com/Lulzx/cuda-metal/releases/tag/v0.2.0"
+        }
+      ],
+      "tags": [
+        {
+          "name": "v0.5.0",
+          "sha": "507cbacbf9c0a770677e1d7f1a0e0369bafbfc51"
+        },
+        {
+          "name": "v0.4.0",
+          "sha": "cebf68a403601d59e8f67cdf5d85973c50fc0732"
+        },
+        {
+          "name": "v0.3.0",
+          "sha": "66f416a34558fce957e7cc7e561871ff5f445f32"
+        },
+        {
+          "name": "v0.2.1",
+          "sha": "5c70891b46cb62f36ba6e41779f88822f1ce0807"
+        },
+        {
+          "name": "v0.2.0",
+          "sha": "86ea55204816517b9a573d331721ebbbd1d83230"
+        }
+      ],
+      "submodules": [
+        {
+          "path": "third_party/VF64-metal",
+          "mode": "160000",
+          "type": "commit",
+          "sha": "729021777455da72db8809d9ef1269c677d88b3f"
+        }
+      ],
+      "workflow_paths": []
+    },
+    {
+      "repository": "MEHDI342/CUDAM",
+      "head": "8ca0c3b728770ac68f9af8c1462c35d14fb957a0",
+      "commit_date_utc": "2025-08-05T01:54:49Z",
+      "created_at": "2024-10-24T20:26:51Z",
+      "pushed_at": "2025-08-05T01:56:44Z",
+      "branch": "master",
+      "license": {
+        "key": "other",
+        "name": "Other",
+        "spdx_id": "NOASSERTION",
+        "url": null,
+        "node_id": "MDc6TGljZW5zZTA="
+      },
+      "releases": [],
+      "tags": [],
+      "submodules": [
+        {
+          "path": "CUDAM",
+          "mode": "160000",
+          "type": "commit",
+          "sha": "d81f7d4cf39ed3778d0413def3ff107529085d9f"
+        }
+      ],
+      "workflow_paths": []
+    }
+  ],
+  "other_repositories": [
+    {
+      "repo": "realsenseai/librealsense",
+      "branch": "master",
+      "head": "e15c5d6bb1563e778d116f682aeefffbae2daedc",
+      "date": "2026-08-30T10:44:52Z",
+      "message": "Push 2.58.4 release to master (#15612)",
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      }
+    },
+    {
+      "repo": "MrNeRF/LichtFeld-Studio",
+      "branch": "master",
+      "head": "e4517caa2a77c6dac9c819e5a35c15f8d959f31f",
+      "date": "2026-09-10T11:20:18Z",
+      "message": "Masks: compare segment_and_ignore bands on the normalized mask scale (#2085)",
+      "license": {
+        "key": "gpl-3.0",
+        "name": "GNU General Public License v3.0",
+        "spdx_id": "GPL-3.0",
+        "url": "https://api.github.com/licenses/gpl-3.0",
+        "node_id": "MDc6TGljZW5zZTk="
+      }
+    }
+  ],
+  "lichtfeld_local": {
+    "path": "/Users/ben/dev/arachnid-lichtfeld",
+    "branch": "metal-port",
+    "head": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "commit_date": "2026-08-18T23:59:41+02:00",
+    "origin": "https://github.com/MrNeRF/LichtFeld-Studio.git",
+    "modified": [
+      "CMakeLists.txt",
+      "src/core/CMakeLists.txt",
+      "src/core/cuda_error.cpp",
+      "src/visualizer/window/vulkan_context.cpp",
+      "vcpkg.json"
+    ],
+    "untracked": [
+      "docs/METAL-PORT.md"
+    ],
+    "src_file_counts": {
+      "cu": 66,
+      "cuh": 31,
+      "metal": 0,
+      "slang": 29
+    }
+  },
+  "remote_source_samples": [
+    {
+      "name": "cm-runtime",
+      "url": "https://raw.githubusercontent.com/Lulzx/cuda-metal/a67d5d31f517e6d41558baf09a5ca23ff593eeb3/runtime/rt/cuda_runtime.cpp",
+      "sha256": "8e3825d6322dcc9dd8063644c07e71a58a872acc34be6b12fc9f1bb566c10e91"
+    },
+    {
+      "name": "cm-curand",
+      "url": "https://raw.githubusercontent.com/Lulzx/cuda-metal/a67d5d31f517e6d41558baf09a5ca23ff593eeb3/runtime/rt/curand.cpp",
+      "sha256": "1844d2349b376414bd49efe02c5a712d3860a5ee02b9b4a16b85e05762313af3"
+    },
+    {
+      "name": "lf-root",
+      "url": "https://raw.githubusercontent.com/MrNeRF/LichtFeld-Studio/e4517caa2a77c6dac9c819e5a35c15f8d959f31f/CMakeLists.txt",
+      "sha256": "d64ab6a975a6e4c99e79bb2c506115cedfca70bf8574e940f42189b041522912"
+    },
+    {
+      "name": "lf-core",
+      "url": "https://raw.githubusercontent.com/MrNeRF/LichtFeld-Studio/e4517caa2a77c6dac9c819e5a35c15f8d959f31f/src/core/include/core/tensor_fwd.hpp",
+      "sha256": "017c15e0f63c4856561d6eb5f2901c3257eefabfb1e88ca8fcbcfdb92d84ec44"
+    },
+    {
+      "name": "lf-vk",
+      "url": "https://raw.githubusercontent.com/MrNeRF/LichtFeld-Studio/e4517caa2a77c6dac9c819e5a35c15f8d959f31f/src/rendering/rasterizer/vulkan/CMakeLists.txt",
+      "sha256": "fa6f3e20cddab8decd91940f849d59148102737190c2f80da6f5d8c5de45aab7"
+    },
+    {
+      "name": "lf-pin",
+      "url": "https://raw.githubusercontent.com/MrNeRF/LichtFeld-Studio/02f40876803a2cfb78c9602be2dc05a4e433280f/src/core/tensor/CMakeLists.txt",
+      "sha256": "9891f61040e315dce906090bd2b7f8fb70a61039ff1a2d41e46a2949011e1184"
+    }
+  ],
+  "caveats": [
+    "Repository tests were read, not run.",
+    "CuMetal 2026-09-06 metadata describes a dirty worktree based on 9c0a004, not an exact clean release.",
+    "Local fixture existence and sizes were checked; their full payloads and historical numerical reports were not revalidated.",
+    "Studio directory is not a Git repository; file hashes identify the inspected snapshot."
+  ]
+}

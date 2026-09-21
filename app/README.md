@@ -57,6 +57,9 @@ npm start
 - `SPLAT_STUDIO_FLIGHT_BASE` changes the S3 presign broker. AWS credentials
   never enter the app. GCS uses the active `gcloud` CLI session and reports a
   disconnected state when reauthentication is required.
+- `SPLAT_STUDIO_S3_DOWNLOAD_TIMEOUT_MS` sets the S3 object-copy deadline;
+  imports default to 45 minutes so multi-gigabyte bags are not cut off by the
+  short broker/listing request timeout.
 - Imported MCAP, video, and SRT captures and `*.source.json` provenance sidecars are stored under
   `<site>/inputs/`; the selected input is persisted in `studio-graph.json`.
 - Saved editor positions, wiring, target choices, and parameters live in

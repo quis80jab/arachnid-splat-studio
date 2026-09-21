@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "task": "pinned SSI anchor STARTUP foundation",
+  "source_commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "staging_root": "/Users/ben/work/lichtfeld-ssi-anchor-staging",
+  "scope": {
+    "fork_edited": false,
+    "previous_deliveries_edited": false,
+    "central_build_executed": false,
+    "gpu_executed": false,
+    "remote_executed": false
+  },
+  "implemented": [
+    "GPU point-cloud projection/prior floor sampling/filter and source stride/atomic append capacity",
+    "source CPU robust axis bounds",
+    "verbatim source CPU RANSAC disparity and depth candidates",
+    "source CPU dataset correlation-sum selection and sign filtering"
+  ],
+  "unsupported": [
+    "prior decode/resize/grayscale/undistortion",
+    "dataset traversal, camera ownership, worker queue",
+    "sidecar JSON/fingerprint I/O/cache reuse",
+    "trainer wiring/full SSI startup integration",
+    "GPU numerical domains explicitly refused in ABI",
+    "actual CUDA or Apple runtime numerical qualification"
+  ],
+  "validation": {
+    "cpu_checks": 524,
+    "asan_ubsan_checks": 524,
+    "strict_cpp_syntax_units": 3,
+    "spirv_validated": true,
+    "spirv_capabilities": [
+      "Shader"
+    ],
+    "no_contraction_decorations": 0,
+    "no_hardware_fusion_claim": true,
+    "reference_long_double_mantissa_bits": 53,
+    "report": "validation/verification.json"
+  },
+  "predeclared_policy": {
+    "gpu_prior_count_padding_boundary": "exact",
+    "gpu_ordinary_z_atol": 2e-06,
+    "gpu_ordinary_z_rtol": 4e-06,
+    "cpu_fit_atol": 2e-06,
+    "cpu_fit_rtol": 8e-06,
+    "floor_count_model_validity": "exact",
+    "ordering": "atomic order unspecified; test uncapped multiset; production fits retain original order"
+  },
+  "api": {
+    "namespace": "lfs::training::vulkan::ssi_anchor",
+    "methods": [
+      "Foundation::bounds",
+      "Foundation::collect",
+      "Foundation::collect_device",
+      "Foundation::fit_camera"
+    ],
+    "host_functions": [
+      "cloud_bounds",
+      "fit_samples",
+      "resolve",
+      "scale_intrinsics"
+    ],
+    "scratch_bytes": 2097160,
+    "fit_host_budget_bytes": 16777216,
+    "pair_capacity": 262144,
+    "pair_fields": [
+      "float x: prior",
+      "float y: camera z"
+    ],
+    "count_fields": [
+      "uint32 accepted",
+      "uint32 stored",
+      "uint32 returned"
+    ],
+    "shader": "ssi_anchor_collect.spv",
+    "entry": "ssi_anchor_collect_main",
+    "bindings": 5,
+    "push_bytes": 64
+  },
+  "files": [
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor.hpp",
+      "sha256": "9bdb9172ba8075238f418e6b77b175d35d596a8b39702c498fe345fbac4d2ace"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor.cpp",
+      "sha256": "c5d8b51ccc4d6df11ec7f963bbb9ef13978ffbbf2da21e9d5e75bed0f915cb7a"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor_host.cpp",
+      "sha256": "236444f74e2ce8250ea2f5e516fc72885499d4a98099c36bb721dc83841df610"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor_pinned.inc",
+      "sha256": "38cdf5c09155a28353cbf1af4a07a9ccaae11a8ed3e2a306ba0635d5f6bf53e8"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor.slang",
+      "sha256": "5badfd0714a93e11c539ccdd69c1fc222f1daee2a3033dbb802104159e3b3a52"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/mac_ssi_anchor_test.cpp",
+      "sha256": "e795eb0858f9e5e51e2b16ba13cc00192b48e6d82e7ded27ab1db007371344a2"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/MAC-SSI-ANCHOR-ABI.md",
+      "sha256": "23aee16d4f8b1621f3075759ee523d5d3e2d65509f17546c9d795fc7391b3a63"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-ssi-anchor-staging/verify_staging.py",
+      "sha256": "dcc918be9e9b878ce71672f4138fd2e3472ea4c3e99a4d96ee879587287a8f34"
+    }
+  ],
+  "source_inventory": "source-evidence/manifest.json",
+  "integration_instructions": "MAC-SSI-ANCHOR-ABI.md",
+  "all_artifact_manifest": "DELIVERY-SHA256SUMS"
+}

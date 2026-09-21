@@ -1,0 +1,44 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/39] Generating training-shaders/depth_finalize.spv
+[2/39] Generating training-shaders/depth_backward.spv
+[3/39] Generating training-shaders/depth_forward.spv
+[4/39] Generating training-shaders/depth_loss.spv
+[5/39] Generating training-shaders/depth_project.spv
+[6/39] Generating training-shaders/depth_reduce.spv
+[7/39] Generating training-shaders/loss.spv
+[8/39] Generating training-shaders/reduce.spv
+[9/39] Generating training-shaders/ssim_backward.spv
+[10/39] Generating training-shaders/ssim_backward_horizontal.spv
+[11/39] Generating training-shaders/ssim_horizontal.spv
+[12/39] Generating training-shaders/ssim_forward.spv
+[13/39] Building CXX object CMakeFiles/lichtfeld_mac_optimizer_reference.dir/tests/mac_training_optimizer_reference.cpp.o
+[14/39] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/operations.cpp.o
+[15/39] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/refinement.cpp.o
+[16/39] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/depth.cpp.o
+[17/39] Building CXX object CMakeFiles/lichtfeld_mac_training_gpu_numerics.dir/tests/mac_training_gpu_numerics.cpp.o
+[18/39] Linking CXX static library liblfs_vulkan_training.a
+[19/39] Building CXX object CMakeFiles/lichtfeld_mac_training_gradient_test.dir/tests/mac_training_gradient_test.cpp.o
+[20/39] Building CXX object CMakeFiles/lichtfeld_mac_training_composite_test.dir/tests/mac_training_composite_test.cpp.o
+[21/39] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[22/39] Building CXX object CMakeFiles/lichtfeld_mac_ssim_gpu_test.dir/tests/mac_ssim_gpu_test.cpp.o
+[23/39] Building CXX object CMakeFiles/lichtfeld_mac_ssim_reference.dir/tests/mac_ssim_reference.cpp.o
+[24/39] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_gpu_test.dir/tests/mac_joint_adam_gpu_test.cpp.o
+[25/39] Building CXX object CMakeFiles/lichtfeld_mac_refinement_test.dir/tests/mac_refinement_test.cpp.o
+[26/39] Linking CXX executable lichtfeld_mac_training_runtime_test
+[27/39] Linking CXX executable lichtfeld_mac_optimizer_reference
+[28/39] Building CXX object CMakeFiles/lichtfeld_mac_training_depth_test.dir/tests/mac_training_depth_test.cpp.o
+[29/39] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+[30/39] Linking CXX executable lichtfeld_mac_training_gradient_test
+[31/39] Linking CXX executable lichtfeld_mac_train
+[32/39] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+[33/39] Linking CXX executable lichtfeld_mac_training_composite_test
+[34/39] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+[35/39] Linking CXX executable lichtfeld_mac_ssim_gpu_test
+[36/39] Linking CXX executable lichtfeld_mac_ssim_reference
+[37/39] Linking CXX executable lichtfeld_mac_refinement_test
+[38/39] Linking CXX executable lichtfeld_mac_training_depth_test

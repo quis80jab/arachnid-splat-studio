@@ -1,0 +1,11 @@
+test_admission_script_query_only_rights_and_compiles (test_ssi_cuda_admission_v2.AdmissionTests.test_admission_script_query_only_rights_and_compiles) ... ok
+test_gpu_capacity_and_time_limits_unchanged (test_ssi_cuda_admission_v2.AdmissionTests.test_gpu_capacity_and_time_limits_unchanged) ... ok
+test_identity_failure_lifetime_hash_and_count_refuse (test_ssi_cuda_admission_v2.AdmissionTests.test_identity_failure_lifetime_hash_and_count_refuse) ... ok
+test_name_alone_other_path_unknown_or_mismatch_refuses (test_ssi_cuda_admission_v2.AdmissionTests.test_name_alone_other_path_unknown_or_mismatch_refuses) ... ok
+test_original_source_numeric_inputs_worker_delivery_unchanged (test_ssi_cuda_admission_v2.AdmissionTests.test_original_source_numeric_inputs_worker_delivery_unchanged) ... ok
+test_verified_exact_system32_ui_entries_permitted (test_ssi_cuda_admission_v2.AdmissionTests.test_verified_exact_system32_ui_entries_permitted) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.061s
+
+OK

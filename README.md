@@ -1,5 +1,13 @@
 # ARACHNID Splat Studio — design corpus
 
+**Current implementation and continuation handoff (2026-09-21):** read
+[AGENT-HANDOFF.md](AGENT-HANDOFF.md). The current localhost Studio source is now
+versioned in [glass/](glass/); [app/](app/) is the earlier Electron implementation
+that still supplies reusable adapters. The Apple GPU trainer lives in the
+separate private `quis80jab/arachnid-lichtfeld` repository. The August design
+corpus below is historical; the handoff records the user's subsequent UI and
+Apple training decisions, current test results, and unfinished parity work.
+
 The blueprint for a new video→splat→mesh pipeline that fixes "splats from video keep
 failing." Near-term: adopt **LichtFeld-Studio as-is (CUDA, on the L4) as the trainer**
 (replacing Brush), and build a video→pose front-end, depth-supervision bridge, and meshing
@@ -95,4 +103,3 @@ PLY viewer with THERMAL toggle. See [`app/README.md`](./app/README.md).
 ```bash
 cd app && npm start   # http://127.0.0.1:8787
 ```
-

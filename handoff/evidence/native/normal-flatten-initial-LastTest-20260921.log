@@ -1,0 +1,38 @@
+Start testing: Sep 20 22:00 EDT
+----------------------------------------------------------
+49/50 Testing: mac_normal_flatten_cpu
+49/50 Test: mac_normal_flatten_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_flatten_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_normal_flatten_cpu" start time: Sep 20 22:00 EDT
+Output:
+----------------------------------------------------------
+PASS Flatten independent CPU objective/FD/metadata: 973 checks; numerical failures=0; no GPU initialized
+<end of output>
+Test time =   0.38 sec
+----------------------------------------------------------
+Test Passed.
+"mac_normal_flatten_cpu" end time: Sep 20 22:00 EDT
+"mac_normal_flatten_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+50/50 Testing: mac_normal_flatten
+50/50 Test: mac_normal_flatten
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_flatten_test" "--shader-dir" "/Users/ben/work/lichtfeld-local-build/training/training-shaders"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_normal_flatten" start time: Sep 20 22:00 EDT
+Output:
+----------------------------------------------------------
+PASS Flatten independent CPU objective/FD/metadata: 973 checks; numerical failures=0; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS Flatten GPU mode: 3161707 total checks on Apple M1 Pro
+CUDA producer arithmetic, renderer and joint Adam integration remain unverified.
+<end of output>
+Test time =   0.60 sec
+----------------------------------------------------------
+Test Passed.
+"mac_normal_flatten" end time: Sep 20 22:00 EDT
+"mac_normal_flatten" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Sep 20 22:00 EDT

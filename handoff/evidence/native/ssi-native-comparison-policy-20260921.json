@@ -1,0 +1,31 @@
+{
+  "schema": "ssi-native-comparison-policy-v1",
+  "frozenAt": "2026-09-21T01:10:11.035727+00:00",
+  "gpuExecuted": false,
+  "expectedCases": 128,
+  "sourcePath": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_ssi_depth_cuda_test.cpp",
+  "sourceSha256": "e876150bf41faf520b518a5b35924179c5e0841eef26634a9ed581b44c837697",
+  "bounds": {
+    "loss": {
+      "atol": 3e-06,
+      "rtol": 8e-05
+    },
+    "adjoints": {
+      "atol": 5e-06,
+      "rtol": 0.0002
+    },
+    "diagnostics": {
+      "atol": 2e-06,
+      "rtol": 8e-05
+    }
+  },
+  "coverageExclusions": [
+    "two frozen-finals cases lack native injection API",
+    "unsupported-layout fixture cannot map to native Plane metadata",
+    "private intermediate statistics not exposed by native Foundation"
+  ],
+  "refusals": "metadata, native configuration and predeclared finite arithmetic boundaries must preserve all old outputs",
+  "nonfiniteDiagnostics": "raw disabled-anchor scale/shift classified separately, never a finite tolerance pass",
+  "rawDifferences": "all differing bits and every outside-policy result retained; no diagnostic waiver",
+  "fullTrainingParity": false
+}

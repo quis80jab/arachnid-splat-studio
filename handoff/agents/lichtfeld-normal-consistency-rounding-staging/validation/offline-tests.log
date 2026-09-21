@@ -1,0 +1,13 @@
+test_all_isolated_active_cuda_words (test_rounding_evidence.Evidence.test_all_isolated_active_cuda_words) ... ok
+test_boundary_membership (test_rounding_evidence.Evidence.test_boundary_membership) ... ok
+test_cancellation_is_not_generic_zero (test_rounding_evidence.Evidence.test_cancellation_is_not_generic_zero) ... ok
+test_fused_model_independent_exact_rational (test_rounding_evidence.Evidence.test_fused_model_independent_exact_rational) ... ok
+test_parent_gate_unchanged (test_rounding_evidence.Evidence.test_parent_gate_unchanged) ... ok
+test_patch_is_bounded (test_rounding_evidence.Evidence.test_patch_is_bounded) ... ok
+test_source_inputs_immutable (test_rounding_evidence.Evidence.test_source_inputs_immutable) ... ok
+test_unchanged_two_policies_are_disjoint (test_rounding_evidence.Evidence.test_unchanged_two_policies_are_disjoint) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.210s
+
+OK

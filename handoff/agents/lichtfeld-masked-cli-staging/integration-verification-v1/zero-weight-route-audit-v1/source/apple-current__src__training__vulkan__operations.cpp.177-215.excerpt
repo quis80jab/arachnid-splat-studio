@@ -1,0 +1,39 @@
+            throw std::runtime_error("GPU training produced a nonfinite tensor; refusing optimizer/artifact completion");
+    }
+    Buffer<float>& Operations::gradient(const std::string& name) { return s.buffers.at("grad_" + name); }
+    void Operations::backward(const VulkanGSRendererUniforms& u, Depth* depth) {
+        if (u.camera_model || u.step || u.lod_enabled || u.depth_wave || u.num_splats != s.scene.num_splats)
+            throw std::invalid_argument("Experimental backward supports one untransformed pinhole depth wave only");
+        auto& b = s.scene;
+        const auto n = b.num_splats;
+        auto& xy = s.scratch("grad_xy", 2 * n);
+        auto& cov = s.scratch("grad_cov", 4 * n);
+        auto& rgb = s.scratch("grad_rgb", 3 * n);
+        auto& xyz = s.scratch("grad_xyz", 3 * n);
+        auto& sh0 = s.scratch("grad_sh0", 3 * n);
+        auto& shN = s.scratch("grad_shN", b.shN.deviceSize());
+        auto& rotation = s.scratch("grad_rotation", 4 * n);
+        auto& scaling = s.scratch("grad_scaling", 3 * n);
+        auto& opacity = s.scratch("grad_opacity", n);
+        bounds(s.buffers.at("image_gradient"), size_t(u.image_width) * u.image_height * 4);
+        DeviceGuard batch(&s.pipeline);
+        s.clear(xy, 2 * n);
+        s.clear(cov, 4 * n);
+        s.clear(rgb, 3 * n);
+        s.clear(shN, b.shN.deviceSize());
+        s.pipeline.dispatch("raster_backward", {{u.image_width, 16}, {u.image_height, 16}}, &u, sizeof(u), {{b.sorted_gauss_idx().deviceBuffer, Access::ComputeRead}, {b.tile_ranges.deviceBuffer, Access::ComputeRead}, read_binding(b.xy_vs), read_binding(b.inv_cov_vs_opacity), read_binding(b.rgb), read_binding(b.pixel_state), {b.n_contributors.deviceBuffer, Access::ComputeRead}, read_binding(s.buffers.at("image_gradient")), rw_binding(xy), rw_binding(cov), rw_binding(rgb)});
+        if (depth)
+            depth->backward(u);
+        s.pipeline.dispatch("projection_backward", {{n, 32}}, &u, sizeof(u), {read_binding(b.xyz_ws), read_binding(b.sh0), read_binding(b.shN), read_binding(b.rotations), read_binding(b.scaling_raw), read_binding(b.opacity_raw), {b.tiles_touched.deviceBuffer, Access::ComputeRead}, read_binding(xy), read_binding(cov), read_binding(rgb), write_binding(xyz), write_binding(sh0), write_binding(shN), write_binding(rotation), write_binding(scaling), write_binding(opacity)});
+        if (depth)
+            depth->add_position_gradient(u);
+    }
+    void Operations::initialize_moments() {
+        auto& b = s.scene;
+        const std::array<std::pair<const char*, Buffer<float>*>, 6> groups{{{"xyz", &b.xyz_ws}, {"sh0", &b.sh0}, {"shN", &b.shN}, {"scaling", &b.scaling_raw}, {"rotation", &b.rotations}, {"opacity", &b.opacity_raw}}};
+        for (const auto& [name, buffer] : groups) {
+            s.clear(s.buffers[std::string("m_") + name], buffer->deviceSize());
+            s.clear(s.buffers[std::string("v_") + name], buffer->deviceSize());
+        }
+    }
+    void Operations::optimize(std::uint64_t step, const std::array<double, 6>& rates) {

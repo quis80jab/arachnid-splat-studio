@@ -1,0 +1,12 @@
+            const auto rng_text = state.random_state.at("mt19937_64").get<std::string>();
+            if (rng_text.empty() || rng_text.size() > 65536)
+                throw std::runtime_error("Invalid random generator state length");
+            std::istringstream saved(rng_text);
+            if (!(saved >> random))
+                throw std::runtime_error("Invalid random generator state");
+            saved >> std::ws;
+            if (!saved.eof()) throw std::runtime_error("Trailing data in random generator state");
+            std::ostringstream roundtrip; roundtrip << random;
+            const auto begin = rng_text.find_first_not_of(" \t\r\n\f\v"), end = rng_text.find_last_not_of(" \t\r\n\f\v");
+            if (begin == std::string::npos || roundtrip.str() != rng_text.substr(begin, end-begin+1))
+                throw std::runtime_error("Random generator state does not round-trip in this executable");

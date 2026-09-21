@@ -1,0 +1,6 @@
+// Conservative baseline: no assumed SIMD width or cross-lane reductions.
+#ifndef SUBGROUP_REDUCE_BEFORE_ATOMIC
+#define SUBGROUP_REDUCE_BEFORE_ATOMIC 0
+#endif
+#define SKIP_ZERO_IN_ATOMIC 1
+

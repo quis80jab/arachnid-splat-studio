@@ -1,0 +1,9 @@
+PASS independent CPU objective: 28 finite differences, uncapped high raw scale
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS GPU/CPU tails, dynamic N, repeated additive, loss-only, zero weights, N=0, raw>20
+PASS 12 GPU loss finite differences
+PASS atomic finite refusal, shape/alias/batch guards, disabled and loss-only isolation
+PASS after RGB+depth backward: additive raw gradients, invisible rows, other groups unchanged
+PASS three-step regularization/Adam trajectory against independent CPU recurrence
+PASS 12 actual CUDA fixtures: source=0b9ac7051a661860ec01140512d343756a7c1752f1dbd4df9fc2e9cedd29161f fixture=1976291a352255e2774f3602beb322bcb96aa1692571af6968d68b4a4767ab92 path=tools/training_parity/evidence/cuda-regularization-20260920T203302764515Z/fixtures.json
+PASS native GPU scale/opacity regularization foundation on Apple M1 Pro

@@ -1,0 +1,1 @@
+Slang 2026.5 direct SPIR-V: compile and spirv-val pass, but no NoContraction decorations despite precise source and -fp-mode precise. Rejected by arithmetic audit. Final build instructions require -emit-spirv-via-glsl, which emits the decorations. No GPU execution in either experiment.

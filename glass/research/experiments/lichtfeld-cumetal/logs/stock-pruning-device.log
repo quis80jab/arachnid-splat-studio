@@ -1,0 +1,16 @@
+$ /usr/bin/xcrun metal -fno-strict-aliasing -fno-fast-math -ffp-contract=fast -c '/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-47254-99309296070125.metal' -o '/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetal-air-emitter-47254-99309296503791/kernel.air' 2>&1
+$ /usr/bin/xcrun metallib '/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetal-air-emitter-47254-99309296503791/kernel.air' -o '/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/stock-pruning.metallib' 2>&1
+Validation result: PASS
+File: /Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/stock-pruning.metallib
+Size: 8432 bytes
+Magic: MTLB
+Bitcode sections: 2
+Function parser: metallib-function-list
+Kernel count: 2
+[INFO] found 2 candidate embedded bitcode section(s)
+[INFO] parsed function list via metallib-function-list
+[INFO] kernel _ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf bitcode has LLVM signature prefix
+[INFO] kernel _ZN3lfs8training7pruning24compute_dead_mask_kernelEPKfS3_Phmf includes required metadata fields
+[INFO] kernel _ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm bitcode has LLVM signature prefix
+[INFO] kernel _ZN3lfs8training7pruning38compute_near_zero_rotation_mask_kernelEPKfPhm includes required metadata fields
+wrote "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/stock-pruning.metallib"

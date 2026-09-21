@@ -1,0 +1,89 @@
+ M .gitignore
+ M CMakeLists.txt
+ A docs/MAC-TRAINING-PARITY.md
+ M src/core/CMakeLists.txt
+ M src/core/cuda_error.cpp
+ M src/diagnostics/include/diagnostics/vram_profiler.hpp
+ M src/diagnostics/vram_profiler.cpp
+ M src/rendering/rasterizer/vulkan/CMakeLists.txt
+ M src/rendering/rasterizer/vulkan/shader/src/slang/alphablend_shader.slang
+ M src/rendering/rasterizer/vulkan/shader/src/slang/alphablend_shader_bwd_per_pixel.slang
+ M src/rendering/rasterizer/vulkan/shader/src/slang/config.slang
+ M src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang
+ M src/rendering/rasterizer/vulkan/shader/src/slang/utils.slang
+ M src/rendering/rasterizer/vulkan/shader/src/slang/vertex_shader.slang
+ M src/rendering/rasterizer/vulkan/src/buffer.cpp
+ M src/rendering/rasterizer/vulkan/src/gs_pipeline.h
+ M src/visualizer/window/vulkan_context.cpp
+ A tests/fixtures/training-parity/manifest.json
+ A tests/mac_prepare_depth_test.py
+ A tests/mac_training_cli_test.py
+ A tests/test_cuda_regularization_fixture.py
+ A tests/test_training_parity_manifest.py
+ A tools/mac_training/prepare_dataset.py
+ A tools/training_parity/catalog.py
+ A tools/training_parity/cuda_probe_runtime.py
+ A tools/training_parity/cuda_regularization_oracle.py
+ A tools/training_parity/cuda_runtime_oracle.py
+ A tools/training_parity/evidence/cuda-reference-status.json
+ A tools/training_parity/evidence/reference-probe.json
+ A tools/training_parity/evidence/validation.json
+ A tools/training_parity/freeze.py
+ A tools/training_parity/host_probe.py
+ A tools/training_parity/oracle/oracle.cu
+ A tools/training_parity/oracle/provenance.json
+ A tools/training_parity/oracle_main.cu
+ A tools/training_parity/prepare_oracle.py
+ A tools/training_parity/probe_reference.py
+ A tools/training_parity/render_inventory.py
+ M vcpkg.json
+?? cmake/MacPreview.cmake
+?? cmake/MacTraining.cmake
+?? docs/MAC-BACKWARD-ABI.md
+?? docs/MAC-CHECKPOINT-ABI.md
+?? docs/MAC-CUDA-CHECKPOINT-MAP.md
+?? docs/MAC-DEPTH-ABI.md
+?? docs/MAC-JOINT-ADAM-ABI.md
+?? docs/MAC-LOCAL-BUILD.md
+?? docs/MAC-OPTIMIZER-ABI.md
+?? docs/MAC-PARITY-LOOP.md
+?? docs/MAC-REFINEMENT.md
+?? docs/MAC-REGULARIZATION-ABI.md
+?? docs/MAC-SCHEDULE.md
+?? docs/MAC-SH-VALUE-ABI.md
+?? docs/MAC-SSIM-ABI.md
+?? docs/MAC-TOPOLOGY-ABI.md
+?? docs/MAC-TRAINING-STATUS.md
+?? docs/METAL-PORT.md
+?? scripts/build_mac_preview.sh
+?? scripts/build_mac_training.sh
+?? src/gpu/
+?? src/mac_preview/
+?? src/training/vulkan/
+?? tests/mac_camera_gpu_test.cpp
+?? tests/mac_cuda_oracle_compare.hpp
+?? tests/mac_diagnostics_test.cpp
+?? tests/mac_joint_adam_gpu_test.cpp
+?? tests/mac_joint_adam_reference.cpp
+?? tests/mac_preview_smoke.cpp
+?? tests/mac_reference_camera_test.cpp
+?? tests/mac_refinement_test.cpp
+?? tests/mac_regularization_cuda_fixture.hpp
+?? tests/mac_schedule_test.cpp
+?? tests/mac_sh_value_test.cpp
+?? tests/mac_ssim_gpu_test.cpp
+?? tests/mac_ssim_reference.cpp
+?? tests/mac_topology_reference.cpp
+?? tests/mac_training_checkpoint_test.cpp
+?? tests/mac_training_composite_test.cpp
+?? tests/mac_training_depth_test.cpp
+?? tests/mac_training_gpu_numerics.cpp
+?? tests/mac_training_gradient_test.cpp
+?? tests/mac_training_optimizer_reference.cpp
+?? tests/mac_training_regularization_test.cpp
+?? tests/mac_training_runtime_test.cpp
+?? tests/mac_uint8_loss_reference.cpp
+?? tests/mac_uint8_loss_reference.hpp
+?? tools/training_parity/evidence/cuda-regularization-20260920T203302764515Z/
+?? tools/training_parity/evidence/cuda-runtime-fixtures.json
+?? tools/training_parity/evidence/cuda-runtime-probe.json

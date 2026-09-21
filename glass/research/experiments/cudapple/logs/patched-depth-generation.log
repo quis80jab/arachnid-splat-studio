@@ -1,0 +1,20 @@
+
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+[1;33m   CUDApple v1.0.0[0m
+[0m   Running CUDA code directly on your Mac chip
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+
+
+[1;35m=== CUDA Source Analysis ===[0m
+
+[1;35m=== Metal Translation ===[0m
+
+[1;35m=== File Generation ===[0m
+
+[1;35m=== Summary ===[0m
+✅ [1;32mSuccessfully completed all operations![0m
+
+To run the kernel, use the --run flag or execute the following commands:
+cd "generated/patched-depth"
+xcrun -sdk macosx swiftc MetalKernelRunner.swift main.swift -o kernel_runner
+./kernel_runner

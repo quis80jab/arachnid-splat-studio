@@ -1,0 +1,32 @@
+✔ exact ROS epoch nanoseconds survive above Number safe integer (0.710333ms)
+✔ decode rejects bad quaternion and accepts antipodal identity (0.50075ms)
+✔ pin-to-stream calibration composes depth inverse then color (0.135417ms)
+✔ pinhole projection and ray depth use axial Z (0.187208ms)
+✔ nonzero Brown and inverse Brown follow reversible projection (0.139167ms)
+✔ unknown nonzero distortion refuses instead of silently ignoring it (0.079791ms)
+✔ registration honors padded big-endian depth, zero and saturation (0.271ms)
+✔ baseline translates projected pixel with occlusion using closest Z (0.102625ms)
+✔ registration refuses malformed row stride and missing unit (0.111958ms)
+✔ nearest sensor uses exact clock differences and enforces limit (0.170917ms)
+✔ time-uniform selection differs from ordinal-uniform selection (0.129208ms)
+✔ PNG16 stores network-endian samples without rescaling (1.192958ms)
+✔ invalid sampling arguments and existing output refuse before mutation (0.904584ms)
+✔ abort and malformed bag leave source and output untouched (1.442709ms)
+✔ ARKit optical conversion reverses y/z before inverting the recorded camera pose (0.889167ms)
+✔ a measured 90-degree roll preserves world position and pixel correspondence (0.168291ms)
+✔ quaternion conversion handles 180-degree rotations around all axes (0.090875ms)
+✔ trajectory partitions real jumps and gaps without stitching artificial motion (0.856541ms)
+✔ every8 split follows binary record order rather than sorting names (0.220541ms)
+✔ seed audit permits only train observation references (0.19925ms)
+✔ seed audit refuses heldout RGB/depth seed leakage and unknown image references (0.175916ms)
+✔ seed audit detects post-converter order changes and unproven points (0.132375ms)
+✔ sensor PNG preserves measured uint16, respects row padding, invalidates saturation (0.82325ms)
+✔ refusal leaves existing outputs and source untouched (3.072417ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.502333

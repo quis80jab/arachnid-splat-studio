@@ -1,0 +1,10 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/5] Building CXX object CMakeFiles/lichtfeld_mac_uint8_loss_reference.dir/tests/mac_uint8_loss_reference.cpp.o
+[2/5] Linking CXX executable lichtfeld_mac_uint8_loss_reference
+[3/5] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[4/5] Linking CXX executable lichtfeld_mac_train

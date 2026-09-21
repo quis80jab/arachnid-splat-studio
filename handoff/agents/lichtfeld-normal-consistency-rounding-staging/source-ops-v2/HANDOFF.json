@@ -1,0 +1,41 @@
+{
+  "status": "READY, unexecuted; new Apple-only grant required",
+  "baseline": "e19d9063848acccfb2aab6239b4afb3224911703a89df35bdd96c7c31f29f8a3",
+  "request": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/request.json",
+  "request_sha256": "853b3fc9c880044378d96f7d5ab8c1a5c8647c420eff6e51407220d282d30836",
+  "controller": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/operation_probe_v2.py",
+  "limits": {
+    "attempts": 1,
+    "variants": 2,
+    "repeats_each": 2,
+    "slot_seconds": 60,
+    "device_seconds_total": 30,
+    "session_budget_bytes": 268435456,
+    "fixture_cases_each": 119,
+    "pixels_per_case": 1056,
+    "evaluate_calls_total_upper": 468,
+    "compute_dispatches_total_upper": 2340,
+    "report_bytes_each": 16777216,
+    "log_bytes_total": 262144
+  },
+  "variants": [
+    "division_gather",
+    "division_atomic"
+  ],
+  "previous_actual_failures": 1668,
+  "division_only_cpu_predicted_failures": 1048,
+  "cuda_tolerances_unchanged": true,
+  "independent_math": "separate unchanged diagnostic",
+  "offline_python_tests": 8,
+  "cpu_mechanism_checks_each": 22,
+  "cpu_mechanism_variants": [
+    "normal",
+    "ASan/UBSan"
+  ],
+  "shaders_validated": 10,
+  "gpu_executed": false,
+  "gpu_slot_held": false,
+  "live_owned_device_children": [],
+  "withdrawn_unexecuted_preparation": "preparation-review-v1.json",
+  "release_path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/gpu-slot-release.json"
+}

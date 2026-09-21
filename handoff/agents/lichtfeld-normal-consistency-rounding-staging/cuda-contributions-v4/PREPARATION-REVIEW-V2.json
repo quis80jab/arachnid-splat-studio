@@ -1,0 +1,7 @@
+{
+  "withdrawn_unexecuted_request": "34a82bd6e1a57e6a8035714367e0bd0f6604138675092715c5f0460380281407",
+  "reason": "Controller hardcoded anticipated99 cases/212 launches before deduplicated geometry returned97/208. Corrected controller checks exact immutable design counts instead of guessed constants. Input selection, source, numeric policy and observations unchanged.",
+  "cuda_executed": false,
+  "remote_executed": false,
+  "previous_files_preserved": true
+}

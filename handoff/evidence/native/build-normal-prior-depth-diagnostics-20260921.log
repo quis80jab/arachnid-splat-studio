@@ -1,0 +1,4 @@
+[0/2] Re-checking globbed directories...
+[1/3] Building CXX object CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o
+[2/3] Linking CXX executable lichtfeld_mac_normal_prior_depth_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release

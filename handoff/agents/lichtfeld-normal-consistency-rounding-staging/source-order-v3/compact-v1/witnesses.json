@@ -1,0 +1,241 @@
+[
+  {
+    "case": "small_depth_exact_seeded",
+    "application": 1,
+    "field": "depth",
+    "cuda_repeat": 1,
+    "index": 20,
+    "seed_bits": 3164854026,
+    "cuda_bits": 3164831744,
+    "terms": [
+      {
+        "center": 19,
+        "direction": 0,
+        "warp": 0,
+        "term_bits": 3289047951
+      },
+      {
+        "center": 21,
+        "direction": 1,
+        "warp": 0,
+        "term_bits": 1141564304
+      },
+      {
+        "center": 32,
+        "direction": 3,
+        "warp": 1,
+        "term_bits": 3078911083
+      }
+    ],
+    "possible_words": [
+      3164831744,
+      3164840221
+    ],
+    "exact_order_count": 4,
+    "policy_order_count": 4,
+    "cohort_policy_order_count": 2,
+    "policy_orders": [
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        1,
+        0
+      ]
+    ],
+    "source_authority": "CPU local terms; application seed from actual CUDA preceding output. Not measured CUDA per-center terms or scheduler.",
+    "apple_bits": 3164840221,
+    "exact_cuda_direction_orders": [
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "case": "small_depth_exact_seeded",
+    "application": 1,
+    "field": "depth",
+    "cuda_repeat": 1,
+    "index": 21,
+    "seed_bits": 3164854026,
+    "cuda_bits": 3164897280,
+    "terms": [
+      {
+        "center": 20,
+        "direction": 0,
+        "warp": 0,
+        "term_bits": 3289047950
+      },
+      {
+        "center": 22,
+        "direction": 1,
+        "warp": 0,
+        "term_bits": 1141564301
+      },
+      {
+        "center": 33,
+        "direction": 3,
+        "warp": 1,
+        "term_bits": 3078911085
+      }
+    ],
+    "possible_words": [
+      3164897280,
+      3164905757
+    ],
+    "exact_order_count": 4,
+    "policy_order_count": 4,
+    "cohort_policy_order_count": 2,
+    "policy_orders": [
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        1,
+        0
+      ]
+    ],
+    "source_authority": "CPU local terms; application seed from actual CUDA preceding output. Not measured CUDA per-center terms or scheduler.",
+    "apple_bits": 3164905757,
+    "exact_cuda_direction_orders": [
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "case": "small_depth_exact_seeded",
+    "application": 1,
+    "field": "depth",
+    "cuda_repeat": 1,
+    "index": 26,
+    "seed_bits": 3164854026,
+    "cuda_bits": 3164840221,
+    "terms": [
+      {
+        "center": 14,
+        "direction": 2,
+        "warp": 0,
+        "term_bits": 3078911084
+      },
+      {
+        "center": 25,
+        "direction": 0,
+        "warp": 0,
+        "term_bits": 3289047951
+      },
+      {
+        "center": 27,
+        "direction": 1,
+        "warp": 0,
+        "term_bits": 1141564303
+      },
+      {
+        "center": 38,
+        "direction": 3,
+        "warp": 1,
+        "term_bits": 931427436
+      }
+    ],
+    "possible_words": [
+      3164831744,
+      3164840221,
+      3164856035,
+      3164864512,
+      3164872989
+    ],
+    "exact_order_count": 2,
+    "policy_order_count": 2,
+    "cohort_policy_order_count": 1,
+    "policy_orders": [
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ]
+    ],
+    "source_authority": "CPU local terms; application seed from actual CUDA preceding output. Not measured CUDA per-center terms or scheduler.",
+    "apple_bits": 3164864512,
+    "exact_cuda_direction_orders": [
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ]
+    ]
+  }
+]

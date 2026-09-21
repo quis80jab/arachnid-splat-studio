@@ -1,0 +1,68 @@
+{
+  "schema_version": 2,
+  "kind": "lichtfeld-apple-experimental-masked-rgb",
+  "rgb_encoding": "uint8-div-255-no-gamma-transform",
+  "masked_loss": {
+    "schema": "apple-prepared-masks-v1",
+    "preparation": "evaluate-ready-no-transform",
+    "rgb_layout": "HWC"
+  },
+  "frames": [
+    {
+      "name": "authored-small-frame",
+      "split": "train",
+      "rgb": "rgb.f32",
+      "sha256": "dc00513d32af9073d978424f778c0a62209d5974d367fb47b64f8616b7695012",
+      "rgb8": "rgb.u8",
+      "rgb8_sha256": "dbff0f4ad3ca8bfffbe7ccb1a87b1d122964d77fc623597e463443b01b9efc57",
+      "prepared_mask": {
+        "file": "mask.f32",
+        "bytes": 24,
+        "sha256": "799352cbe10e294633e4f3ab2ef5e4becbea9e8c0fa7a488d880a415b6a1dfb5",
+        "dtype": "float32-le",
+        "layout": "HW",
+        "shape": [
+          2,
+          3
+        ]
+      },
+      "roi": {
+        "file": "roi.f32",
+        "bytes": 24,
+        "sha256": "04aeccd1d1b14d267b05f8e48679d704e566f1d7e77c2c6d78ca89a8bc0d255e",
+        "dtype": "float32-le",
+        "layout": "HW",
+        "shape": [
+          2,
+          3
+        ]
+      },
+      "camera": {
+        "width": 3,
+        "height": 2,
+        "fx": 3,
+        "fy": 3,
+        "cx": 1,
+        "cy": 0.5,
+        "world_to_camera": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "scope": "isolated methods only, no package import or CUDA translation",
+  "cases": [
+    {
+      "cuda_function": "__ballot",
+      "upstream_emits": "simd_ballot",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__all",
+      "upstream_emits": "simd_all",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__any",
+      "upstream_emits": "simd_any",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl",
+      "upstream_emits": "simd_shuffle",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl_up",
+      "upstream_emits": "simd_shuffle_up",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl_down",
+      "upstream_emits": "simd_shuffle_down",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl_xor",
+      "upstream_emits": "simd_shuffle_xor",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__ballot_sync",
+      "upstream_emits": "__ballot_sync",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__all_sync",
+      "upstream_emits": "__all_sync",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__any_sync",
+      "upstream_emits": "__any_sync",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl_sync",
+      "upstream_emits": "__shfl_sync",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl_up_sync",
+      "upstream_emits": "__shfl_up_sync",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl_down_sync",
+      "upstream_emits": "__shfl_down_sync",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__shfl_xor_sync",
+      "upstream_emits": "__shfl_xor_sync",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__activemask",
+      "upstream_emits": "__activemask",
+      "fail_closed_rejects": true
+    },
+    {
+      "cuda_function": "__syncwarp",
+      "upstream_emits": "__syncwarp",
+      "fail_closed_rejects": true
+    }
+  ]
+}

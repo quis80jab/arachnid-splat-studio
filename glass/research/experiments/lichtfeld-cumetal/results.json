@@ -1,0 +1,177 @@
+{
+  "status": "PASS_BOUNDED_PRODUCTION_PRUNING_KERNELS",
+  "full_lichtfeld_app_or_trainer_qualified": false,
+  "adam_qualified": false,
+  "executions": {
+    "cumetal_cuda_runtime": {
+      "verified": true,
+      "device": "Apple M1 Pro",
+      "dispatches": 16,
+      "mask_outputs": 134748,
+      "cases": [
+        0,
+        1,
+        37,
+        255,
+        256,
+        257,
+        1031,
+        65537
+      ],
+      "guard_bytes_checked": 2048,
+      "input_bytes_unchanged": true,
+      "gpu_duration_ns": [
+        11333,
+        621291,
+        8874,
+        8458,
+        9208,
+        8458,
+        9499,
+        8583,
+        9708,
+        9166,
+        43749,
+        8541,
+        9625,
+        8750,
+        28124,
+        16999
+      ],
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/exact-pruning-cuda-run.log"
+    },
+    "stock_translation_unit_metallib": {
+      "verified": true,
+      "device": "Apple M1 Pro",
+      "dispatches": 16,
+      "mask_outputs": 134748,
+      "cases": [
+        0,
+        1,
+        37,
+        255,
+        256,
+        257,
+        1031,
+        65537
+      ],
+      "guard_bytes_checked": 2048,
+      "input_bytes_unchanged": true,
+      "gpu_duration_ns": [
+        11500,
+        8375,
+        9500,
+        8833,
+        9750,
+        9125,
+        11083,
+        9208,
+        10083,
+        9125,
+        10500,
+        9375,
+        10542,
+        9292,
+        25042,
+        17333
+      ],
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-metallib-run.log"
+    }
+  },
+  "commands": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/commands.jsonl",
+  "source": {
+    "utc": "2026-09-12T01:21:28.060751+00:00",
+    "lichtfeld_root": "/Users/ben/dev/arachnid-lichtfeld",
+    "lichtfeld_commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "lichtfeld_dirty_before": "M CMakeLists.txt\n M src/core/CMakeLists.txt\n M src/core/cuda_error.cpp\n M src/visualizer/window/vulkan_context.cpp\n M vcpkg.json\n?? docs/METAL-PORT.md",
+    "cumetal_commit": "a67d5d31f517e6d41558baf09a5ca23ff593eeb3",
+    "cumetal_status": "",
+    "cumetalc_sha256": "b0c2358b2e6fb905fc0f5e4c4db46f62182f48af06bbf1e5ed4090ea2894e795",
+    "source_sha256": {
+      "AGENTS.md": "b2e10178a2bae7ef751d76a69be3668cc13a9f5dd8897a86bb795ea006fa0847",
+      "src/training/kernels/pruning_kernels.cu": "f6352a3ed69c1c08542d845b207da259b642b31f1d6f6f35fe7f9ffc153db756",
+      "src/training/kernels/pruning_kernels.hpp": "15f0d76eb970340997eeafbe448e5a72a824328200fb2771e93f332a3e441e16",
+      "src/training/kernels/kernel_stream.hpp": "fa09fdc7be2f7f17ef4ddbe03213c26f555803e22b74c705229cd1785c638b33",
+      "src/training/rasterization/fastgs/optimizer/src/adam_api.cu": "b96644cd39c8e45d5384cab0d8110028a2049989d4803add1bc56fa8de8ff340",
+      "src/training/rasterization/fastgs/optimizer/include/adam_api.h": "941a12d2d4785a5b5384ab136acc94844a4011ac0321923f71e9af6081c07d50",
+      "src/training/rasterization/fastgs/optimizer/include/adam_kernels.cuh": "e0bb7d9ed3798f862bb8de9a6c4aa6f4fbdc3ec94561d7c1330abc9a6edb3b59",
+      "src/training/rasterization/fastgs/optimizer/include/optimizer_config.h": "c6d959446e5c5af2e891c49d034b96a0b69e75f470ad241a488442445e188bda",
+      "src/training/rasterization/fastgs/utils/utils.h": "55b6f1a3a5f779824b18915336fc1cc484a4826aa353b8547aaecc7658f20c57",
+      "src/training/include/lfs/training/joint_adam_codec.cuh": "69c8882a32faebae23f1b7bda0617bc4e7049b5eb1f552316eb36da93ae138f9",
+      "src/training/include/lfs/core/warp_reduce.cuh": "5ccd63bbe531aa477b2808209862eeed78dcc459f2a38df37f19d16e9dbd275c",
+      "src/core/include/core/cuda_error.hpp": "5d47da5d330359c5db273125888002562407eb04ad3e8554a88c015c9d781cd6",
+      "src/core/include/core/cuda_safe_format.hpp": "5fd5b6cfc0fb37da86f876aec002af05eb359883239640c5f6afc9da7173be98",
+      "src/core/include/core/source_site.hpp": "9a9af5c3e514d57cead0298c76f61ecce5337ca2a62a968ec7ca41b752fad8b5",
+      "src/core/include/core/export.hpp": "cada369f89a3d0ccdcbbc54ffb9bf8515f50f3eb0de069f4b963f685a1a640d6",
+      "src/core/include/core/tensor_fwd.hpp": "3e9c35b6109e6e0d8282e87848b8b328efffd8fa875e848dbede6700d79e6554",
+      "src/core/tensor/internal/cuda_stream_context.hpp": "3b0a0491142bc21cd271a049b1e0333eb702f284e3ef696041f0be737a39f7f4"
+    },
+    "read_only_lichtfeld_source": true,
+    "max_parallel_jobs": 2,
+    "source_files_unchanged_after": true,
+    "source_files_identical_to_pinned_commit": [
+      "AGENTS.md",
+      "src/training/kernels/pruning_kernels.cu",
+      "src/training/kernels/pruning_kernels.hpp",
+      "src/training/kernels/kernel_stream.hpp",
+      "src/training/rasterization/fastgs/optimizer/src/adam_api.cu",
+      "src/training/rasterization/fastgs/optimizer/include/adam_api.h",
+      "src/training/rasterization/fastgs/optimizer/include/adam_kernels.cuh",
+      "src/training/rasterization/fastgs/optimizer/include/optimizer_config.h",
+      "src/training/rasterization/fastgs/utils/utils.h",
+      "src/training/include/lfs/training/joint_adam_codec.cuh",
+      "src/training/include/lfs/core/warp_reduce.cuh",
+      "src/core/include/core/cuda_error.hpp",
+      "src/core/include/core/cuda_safe_format.hpp",
+      "src/core/include/core/source_site.hpp",
+      "src/core/include/core/export.hpp",
+      "src/core/include/core/tensor_fwd.hpp",
+      "src/core/tensor/internal/cuda_stream_context.hpp"
+    ],
+    "lichtfeld_dirty_after": "M CMakeLists.txt\n M src/core/CMakeLists.txt\n M src/core/cuda_error.cpp\n M src/visualizer/window/vulkan_context.cpp\n M vcpkg.json\n?? cmake/MacPreview.cmake\n?? docs/MAC-LOCAL-BUILD.md\n?? docs/METAL-PORT.md\n?? scripts/build_mac_preview.sh\n?? src/mac_preview/",
+    "cumetal_status_after": "",
+    "verified_at_utc": "2026-09-12T01:28:02.090688+00:00",
+    "cumetal_runtime_sha256": "60f094afdc0ef436f63a03c65ffcc07bc8b0dbe54abeb3894ac5fc2375c72c72"
+  },
+  "compile_outcomes": {
+    "stock-adam-device": {
+      "exit_code": 1,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-adam-device.log"
+    },
+    "stock-pruning-device": {
+      "exit_code": 0,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-pruning-device.log"
+    },
+    "adam-min-port-device": {
+      "exit_code": 1,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/adam-min-port-device.log"
+    },
+    "stock-pruning-host": {
+      "exit_code": 1,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-pruning-host.log"
+    },
+    "stock-pruning-host-cxx20": {
+      "exit_code": 1,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-pruning-host-cxx20.log"
+    },
+    "stock-pruning-host-cxx20-opt": {
+      "exit_code": 1,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-pruning-host-cxx20-opt.log"
+    },
+    "exact-pruning-cuda-compile": {
+      "exit_code": 0,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/exact-pruning-cuda-compile.log"
+    },
+    "stock-metallib-host-compile": {
+      "exit_code": 0,
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-metallib-host-compile.log"
+    }
+  },
+  "next_blockers": [
+    "Adam __nv_min then __nv_fast_logf lowering",
+    "C++20 host driver and actual lfs_core stream/diagnostic linkage",
+    "Remaining tensor/rasterizer/backward paths untested; contraction flag discrepancy"
+  ],
+  "source_edits_outside_experiment": [],
+  "quick_replay": "replays/20260912T012826980890Z/logs/gpu-results.json"
+}

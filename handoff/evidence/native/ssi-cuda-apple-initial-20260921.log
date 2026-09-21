@@ -1,0 +1,170 @@
+Vulkan device: Apple M1 Pro, subgroup=32
+m0_w0_1x1: PASS failures=0
+m0_w0_1x31: PASS failures=0
+m0_w0_32x1: PASS failures=0
+m0_w0_1x33: PASS failures=0
+m0_w0_15x17: PASS failures=0
+m0_w0_16x16: PASS failures=0
+m0_w0_1x257: PASS failures=0
+m0_w0_17x19: PASS failures=0
+m0_w0_32x33: PASS failures=0
+m0_w1_1x1: PASS failures=0
+m0_w1_1x31: PASS failures=0
+m0_w1_32x1: PASS failures=0
+m0_w1_1x33: PASS failures=0
+m0_w1_15x17: PASS failures=0
+m0_w1_16x16: PASS failures=0
+m0_w1_1x257: PASS failures=0
+m0_w1_17x19: PASS failures=0
+m0_w1_32x33: PASS failures=0
+m0_q0: PASS failures=0
+m0_q1.5259021896696422e-05: PASS failures=0
+m0_q-1: PASS failures=0
+m0_q0.5: PASS failures=0
+m0_q1000: PASS failures=0
+m0_lambda0: PASS failures=0
+m0_lambda0.2: PASS failures=0
+m0_lambda1: PASS failures=0
+m0_roi: PASS failures=0
+m0_zero_roi: PASS failures=0
+m0_sparse_roi: PASS failures=0
+m0_weights_over_one: PASS failures=0
+m0_negative_weights: PASS failures=0
+m0_nonfinite_weights: PASS failures=0
+m0_negative_scale: PASS failures=0
+m0_fit_nonpositive: PASS failures=0
+m0_raw_negative: PASS failures=0
+m0_alpha_threshold: PASS failures=0
+m0_zero_prior: PASS failures=0
+m0_flat_p: PASS failures=0
+m0_equality: PASS failures=0
+m0_absent_anchor: PASS failures=0
+m0_invalid_anchor: PASS failures=0
+m0_floor_zero: PASS failures=0
+m0_floor_negative: PASS failures=0
+m0_scale_nan: PASS failures=0
+m0_shift_inf: PASS failures=0
+m0_zero_loss: PASS failures=0
+m1_w0_1x1: PASS failures=0
+m1_w0_1x31: PASS failures=0
+m1_w0_32x1: PASS failures=0
+m1_w0_1x33: PASS failures=0
+m1_w0_15x17: PASS failures=0
+m1_w0_16x16: PASS failures=0
+m1_w0_1x257: PASS failures=0
+m1_w0_17x19: PASS failures=0
+m1_w0_32x33: PASS failures=0
+m1_w1_1x1: PASS failures=0
+m1_w1_1x31: PASS failures=0
+m1_w1_32x1: PASS failures=0
+m1_w1_1x33: PASS failures=0
+m1_w1_15x17: PASS failures=0
+m1_w1_16x16: PASS failures=0
+m1_w1_1x257: PASS failures=0
+m1_w1_17x19: PASS failures=0
+m1_w1_32x33: PASS failures=0
+m1_q0: PASS failures=0
+m1_q1.5259021896696422e-05: PASS failures=0
+m1_q-1: PASS failures=0
+m1_q0.5: PASS failures=0
+m1_q1000: PASS failures=0
+m1_lambda0: PASS failures=0
+m1_lambda0.2: PASS failures=0
+m1_lambda1: PASS failures=0
+m1_roi: PASS failures=0
+m1_zero_roi: PASS failures=0
+m1_sparse_roi: PASS failures=0
+m1_weights_over_one: PASS failures=0
+m1_negative_weights: PASS failures=0
+m1_nonfinite_weights: PASS failures=0
+m1_negative_scale: PASS failures=0
+m1_fit_nonpositive: PASS failures=0
+m1_raw_negative: PASS failures=0
+m1_alpha_threshold: PASS failures=0
+m1_zero_prior: PASS failures=0
+m1_flat_p: PASS failures=0
+m1_equality: PASS failures=0
+m1_absent_anchor: PASS failures=0
+m1_invalid_anchor: PASS failures=0
+m1_floor_zero: PASS failures=0
+m1_floor_negative: PASS failures=0
+m1_scale_nan: PASS failures=0
+m1_shift_inf: PASS failures=0
+m1_zero_loss: PASS failures=0
+depth_bits_nan: PASS failures=0
+depth_bits_posinf: PASS failures=0
+depth_bits_neginf: PASS failures=0
+alpha_bits_nan: PASS failures=0
+alpha_bits_posinf: PASS failures=0
+alpha_bits_neginf: PASS failures=0
+target_bits_nan: PASS failures=0
+target_bits_posinf: PASS failures=0
+target_bits_neginf: PASS failures=0
+subnormal_depth: PASS failures=0
+subnormal_prior: PASS failures=0
+subnormal_weight: PASS failures=0
+sum_alpha_overflow: PASS failures=0
+expected_depth_overflow: PASS failures=0
+fit_overflow: PASS failures=0
+huge_residual: PASS failures=0
+tiny_floor: Expected explicit native refusal
+tiny_floor: Expected numerical validation failure: 
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified depth adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: Refusal modified alpha adjoint
+tiny_floor: FAIL failures=55
+floor_inf: PASS failures=0
+floor_nan: PASS failures=0
+nan_quantization: PASS failures=0
+negative_lambda: PASS failures=0
+negative_loss: PASS failures=0
+deadband_m0_-1: PASS failures=0
+deadband_m0_0: PASS failures=0
+deadband_m0_1: PASS failures=0
+deadband_m1_-1: PASS failures=0
+deadband_m1_0: PASS failures=0
+deadband_m1_1: PASS failures=0
+detachment_baseline: PASS failures=0
+detached_depth_fd_-1: NOT COMPARED (explicit API coverage gap)
+detached_depth_fd_1: NOT COMPARED (explicit API coverage gap)
+empty_0x0: PASS failures=0
+empty_0x7: PASS failures=0
+unsupported_uint8: PASS failures=0
+unsupported_half: PASS failures=0
+unsupported_layout: NOT COMPARED (explicit API coverage gap)
+SSI actual-CUDA comparison: 23840 checks; 55 failures in 1 cases; 111 compared; 22091 finite components; 13541 raw bit differences; 3 explicit coverage gaps

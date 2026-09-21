@@ -1,0 +1,33 @@
+{
+  "files": {
+    "HANDOFF-RESUME-20260921.json": "c81ee2ba41962043b30845bdf65ef621bde6a3d4ddf350bb54ce100debe2e1e2",
+    "OFFLINE-AUDIT-20260921.md": "a0280a1ade34694e10d33148124a9e553b936b5510f319812049db413b9ad486",
+    "apple_probe_v2.py": "b08f725b61f042e53d7548d3b7f39e371ae5fd09b0ec3745ac717a58107c0195",
+    "audit_rounding_v2.py": "d04d2c9784bb8d56de89a24e03ba39f6bd1e55b0c1bdf45ccb5b47ef739b53bd",
+    "compare_stored_apple_v2.py": "eb1a79ddc6f09a9399167e25ebde06fe88b5df9197f8ab3d592a9d112cf809e0",
+    "mac_normal_consistency_rounding_probe_v2.cpp": "121fd4ef1f31a09c9acb641e6c5e06c88efde90fa8c8b1b999373a915e086a47",
+    "prepared-apple-v3/apple-rounding-probe": "c76b19677a9b06dd25bf0513c7e16d69bd952f519472a7d0d9226740df2b1805",
+    "prepared-apple-v3/dependencies.d": "2ffad7a6038f47b699f22acc585796b8aa9ac23baf53d609c5a6528f9a2761ea",
+    "prepared-apple-v3/link-command.json": "f29db06198cac2a4645b6d1fd116b65054de6db7181d332bd0c3757bc8e70c9b",
+    "prepared-apple-v3/link.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepared-apple-v3/preparation.json": "87eb835a03ba9e710bfd27ecc61290093a771e0a247b2839e3d019ab8c9ce46c",
+    "prepared-apple-v3/request.json": "612182614599a7966d078f7920c56cdb844b09929b8f006c3236370aa967ed2a",
+    "test_rounding_audit_v2.py": "23d4858f9a69a34af2660e440516fd88f72472283e2d91cb16aea27656d67114",
+    "validation-v2/cpu-validation.json": "f9f8f893bd765e743f831dfaab6739e6c3668e56c29028bfd77ca89b52d5be84",
+    "validation-v2/gpu-slot-release.json": "117fcf0aba219131e0c964660f097244f2d8afda8ec060f51dcd5c73e897ea96",
+    "validation-v2/hash-admission.log": "f46ff0348b953e441362fdfd8961ba75357946c2078fd6f3e7524d3234a2aebe",
+    "validation-v2/python-tests.log": "d5507cc7f12fc16b25b640f20d9fa6bc955cfcf108afe6fa8d233f2b9c47944d",
+    "validation-v2/rounding-cpu": "2f0b24096b8a4b085755b15b88e27aee59358aaaee6f952abd13d14f9ff30a47",
+    "validation-v2/rounding-cpu-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation-v2/rounding-cpu-repeat-1.log": "163d435e9247e0181a3ad694bbb7a1dae9a0e63f7d66e7e8bb2aaf1546ec3349",
+    "validation-v2/rounding-cpu-repeat-2.log": "163d435e9247e0181a3ad694bbb7a1dae9a0e63f7d66e7e8bb2aaf1546ec3349",
+    "validation-v2/rounding-cpu-sanitized": "84b39aefc757c98d2ddbd7aaea8c78f38485bdea0ef115a30e4d1de01abf47f3",
+    "validation-v2/rounding-cpu-sanitized-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation-v2/rounding-cpu-sanitized-repeat-1.log": "163d435e9247e0181a3ad694bbb7a1dae9a0e63f7d66e7e8bb2aaf1546ec3349",
+    "validation-v2/rounding-cpu-sanitized-repeat-2.log": "163d435e9247e0181a3ad694bbb7a1dae9a0e63f7d66e7e8bb2aaf1546ec3349",
+    "validation-v2/rounding-cpu-sanitized.dSYM/Contents/Info.plist": "c60307f55fe0b923491378108cb323af72ec0840b32938f076df72d19f1d6a15",
+    "validation-v2/rounding-cpu-sanitized.dSYM/Contents/Resources/DWARF/rounding-cpu-sanitized": "cc490572ff5e772468f3ba06dc81774648e3a13b933799ef13e3df0ee572f23e",
+    "validation-v2/rounding-cpu-sanitized.dSYM/Contents/Resources/Relocations/aarch64/rounding-cpu-sanitized.yml": "d40e375ad4dc00980a47917d8af69bf2347ef8ea4ace31285bff1ef5ef16e902",
+    "validation-v2/stored-apple-model.json": "4440ca0475c41dc507d6a6d80e25c25f17ab96f1d88006cce18ad8843d33a845"
+  }
+}

@@ -1,0 +1,23 @@
+[numthreads(256, 1, 1)]
+void adam_main(uint3 id : SV_DispatchThreadID) {
+    if (id.x >= pc.element_count) return;
+    uint i = pc.element_offset + id.x;
+    bool apply_step = true;
+    if ((pc.flags & 4u) != 0u) apply_step = update_mask[i] != 0.0f;
+    if (apply_step) {
+        float lr = pc.learning_rate;
+        if ((pc.flags & 1u) != 0u) lr = learning_rates[i];
+        float g = gradients[i];
+        // A zero gradient still decays moments and can move a parameter.
+        // A zero learning rate still updates moments. Only the explicit mask
+        // freezes both moments and parameters (CUDA frozen/crop-zero behavior).
+        float m = pc.beta1 * first_moment[i] + (1.0f - pc.beta1) * g;
+        float v = pc.beta2 * second_moment[i] + (1.0f - pc.beta2) * g * g;
+        float denom = sqrt(v) * pc.bias_correction2_sqrt_rcp + pc.epsilon;
+        parameters[i] -= (lr * pc.bias_correction1_rcp) * m / denom;
+        first_moment[i] = m;
+        second_moment[i] = v;
+    }
+    // Clear only after consuming g, including explicitly frozen components.
+    if ((pc.flags & 2u) != 0u) gradients[i] = 0.0f;
+}

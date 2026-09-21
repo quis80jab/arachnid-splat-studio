@@ -1,0 +1,53 @@
+[
+  {
+    "origin": "/Users/ben/work/lichtfeld-ssi-cuda-staging/reviewed/cuda_runtime_oracle.py",
+    "snapshot": "reviewed/cuda_runtime_oracle.py",
+    "sha256": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-ssi-cuda-staging/reviewed/cached-packages.json",
+    "snapshot": "reviewed/cached-packages.json",
+    "sha256": "573c36579e0b0aa569803a4e69adca867bd8da33aff140abe3a70e0f4349daad"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-ssi-cuda-staging/cuda_ssi_depth_reference.py",
+    "snapshot": "reviewed/ssi_controller.py",
+    "sha256": "0e6cb6e04361714a21b5254de8de22ecbcbf725cc65941a4124ef0ae2da3d963"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-ssi-cuda-staging/remote_workload.py",
+    "snapshot": "reviewed/ssi_workload.py",
+    "sha256": "331806f48bbf3c8f6f00f9ebc34b7ff855285c2e8d94fa0b9f173c9d6402b3b0"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-ssi-cuda-staging/cuda_ssi_depth_capture_v2.py",
+    "snapshot": "reviewed/ssi_capture_v2.py",
+    "sha256": "bb39f23df1da2fa0134febb31f17c9611c279ab44a5cb9a94da069940d4d8bbc"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-ssi-cuda-staging/ssi_cuda_admission_v2.py",
+    "snapshot": "reviewed/windows_ui_admission_original.py",
+    "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-ssi-cuda-staging/DELIVERY-V2-SHA256SUMS",
+    "snapshot": "reviewed/previous_ssi_delivery_manifest.txt",
+    "sha256": "1d5fbde75159c0d702f993a8ea13374f1d28ace68ddac15981c58367dd5f203e"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-normal-consistency-staging/mac_normal_consistency_test.cpp",
+    "snapshot": "reviewed/native_reference_test_at_prepare.cpp",
+    "sha256": "8f60483a3cde6bfc2e051feb2e8df4596bf8193946732eb0a45a858c60bde753"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-normal-consistency-staging/MAC-NORMAL-CONSISTENCY-HANDOFF.md",
+    "snapshot": "reviewed/native_handoff_at_prepare.md",
+    "sha256": "a08d4cab643064a2fb7221567d7659c603d3508517b2aa037b5a0f543ef10554"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-consistency-tiny-float32-diagnostic-20260921.json",
+    "snapshot": "reviewed/parent-tiny-float32-diagnostic.json",
+    "sha256": "09e86159797ccd6041d14fe4361cf8d5c606a4d5514d92c01038d9003d1ee9d7",
+    "authority": "Coordinator CPU-only diagnosis; printed native decimals, no raw Apple bits and no CUDA execution"
+  }
+]

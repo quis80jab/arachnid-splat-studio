@@ -1,0 +1,10 @@
+test_fixture_sha_and_literal_bytes (__main__.PatchContract.test_fixture_sha_and_literal_bytes) ... ok
+test_portable_patch_roundtrips_all_text_and_binary (__main__.PatchContract.test_portable_patch_roundtrips_all_text_and_binary) ... ok
+test_source_order_and_single_dispatch (__main__.PatchContract.test_source_order_and_single_dispatch) ... ok
+test_unmasked_source_expression_and_serialized_bytes (__main__.PatchContract.test_unmasked_source_expression_and_serialized_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.708s
+
+OK
+48 exact original/patched unmasked recipe serializations match

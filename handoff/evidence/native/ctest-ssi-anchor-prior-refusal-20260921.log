@@ -1,0 +1,9 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 51: mac_ssi_anchor_cpu
+1/2 Test #51: mac_ssi_anchor_cpu ...............   Passed    0.50 sec
+    Start 52: mac_ssi_anchor
+2/2 Test #52: mac_ssi_anchor ...................   Passed    0.49 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.00 sec

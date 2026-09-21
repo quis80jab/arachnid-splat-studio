@@ -1,0 +1,147 @@
+Vulkan device: Apple M1 Pro, subgroup=32
+small_depth_exact_seeded: depth[1] outside frozen bound
+small_depth_exact_seeded: depth[2] outside frozen bound
+small_depth_exact_seeded: depth[3] outside frozen bound
+small_depth_exact_seeded: depth[4] outside frozen bound
+small_depth_exact_seeded: depth[5] outside frozen bound
+small_depth_exact_seeded: depth[6] outside frozen bound
+small_depth_exact_seeded: depth[7] outside frozen bound
+small_depth_exact_seeded: depth[8] outside frozen bound
+small_depth_exact_seeded: depth[9] outside frozen bound
+small_depth_exact_seeded: depth[10] outside frozen bound
+small_depth_exact_seeded: depth[14] outside frozen bound
+small_depth_exact_seeded: depth[15] outside frozen bound
+small_depth_exact_seeded: depth[16] outside frozen bound
+small_depth_exact_seeded: depth[17] outside frozen bound
+small_depth_exact_seeded: depth[18] outside frozen bound
+small_depth_exact_seeded: depth[19] outside frozen bound
+small_depth_exact_seeded: depth[20] outside frozen bound
+small_depth_exact_seeded: depth[21] outside frozen bound
+small_depth_exact_seeded: depth[26] outside frozen bound
+small_depth_exact_seeded: depth[27] outside frozen bound
+small_depth_exact_seeded: depth[28] outside frozen bound
+small_depth_exact_seeded: depth[29] outside frozen bound
+small_depth_exact_seeded: depth[30] outside frozen bound
+small_depth_exact_seeded: depth[31] outside frozen bound
+small_depth_exact_seeded: depth[32] outside frozen bound
+small_depth_exact_seeded: depth[33] outside frozen bound
+small_depth_exact_seeded: depth[38] outside frozen bound
+small_depth_exact_seeded: depth[39] outside frozen bound
+small_depth_exact_seeded: depth[42] outside frozen bound
+small_depth_exact_seeded: depth[45] outside frozen bound
+small_depth_exact_seeded: FAIL failures=160
+small_depth_zero_seed: FAIL failures=182
+small_depth_seeded_two_applications: FAIL failures=320
+small_depth_all_ulp_-1: PASS failures=0
+small_depth_all_ulp_1: FAIL failures=104
+small_depth_all_ulp_2: FAIL failures=162
+small_depth_all_ulp_8: FAIL failures=162
+small_depth_all_ulp_64: FAIL failures=162
+small_depth_factor_1.0001: FAIL failures=170
+small_depth_factor_1.01: FAIL failures=110
+small_depth_factor_1.05: FAIL failures=146
+small_depth_factor_2.0: FAIL failures=160
+small_depth_factor_16.0: FAIL failures=130
+small_depth_factor_1024.0: PASS failures=0
+small_fx_bits_1065353215: FAIL failures=172
+small_fx_bits_1065353217: FAIL failures=162
+small_fx_bits_1056964608: FAIL failures=160
+small_fx_bits_1073741824: FAIL failures=182
+small_fy_bits_1065353215: FAIL failures=162
+small_fy_bits_1065353217: FAIL failures=172
+small_fy_bits_1056964608: FAIL failures=160
+small_fy_bits_1073741824: FAIL failures=160
+small_cx_bits_981668463: FAIL failures=164
+small_cx_bits_1056964608: FAIL failures=160
+small_cx_bits_1086324736: FAIL failures=162
+small_cy_bits_981668463: FAIL failures=142
+small_cy_bits_1056964608: FAIL failures=130
+small_cy_bits_1085276160: FAIL failures=134
+small_single_depth_14_-1: FAIL failures=172
+small_single_depth_14_1: FAIL failures=158
+small_single_depth_14_64: FAIL failures=160
+small_single_depth_65_-1: FAIL failures=164
+small_single_depth_65_1: FAIL failures=160
+small_single_depth_65_64: FAIL failures=160
+ordinary_w0_1x1: PASS failures=0
+ordinary_w0_3x3: PASS failures=0
+ordinary_w0_9x10: PASS failures=0
+ordinary_w0_10x10: PASS failures=0
+ordinary_w0_11x12: PASS failures=0
+ordinary_w0_15x17: PASS failures=0
+ordinary_w0_16x16: PASS failures=0
+ordinary_w0_1x257: PASS failures=0
+ordinary_w0_17x19: PASS failures=0
+ordinary_w0_32x33: PASS failures=0
+ordinary_w1_1x1: PASS failures=0
+ordinary_w1_3x3: PASS failures=0
+ordinary_w1_9x10: PASS failures=0
+ordinary_w1_10x10: PASS failures=0
+ordinary_w1_11x12: PASS failures=0
+ordinary_w1_15x17: PASS failures=0
+ordinary_w1_16x16: PASS failures=0
+ordinary_w1_1x257: PASS failures=0
+ordinary_w1_17x19: PASS failures=0
+ordinary_w1_32x33: PASS failures=0
+ordinary_zero_seed: PASS failures=0
+ordinary_seeded_two_applications: PASS failures=0
+inclusive_count64_weight16: PASS failures=0
+weight_just_below16_rounds16: PASS failures=0
+weight_just_above16: PASS failures=0
+count63: PASS failures=0
+count65: PASS failures=0
+loss_weight_0.0: PASS failures=0
+loss_weight_-0.05: PASS failures=0
+flat_normal_z_-1.0: PASS failures=0
+flat_normal_z_1.0: PASS failures=0
+normal_bits_nan: PASS failures=0
+normal_bits_posinf: PASS failures=0
+normal_bits_neginf: PASS failures=0
+depth_bits_nan: PASS failures=0
+depth_bits_posinf: PASS failures=0
+depth_bits_neginf: PASS failures=0
+alpha_bits_nan: PASS failures=0
+alpha_bits_posinf: PASS failures=0
+alpha_bits_neginf: PASS failures=0
+roi_bits_nan: PASS failures=0
+roi_bits_posinf: PASS failures=0
+roi_bits_neginf: PASS failures=0
+alpha_boundary_0: PASS failures=0
+alpha_boundary_1056964607: PASS failures=0
+alpha_boundary_1056964608: PASS failures=0
+alpha_boundary_1056964609: PASS failures=0
+depth_boundary_3212836864: PASS failures=0
+depth_boundary_0: PASS failures=0
+depth_boundary_889599932: PASS failures=0
+depth_boundary_889599933: PASS failures=0
+normal_norm_boundary_1036831948: PASS failures=0
+normal_norm_boundary_1036831949: PASS failures=0
+normal_norm_boundary_1036831950: PASS failures=0
+jump_boundary_1093140479: PASS failures=0
+jump_boundary_1093140480: PASS failures=0
+jump_boundary_1093140481: PASS failures=0
+all_roi_zero: PASS failures=0
+all_roi_negative: PASS failures=0
+all_roi_subnormal: PASS failures=0
+all_roi_minnormal: PASS failures=0
+all_roi_soft: PASS failures=0
+all_roi_over_one: PASS failures=0
+roi_center_excluded_receiver_live: PASS failures=0
+roi_border_zero_receivers_live: PASS failures=0
+cross_below_floor: PASS failures=0
+cross_boundary_near: FAIL failures=4
+cross_valid: FAIL failures=160
+diagnostic_fx_bits_zero: PASS failures=0
+diagnostic_fx_bits_nan: PASS failures=0
+diagnostic_fx_bits_infinity: PASS failures=0
+diagnostic_weight_bits_zero: PASS failures=0
+diagnostic_weight_bits_nan: PASS failures=0
+diagnostic_weight_bits_infinity: PASS failures=0
+finite_huge_depth: PASS failures=0
+finite_huge_normal: PASS failures=0
+empty_0x0: PASS failures=0
+empty_0x7: PASS failures=0
+unsupported_uint8: PASS failures=0
+unsupported_half: PASS failures=0
+unsupported_layout: PASS failures=0
+DepthConsistency actual-CUDA: 162022 checks; 5328 failures; 160158 finite components; 19946 raw differences; 4 API gaps

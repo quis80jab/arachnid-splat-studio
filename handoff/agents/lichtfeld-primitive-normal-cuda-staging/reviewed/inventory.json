@@ -1,0 +1,57 @@
+[
+  {
+    "origin": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/reviewed/cuda_runtime_oracle.py",
+    "snapshot": "reviewed/cuda_runtime_oracle.py",
+    "sha256": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/cuda_normal_consistency_reference.py",
+    "snapshot": "reviewed/consistency_controller.py",
+    "sha256": "77ae42d372147eba0e727ac154f688ed1f110b9349e4cff2bdcb1dd48527a04b"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/windows_ui_admission.py",
+    "snapshot": "reviewed/windows_ui_admission.py",
+    "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/reviewed/cached-packages.json",
+    "snapshot": "reviewed/cached-packages.json",
+    "sha256": "573c36579e0b0aa569803a4e69adca867bd8da33aff140abe3a70e0f4349daad"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-primitive-normal-staging/primitive_normal.hpp",
+    "snapshot": "reviewed/primitive_normal.hpp",
+    "sha256": "be8541fe6ff3e22791f7b2117d52d0b28db3f1d6ed73930b81eac357cab1ba9d"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-primitive-normal-staging/primitive_normal.cpp",
+    "snapshot": "reviewed/primitive_normal.cpp",
+    "sha256": "de0fd3cf6999732ea738586e078797e5427e065306c9ecee4bffd68c6fa8cd06"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-primitive-normal-staging/primitive_normal.slang",
+    "snapshot": "reviewed/primitive_normal.slang",
+    "sha256": "04abc9bb39b3a51c53d15e78bfa861ac6ac865478a13955c48e10566e4640b7b"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-primitive-normal-staging/mac_primitive_normal_test.cpp",
+    "snapshot": "reviewed/independent_primitive_normal_test.cpp",
+    "sha256": "72ca49423191bfac2b536375c9a3b799f8d6c9b9776629ae2748014cabe6fa67"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-primitive-normal-staging/verification/delivery-manifest.json",
+    "snapshot": "reviewed/primitive-delivery-manifest.json",
+    "sha256": "c44115667f54f359c6cd359d7bb0e09490ab7ffdca23918fc74f0b582ffa6dc1"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-primitive-normal-staging/verification/verification.json",
+    "snapshot": "reviewed/primitive-verification.json",
+    "sha256": "d119f2acd64e7a24eab41d52960add07b722049c607e8790449813a66a96c2d2"
+  },
+  {
+    "origin": "/Users/ben/work/lichtfeld-primitive-normal-staging/MAC-PRIMITIVE-NORMAL-HANDOFF.md",
+    "snapshot": "reviewed/primitive-handoff.md",
+    "sha256": "cd982077410cccf73fa330c432f4f36ec29d236964cdb4489af49ebf3b1c4297"
+  }
+]

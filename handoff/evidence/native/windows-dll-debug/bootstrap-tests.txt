@@ -1,0 +1,14 @@
+test_complete_evidence_passes_gate (__main__.CompilerGate.test_complete_evidence_passes_gate) ... ok
+test_missing_tools_never_run (__main__.CompilerGate.test_missing_tools_never_run) ... ok
+test_nonzero_probe_exit_fails (__main__.CompilerGate.test_nonzero_probe_exit_fails) ... ok
+test_stale_executable_cannot_pass (__main__.CompilerGate.test_stale_executable_cannot_pass) ... ok
+test_wrong_sdk_is_rejected_before_execution (__main__.CompilerGate.test_wrong_sdk_is_rejected_before_execution) ... ok
+test_both_architectures_must_start (__main__.RuntimeGate.test_both_architectures_must_start) ... ok
+test_real_marker_allows_preflight (__main__.RuntimeGate.test_real_marker_allows_preflight) ... ok
+test_runtime_timeout_fails_closed (__main__.RuntimeGate.test_runtime_timeout_fails_closed) ... ok
+test_zero_exit_without_runtime_marker_fails (__main__.RuntimeGate.test_zero_exit_without_runtime_marker_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.014s
+
+OK

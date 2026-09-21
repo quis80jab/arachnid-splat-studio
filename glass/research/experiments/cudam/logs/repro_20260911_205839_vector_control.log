@@ -1,0 +1,8 @@
+{"status":"metal_pipeline_created","device":"Apple M1 Pro","unified_memory":true,"thread_execution_width":32,"max_total_threads_per_threadgroup":1024,"source":"generated\/handwritten_vector_control.metal","host_harness":"handwritten Objective-C++","registry_id":4294969608}
+{"status":"numerical_pass","command_buffer_completed":true,"guard_ok":true,"count":1,"gpu_elapsed_seconds":1.1750002158805728e-05,"mismatches":0,"kind":"handwritten_vector_control","max_abs_error":0}
+{"status":"numerical_pass","command_buffer_completed":true,"guard_ok":true,"count":31,"gpu_elapsed_seconds":9.4999995781108737e-06,"mismatches":0,"kind":"handwritten_vector_control","max_abs_error":0}
+{"status":"numerical_pass","command_buffer_completed":true,"guard_ok":true,"count":32,"gpu_elapsed_seconds":9.0000030468218029e-06,"mismatches":0,"kind":"handwritten_vector_control","max_abs_error":0}
+{"status":"numerical_pass","command_buffer_completed":true,"guard_ok":true,"count":33,"gpu_elapsed_seconds":9.1666661319322884e-06,"mismatches":0,"kind":"handwritten_vector_control","max_abs_error":0}
+{"status":"numerical_pass","command_buffer_completed":true,"guard_ok":true,"count":127,"gpu_elapsed_seconds":9.749994205776602e-06,"mismatches":0,"kind":"handwritten_vector_control","max_abs_error":0}
+{"status":"numerical_pass","command_buffer_completed":true,"guard_ok":true,"count":257,"gpu_elapsed_seconds":1.0208328603766859e-05,"mismatches":0,"kind":"handwritten_vector_control","max_abs_error":0}
+{"status":"numerical_pass","command_buffer_completed":true,"guard_ok":true,"count":1025,"gpu_elapsed_seconds":1.1083335266448557e-05,"mismatches":0,"kind":"handwritten_vector_control","max_abs_error":0}

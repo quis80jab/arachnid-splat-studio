@@ -1,0 +1,53 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/25] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[2/25] Linking CXX executable lichtfeld_mac_gpu_smoke
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[3/25] Linking CXX executable lichtfeld_mac_camera_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[4/25] Linking CXX executable lichtfeld_mac_camera_gpu_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[5/25] Linking CXX executable lichtfeld_mac_ply_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[6/25] Linking CXX executable LichtFeld-Mac-Preview.app/Contents/MacOS/LichtFeld-Mac-Preview
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[7/25] Linking CXX executable lichtfeld_mac_training_runtime_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[8/25] Linking CXX executable lichtfeld_mac_diagnostics_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[9/25] Linking CXX executable lichtfeld_mac_optimizer_reference
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[10/25] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[11/25] Linking CXX executable lichtfeld_mac_training_gradient_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[12/25] Linking CXX executable lichtfeld_mac_train
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[13/25] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[14/25] Linking CXX executable lichtfeld_mac_training_composite_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[15/25] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[16/25] Linking CXX executable lichtfeld_mac_joint_adam_reference
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[17/25] Linking CXX executable lichtfeld_mac_ssim_gpu_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[18/25] Linking CXX executable lichtfeld_mac_ssim_reference
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[19/25] Linking CXX executable lichtfeld_mac_topology_reference
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[20/25] Linking CXX executable lichtfeld_mac_schedule_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[21/25] Linking CXX executable lichtfeld_mac_refinement_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[22/25] Linking CXX executable lichtfeld_mac_training_depth_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[23/25] Linking CXX executable lichtfeld_mac_uint8_loss_reference
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[24/25] Linking CXX executable lichtfeld_mac_training_regularization_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release

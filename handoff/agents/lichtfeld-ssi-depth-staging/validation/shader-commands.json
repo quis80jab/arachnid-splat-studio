@@ -1,0 +1,134 @@
+[
+  {
+    "command": [
+      "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+      "ssi_depth.slang",
+      "-stage",
+      "compute",
+      "-target",
+      "spirv",
+      "-O",
+      "-fp-mode",
+      "precise",
+      "-line-directive-mode",
+      "none",
+      "-entry",
+      "ssi_depth_primary_main",
+      "-DSSI_DEPTH_PASS=0",
+      "-o",
+      "validation/ssi_depth_primary.spv"
+    ],
+    "exit": 0,
+    "validation_exit": 0
+  },
+  {
+    "command": [
+      "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+      "ssi_depth.slang",
+      "-stage",
+      "compute",
+      "-target",
+      "spirv",
+      "-O",
+      "-fp-mode",
+      "precise",
+      "-line-directive-mode",
+      "none",
+      "-entry",
+      "ssi_depth_primary_reduce_main",
+      "-DSSI_DEPTH_PASS=1",
+      "-o",
+      "validation/ssi_depth_primary_reduce.spv"
+    ],
+    "exit": 0,
+    "validation_exit": 0
+  },
+  {
+    "command": [
+      "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+      "ssi_depth.slang",
+      "-stage",
+      "compute",
+      "-target",
+      "spirv",
+      "-O",
+      "-fp-mode",
+      "precise",
+      "-line-directive-mode",
+      "none",
+      "-entry",
+      "ssi_depth_inverse_main",
+      "-DSSI_DEPTH_PASS=2",
+      "-o",
+      "validation/ssi_depth_inverse.spv"
+    ],
+    "exit": 0,
+    "validation_exit": 0
+  },
+  {
+    "command": [
+      "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+      "ssi_depth.slang",
+      "-stage",
+      "compute",
+      "-target",
+      "spirv",
+      "-O",
+      "-fp-mode",
+      "precise",
+      "-line-directive-mode",
+      "none",
+      "-entry",
+      "ssi_depth_alignment_main",
+      "-DSSI_DEPTH_PASS=3",
+      "-o",
+      "validation/ssi_depth_alignment.spv"
+    ],
+    "exit": 0,
+    "validation_exit": 0
+  },
+  {
+    "command": [
+      "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+      "ssi_depth.slang",
+      "-stage",
+      "compute",
+      "-target",
+      "spirv",
+      "-O",
+      "-fp-mode",
+      "precise",
+      "-line-directive-mode",
+      "none",
+      "-entry",
+      "ssi_depth_gradient_main",
+      "-DSSI_DEPTH_PASS=4",
+      "-o",
+      "validation/ssi_depth_gradient.spv"
+    ],
+    "exit": 0,
+    "validation_exit": 0
+  },
+  {
+    "command": [
+      "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+      "ssi_depth.slang",
+      "-stage",
+      "compute",
+      "-target",
+      "spirv",
+      "-O",
+      "-fp-mode",
+      "precise",
+      "-line-directive-mode",
+      "none",
+      "-entry",
+      "ssi_depth_loss_reduce_main",
+      "-DSSI_DEPTH_PASS=5",
+      "-o",
+      "validation/ssi_depth_loss_reduce.spv"
+    ],
+    "exit": 0,
+    "validation_exit": 0
+  }
+]

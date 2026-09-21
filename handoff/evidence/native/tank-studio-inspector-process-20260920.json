@@ -1,0 +1,142 @@
+{
+  "scope": "Real tank CPU-only native process adapter inspection. Does not authorize or launch a Studio resume.",
+  "seconds": 2.14164425,
+  "inspectionOnly": true,
+  "resumeAuthorized": false,
+  "nativeInspection": {
+    "binarySha256": "2dfb150934e30ceef7ae7b6475cec81e9d3902f68fa55917b6b60f70c5290786",
+    "buildIdentity": "43e104d79ee05ff5aff94c83e93aeba0b60b225fcb42e475e00ef43b79247fa7",
+    "checkpoint": {
+      "bytes": 372008226,
+      "headerSha256": "92be98254137713b520f490351688314b4676a049869e91e743d80a999c01356",
+      "metadataSha256": "aa13adb321f411f19e50ecea1baeae864a1838334796c2d01674d4854abbb911",
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-inspection-current-build-20260920/state.lfapple",
+      "sha256": "be1bd1c831560be11eb6b0f29506b9c475e354c9bd0baca31122fbf9987e016a"
+    },
+    "checks": {
+      "allAdamMoments": true,
+      "cameraOrder": true,
+      "crc32": true,
+      "datasetPayloads": true,
+      "finitePayload": true,
+      "recipeMatch": true,
+      "rngRoundTrip": true,
+      "strategyState": true
+    },
+    "complete": true,
+    "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+    "gpuInitialized": false,
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "preparedFiles": [
+      {
+        "bytes": 13633,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/dataset.json",
+        "sha256": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0000.rgb32",
+        "sha256": "33d1683fe6856026830dc04321b750cc0d45bd0cc3168b81828a1f48ac467c37"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0001.rgb32",
+        "sha256": "f1171d343d4d87f955dbe512888895f08d482b8396e39a1454f0867c16cab39d"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0002.rgb32",
+        "sha256": "ac686571db04b597f99ed63ca67c4438a302568337d92f6aff68a3853ab100a1"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0003.rgb32",
+        "sha256": "6f24676ab8cd252e5f7fbafe2963bbbf0b8332fed18f9e1cee1a57f62739a1da"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0004.rgb32",
+        "sha256": "b598e1409d1eb584610fc75ec9ba7094a2ab424de0b166c09645316d671162cb"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0005.rgb32",
+        "sha256": "0ade50054148cbc69077243fb55d9ae9fdb1771599c6b19405d1a73f4124e4c5"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0006.rgb32",
+        "sha256": "f8282a6e0135d7769350d1610ac8109a41e8f097c979713aaa7d6881f227a68f"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0007.rgb32",
+        "sha256": "09746f2854ca681e5c2153d21dcd7d365524287da56d55e71d82a04de7f27028"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0008.rgb32",
+        "sha256": "3162d671e31fb78153db119143eb7dcd23b918ce8da62f1b4aea2945123a3632"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0009.rgb32",
+        "sha256": "e27ece019dfda6bed0d0060ff275f1200e238acb0bd50bf1f259373418657fde"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0010.rgb32",
+        "sha256": "671867bbcf96eb7469224388cd9e44f67f4eb0fd8b1eb5718671391cb709533e"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0011.rgb32",
+        "sha256": "edf48db3bb923c89cac2f989ea1f15e9169204f3300353d6eb641b08ff0e38d1"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0012.rgb32",
+        "sha256": "91ec9ae68a47836b81e455943a5a348878b24e057403e198ec377d99501520b3"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0013.rgb32",
+        "sha256": "9a5a01480e54b733db152543430df2ab2f271aba84342bd04410eacc10101c4a"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0014.rgb32",
+        "sha256": "80b9e7be2a00206bad193b27dd234fc3f327c41dd6b73f32f4b914c622414432"
+      },
+      {
+        "bytes": 589824,
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-dataset/0015.rgb32",
+        "sha256": "bd701b5c4f42eb9f48d9c7974a667d9820cb51be42b3a58e79484efe0868d155"
+      }
+    ],
+    "recipeArguments": [
+      "--loss",
+      "l1-ssim",
+      "--lr-scale",
+      "1",
+      "--depth-weight",
+      "0",
+      "--scale-reg",
+      "0",
+      "--opacity-reg",
+      "0",
+      "--ssim-weight",
+      "0.20000000298023224",
+      "--strategy",
+      "fixed-count"
+    ],
+    "recipeSha256": "3973ed09a0c917252b86b60f5a6af46c9e07e159350159b2a9e5a7d8568eb1e5",
+    "rngStateSha256": "03e9ff581840a190a61f21286452cecd50691134134942821d46637fa90fe5aa",
+    "schema": "apple-resume-inspection-v1"
+  },
+  "preparedPayloads": 16,
+  "checkpointBytes": 372008226,
+  "requestSha256": "904dfba7b21417e6c074bb2c95f5b0a7a16280ecfffb10ae2074b544e549e75d",
+  "stderr": "",
+  "scratchEntries": []
+}

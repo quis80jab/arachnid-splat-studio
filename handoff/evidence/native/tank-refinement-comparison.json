@@ -1,0 +1,97 @@
+{
+  "scope": "Same initial 500000-Gaussian CUDA-trained tank seed, same dataset and build; one seed; not CUDA parity or a from-scratch trial.",
+  "results": [
+    {
+      "strategy": "fixed-count",
+      "iteration": 100,
+      "gaussians": 500000,
+      "seconds": 29.276924709,
+      "peakBufferBytes": 880207856,
+      "buildIdentity": "62d4571e28f7621e88e0dbf609e062ed107fc410645592e3ad8fecbd7ef3c168",
+      "datasetId": "b8fac86514b9383275a787b6c52486d425eee79908d05a8b0fd48c186404c6af",
+      "totalSplit": 0,
+      "totalPruned": 0,
+      "run": "tank-growth-baseline100",
+      "heldoutCameras": 32,
+      "psnr_db": {
+        "before": 18.081016310406433,
+        "after": 17.92659697647041,
+        "delta": -0.1544193339360227
+      },
+      "ssim": {
+        "before": 0.6193420714698732,
+        "after": 0.6131995688192546,
+        "delta": -0.006142502650618553
+      }
+    },
+    {
+      "strategy": "gradient-refine",
+      "iteration": 100,
+      "gaussians": 519750,
+      "seconds": 29.224974041,
+      "peakBufferBytes": 1204280752,
+      "buildIdentity": "62d4571e28f7621e88e0dbf609e062ed107fc410645592e3ad8fecbd7ef3c168",
+      "datasetId": "b8fac86514b9383275a787b6c52486d425eee79908d05a8b0fd48c186404c6af",
+      "totalSplit": 20193,
+      "totalPruned": 443,
+      "run": "tank-growth100",
+      "heldoutCameras": 32,
+      "psnr_db": {
+        "before": 18.081016310406433,
+        "after": 17.769470804572812,
+        "delta": -0.31154550583362095
+      },
+      "ssim": {
+        "before": 0.6193420714698732,
+        "after": 0.6100165420211852,
+        "delta": -0.00932552944868803
+      }
+    },
+    {
+      "strategy": "fixed-count",
+      "iteration": 500,
+      "gaussians": 500000,
+      "seconds": 128.166305083,
+      "peakBufferBytes": 880207856,
+      "buildIdentity": "62d4571e28f7621e88e0dbf609e062ed107fc410645592e3ad8fecbd7ef3c168",
+      "datasetId": "b8fac86514b9383275a787b6c52486d425eee79908d05a8b0fd48c186404c6af",
+      "totalSplit": 0,
+      "totalPruned": 0,
+      "run": "tank-growth-baseline500",
+      "heldoutCameras": 32,
+      "psnr_db": {
+        "before": 18.081016310406433,
+        "after": 17.62201130796457,
+        "delta": -0.45900500244186304
+      },
+      "ssim": {
+        "before": 0.6193420714698732,
+        "after": 0.5929300007410347,
+        "delta": -0.026412070728838444
+      }
+    },
+    {
+      "strategy": "gradient-refine",
+      "iteration": 500,
+      "gaussians": 600000,
+      "seconds": 131.638333875,
+      "peakBufferBytes": 1368209304,
+      "buildIdentity": "62d4571e28f7621e88e0dbf609e062ed107fc410645592e3ad8fecbd7ef3c168",
+      "datasetId": "b8fac86514b9383275a787b6c52486d425eee79908d05a8b0fd48c186404c6af",
+      "totalSplit": 101625,
+      "totalPruned": 1625,
+      "run": "tank-growth500",
+      "heldoutCameras": 32,
+      "psnr_db": {
+        "before": 18.081016310406433,
+        "after": 17.43588835086015,
+        "delta": -0.6451279595462829
+      },
+      "ssim": {
+        "before": 0.6193420714698732,
+        "after": 0.5847412887960672,
+        "delta": -0.03460078267380595
+      }
+    }
+  ]
+}

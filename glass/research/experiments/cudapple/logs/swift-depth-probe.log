@@ -1,0 +1,417 @@
+
+=== Metal Device Detection ===
+• Scanning for compatible Metal devices...
+• Using device: Apple M1 Pro
+  ├─ Recommended max threads per threadgroup: MTLSize(width: 1024, height: 1024, depth: 1024)
+  └─ Supports unified memory: Yes
+
+• Allocating buffer 0
+  ├─ Elements: 1
+  └─ Size: 4 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 1
+  └─ Size: 4 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 (UInt32): 0
+Buffer 1 (UInt32): 1206984800
+Buffer 2 (UInt32): 1
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 1, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 1
+Total Threads: 256
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 (UInt32): 0
+Buffer 1 (UInt32): 0
+Buffer 2 (UInt32): 1
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 2
+  └─ Size: 8 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 2
+  └─ Size: 8 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+Buffer 2 (UInt32): 2
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 1, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 2
+Total Threads: 256
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+Buffer 2 (UInt32): 2
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 3
+  └─ Size: 12 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 3
+  └─ Size: 12 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+Buffer 2 (UInt32): 3
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 1, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 3
+Total Threads: 256
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+Buffer 2 (UInt32): 3
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 4
+  └─ Size: 16 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 4
+  └─ Size: 16 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+Buffer 2 (UInt32): 4
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 1, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 4
+Total Threads: 256
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+Buffer 2 (UInt32): 4
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 81
+  └─ Size: 324 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 81
+  └─ Size: 324 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 17
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 1, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 81
+Total Threads: 256
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 17
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 319
+  └─ Size: 1276 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 319
+  └─ Size: 1276 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 255
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 2, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 319
+Total Threads: 512
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 255
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 320
+  └─ Size: 1280 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 320
+  └─ Size: 1280 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 256
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 2, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 320
+Total Threads: 512
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 256
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 321
+  └─ Size: 1284 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 321
+  └─ Size: 1284 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 257
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 2, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 321
+Total Threads: 512
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 257
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 1067
+  └─ Size: 4268 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 1067
+  └─ Size: 4268 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 1003
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 5, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 1067
+Total Threads: 1280
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 1003
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 8
+  └─ Size: 32 bytes
+• Successfully allocated buffer 0

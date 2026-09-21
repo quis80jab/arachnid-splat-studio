@@ -1,0 +1,73 @@
+diff --git a/core/parser/ast_nodes.py b/core/parser/ast_nodes.py
+index 0268f17..b1000bf 100644
+--- a/core/parser/ast_nodes.py
++++ b/core/parser/ast_nodes.py
+@@ -18,13 +18,13 @@ from ...utils.error_handler import (
+ from ...utils.logger import get_logger
+ from ...utils.metal_equivalents import METAL_EQUIVALENTS
+ from ...utils.mapping_tables import (
+-    CUDA_TO_METAL_TYPE_MAP,
+     METAL_FUNCTIONS,
+     METAL_QUALIFIERS,
+     METAL_MEMORY_FLAGS,
+     METAL_ADDRESS_SPACES,
+     METAL_TEXTURE_FORMATS
+ )
++from ...utils.cuda_to_metal_type_mapping import CUDA_TO_METAL_TYPE_MAP
+ 
+ logger = get_logger(__name__)
+ 
+@@ -1213,4 +1213,4 @@ class MetalIntegrationManager:
+                 'optimization_score': self.system_metrics['optimization_score'],
+                 'resource_utilization': self._get_resource_utilization(),
+                 'recommendations': self._generate_recommendations()
+-            }
+\ No newline at end of file
++            }
+diff --git a/core/translator/kernel_translator.py b/core/translator/kernel_translator.py
+index 11c5fc2..aa34e85 100644
+--- a/core/translator/kernel_translator.py
++++ b/core/translator/kernel_translator.py
+@@ -7,17 +7,17 @@ from pathlib import Path
+ import hashlib
+ import traceback
+ 
+-from ..utils.error_handler import CudaTranslationError, CudaParseError
+-from ..utils.logger import get_logger
+-from ..utils.metal_equivalents import get_metal_equivalent, translate_cuda_call_to_metal
+-from ..utils.cuda_to_metal_type_mapping import (
++from ...utils.error_handler import CudaTranslationError, CudaParseError
++from ...utils.logger import get_logger
++from ...utils.metal_equivalents import get_metal_equivalent, translate_cuda_call_to_metal
++from ...utils.cuda_to_metal_type_mapping import (
+     map_cuda_type_to_metal, is_vector_type, get_vector_component_type, get_vector_size
+ )
+-from ..utils.mapping_tables import (
++from ...utils.mapping_tables import (
+     METAL_TYPES, METAL_FUNCTIONS, METAL_ATTRIBUTES, METAL_ADDRESS_SPACES,
+     METAL_MEMORY_FLAGS, METAL_THREAD_MAPPING
+ )
+-from ..core.parser.ast_nodes import (
++from ..parser.ast_nodes import (
+     CUDANode, CUDAKernel, CUDAParameter, CUDAType, CUDAQualifier,
+     CUDAExpressionNode, CUDAStatement, CUDASharedMemory, CUDABarrier
+ )
+diff --git a/utils/logger.py b/utils/logger.py
+index 894b2ea..bcfe7d0 100644
+--- a/utils/logger.py
++++ b/utils/logger.py
+@@ -1,6 +1,6 @@
+ import logging
+ import os
+-from typing import Dict, Optional
++from typing import Any, Dict, Optional
+ from logging.handlers import RotatingFileHandler, TimedRotatingFileHandler
+ 
+ class CudaLogger:
+@@ -121,4 +121,4 @@ class LogFunction:
+         if exc_type:
+             self.logger.exception(f"Exception in function {self.func_name}: {exc_value}")
+         else:
+-            log_function_exit(self.logger, self.func_name)
+\ No newline at end of file
++            log_function_exit(self.logger, self.func_name)

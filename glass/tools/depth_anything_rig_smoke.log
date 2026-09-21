@@ -1,0 +1,18 @@
+{"stage": "depth", "status": "running", "completed": 0, "total": 8, "message": "Source images validated"}
+{"stage": "model", "status": "running", "message": "Loading pinned DA3 small checkpoint", "model": "da3-small", "device": "mps"}
+/Users/ben/.venvs/depth-anything/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[97m[INFO ] using MLP layer as FFN[0m
+{"stage": "inference", "status": "running", "completed": 0, "total": 8, "window": 0, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 1, "total": 8, "name": "0001.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 2, "total": 8, "name": "0002.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 3, "total": 8, "name": "0003.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 4, "total": 8, "name": "0004.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 4, "total": 8, "window": 1, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 5, "total": 8, "name": "0005.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 6, "total": 8, "name": "0006.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 7, "total": 8, "name": "0007.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 8, "total": 8, "name": "0008.png", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "depth", "status": "complete", "completed": 8, "total": 8, "report": "/Users/ben/work/splat-glass-mockup/workspace/depth-anything-test/rig-orin-01-jun13-8frames/report.json", "elapsedSeconds": 6.961679624999306, "message": "Relative depth exported and verified; metric/reconstruction gates pending"}

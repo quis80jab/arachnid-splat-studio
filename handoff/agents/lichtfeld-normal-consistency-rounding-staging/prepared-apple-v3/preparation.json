@@ -1,0 +1,122 @@
+{
+  "gpu_executed": false,
+  "remote_executed": false,
+  "central_build_executed": false,
+  "request_sha256": "612182614599a7966d078f7920c56cdb844b09929b8f006c3236370aa967ed2a",
+  "provenance": {
+    "original_files": [
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/pinned/src/training/kernels/normal_consistency_loss.cu",
+        "sha256": "77ed2f5c5b9e456688d69848a806842cf257df5973a57e28f234eb71bcd16ee1"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/pinned/src/training/kernels/normal_consistency_loss.hpp",
+        "sha256": "897a3e6c53838f4bb22046f61c3ac556a907672fdd705c22f32b28821bdc3a3e"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/pinned/src/training/kernels/normal_loss.hpp",
+        "sha256": "919ff9dd94bba2edd1f3aaa7ad593db40ca703a45370699c220cd105df7af5d2"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/pinned/src/training/CMakeLists.txt",
+        "sha256": "25538503ee7383354dee065528fd902865eb268afe31d7e45fa23d3db453afd1"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/src/training/vulkan/shaders/normal_consistency.slang",
+        "sha256": "a8a8ea5b45ca68adee46a56f544e8ab65e55f0e63fde84ed415ff0b174874c51"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/src/training/vulkan/shaders/normal_prior_depth.slang",
+        "sha256": "a4633a22408a5771a77c14009808e9c62a04a123dc01c7757d79ea7c4f7d5c5d"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/src/training/vulkan/shaders/normal_loss_soft64.slangh",
+        "sha256": "6e09110e188757feb7140ea291372d157e35e41acdaddbd3e9a81a60f7071dea"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/src/training/vulkan/normal_consistency.hpp",
+        "sha256": "588a49a5331c21782b67b81a71bb569ab4b6eb9cfc6f0908ae7666a3276fee62"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/src/training/vulkan/normal_consistency.cpp",
+        "sha256": "1825e0d1d8aa5e226d721868c5fe0682db2a5cef30a00eed66e4c591e1eb328b"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/tests/mac_normal_consistency_cuda_test.cpp",
+        "sha256": "f3659a6b0b899bcae953bc5b9e30f62c35367919a2283ca90a59ed6310650a23"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/tests/mac_normal_consistency_test.cpp",
+        "sha256": "f0c9b07903ebc835d0ffe2cf56ef2e69b439cca5be157c8f51670608ba840ec0"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-evidence/native/cmake/MacTraining.cmake",
+        "sha256": "3bde2dff4b4e52c9d4b0548d78a3127d0cf996269658d2f0a16bcca8df0e4cf2"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/compiled.ptx",
+        "sha256": "9b2d4e5b9f22b8962cd2f26f099fbf068642b196c01e5b14b3b82faa5e143c2f"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/compiled.cubin",
+        "sha256": "b73573c5fb3b5ccba4af82384dcd017d65ab70e07cedc6ce6cb674164b9db24b"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/compiler-provenance.json",
+        "sha256": "0c0aba137dbeee20d097dbdfdf416e8f41aeae8bcfe7b7095a0c5ea7111e87d5"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-1.json",
+        "sha256": "127c52b43c23243ba3ea8aa6383d477158ea6f0425af8f12a959fa68a0604c01"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-2.json",
+        "sha256": "867ded58d720d8ca00f3301588b3a0b4cce039116902f9f243e0e6ff16ca9c7e"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "sha256": "a9ad8da50eef6d0eeefb461e920115daf4247cf1e071f31ced8e29114a6bb669"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "sha256": "acdde4bd8c30b4fed3b5750370d24024c147d4a11234b9ff5ee4ea066d3fd301"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/mac_normal_consistency_cuda_fixture.hpp",
+        "sha256": "50d0ae024b9234829c3628a00051d03182631b3394d4c71baf4ef3c75a8f170a"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-consistency-cuda-apple-initial-20260921.json",
+        "sha256": "7e7d3dd15b3ec93c7427e43eea35074a50f1c033dd3b9b9e4230b1a1cd1f5296"
+      },
+      {
+        "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-consistency-tiny-float32-diagnostic-20260921.json",
+        "sha256": "09e86159797ccd6041d14fe4361cf8d5c606a4d5514d92c01038d9003d1ee9d7"
+      }
+    ],
+    "actual_cuda_manifest_entries": 22,
+    "current_baseline": [
+      {
+        "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/normal_consistency.slang",
+        "sha256": "a8a8ea5b45ca68adee46a56f544e8ab65e55f0e63fde84ed415ff0b174874c51",
+        "matches_old_baseline": true
+      },
+      {
+        "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/normal_prior_depth.slang",
+        "sha256": "a4633a22408a5771a77c14009808e9c62a04a123dc01c7757d79ea7c4f7d5c5d",
+        "matches_old_baseline": true
+      },
+      {
+        "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_consistency_test.cpp",
+        "sha256": "f0c9b07903ebc835d0ffe2cf56ef2e69b439cca5be157c8f51670608ba840ec0",
+        "matches_old_baseline": true
+      },
+      {
+        "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_consistency_cuda_test.cpp",
+        "sha256": "f3659a6b0b899bcae953bc5b9e30f62c35367919a2283ca90a59ed6310650a23",
+        "matches_old_baseline": true
+      }
+    ],
+    "current_build_identity": "#pragma once\n#define LFS_MAC_TRAINING_BUILD_ID \"efe39f2cb03ede87f622c6b9fa86b96498a58868fd0147ac30a46c7df35fe3f6\""
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "authority": "CPU source-site hypotheses against immutable actual CUDA and measured Apple; no new GPU",
+  "configs": [
+    {
+      "name": "actual_apple_model",
+      "reciprocal_sites": [],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 0,
+        "compared": 160158,
+        "raw_differences": 14074,
+        "failed": 1668,
+        "failed_depth": 1668
+      }
+    },
+    {
+      "name": "expected_depth",
+      "reciprocal_sites": [
+        "expected_depth"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 2295,
+        "compared": 160158,
+        "raw_differences": 10845,
+        "failed": 1668,
+        "failed_depth": 1668
+      }
+    },
+    {
+      "name": "ray",
+      "reciprocal_sites": [
+        "ray"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 3205,
+        "compared": 160158,
+        "raw_differences": 10448,
+        "failed": 1496,
+        "failed_depth": 1496
+      }
+    },
+    {
+      "name": "depth_normalization",
+      "reciprocal_sites": [
+        "depth_normalization"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 0,
+        "compared": 160158,
+        "raw_differences": 14074,
+        "failed": 1668,
+        "failed_depth": 1668
+      }
+    },
+    {
+      "name": "normal_normalization",
+      "reciprocal_sites": [
+        "normal_normalization"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 0,
+        "compared": 160158,
+        "raw_differences": 14074,
+        "failed": 1668,
+        "failed_depth": 1668
+      }
+    },
+    {
+      "name": "depth_adjoint_scale",
+      "reciprocal_sites": [
+        "depth_adjoint_scale"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 1544,
+        "compared": 160158,
+        "raw_differences": 13147,
+        "failed": 1224,
+        "failed_depth": 1224
+      }
+    },
+    {
+      "name": "normal_adjoint_scale",
+      "reciprocal_sites": [
+        "normal_adjoint_scale"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 80,
+        "compared": 160158,
+        "raw_differences": 14056,
+        "failed": 1668,
+        "failed_depth": 1668
+      }
+    },
+    {
+      "name": "neighbor_inverse",
+      "reciprocal_sites": [
+        "neighbor_inverse"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 0,
+        "compared": 160158,
+        "raw_differences": 14074,
+        "failed": 1668,
+        "failed_depth": 1668
+      }
+    },
+    {
+      "name": "all_division_sites",
+      "reciprocal_sites": [
+        "expected_depth",
+        "ray",
+        "depth_normalization",
+        "normal_normalization",
+        "depth_adjoint_scale",
+        "normal_adjoint_scale",
+        "neighbor_inverse"
+      ],
+      "dot_mode": 0,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 5930,
+        "compared": 160158,
+        "raw_differences": 4725,
+        "failed": 1048,
+        "failed_depth": 1048
+      }
+    },
+    {
+      "name": "dot_fma_only",
+      "reciprocal_sites": [],
+      "dot_mode": 1,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 624,
+        "compared": 160158,
+        "raw_differences": 13951,
+        "failed": 1668,
+        "failed_depth": 1668
+      }
+    },
+    {
+      "name": "all_division_and_dot_fma",
+      "reciprocal_sites": [
+        "expected_depth",
+        "ray",
+        "depth_normalization",
+        "normal_normalization",
+        "depth_adjoint_scale",
+        "normal_adjoint_scale",
+        "neighbor_inverse"
+      ],
+      "dot_mode": 1,
+      "counts": {
+        "actual_apple_words_compared": 80079,
+        "different_from_actual_apple": 6055,
+        "compared": 160158,
+        "raw_differences": 4411,
+        "failed": 1048,
+        "failed_depth": 1048
+      }
+    }
+  ]
+}

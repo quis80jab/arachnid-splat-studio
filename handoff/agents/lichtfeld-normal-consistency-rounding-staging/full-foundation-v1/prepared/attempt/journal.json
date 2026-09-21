@@ -1,0 +1,39 @@
+{
+  "started_at": "2026-09-21T04:46:22.043453+00:00",
+  "request_sha256": "d9c4236cf2ef20569123d9472536f068987fc802170814bc294f31f6de0758ba",
+  "gpu_started": true,
+  "gpu_slot_released": false,
+  "live_owned_child_processes": [
+    82442
+  ],
+  "no_retry": true,
+  "runs": [
+    {
+      "repeat": 1,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/parent-comparator",
+        "--fixture",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "--sha256",
+        "a9ad8da50eef6d0eeefb461e920115daf4247cf1e071f31ced8e29114a6bb669",
+        "--fnv64",
+        "17612836410702631837",
+        "--fixture2",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "--sha2562",
+        "acdde4bd8c30b4fed3b5750370d24024c147d4a11234b9ff5ee4ea066d3fd301",
+        "--fnv642",
+        "6568609268283255781",
+        "--shader-dir",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/shaders",
+        "--report",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/attempt/apple-full-repeat-1.json"
+      ],
+      "exit_code": 1,
+      "checks": 162022,
+      "failures": 1668,
+      "report_sha256": "fc50d85427424a52457073ee0c17f9ad0525f4341983c4861bf84e167c43a4c3",
+      "report_bytes": 5621584
+    }
+  ]
+}

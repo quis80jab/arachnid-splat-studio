@@ -1,0 +1,816 @@
+{
+  "schema_version": 1,
+  "experiment": "CUDAM isolated on-device execution probe",
+  "completed_utc": "2026-09-12T00:57:06.463322+00:00",
+  "started_utc": "2026-09-12T00:43:08+00:00",
+  "local_date": "2026-09-11",
+  "upstream": {
+    "url": "https://github.com/MEHDI342/CUDAM",
+    "commit": "8ca0c3b728770ac68f9af8c1462c35d14fb957a0",
+    "source_clone_pristine": true,
+    "snapshot": "source-8ca0c3b.tar.gz"
+  },
+  "device": {
+    "status": "metal_pipeline_created",
+    "device": "Apple M1 Pro",
+    "unified_memory": true,
+    "thread_execution_width": 32,
+    "max_total_threads_per_threadgroup": 1024,
+    "source": "generated/upstream_probe.metal",
+    "host_harness": "handwritten Objective-C++",
+    "registry_id": 4294969608
+  },
+  "toolchain_log": "logs/toolchain.txt",
+  "overall_status": "stock_translation_blocked; upstream_warp_numerical_failure_confirmed; restricted_component_repair_passes",
+  "cudam_end_to_end_translation_pass": false,
+  "stock_generated_vector_kernel": null,
+  "stock": {
+    "install": "failed: no .egg-info directory",
+    "cli": "failed: no module named core",
+    "example": "failed: no module named CUDAM",
+    "input": "inputs/vector_depth.cu",
+    "logs": [
+      "logs/stock_install.log",
+      "logs/stock_cli.log",
+      "logs/stock_example.log"
+    ]
+  },
+  "minimal_repairs": {
+    "packaging": {
+      "status": "local wheel build/install passed; installed CLI still fails import",
+      "patch": "patches/packaging-only.patch",
+      "log": "logs/repaired_packaging.log"
+    },
+    "imports": {
+      "status": "corrected three local import errors; absent CUDANode/CUDAKernel remains",
+      "patch": "patches/import-repair.patch",
+      "log": "logs/repaired_parser_deeper.log"
+    }
+  },
+  "numerics": {
+    "upstream_helpers": {
+      "code_origin": "exact literal from upstream _generate_simd_utilities; handwritten caller uses :: qualification",
+      "cases": 9,
+      "checked_outputs": 3996,
+      "mismatches": 2634,
+      "pass": false,
+      "log": "logs/final_gpu_upstream.log",
+      "details": [
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 1,
+          "first_mismatch": {
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 32,
+          "predicate_mode": 0,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 31,
+            "shuffle_down": 31,
+            "shuffle": 31,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 32
+          },
+          "kind": "warp",
+          "checked_outputs": 222,
+          "gpu_elapsed_seconds": 1.1749994882848114e-05
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 1,
+          "first_mismatch": {
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 32,
+          "predicate_mode": 1,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 31,
+            "shuffle_down": 31,
+            "shuffle": 31,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 32
+          },
+          "kind": "warp",
+          "checked_outputs": 222,
+          "gpu_elapsed_seconds": 8.75000114319846e-06
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 1,
+          "first_mismatch": {
+            "ballot": {
+              "tid": 0,
+              "actual": 4294967295,
+              "expected": 1227133513
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "any": {
+              "tid": 1,
+              "actual": 0,
+              "expected": 1
+            },
+            "all": {
+              "tid": 0,
+              "actual": 1,
+              "expected": 0
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 32,
+          "predicate_mode": 2,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 32,
+            "shuffle_up": 31,
+            "shuffle_down": 31,
+            "shuffle": 31,
+            "any": 21,
+            "all": 11,
+            "shuffle_xor": 32
+          },
+          "kind": "warp",
+          "checked_outputs": 222,
+          "gpu_elapsed_seconds": 8.58333078213036e-06
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 2,
+          "first_mismatch": {
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 64,
+          "predicate_mode": 0,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 62,
+            "shuffle_down": 62,
+            "shuffle": 62,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 64
+          },
+          "kind": "warp",
+          "checked_outputs": 444,
+          "gpu_elapsed_seconds": 8.75000114319846e-06
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 2,
+          "first_mismatch": {
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 64,
+          "predicate_mode": 1,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 62,
+            "shuffle_down": 62,
+            "shuffle": 62,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 64
+          },
+          "kind": "warp",
+          "checked_outputs": 444,
+          "gpu_elapsed_seconds": 8.875002095010132e-06
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 2,
+          "first_mismatch": {
+            "ballot": {
+              "tid": 0,
+              "actual": 4294967295,
+              "expected": 1227133513
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "any": {
+              "tid": 1,
+              "actual": 0,
+              "expected": 1
+            },
+            "all": {
+              "tid": 0,
+              "actual": 1,
+              "expected": 0
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 64,
+          "predicate_mode": 2,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 64,
+            "shuffle_up": 62,
+            "shuffle_down": 62,
+            "shuffle": 62,
+            "any": 43,
+            "all": 21,
+            "shuffle_xor": 64
+          },
+          "kind": "warp",
+          "checked_outputs": 444,
+          "gpu_elapsed_seconds": 8.708331733942032e-06
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 3,
+          "first_mismatch": {
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 96,
+          "predicate_mode": 0,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 93,
+            "shuffle_down": 93,
+            "shuffle": 93,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 96
+          },
+          "kind": "warp",
+          "checked_outputs": 666,
+          "gpu_elapsed_seconds": 9.625000529922545e-06
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 3,
+          "first_mismatch": {
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 96,
+          "predicate_mode": 1,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 93,
+            "shuffle_down": 93,
+            "shuffle": 93,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 96
+          },
+          "kind": "warp",
+          "checked_outputs": 666,
+          "gpu_elapsed_seconds": 8.999995770864189e-06
+        },
+        {
+          "status": "numerical_fail",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 3,
+          "first_mismatch": {
+            "ballot": {
+              "tid": 0,
+              "actual": 4294967295,
+              "expected": 1227133513
+            },
+            "shuffle_up": {
+              "tid": 1,
+              "actual": 103,
+              "expected": 100
+            },
+            "shuffle_down": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            },
+            "shuffle": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 121
+            },
+            "any": {
+              "tid": 1,
+              "actual": 0,
+              "expected": 1
+            },
+            "all": {
+              "tid": 0,
+              "actual": 1,
+              "expected": 0
+            },
+            "shuffle_xor": {
+              "tid": 0,
+              "actual": 100,
+              "expected": 103
+            }
+          },
+          "count": 96,
+          "predicate_mode": 2,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 96,
+            "shuffle_up": 93,
+            "shuffle_down": 93,
+            "shuffle": 93,
+            "any": 64,
+            "all": 32,
+            "shuffle_xor": 96
+          },
+          "kind": "warp",
+          "checked_outputs": 666,
+          "gpu_elapsed_seconds": 9.12499672267586e-06
+        }
+      ]
+    },
+    "upstream_unqualified": {
+      "status": "Metal compile failed: ambiguous simd_ballot/all/any calls",
+      "log": "logs/final_gpu_unqualified.log"
+    },
+    "candidate_helpers": {
+      "code_origin": "handwritten restricted helper correction, saved as an upstream patch; not source translation",
+      "cases": 9,
+      "checked_outputs": 3996,
+      "mismatches": 0,
+      "pass_within_test_scope": true,
+      "patch": "patches/restricted-helpers-candidate.patch",
+      "log": "logs/final_gpu_candidate.log",
+      "details": [
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 1,
+          "first_mismatch": {},
+          "count": 32,
+          "predicate_mode": 0,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 222,
+          "gpu_elapsed_seconds": 1.2124997738283128e-05
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 1,
+          "first_mismatch": {},
+          "count": 32,
+          "predicate_mode": 1,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 222,
+          "gpu_elapsed_seconds": 9.041665180120617e-06
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 1,
+          "first_mismatch": {},
+          "count": 32,
+          "predicate_mode": 2,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 222,
+          "gpu_elapsed_seconds": 8.791670552454889e-06
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 2,
+          "first_mismatch": {},
+          "count": 64,
+          "predicate_mode": 0,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 444,
+          "gpu_elapsed_seconds": 8.999995770864189e-06
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 2,
+          "first_mismatch": {},
+          "count": 64,
+          "predicate_mode": 1,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 444,
+          "gpu_elapsed_seconds": 9.000003046821803e-06
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 2,
+          "first_mismatch": {},
+          "count": 64,
+          "predicate_mode": 2,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 444,
+          "gpu_elapsed_seconds": 8.958333637565374e-06
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 3,
+          "first_mismatch": {},
+          "count": 96,
+          "predicate_mode": 0,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 666,
+          "gpu_elapsed_seconds": 9.999996109399945e-06
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 3,
+          "first_mismatch": {},
+          "count": 96,
+          "predicate_mode": 1,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 666,
+          "gpu_elapsed_seconds": 9.333329217042774e-06
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "simd_groups_per_threadgroup": 3,
+          "first_mismatch": {},
+          "count": 96,
+          "predicate_mode": 2,
+          "guard_ok": true,
+          "mismatches": {
+            "ballot": 0,
+            "shuffle_up": 0,
+            "shuffle_down": 0,
+            "shuffle": 0,
+            "any": 0,
+            "all": 0,
+            "shuffle_xor": 0
+          },
+          "kind": "warp",
+          "checked_outputs": 666,
+          "gpu_elapsed_seconds": 9.541668987367302e-06
+        }
+      ]
+    },
+    "vector_control": {
+      "code_origin": "handwritten Metal control and Objective-C++ harness, NOT CUDAM-generated",
+      "lengths": [
+        1,
+        31,
+        32,
+        33,
+        127,
+        257,
+        1025
+      ],
+      "checked_elements": 1506,
+      "mismatches": 0,
+      "max_abs_error": 0,
+      "guard_elements_per_case": 16,
+      "pass": true,
+      "log": "logs/final_gpu_vector.log",
+      "details": [
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "guard_ok": true,
+          "count": 1,
+          "gpu_elapsed_seconds": 1.2500000593718141e-05,
+          "mismatches": 0,
+          "kind": "handwritten_vector_control",
+          "max_abs_error": 0
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "guard_ok": true,
+          "count": 31,
+          "gpu_elapsed_seconds": 9.29166708374396e-06,
+          "mismatches": 0,
+          "kind": "handwritten_vector_control",
+          "max_abs_error": 0
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "guard_ok": true,
+          "count": 32,
+          "gpu_elapsed_seconds": 1.320833689533174e-05,
+          "mismatches": 0,
+          "kind": "handwritten_vector_control",
+          "max_abs_error": 0
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "guard_ok": true,
+          "count": 33,
+          "gpu_elapsed_seconds": 8.874994819052517e-06,
+          "mismatches": 0,
+          "kind": "handwritten_vector_control",
+          "max_abs_error": 0
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "guard_ok": true,
+          "count": 127,
+          "gpu_elapsed_seconds": 9.333336493000388e-06,
+          "mismatches": 0,
+          "kind": "handwritten_vector_control",
+          "max_abs_error": 0
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "guard_ok": true,
+          "count": 257,
+          "gpu_elapsed_seconds": 9.875002433545887e-06,
+          "mismatches": 0,
+          "kind": "handwritten_vector_control",
+          "max_abs_error": 0
+        },
+        {
+          "status": "numerical_pass",
+          "command_buffer_completed": true,
+          "guard_ok": true,
+          "count": 1025,
+          "gpu_elapsed_seconds": 1.1583331797737628e-05,
+          "mismatches": 0,
+          "kind": "handwritten_vector_control",
+          "max_abs_error": 0
+        }
+      ]
+    }
+  },
+  "conservative_patch": {
+    "path": "patches/reject-unsafe-warp.patch",
+    "status": "16 isolated mapper rejection cases passed",
+    "log": "logs/final_semantic_patches.log",
+    "scope": "isolated methods; full package cannot import"
+  },
+  "syntax_control": {
+    "status": "libclang 18.1.1 parsed original CUDA fixture with zero diagnostics using handwritten CUDA declarations",
+    "log": "logs/clang_syntax_control.log",
+    "cudam_parser_used": false
+  },
+  "unsupported_or_unverified": [
+    "Stock or import-repaired CUDA source-to-Metal translation: blocked before parsing by missing/inconsistent AST classes",
+    "Running CUDA source, binaries, frameworks, neural networks, depth models or LichtFeld through CUDAM",
+    "Warp masks and all _sync intrinsics; stock function mapper leaves tested _sync names untranslated",
+    "Divergent control flow, inactive/partial SIMD groups, non-32 lane hardware, custom shuffle widths",
+    "Out-of-range source lanes in shuffle_up/down (excluded from comparisons), non-uint32 shuffle values",
+    "FP64, CUDA libraries, atomics, memory ordering, CUDA device reference parity and performance claims"
+  ],
+  "reproduction": {
+    "command": "./reproduce.sh",
+    "bootstrap": "./bootstrap.sh",
+    "status": "findings_reproduced",
+    "log": "logs/full_reproduction.log",
+    "record": "reproduction.json"
+  },
+  "isolation": {
+    "owned_root": "/Users/ben/work/splat-glass-mockup/research/experiments/cudam",
+    "production_app_edited": false,
+    "lichtfeld_edited": false,
+    "global_installs_or_settings_changes": false,
+    "private_data_uploaded": false,
+    "model_weights_downloaded": false,
+    "build": "one Objective-C++ translation unit; MAKEFLAGS=-j2 and CMAKE_BUILD_PARALLEL_LEVEL=2 in command wrapper"
+  },
+  "commands_record": "commands.jsonl",
+  "generated_source_provenance": "generated/provenance.json"
+}

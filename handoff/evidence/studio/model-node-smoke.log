@@ -1,0 +1,11 @@
+{"adapter":"auto","model":"local/segformer_best_weights.pt","frames":64,"coverage":"complete","device":"mps","output":"model-656c1aee-3246-400a-98ec-5a2a497022be"}
+73e41e6d-0f02-4bca-a6a4-940f144865db Reading selected topic
+73e41e6d-0f02-4bca-a6a4-940f144865db model
+73e41e6d-0f02-4bca-a6a4-940f144865db inference
+{"adapter":"auto","model":"local/CrackSeg-YoloV8n-best.pt","frames":1,"coverage":"partial","device":"mps","output":"model-73e41e6d-0f02-4bca-a6a4-940f144865db"}
+b2f33718-4ecc-4f56-8596-dfdc4b9d0463 Reading selected topic
+b2f33718-4ecc-4f56-8596-dfdc4b9d0463 model
+b2f33718-4ecc-4f56-8596-dfdc4b9d0463 inference
+{"adapter":"depth-anything","model":"da3-small","frames":1,"coverage":"partial","device":"mps","output":"model-b2f33718-4ecc-4f56-8596-dfdc4b9d0463"}
+6e85aea7-3916-4184-9342-90dfa634c3ce reading
+{"verified":true,"report":"/Users/ben/work/splat-glass-mockup/workspace/model-node-smoke/2026-09-11T03-11-45-213Z/verification.json","woven":{"provider":"catalog","id":"woven-6e85aea7-3916-4184-9342-90dfa634c3ce","name":"woven.mcap","kind":"mcap","source":"Woven output · verified","cacheIssue":null,"bytes":14604985,"url":"/api/content/woven-6e85aea7-3916-4184-9342-90dfa634c3ce"},"originalMessagesPreserved":131}

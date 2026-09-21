@@ -1,0 +1,132 @@
+{
+  "kind": "normal-consistency-central-build-and-cpu-integration",
+  "recordedAt": "2026-09-21T01:12:08.188337+00:00",
+  "capabilities": {
+    "backend": "apple-vulkan-experimental",
+    "bufferBudgetBytes": 25769803776,
+    "buildIdentity": "f17f864e6c370c235d6b7f811a6b8491efee4e22ee8dc693132a65fe2876b8c6",
+    "checkpointFormat": "apple-fp32-v1",
+    "checkpointInspection": "apple-resume-inspection-v1",
+    "cudaCheckpointTransfer": false,
+    "cudaRuntimeRequired": false,
+    "experimentalTraining": true,
+    "fullTrainingParity": false,
+    "label": "This Mac \u00b7 Apple GPU (experimental)",
+    "losses": [
+      "l1",
+      "l2",
+      "l1-ssim"
+    ],
+    "maxRefinementGaussians": 2000000,
+    "metricDepthLoss": "expected-camera-z-l1-experimental",
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "precision": "fp32; Metal fast math disabled",
+    "productionTraining": false,
+    "rasterizers": [
+      "vulkan-pinhole"
+    ],
+    "refinementCheckpointFormat": "apple-fp32-v2",
+    "regularization": [
+      "scale-activated-mean",
+      "opacity-activated-mean"
+    ],
+    "schemaVersion": 1,
+    "strategies": [
+      "fixed-count",
+      "gradient-refine"
+    ],
+    "unsupported": [
+      "fastgs-parity",
+      "gsplat-3dgut-parity",
+      "edge-parity",
+      "mrnf",
+      "mcmc",
+      "igs+",
+      "masks",
+      "depth-loss-cuda-parity",
+      "normal-loss",
+      "bilateral-grid",
+      "ppisp",
+      "sparsity",
+      "multi-depth-wave",
+      "CUDA-resume"
+    ]
+  },
+  "cpuChecks": 3084,
+  "gpuExecuted": false,
+  "cudaCompared": false,
+  "currentCTests": 44,
+  "currentFullSuiteRun": false,
+  "pendingReason": "SSI actual CUDA capture owns serialized GPU slot",
+  "verifiedPinnedSourceBlobs": 8,
+  "unchangedSharedFilesVerified": 2,
+  "sources": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_consistency.hpp",
+      "bytes": 4352,
+      "sha256": "588a49a5331c21782b67b81a71bb569ab4b6eb9cfc6f0908ae7666a3276fee62"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_consistency.cpp",
+      "bytes": 7184,
+      "sha256": "1825e0d1d8aa5e226d721868c5fe0682db2a5cef30a00eed66e4c591e1eb328b"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/normal_consistency.slang",
+      "bytes": 11223,
+      "sha256": "a8a8ea5b45ca68adee46a56f544e8ab65e55f0e63fde84ed415ff0b174874c51"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_consistency_test.cpp",
+      "bytes": 29783,
+      "sha256": "8f60483a3cde6bfc2e051feb2e8df4596bf8193946732eb0a45a858c60bde753"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_ssi_depth_cuda_fixture.hpp",
+      "bytes": 6204,
+      "sha256": "c7fa5e4fea46de91266e80149ef56b4ff452f4677b0914a82399d711c0dfc671"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_ssi_depth_cuda_test.cpp",
+      "bytes": 12619,
+      "sha256": "e876150bf41faf520b518a5b35924179c5e0841eef26634a9ed581b44c837697"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+      "bytes": 19932,
+      "sha256": "81230af45a3d689d32612973e336b0c0e1ef3e8b3a977275aefb92c45aa484fa"
+    }
+  ],
+  "logs": [
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-normal-consistency-20260921.log",
+      "bytes": 4400,
+      "sha256": "01d8ac26b820391be7500ab058b346953a72676d6ec70a085374e4007b85f281"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-normal-consistency-cpu-20260921.log",
+      "bytes": 252,
+      "sha256": "b21ffe845fd7245745fdff5acf27ddc2091a7fb4c9f9716dbd94b3f019ea5432"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-consistency-cpu-LastTest-20260921.log",
+      "bytes": 866,
+      "sha256": "678cbd84866ff620c51a9f90a45a760b7c6e645ab46229f8e41e04fbbc193b16"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-ssi-cuda-comparison-20260921.log",
+      "bytes": 780,
+      "sha256": "dd323fd0195b0f620378c672c6a4b543673a06682f6e65bd7897fbfd94a6729c"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-cuda-comparison-refusals-20260921.json",
+      "bytes": 1736,
+      "sha256": "01bba7bfdc1f33ee7f6c8cff1f7f4c8e76e6f94cba8cf835f66dfcbb927bab5c"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-native-comparison-policy-20260921.json",
+      "bytes": 1139,
+      "sha256": "f6330646f7108b45d3e563e4b12e441b68654f992cf83584c37ecce6618fe3cf"
+    }
+  ]
+}

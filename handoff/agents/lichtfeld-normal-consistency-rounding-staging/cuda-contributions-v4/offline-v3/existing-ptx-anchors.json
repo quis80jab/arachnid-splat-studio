@@ -1,0 +1,574 @@
+{
+  "ptx_sha256": "9b2d4e5b9f22b8962cd2f26f099fbf068642b196c01e5b14b3b82faa5e143c2f",
+  "authority": "Previously captured PTX only, no new compiler/device observation",
+  "instructions": [
+    {
+      "line": 862,
+      "text": "div.approx.ftz.f32 \t%f8, %f158, %f7;"
+    },
+    {
+      "line": 904,
+      "text": "div.approx.ftz.f32 \t%f12, %f201, %f11;"
+    },
+    {
+      "line": 971,
+      "text": "div.approx.ftz.f32 \t%f15, %f260, %f14;"
+    },
+    {
+      "line": 1043,
+      "text": "div.approx.ftz.f32 \t%f18, %f313, %f17;"
+    },
+    {
+      "line": 1118,
+      "text": "div.approx.ftz.f32 \t%f21, %f360, %f20;"
+    },
+    {
+      "line": 1160,
+      "text": "div.approx.ftz.f32 \t%f390, %f389, %f92;"
+    },
+    {
+      "line": 1164,
+      "text": "div.approx.ftz.f32 \t%f22, %f393, %f93;"
+    },
+    {
+      "line": 1169,
+      "text": "div.approx.ftz.f32 \t%f397, %f396, %f92;"
+    },
+    {
+      "line": 1173,
+      "text": "div.approx.ftz.f32 \t%f23, %f400, %f92;"
+    },
+    {
+      "line": 1178,
+      "text": "div.approx.ftz.f32 \t%f404, %f403, %f93;"
+    },
+    {
+      "line": 1183,
+      "text": "div.approx.ftz.f32 \t%f408, %f407, %f93;"
+    },
+    {
+      "line": 1208,
+      "text": "fma.rn.ftz.f32 \t%f424, %f30, %f30, %f423;"
+    },
+    {
+      "line": 1209,
+      "text": "fma.rn.ftz.f32 \t%f33, %f32, %f32, %f424;"
+    },
+    {
+      "line": 1233,
+      "text": "fma.rn.ftz.f32 \t%f426, %f30, %f23, %f425;"
+    },
+    {
+      "line": 1237,
+      "text": "sqrt.approx.ftz.f32 \t%f704, %f33;"
+    },
+    {
+      "line": 1238,
+      "text": "div.approx.ftz.f32 \t%f428, %f703, %f704;"
+    },
+    {
+      "line": 1344,
+      "text": "fma.rn.ftz.f32 \t%f558, %f61, %f61, %f557;"
+    },
+    {
+      "line": 1345,
+      "text": "fma.rn.ftz.f32 \t%f559, %f60, %f60, %f558;"
+    },
+    {
+      "line": 1346,
+      "text": "sqrt.approx.ftz.f32 \t%f62, %f559;"
+    },
+    {
+      "line": 1374,
+      "text": "rcp.approx.ftz.f32 \t%f560, %f62;"
+    },
+    {
+      "line": 1379,
+      "text": "fma.rn.ftz.f32 \t%f562, %f705, %f730, %f561;"
+    },
+    {
+      "line": 1380,
+      "text": "fma.rn.ftz.f32 \t%f723, %f707, %f732, %f562;"
+    },
+    {
+      "line": 1419,
+      "text": "div.approx.ftz.f32 \t%f565, %f564, %f726;"
+    },
+    {
+      "line": 1425,
+      "text": "fma.rn.ftz.f32 \t%f569, %f565, %f567, %f568;"
+    },
+    {
+      "line": 1431,
+      "text": "fma.rn.ftz.f32 \t%f573, %f565, %f571, %f572;"
+    },
+    {
+      "line": 1437,
+      "text": "fma.rn.ftz.f32 \t%f577, %f565, %f575, %f576;"
+    },
+    {
+      "line": 1441,
+      "text": "div.approx.ftz.f32 \t%f580, %f579, %f725;"
+    },
+    {
+      "line": 1473,
+      "text": "div.approx.ftz.f32 \t%f611, %f610, %f92;"
+    },
+    {
+      "line": 1477,
+      "text": "div.approx.ftz.f32 \t%f615, %f614, %f93;"
+    },
+    {
+      "line": 1482,
+      "text": "div.approx.ftz.f32 \t%f619, %f618, %f92;"
+    },
+    {
+      "line": 1486,
+      "text": "div.approx.ftz.f32 \t%f623, %f622, %f92;"
+    },
+    {
+      "line": 1491,
+      "text": "div.approx.ftz.f32 \t%f627, %f626, %f93;"
+    },
+    {
+      "line": 1496,
+      "text": "div.approx.ftz.f32 \t%f631, %f630, %f93;"
+    },
+    {
+      "line": 1498,
+      "text": "fma.rn.ftz.f32 \t%f633, %f592, %f611, %f632;"
+    },
+    {
+      "line": 1500,
+      "text": "fma.rn.ftz.f32 \t%f635, %f592, %f619, %f632;"
+    },
+    {
+      "line": 1504,
+      "text": "fma.rn.ftz.f32 \t%f639, %f601, %f623, %f638;"
+    },
+    {
+      "line": 1507,
+      "text": "fma.rn.ftz.f32 \t%f642, %f601, %f623, %f641;"
+    },
+    {
+      "line": 1519,
+      "text": "rcp.approx.ftz.f32 \t%f645, %f743;"
+    },
+    {
+      "line": 1521,
+      "text": "atom.global.add.f32 \t%f647, [%rd73], %f646;"
+    },
+    {
+      "line": 1526,
+      "text": "atom.global.add.f32 \t%f651, [%rd74], %f650;"
+    },
+    {
+      "line": 1529,
+      "text": "rcp.approx.ftz.f32 \t%f652, %f744;"
+    },
+    {
+      "line": 1531,
+      "text": "atom.global.add.f32 \t%f654, [%rd76], %f653;"
+    },
+    {
+      "line": 1535,
+      "text": "atom.global.add.f32 \t%f657, [%rd77], %f656;"
+    },
+    {
+      "line": 1538,
+      "text": "rcp.approx.ftz.f32 \t%f658, %f745;"
+    },
+    {
+      "line": 1540,
+      "text": "atom.global.add.f32 \t%f660, [%rd79], %f659;"
+    },
+    {
+      "line": 1545,
+      "text": "atom.global.add.f32 \t%f664, [%rd80], %f663;"
+    },
+    {
+      "line": 1548,
+      "text": "rcp.approx.ftz.f32 \t%f665, %f746;"
+    },
+    {
+      "line": 1550,
+      "text": "atom.global.add.f32 \t%f667, [%rd82], %f666;"
+    },
+    {
+      "line": 1554,
+      "text": "atom.global.add.f32 \t%f670, [%rd83], %f669;"
+    },
+    {
+      "line": 1887,
+      "text": "div.approx.ftz.f32 \t%f8, %f159, %f7;"
+    },
+    {
+      "line": 1929,
+      "text": "div.approx.ftz.f32 \t%f12, %f202, %f11;"
+    },
+    {
+      "line": 1996,
+      "text": "div.approx.ftz.f32 \t%f15, %f261, %f14;"
+    },
+    {
+      "line": 2068,
+      "text": "div.approx.ftz.f32 \t%f18, %f314, %f17;"
+    },
+    {
+      "line": 2143,
+      "text": "div.approx.ftz.f32 \t%f21, %f361, %f20;"
+    },
+    {
+      "line": 2185,
+      "text": "div.approx.ftz.f32 \t%f391, %f390, %f93;"
+    },
+    {
+      "line": 2189,
+      "text": "div.approx.ftz.f32 \t%f22, %f394, %f94;"
+    },
+    {
+      "line": 2194,
+      "text": "div.approx.ftz.f32 \t%f398, %f397, %f93;"
+    },
+    {
+      "line": 2198,
+      "text": "div.approx.ftz.f32 \t%f23, %f401, %f93;"
+    },
+    {
+      "line": 2203,
+      "text": "div.approx.ftz.f32 \t%f405, %f404, %f94;"
+    },
+    {
+      "line": 2208,
+      "text": "div.approx.ftz.f32 \t%f409, %f408, %f94;"
+    },
+    {
+      "line": 2233,
+      "text": "fma.rn.ftz.f32 \t%f425, %f30, %f30, %f424;"
+    },
+    {
+      "line": 2234,
+      "text": "fma.rn.ftz.f32 \t%f33, %f32, %f32, %f425;"
+    },
+    {
+      "line": 2258,
+      "text": "fma.rn.ftz.f32 \t%f427, %f30, %f23, %f426;"
+    },
+    {
+      "line": 2262,
+      "text": "sqrt.approx.ftz.f32 \t%f708, %f33;"
+    },
+    {
+      "line": 2263,
+      "text": "div.approx.ftz.f32 \t%f429, %f707, %f708;"
+    },
+    {
+      "line": 2369,
+      "text": "fma.rn.ftz.f32 \t%f559, %f61, %f61, %f558;"
+    },
+    {
+      "line": 2370,
+      "text": "fma.rn.ftz.f32 \t%f560, %f60, %f60, %f559;"
+    },
+    {
+      "line": 2371,
+      "text": "sqrt.approx.ftz.f32 \t%f62, %f560;"
+    },
+    {
+      "line": 2399,
+      "text": "rcp.approx.ftz.f32 \t%f561, %f62;"
+    },
+    {
+      "line": 2404,
+      "text": "fma.rn.ftz.f32 \t%f563, %f709, %f734, %f562;"
+    },
+    {
+      "line": 2405,
+      "text": "fma.rn.ftz.f32 \t%f727, %f711, %f736, %f563;"
+    },
+    {
+      "line": 2454,
+      "text": "div.approx.ftz.f32 \t%f569, %f568, %f730;"
+    },
+    {
+      "line": 2459,
+      "text": "fma.rn.ftz.f32 \t%f573, %f569, %f571, %f572;"
+    },
+    {
+      "line": 2465,
+      "text": "fma.rn.ftz.f32 \t%f577, %f569, %f575, %f576;"
+    },
+    {
+      "line": 2471,
+      "text": "fma.rn.ftz.f32 \t%f581, %f569, %f579, %f580;"
+    },
+    {
+      "line": 2475,
+      "text": "div.approx.ftz.f32 \t%f584, %f583, %f729;"
+    },
+    {
+      "line": 2507,
+      "text": "div.approx.ftz.f32 \t%f615, %f614, %f93;"
+    },
+    {
+      "line": 2511,
+      "text": "div.approx.ftz.f32 \t%f619, %f618, %f94;"
+    },
+    {
+      "line": 2516,
+      "text": "div.approx.ftz.f32 \t%f623, %f622, %f93;"
+    },
+    {
+      "line": 2520,
+      "text": "div.approx.ftz.f32 \t%f627, %f626, %f93;"
+    },
+    {
+      "line": 2525,
+      "text": "div.approx.ftz.f32 \t%f631, %f630, %f94;"
+    },
+    {
+      "line": 2530,
+      "text": "div.approx.ftz.f32 \t%f635, %f634, %f94;"
+    },
+    {
+      "line": 2532,
+      "text": "fma.rn.ftz.f32 \t%f637, %f596, %f615, %f636;"
+    },
+    {
+      "line": 2534,
+      "text": "fma.rn.ftz.f32 \t%f639, %f596, %f623, %f636;"
+    },
+    {
+      "line": 2538,
+      "text": "fma.rn.ftz.f32 \t%f643, %f605, %f627, %f642;"
+    },
+    {
+      "line": 2541,
+      "text": "fma.rn.ftz.f32 \t%f646, %f605, %f627, %f645;"
+    },
+    {
+      "line": 2553,
+      "text": "rcp.approx.ftz.f32 \t%f649, %f747;"
+    },
+    {
+      "line": 2555,
+      "text": "atom.global.add.f32 \t%f651, [%rd77], %f650;"
+    },
+    {
+      "line": 2560,
+      "text": "atom.global.add.f32 \t%f655, [%rd78], %f654;"
+    },
+    {
+      "line": 2563,
+      "text": "rcp.approx.ftz.f32 \t%f656, %f748;"
+    },
+    {
+      "line": 2565,
+      "text": "atom.global.add.f32 \t%f658, [%rd80], %f657;"
+    },
+    {
+      "line": 2569,
+      "text": "atom.global.add.f32 \t%f661, [%rd81], %f660;"
+    },
+    {
+      "line": 2572,
+      "text": "rcp.approx.ftz.f32 \t%f662, %f749;"
+    },
+    {
+      "line": 2574,
+      "text": "atom.global.add.f32 \t%f664, [%rd83], %f663;"
+    },
+    {
+      "line": 2579,
+      "text": "atom.global.add.f32 \t%f668, [%rd84], %f667;"
+    },
+    {
+      "line": 2582,
+      "text": "rcp.approx.ftz.f32 \t%f669, %f750;"
+    },
+    {
+      "line": 2584,
+      "text": "atom.global.add.f32 \t%f671, [%rd86], %f670;"
+    },
+    {
+      "line": 2588,
+      "text": "atom.global.add.f32 \t%f674, [%rd87], %f673;"
+    },
+    {
+      "line": 2880,
+      "text": "div.approx.ftz.f32 \t%f7, %f59, %f6;"
+    },
+    {
+      "line": 2909,
+      "text": "div.approx.ftz.f32 \t%f11, %f70, %f10;"
+    },
+    {
+      "line": 2942,
+      "text": "div.approx.ftz.f32 \t%f14, %f87, %f13;"
+    },
+    {
+      "line": 2978,
+      "text": "div.approx.ftz.f32 \t%f17, %f104, %f16;"
+    },
+    {
+      "line": 3015,
+      "text": "div.approx.ftz.f32 \t%f20, %f121, %f19;"
+    },
+    {
+      "line": 3033,
+      "text": "div.approx.ftz.f32 \t%f135, %f134, %f41;"
+    },
+    {
+      "line": 3037,
+      "text": "div.approx.ftz.f32 \t%f21, %f138, %f42;"
+    },
+    {
+      "line": 3042,
+      "text": "div.approx.ftz.f32 \t%f142, %f141, %f41;"
+    },
+    {
+      "line": 3046,
+      "text": "div.approx.ftz.f32 \t%f22, %f145, %f41;"
+    },
+    {
+      "line": 3051,
+      "text": "div.approx.ftz.f32 \t%f149, %f148, %f42;"
+    },
+    {
+      "line": 3056,
+      "text": "div.approx.ftz.f32 \t%f153, %f152, %f42;"
+    },
+    {
+      "line": 3081,
+      "text": "fma.rn.ftz.f32 \t%f175, %f23, %f23, %f174;"
+    },
+    {
+      "line": 3082,
+      "text": "fma.rn.ftz.f32 \t%f26, %f25, %f25, %f175;"
+    },
+    {
+      "line": 3090,
+      "text": "fma.rn.ftz.f32 \t%f177, %f23, %f22, %f176;"
+    },
+    {
+      "line": 3094,
+      "text": "sqrt.approx.ftz.f32 \t%f180, %f26;"
+    },
+    {
+      "line": 3095,
+      "text": "div.approx.ftz.f32 \t%f181, %f179, %f180;"
+    },
+    {
+      "line": 3133,
+      "text": "fma.rn.ftz.f32 \t%f196, %f36, %f36, %f195;"
+    },
+    {
+      "line": 3134,
+      "text": "fma.rn.ftz.f32 \t%f197, %f35, %f35, %f196;"
+    },
+    {
+      "line": 3135,
+      "text": "sqrt.approx.ftz.f32 \t%f37, %f197;"
+    },
+    {
+      "line": 3140,
+      "text": "rcp.approx.ftz.f32 \t%f198, %f37;"
+    },
+    {
+      "line": 3145,
+      "text": "fma.rn.ftz.f32 \t%f203, %f207, %f199, %f202;"
+    },
+    {
+      "line": 3146,
+      "text": "fma.rn.ftz.f32 \t%f210, %f209, %f201, %f203;"
+    },
+    {
+      "line": 3708,
+      "text": "div.approx.ftz.f32 \t%f7, %f60, %f6;"
+    },
+    {
+      "line": 3737,
+      "text": "div.approx.ftz.f32 \t%f11, %f71, %f10;"
+    },
+    {
+      "line": 3770,
+      "text": "div.approx.ftz.f32 \t%f14, %f88, %f13;"
+    },
+    {
+      "line": 3806,
+      "text": "div.approx.ftz.f32 \t%f17, %f105, %f16;"
+    },
+    {
+      "line": 3843,
+      "text": "div.approx.ftz.f32 \t%f20, %f122, %f19;"
+    },
+    {
+      "line": 3861,
+      "text": "div.approx.ftz.f32 \t%f136, %f135, %f42;"
+    },
+    {
+      "line": 3865,
+      "text": "div.approx.ftz.f32 \t%f21, %f139, %f43;"
+    },
+    {
+      "line": 3870,
+      "text": "div.approx.ftz.f32 \t%f143, %f142, %f42;"
+    },
+    {
+      "line": 3874,
+      "text": "div.approx.ftz.f32 \t%f22, %f146, %f42;"
+    },
+    {
+      "line": 3879,
+      "text": "div.approx.ftz.f32 \t%f150, %f149, %f43;"
+    },
+    {
+      "line": 3884,
+      "text": "div.approx.ftz.f32 \t%f154, %f153, %f43;"
+    },
+    {
+      "line": 3909,
+      "text": "fma.rn.ftz.f32 \t%f176, %f23, %f23, %f175;"
+    },
+    {
+      "line": 3910,
+      "text": "fma.rn.ftz.f32 \t%f26, %f25, %f25, %f176;"
+    },
+    {
+      "line": 3918,
+      "text": "fma.rn.ftz.f32 \t%f178, %f23, %f22, %f177;"
+    },
+    {
+      "line": 3922,
+      "text": "sqrt.approx.ftz.f32 \t%f181, %f26;"
+    },
+    {
+      "line": 3923,
+      "text": "div.approx.ftz.f32 \t%f182, %f180, %f181;"
+    },
+    {
+      "line": 3966,
+      "text": "fma.rn.ftz.f32 \t%f197, %f36, %f36, %f196;"
+    },
+    {
+      "line": 3967,
+      "text": "fma.rn.ftz.f32 \t%f198, %f35, %f35, %f197;"
+    },
+    {
+      "line": 3968,
+      "text": "sqrt.approx.ftz.f32 \t%f37, %f198;"
+    },
+    {
+      "line": 3973,
+      "text": "rcp.approx.ftz.f32 \t%f199, %f37;"
+    },
+    {
+      "line": 3978,
+      "text": "fma.rn.ftz.f32 \t%f204, %f211, %f200, %f203;"
+    },
+    {
+      "line": 3979,
+      "text": "fma.rn.ftz.f32 \t%f214, %f213, %f202, %f204;"
+    }
+  ]
+}

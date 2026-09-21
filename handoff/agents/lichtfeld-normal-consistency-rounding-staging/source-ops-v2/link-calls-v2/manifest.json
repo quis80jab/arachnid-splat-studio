@@ -1,0 +1,8 @@
+{
+  "script_sha256": "b69b90817d948474209e2d8defaaa76cfa2455b629bb4c5f07f4de1f11b8813b",
+  "files": {
+    "summary.json": "a334776710ef2974c81179ef7a739dcc0096fb0f40413db529ad6cd5e8f782bd",
+    "atomic-comparator-dynamic-bindings.txt": "2b452cc018d68081b2e2430283914b08a1c3e7e187e8890da3ab639ab650f73f",
+    "parent-comparator-dynamic-bindings.txt": "df4d9aa67a3b0185139cb09bd5c901246ce6ddbb3c1d0de42caa14c48b17a4de"
+  }
+}

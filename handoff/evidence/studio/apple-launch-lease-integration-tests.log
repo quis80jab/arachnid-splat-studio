@@ -1,0 +1,24 @@
+✔ real cooperative launch lease protects synthetic resume staging and remains held for the future launcher (632.598917ms)
+✔ real reservation replacement during synthetic resume copy quarantines files and withholds launch (197.711791ms)
+✔ FAKE two Studio services share real launch ownership through cancellation and child close (399.942125ms)
+✔ FAKE restoration refuses another live owner without rewriting its history (207.911042ms)
+▶ FAKE loss of original reservation prevents launch or publication and never deletes the replacement
+  ✔ after-prep (86.725333ms)
+  ✔ during-train (277.883333ms)
+✔ FAKE loss of original reservation prevents launch or publication and never deletes the replacement (365.070375ms)
+✔ FAKE failed native admission releases ownership; unsafe job-root permissions refuse before child launch (33.5405ms)
+▶ FAKE restoration refuses changed refinement configuration and preserves legacy fixed-count snapshots
+  ✔ {"loss":"l1"} (198.31625ms)
+  ✔ {"strategy":"fixed-count"} (183.6425ms)
+  ✔ {"maxGaussians":4} (175.879125ms)
+  ✔ {"pruneOpacity":2} (176.77525ms)
+  ✔ {"unknownFlag":true} (193.792291ms)
+✔ FAKE restoration refuses changed refinement configuration and preserves legacy fixed-count snapshots (1133.852166ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2198.963041

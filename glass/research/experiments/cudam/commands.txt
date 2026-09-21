@@ -1,0 +1,103 @@
+# Initial setup (before structured runner existed)
+git clone --depth 1 https://github.com/MEHDI342/CUDAM source
+python3 -m venv .venv  # failed ensurepip; logs/venv.log
+uv --cache-dir cache/uv pip install --python .venv/bin/python --only-binary=:all: pip==25.2 setuptools==80.9.0 wheel==0.45.1 libclang==18.1.1  # failed interpreter mac_ver probe
+/opt/homebrew/bin/python3.12 -m venv .venv312  # failed ensurepip; logs/venv312.log
+TMPDIR=$PWD/tmp /usr/bin/python3 -m venv .venv39
+.venv39/bin/python -m pip install --cache-dir cache/pip --only-binary=:all: setuptools==80.9.0 wheel==0.45.1 libclang==18.1.1
+git clone --shared --no-hardlinks source repaired
+# Recorded probe commands; execution working directory is experiment root unless specified
+# stock_install ; exit=1 ; logs/stock_install.log
+.venv39/bin/python -m pip install --no-deps --no-build-isolation ./source
+# stock_cli ; exit=1 ; logs/stock_cli.log
+.venv39/bin/python -m source.cli.cli translate inputs/vector_depth.cu generated/stock --optimize 0
+# stock_example ; exit=1 ; logs/stock_example.log
+.venv39/bin/python source/examples/simple_vector_add/vector_add.py
+# namespace_parser ; exit=1 ; logs/namespace_parser.log
+.venv39/bin/python harness/import_probe.py source CUDAM.parser.cuda_parser CUDAM CUDAM.parser
+# namespace_translator ; exit=1 ; logs/namespace_translator.log
+.venv39/bin/python harness/import_probe.py source CUDAM.core.translator.kernel_translator CUDAM CUDAM.core CUDAM.core.translator
+# repaired_parser ; exit=1 ; logs/repaired_parser.log
+.venv39/bin/python harness/import_probe.py repaired CUDAM.parser.cuda_parser CUDAM CUDAM.parser
+# repaired_translator ; exit=1 ; logs/repaired_translator.log
+.venv39/bin/python harness/import_probe.py repaired CUDAM.core.translator.kernel_translator CUDAM CUDAM.core CUDAM.core.translator
+# extract_helpers ; exit=0 ; logs/extract_helpers.log
+.venv39/bin/python harness/extract_helpers.py
+# build_probe ; exit=1 ; logs/build_probe.log
+xcrun clang++ -std=c++17 -fobjc-arc -O1 -framework Foundation -framework Metal harness/metal_probe.mm -o build/metal_probe
+# build_probe_fixed ; exit=0 ; logs/build_probe_fixed.log
+xcrun clang++ -std=c++17 -fobjc-arc -O1 -framework Foundation -framework Metal harness/metal_probe.mm -o build/metal_probe
+# gpu_vector_control ; exit=0 ; logs/gpu_vector_control.log
+build/metal_probe generated/handwritten_vector_control.metal vector
+# gpu_upstream_helpers ; exit=10 ; logs/gpu_upstream_helpers.log
+build/metal_probe generated/upstream_probe.metal warp
+# gpu_upstream_unqualified ; exit=5 ; logs/gpu_upstream_unqualified.log
+build/metal_probe generated/upstream_unqualified_probe.metal warp
+# gpu_candidate_fixed ; exit=5 ; logs/gpu_candidate_fixed.log
+build/metal_probe generated/candidate_fixed_probe.metal warp
+# repaired_parser_deeper ; exit=1 ; logs/repaired_parser_deeper.log
+.venv39/bin/python harness/import_probe.py repaired CUDAM.parser.cuda_parser CUDAM CUDAM.parser
+# repaired_translator_deeper ; exit=1 ; logs/repaired_translator_deeper.log
+.venv39/bin/python harness/import_probe.py repaired CUDAM.core.translator.kernel_translator CUDAM CUDAM.core CUDAM.core.translator
+# extract_helpers_corrected ; exit=0 ; logs/extract_helpers_corrected.log
+.venv39/bin/python harness/extract_helpers.py
+# gpu_candidate_corrected ; exit=0 ; logs/gpu_candidate_corrected.log
+build/metal_probe generated/candidate_fixed_probe.metal warp
+# repaired_packaging ; exit=0 ; logs/repaired_packaging.log
+.venv39/bin/python -m pip install --no-deps --no-build-isolation ./repaired
+# repaired_installed_cli ; exit=1 ; logs/repaired_installed_cli.log
+.venv39/bin/cuda_to_metal_mps translate inputs/vector_depth.cu generated/repaired --optimize 0
+# clang_syntax_control ; exit=0 ; logs/clang_syntax_control.log
+.venv39/bin/python harness/clang_syntax_control.py
+# semantic_patch_checks ; exit=0 ; logs/semantic_patch_checks.log
+.venv39/bin/python harness/make_semantic_patches.py
+# extract_final ; exit=0 ; logs/extract_final.log
+.venv39/bin/python harness/extract_helpers.py
+# build_final ; exit=0 ; logs/build_final.log
+xcrun clang++ -std=c++17 -fobjc-arc -O1 -framework Foundation -framework Metal harness/metal_probe.mm -o build/metal_probe
+# final_gpu_upstream ; exit=10 ; logs/final_gpu_upstream.log
+build/metal_probe generated/upstream_probe.metal warp
+# final_gpu_candidate ; exit=0 ; logs/final_gpu_candidate.log
+build/metal_probe generated/candidate_fixed_probe.metal warp
+# final_gpu_unqualified ; exit=5 ; logs/final_gpu_unqualified.log
+build/metal_probe generated/upstream_unqualified_probe.metal warp
+# final_gpu_vector ; exit=0 ; logs/final_gpu_vector.log
+build/metal_probe generated/handwritten_vector_control.metal vector
+# final_semantic_patches ; exit=0 ; logs/final_semantic_patches.log
+.venv39/bin/python harness/make_semantic_patches.py
+# repro_20260911_205416_stock_install ; exit=1 ; logs/repro_20260911_205416_stock_install.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python -m pip install --no-deps --no-build-isolation ./source
+# repro_20260911_205416_stock_cli ; exit=1 ; logs/repro_20260911_205416_stock_cli.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python -m source.cli.cli translate inputs/vector_depth.cu generated/stock --optimize 0
+# repro_20260911_205416_stock_example ; exit=1 ; logs/repro_20260911_205416_stock_example.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python -S source/examples/simple_vector_add/vector_add.py
+# repro_20260911_205416_repair_import_limit ; exit=1 ; logs/repro_20260911_205416_repair_import_limit.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python harness/import_probe.py repaired CUDAM.parser.cuda_parser CUDAM CUDAM.parser
+# repro_20260911_205416_repaired_install ; exit=0 ; logs/repro_20260911_205416_repaired_install.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python -m pip install --no-deps --no-build-isolation ./repaired
+# repro_20260911_205416_installed_cli_limit ; exit=1 ; logs/repro_20260911_205416_installed_cli_limit.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/cuda_to_metal_mps translate inputs/vector_depth.cu generated/repaired --optimize 0
+# repro_20260911_205416_clang_control ; exit=0 ; logs/repro_20260911_205416_clang_control.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python harness/clang_syntax_control.py
+# repro_20260911_205416_extract ; exit=0 ; logs/repro_20260911_205416_extract.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python harness/extract_helpers.py
+# repro_20260911_205416_build ; exit=0 ; logs/repro_20260911_205416_build.log
+xcrun clang++ -std=c++17 -fobjc-arc -O1 -framework Foundation -framework Metal harness/metal_probe.mm -o build/metal_probe
+# repro_20260911_205416_upstream_gpu ; exit=10 ; logs/repro_20260911_205416_upstream_gpu.log
+build/metal_probe generated/upstream_probe.metal warp
+# repro_20260911_205416_unqualified_gpu ; exit=5 ; logs/repro_20260911_205416_unqualified_gpu.log
+build/metal_probe generated/upstream_unqualified_probe.metal warp
+# repro_20260911_205416_candidate_gpu ; exit=0 ; logs/repro_20260911_205416_candidate_gpu.log
+build/metal_probe generated/candidate_fixed_probe.metal warp
+# repro_20260911_205416_vector_control ; exit=0 ; logs/repro_20260911_205416_vector_control.log
+build/metal_probe generated/handwritten_vector_control.metal vector
+# repro_20260911_205416_semantic_patches ; exit=0 ; logs/repro_20260911_205416_semantic_patches.log
+/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/bin/python harness/make_semantic_patches.py
+# repro_20260911_205416_patch_check_import-repair.patch ; exit=0 ; logs/repro_20260911_205416_patch_check_import-repair.patch.log
+git -C source apply --check ../patches/import-repair.patch
+# repro_20260911_205416_patch_check_packaging-only.patch ; exit=0 ; logs/repro_20260911_205416_patch_check_packaging-only.patch.log
+git -C source apply --check ../patches/packaging-only.patch
+# repro_20260911_205416_patch_check_reject-unsafe-warp.patch ; exit=0 ; logs/repro_20260911_205416_patch_check_reject-unsafe-warp.patch.log
+git -C source apply --check ../patches/reject-unsafe-warp.patch
+# repro_20260911_205416_patch_check_restricted-helpers-candidate.patch ; exit=0 ; logs/repro_20260911_205416_patch_check_restricted-helpers-candidate.patch.log
+git -C source apply --check ../patches/restricted-helpers-candidate.patch

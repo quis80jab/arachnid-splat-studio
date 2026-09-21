@@ -1,0 +1,1118 @@
+Start testing: Sep 20 20:35 EDT
+----------------------------------------------------------
+1/39 Testing: mac_preview_gpu
+1/39 Test: mac_preview_gpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_gpu_smoke"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_preview_gpu" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+GPU self-test passed: anisotropy, opacity, SH0/SH1, clear pixels, rigid camera invariance; center alpha=0.790059 variance ratio=17.8823 camera max error=3.57628e-07
+<end of output>
+Test time =   0.27 sec
+----------------------------------------------------------
+Test Passed.
+"mac_preview_gpu" end time: Sep 20 20:35 EDT
+"mac_preview_gpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/39 Testing: mac_preview_camera
+2/39 Test: mac_preview_camera
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_camera_test" "/Users/ben/dev/arachnid-lichtfeld/src/mac_preview/tests/tank-camera-0002.json"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_preview_camera" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+CPU camera regressions passed: tank first/zero drag, eye/pivot/focal continuity, upright 2000-step orbit, poles, resize, symmetric zoom, reset/drop and invalid input
+Reference camera: calibrated view accepted; invalid focal, rotation, reflection, affine, shape, missing/null fields refused
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"mac_preview_camera" end time: Sep 20 20:35 EDT
+"mac_preview_camera" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/39 Testing: mac_preview_camera_gpu
+3/39 Test: mac_preview_camera_gpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_camera_gpu_test" "/Users/ben/dev/arachnid-lichtfeld/src/mac_preview/tests/tank-camera-0002.json"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_preview_camera_gpu" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+GPU camera regressions passed: asymmetric RGB pinhole markers, upright/zero/first/reverse/full orbit, off-center zoom and resize; tiny-drag max error=1.72853e-06 reverse-orbit max error=3.15905e-06
+<end of output>
+Test time =   0.19 sec
+----------------------------------------------------------
+Test Passed.
+"mac_preview_camera_gpu" end time: Sep 20 20:35 EDT
+"mac_preview_camera_gpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/39 Testing: mac_preview_ply
+4/39 Test: mac_preview_ply
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ply_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_preview_ply" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+CPU PLY tests passed: degree 0-3, shuffled headers, 32-lane boundary, raw attributes, truncation, NaNs
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"mac_preview_ply" end time: Sep 20 20:35 EDT
+"mac_preview_ply" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/39 Testing: mac_preview_cli
+5/39 Test: mac_preview_cli
+Command: "/Users/ben/opt/anaconda3/bin/python3.9" "/Users/ben/dev/arachnid-lichtfeld/src/mac_preview/tests/cli_test.py" "/Users/ben/work/lichtfeld-local-build/training/LichtFeld-Mac-Preview.app/Contents/MacOS/LichtFeld-Mac-Preview"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_preview_cli" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+CLI tests passed: train-path regression, training refusal, bounds, headless dispatch, shader failure
+<end of output>
+Test time =   0.72 sec
+----------------------------------------------------------
+Test Passed.
+"mac_preview_cli" end time: Sep 20 20:35 EDT
+"mac_preview_cli" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/39 Testing: mac_training_runtime
+6/39 Test: mac_training_runtime
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_runtime_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_runtime" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS: Apple GPU tensor transfer/fill/budget and resident forward; device=Apple M1 Pro, peak=68890320
+<end of output>
+Test time =   0.40 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_runtime" end time: Sep 20 20:35 EDT
+"mac_training_runtime" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/39 Testing: mac_training_diagnostics
+7/39 Test: mac_training_diagnostics
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_diagnostics_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_diagnostics" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Mac diagnostics passed: CUDA unavailable; real CPU, allocation, Vulkan and training ledgers intact
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_diagnostics" end time: Sep 20 20:35 EDT
+"mac_training_diagnostics" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/39 Testing: mac_training_optimizer_reference
+8/39 Test: mac_training_optimizer_reference
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_optimizer_reference"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_optimizer_reference" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+PASS: CPU loss/alpha/Adam references, finite differences, descent and ABI bounds; GPU NOT EXECUTED
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_optimizer_reference" end time: Sep 20 20:35 EDT
+"mac_training_optimizer_reference" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/39 Testing: mac_training_gpu_numerics
+9/39 Test: mac_training_gpu_numerics
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_gpu_numerics"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_gpu_numerics" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS GPU L1/L2, background derivatives, odd-tail reduction
+PASS GPU native uint8 L1, FMA boundaries, packed/dispatch tails, FTZ, zero weight, background, validation
+PASS GPU Adam parameters/moments, masks, component rates, zero-gradient decay, offset tails
+PASS GPU nonfinite validation
+<end of output>
+Test time =   0.67 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_gpu_numerics" end time: Sep 20 20:35 EDT
+"mac_training_gpu_numerics" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/39 Testing: mac_training_gradients
+10/39 Test: mac_training_gradients
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_gradient_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_gradients" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+xyz[0] analytic=-0.000574013335 numeric=-0.000574159204 abs=1.45868985e-07
+xyz[1] analytic=-0.000171257154 numeric=-0.000178347912 abs=7.09075775e-06
+xyz[2] analytic=-0.000898814818 numeric=-0.000898558581 abs=2.56237646e-07
+scaling[0] analytic=0.00144070527 numeric=0.0014410933 abs=3.88037083e-07
+scaling[1] analytic=0.00143935008 numeric=0.00143247794 abs=6.87213041e-06
+scaling[2] analytic=4.90185339e-05 numeric=4.91308268e-05 abs=1.12292876e-07
+rotation[0] analytic=0.000259634689 numeric=0.000259594037 abs=4.0652594e-08
+rotation[1] analytic=-0.000479984796 numeric=-0.000480095814 abs=1.11018598e-07
+rotation[2] analytic=0.0010808662 numeric=0.00108081376 abs=5.2441685e-08
+rotation[3] analytic=2.6407437e-05 numeric=2.63098094e-05 abs=9.76275479e-08
+opacity[0] analytic=0.00067686307 numeric=0.000676654894 abs=2.08176216e-07
+sh0[0] analytic=0.00130121212 numeric=0.00130130722 abs=9.51013258e-08
+sh0[1] analytic=0.000431725057 numeric=0.000431699303 abs=2.57542669e-08
+sh0[2] analytic=0.000193891494 numeric=0.000193729137 abs=1.62356974e-07
+shN[0] analytic=4.22257472e-05 numeric=4.21423445e-05 abs=8.34026658e-08
+shN[1] analytic=1.40099464e-05 numeric=1.3969838e-05 abs=4.01084704e-08
+shN[2] analytic=6.29198939e-06 numeric=6.51925771e-06 abs=2.27268319e-07
+shN[3] analytic=0.00225203997 numeric=0.00225219981 abs=1.59847001e-07
+shN[128] analytic=0.000747197133 numeric=0.000747386331 abs=1.89197607e-07
+shN[129] analytic=0.000335572782 numeric=0.00033504328 abs=5.29501901e-07
+shN[130] analytic=-7.74138607e-05 numeric=-7.729977e-05 abs=1.14090687e-07
+shN[131] analytic=-2.56848998e-05 numeric=-2.56113696e-05 abs=7.35302251e-08
+shN[256] analytic=-1.15353132e-05 numeric=-1.1408701e-05 abs=1.26612209e-07
+PASS 23 finite-difference components; worst_relative=0.0397580083; resident GPU loop loss 0.00332220457 -> 0.00255555939
+PASS invisible Gaussian / empty tile backward produces zeros
+<end of output>
+Test time =   0.89 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_gradients" end time: Sep 20 20:35 EDT
+"mac_training_gradients" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/39 Testing: mac_training_checkpoint
+11/39 Test: mac_training_checkpoint
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_checkpoint_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_checkpoint" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Experimental FP32 checkpoint CPU tests passed: unchanged v1, lossless v2 refinement scores, dimensions, limits, CRC, rejection, atomic replacement, mid-window resume
+<end of output>
+Test time =   0.39 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_checkpoint" end time: Sep 20 20:35 EDT
+"mac_training_checkpoint" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/39 Testing: mac_training_cli
+12/39 Test: mac_training_cli
+Command: "/Users/ben/opt/anaconda3/bin/python3.9" "/Users/ben/dev/arachnid-lichtfeld/tests/mac_training_cli_test.py" "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_cli" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 8.895s
+
+OK
+<end of output>
+Test time =   9.04 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_cli" end time: Sep 20 20:35 EDT
+"mac_training_cli" time elapsed: 00:00:09
+----------------------------------------------------------
+
+13/39 Testing: mac_training_resume_inspection
+13/39 Test: mac_training_resume_inspection
+Command: "/Users/ben/opt/anaconda3/bin/python3.9" "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py" "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_resume_inspection" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 1.646s
+
+OK
+<end of output>
+Test time =   1.77 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_resume_inspection" end time: Sep 20 20:35 EDT
+"mac_training_resume_inspection" time elapsed: 00:00:01
+----------------------------------------------------------
+
+14/39 Testing: mac_training_composite
+14/39 Test: mac_training_composite
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_composite_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_composite" start time: Sep 20 20:35 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS overlap SH2 mip=0 components=114 max_abs_error=2.25078e-05
+PASS overlap SH2 mip=1 components=114 max_abs_error=2.08662e-05
+PASS overlap SH3 mip=0 components=177 max_abs_error=3.34172e-05
+PASS overlap SH3 mip=1 components=177 max_abs_error=3.05088e-05
+PASS smooth projection SH3 mip=0 components=177 max_abs_error=3.17306e-05
+PASS smooth projection SH3 mip=1 components=177 max_abs_error=4.56714e-05
+PASS composite backward: 936 finite differences, 3 overlapping splats, nonblack background, exact contributor prefixes, front-to-back CPU oracle, storage permutation, SH2/3, mip on/off; device=Apple M1 Pro
+<end of output>
+Test time =  11.35 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_composite" end time: Sep 20 20:36 EDT
+"mac_training_composite" time elapsed: 00:00:11
+----------------------------------------------------------
+
+15/39 Testing: mac_training_joint_adam
+15/39 Test: mac_training_joint_adam
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_joint_adam_gpu_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_joint_adam" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS GPU joint 8-bit decode/update/block256/encode, masks, odd tail, raw code roundtrip
+PASS GPU joint 16-bit decode/update/block256/encode, masks, odd tail, raw code roundtrip
+{"cases":[{"case":"l1_float32","gradientMismatches":0,"lossAbsError":1.4901161193847656e-08,"maxGradientError":0.0,"status":"pass"},{"case":"l1_uint8","gradientMismatches":0,"lossAbsError":1.4901161193847656e-08,"maxGradientError":0.0,"status":"pass"},{"case":"joint_adam_16","status":"parameter-and-bound-tolerances-pass","steps":[{"maxBoundError":1.9073486328125e-06,"maxParameterError":0.0,"packedByteDifferences":0,"step":1},{"maxBoundError":1.9073486328125e-06,"maxParameterError":2.3283064365386963e-10,"packedByteDifferences":0,"step":2},{"maxBoundError":3.814697265625e-06,"maxParameterError":4.656612873077393e-10,"packedByteDifferences":0,"step":3}]},{"case":"joint_adam_8","status":"parameter-and-bound-tolerances-pass","steps":[{"maxBoundError":1.9073486328125e-06,"maxParameterError":0.0,"packedByteDifferences":0,"step":1},{"maxBoundError":1.9073486328125e-06,"maxParameterError":2.3283064365386963e-10,"packedByteDifferences":0,"step":2},{"maxBoundError":3.814697265625e-06,"maxParameterError":4.656612873077393e-10,"packedByteDifferences":0,"step":3}]}],"device":"Apple M1 Pro","fullParity":false,"reference":"/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/evidence/cuda-runtime-fixtures.json","scope":"Pinned extracted CUDA kernels versus Apple GPU; no full trainer/checkpoint equivalence"}
+<end of output>
+Test time =   0.43 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_joint_adam" end time: Sep 20 20:36 EDT
+"mac_training_joint_adam" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/39 Testing: mac_training_joint_adam_reference
+16/39 Test: mac_training_joint_adam_reference
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_joint_adam_reference"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_joint_adam_reference" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS: CPU joint8/joint16 raw bits, pinned codec, block256 updates/masks, 11-step trajectories; small log1p/expm1 max ULP=2/1; GPU NOT EXECUTED
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_joint_adam_reference" end time: Sep 20 20:36 EDT
+"mac_training_joint_adam_reference" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/39 Testing: mac_training_ssim
+17/39 Test: mac_training_ssim
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ssim_gpu_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_ssim" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS Apple GPU native uint8 mixed L1/SSIM: normal SSIM samples, fused L1, rounded equality, full/cropped/additive, packed tails
+PASS Apple GPU SSIM: direct CPU 2D windows, 600 finite differences, small/cropped images, mixed and additive L1, constant images
+<end of output>
+Test time =   0.70 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_ssim" end time: Sep 20 20:36 EDT
+"mac_training_ssim" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/39 Testing: mac_training_ssim_reference
+18/39 Test: mac_training_ssim_reference
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ssim_reference"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_ssim_reference" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS 1x1_full centers=1 FD=4 loss=0.2532759481
+PASS 1x1_valid centers=1 FD=4 loss=0.2532759481
+PASS 1x13_full centers=13 FD=52 loss=0.2261919117
+PASS 1x13_valid centers=3 FD=52 loss=0.2490314508
+PASS 13x1_full centers=13 FD=52 loss=0.2261919117
+PASS 13x1_valid centers=3 FD=52 loss=0.2490314508
+PASS 7x9_full centers=63 FD=252 loss=0.3029823212
+PASS 7x9_valid centers=63 FD=252 loss=0.3029823212
+PASS 9x13_full centers=117 FD=468 loss=0.3188041364
+PASS 9x13_valid centers=27 FD=468 loss=0.3579863461
+PASS 13x9_full centers=117 FD=468 loss=0.3211488325
+PASS 13x9_valid centers=27 FD=468 loss=0.3678128916
+PASS 10x11_full centers=110 FD=440 loss=0.3196204951
+PASS 10x11_valid centers=10 FD=440 loss=0.3601654247
+PASS 11x10_full centers=110 FD=440 loss=0.3178935874
+PASS 11x10_valid centers=10 FD=440 loss=0.3318580705
+PASS 11x11_full centers=121 FD=484 loss=0.322378874
+PASS 11x11_valid centers=1 FD=484 loss=0.3619420357
+PASS 17x13_full centers=221 FD=196 loss=0.3305096021
+PASS 17x13_valid centers=21 FD=196 loss=0.4013657473
+PASS zero centers=63 FD=252 loss=0
+PASS identical_constant centers=9 FD=676 loss=-1.998401444e-15
+PASS anti_correlated centers=221 FD=196 loss=1.727435389
+PASS nearly_constant centers=9 FD=676 loss=3.122460712e-08
+PASS odd_65x49 centers=2145 FD=196 loss=0.3913252836
+PASS pure_l1 centers=169 FD=676 loss=0.2436429425
+PASS cropped_l1 centers=9 FD=676 loss=0.2578022981
+PASS ssim_halo centers=1 FD=484 loss=1.043700753
+PASS additive_ssim centers=221 FD=196 loss=0.3746085555
+PASS fixtures=29 FD_components=9740 max_FD_abs=1.167905794e-09 fp32_gradient_components=25036 max_fp32_grad_abs=1.661265712e-06 max_fp32_map_abs=2.555518769e-05 max_fp32_pixel_loss_abs=1.235298688e-06
+CPU only; GPU execution and CUDA numerical parity pending.
+<end of output>
+Test time =   1.74 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_ssim_reference" end time: Sep 20 20:36 EDT
+"mac_training_ssim_reference" time elapsed: 00:00:01
+----------------------------------------------------------
+
+19/39 Testing: mac_training_topology_reference
+19/39 Test: mac_training_topology_reference
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_topology_reference"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_topology_reference" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS fixtures=186 value_components=46694 moment_components=93388 exact_copies=29734 zero_padding_components=13460 max_LAS_abs=8.82683754355e-06 max_LAS_abs_over_max1=2.10725759509e-07
+PASS all axes, ties, raw nonunit wxyz, sigmoid extremes/clamp, reordered pairs, pruning, SH32 boundaries, empty/dummy, chunk offsets, retained bits and both-side moment reset.
+CPU only; GPU execution and CUDA parity pending.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_topology_reference" end time: Sep 20 20:36 EDT
+"mac_training_topology_reference" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/39 Testing: mac_training_schedule
+20/39 Test: mac_training_schedule
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_schedule_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_schedule" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS MRNF host schedule: 597115 checks; exact fixtures, independent log interpolation, resume/horizon/SH boundaries, finite validation
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_schedule" end time: Sep 20 20:36 EDT
+"mac_training_schedule" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/39 Testing: mac_training_refinement
+21/39 Test: mac_training_refinement
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_refinement_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_refinement" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS one/two/three-level GPU count scans
+PASS normalized-screen maximum gradient and visibility accumulation
+PASS GPU topology 2 -> 3 + resumed Adam
+PASS GPU topology 2 -> 3 (ties) + resumed Adam
+PASS GPU topology 31 -> 43 + resumed Adam
+PASS GPU topology 31 -> 43 (ties) + resumed Adam
+PASS GPU topology 32 -> 45 + resumed Adam
+PASS GPU topology 32 -> 45 (ties) + resumed Adam
+PASS GPU topology 33 -> 46 + resumed Adam
+PASS GPU topology 33 -> 46 (ties) + resumed Adam
+PASS GPU topology 257 -> 361 + resumed Adam
+PASS GPU topology 257 -> 361 (ties) + resumed Adam
+PASS GPU topology 1031 -> 1452 + resumed Adam
+PASS GPU topology 1031 -> 1452 (ties) + resumed Adam
+PASS GPU topology 1031 -> 1031 (ties) + resumed Adam
+PASS invalid/all-pruned/allocation refusal preserves old scene
+<end of output>
+Test time =   0.86 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_refinement" end time: Sep 20 20:36 EDT
+"mac_training_refinement" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/39 Testing: mac_training_depth
+22/39 Test: mac_training_depth
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_depth_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_depth" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS depth FD rotated=0 mip=0 mode=0 count=33 worst_abs=6.62945e-05
+PASS depth FD rotated=0 mip=1 mode=1 count=33 worst_abs=0.000144017
+PASS depth FD rotated=1 mip=0 mode=0 count=33 worst_abs=4.70928e-05
+PASS depth FD rotated=1 mip=1 mode=1 count=33 worst_abs=0.000138826
+PASS normalized singleton, nonidentity camera-z chain
+PASS dense prefix, skipped alpha, saturation and early-stop oracle
+PASS invalid targets, masks, unsupported frames and empty scene
+PASS metric depth GPU foundation: 132 independent finite differences
+<end of output>
+Test time =   2.68 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_depth" end time: Sep 20 20:36 EDT
+"mac_training_depth" time elapsed: 00:00:02
+----------------------------------------------------------
+
+23/39 Testing: mac_training_uint8_loss_reference
+23/39 Test: mac_training_uint8_loss_reference
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_uint8_loss_reference"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_uint8_loss_reference" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS CPU pinned uint8 L1: 513/513 exact gradients; 83 legacy gaps reproduced
+PASS CPU byte packing/tails, all 256 values, adjacent ULPs, signed zero, FTZ, mixed-L1 equality guard; GPU not executed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_uint8_loss_reference" end time: Sep 20 20:36 EDT
+"mac_training_uint8_loss_reference" time elapsed: 00:00:00
+----------------------------------------------------------
+
+24/39 Testing: mac_training_regularization
+24/39 Test: mac_training_regularization
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_regularization_test" "--require-cuda"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_regularization" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS independent CPU objective: 28 finite differences, uncapped high raw scale
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS GPU/CPU tails, dynamic N, repeated additive, loss-only, zero weights, N=0, raw>20
+PASS 12 GPU loss finite differences
+PASS atomic finite refusal, shape/alias/batch guards, disabled and loss-only isolation
+PASS after RGB+depth backward: additive raw gradients, invisible rows, other groups unchanged
+PASS three-step regularization/Adam trajectory against independent CPU recurrence
+PASS 12 actual CUDA fixtures: source=0b9ac7051a661860ec01140512d343756a7c1752f1dbd4df9fc2e9cedd29161f fixture=1976291a352255e2774f3602beb322bcb96aa1692571af6968d68b4a4767ab92 path=tools/training_parity/evidence/cuda-regularization-20260920T203302764515Z/fixtures.json
+PASS native GPU scale/opacity regularization foundation on Apple M1 Pro
+<end of output>
+Test time =   0.77 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_regularization" end time: Sep 20 20:36 EDT
+"mac_training_regularization" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/39 Testing: mac_training_sh_value_cpu
+25/39 Test: mac_training_sh_value_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_sh_value_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_sh_value_cpu" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS SH value CPU oracle and production shape checks: 155626 (no GPU run)
+<end of output>
+Test time =   0.27 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_sh_value_cpu" end time: Sep 20 20:36 EDT
+"mac_training_sh_value_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+26/39 Testing: mac_training_sh_value
+26/39 Test: mac_training_sh_value
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_sh_value_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_sh_value" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS SH value Apple GPU vs independent CPU: 1587819 checks
+<end of output>
+Test time =   1.01 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_sh_value" end time: Sep 20 20:36 EDT
+"mac_training_sh_value" time elapsed: 00:00:01
+----------------------------------------------------------
+
+27/39 Testing: mac_training_sh_value_cuda_exact
+27/39 Test: mac_training_sh_value_cuda_exact
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_sh_value_cuda_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_sh_value_cuda_exact" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+boundary_n0_k0: PASS mismatches=0
+boundary_n0_k3: PASS mismatches=0
+boundary_n0_k8: PASS mismatches=0
+boundary_n0_k15: PASS mismatches=0
+boundary_n1_k0: PASS mismatches=0
+boundary_n1_k3: PASS mismatches=0
+boundary_n1_k8: PASS mismatches=0
+boundary_n1_k15: PASS mismatches=0
+boundary_n31_k0: PASS mismatches=0
+boundary_n31_k3: PASS mismatches=0
+boundary_n31_k8: PASS mismatches=0
+boundary_n31_k15: PASS mismatches=0
+boundary_n32_k0: PASS mismatches=0
+boundary_n32_k3: PASS mismatches=0
+boundary_n32_k8: PASS mismatches=0
+boundary_n32_k15: PASS mismatches=0
+boundary_n33_k0: PASS mismatches=0
+boundary_n33_k3: PASS mismatches=0
+boundary_n33_k8: PASS mismatches=0
+boundary_n33_k15: PASS mismatches=0
+boundary_n255_k0: PASS mismatches=0
+boundary_n255_k3: PASS mismatches=0
+boundary_n255_k8: PASS mismatches=0
+boundary_n255_k15: PASS mismatches=0
+boundary_n256_k0: PASS mismatches=0
+boundary_n256_k3: PASS mismatches=0
+boundary_n256_k8: PASS mismatches=0
+boundary_n256_k15: PASS mismatches=0
+boundary_n257_k0: PASS mismatches=0
+boundary_n257_k3: PASS mismatches=0
+boundary_n257_k8: encode codes word=3216 actual=2774171648 cuda=2774171647
+boundary_n257_k8: FAIL mismatches=1
+boundary_n257_k15: PASS mismatches=0
+zero_n33_k15: PASS mismatches=0
+constant_n33_k15: PASS mismatches=0
+sentinel_pos_n33_k15: PASS mismatches=0
+sentinel_neg_n33_k15: PASS mismatches=0
+epsilon_n33_k15: PASS mismatches=0
+ties_n33_k15: PASS mismatches=0
+numerator_overflow_n33_k15: PASS mismatches=0
+range_overflow_n33_k15: PASS mismatches=0
+padding_poison_n33_k15: PASS mismatches=0
+nan_active_n33_k15: PASS mismatches=0
+inf_active_n33_k15: PASS mismatches=0
+initialized_zero_n33_k15: PASS mismatches=0
+gather_i32_n257_k15: PASS mismatches=0
+gather_i64_n257_k15: PASS mismatches=0
+zero_i32_n257_k15: PASS mismatches=0
+zero_i64_n257_k15: PASS mismatches=0
+Actual CUDA SH comparison: 48 cases, 793413 checks, 1 mismatches in 1 cases
+<end of output>
+Test time =   0.81 sec
+----------------------------------------------------------
+Test Failed.
+"mac_training_sh_value_cuda_exact" end time: Sep 20 20:36 EDT
+"mac_training_sh_value_cuda_exact" time elapsed: 00:00:00
+----------------------------------------------------------
+
+28/39 Testing: mac_training_sh_rounding_cuda_exact
+28/39 Test: mac_training_sh_rounding_cuda_exact
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_sh_rounding_cuda_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_sh_rounding_cuda_exact" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+rounding_exp-16_00: encode codes word=3 actual=2919044072 cuda=2919044073
+rounding_exp-16_00: encode codes word=38 actual=2273999242 cuda=2273999243
+rounding_exp-16_00: encode codes word=110 actual=723201865 cuda=723267401
+rounding_exp-16_00: encode codes word=529 actual=3473110637 cuda=3473176173
+rounding_exp-16_00: FAIL mismatches=4
+rounding_exp-15_01: encode codes word=3 actual=2090547097 cuda=2090481561
+rounding_exp-15_01: encode codes word=4 actual=3991775346 cuda=3991775345
+rounding_exp-15_01: encode codes word=5 actual=1020711668 cuda=1020646132
+rounding_exp-15_01: encode codes word=7 actual=2660436799 cuda=2660371263
+rounding_exp-15_01: encode codes word=10 actual=1086055778 cuda=1085990242
+rounding_exp-15_01: encode codes word=14 actual=4058426162 cuda=4058426161
+rounding_exp-15_01: encode codes word=51 actual=1356529101 cuda=1356529100
+rounding_exp-15_01: encode codes word=54 actual=3506720660 cuda=3506720659
+rounding_exp-15_01: encode codes word=57 actual=1830168847 cuda=1830103311
+rounding_exp-15_01: encode codes word=63 actual=1468626716 cuda=1468626715
+rounding_exp-15_01: encode codes word=101 actual=20340930 cuda=20340929
+rounding_exp-15_01: encode codes word=105 actual=3513510195 cuda=3513444659
+rounding_exp-15_01: encode codes word=107 actual=1547739177 cuda=1547739176
+rounding_exp-15_01: encode codes word=145 actual=1614578856 cuda=1614578855
+rounding_exp-15_01: encode codes word=146 actual=2658180244 cuda=2658114708
+rounding_exp-15_01: encode codes word=148 actual=549636209 cuda=549570673
+rounding_exp-15_01: FAIL mismatches=73
+rounding_exp-14_02: FAIL mismatches=22
+rounding_exp-13_03: FAIL mismatches=169
+rounding_exp-12_04: FAIL mismatches=57
+rounding_exp-11_05: FAIL mismatches=28
+rounding_exp-10_06: FAIL mismatches=93
+rounding_exp-9_07: FAIL mismatches=52
+rounding_exp-8_08: FAIL mismatches=112
+rounding_exp-7_09: FAIL mismatches=102
+rounding_exp-6_10: FAIL mismatches=23
+rounding_exp-5_11: FAIL mismatches=50
+rounding_exp-4_12: FAIL mismatches=88
+rounding_exp-3_13: FAIL mismatches=12
+rounding_exp-2_14: FAIL mismatches=77
+rounding_exp-1_15: FAIL mismatches=55
+rounding_exp+0_16: FAIL mismatches=31
+rounding_exp+1_17: FAIL mismatches=201
+rounding_exp+2_18: FAIL mismatches=5
+rounding_exp+3_19: FAIL mismatches=12
+rounding_exp+4_20: FAIL mismatches=51
+rounding_exp+5_21: FAIL mismatches=145
+rounding_exp+6_22: FAIL mismatches=75
+rounding_exp+7_23: FAIL mismatches=58
+rounding_exp+8_24: PASS mismatches=0
+rounding_exp+9_25: FAIL mismatches=60
+rounding_exp+10_26: FAIL mismatches=73
+rounding_exp+11_27: FAIL mismatches=386
+rounding_exp+12_28: FAIL mismatches=154
+rounding_exp+13_29: FAIL mismatches=154
+rounding_exp+14_30: FAIL mismatches=3
+rounding_exp+15_31: FAIL mismatches=146
+Actual CUDA SH comparison: 32 cases, 442688 checks, 2571 mismatches in 31 cases
+<end of output>
+Test time =   0.70 sec
+----------------------------------------------------------
+Test Failed.
+"mac_training_sh_rounding_cuda_exact" end time: Sep 20 20:36 EDT
+"mac_training_sh_rounding_cuda_exact" time elapsed: 00:00:00
+----------------------------------------------------------
+
+29/39 Testing: mac_training_mask_cpu
+29/39 Test: mac_training_mask_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_mask_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_mask_cpu" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS independent CPU objectives/preparation: 376 checks
+<end of output>
+Test time =   0.25 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_mask_cpu" end time: Sep 20 20:36 EDT
+"mac_training_mask_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+30/39 Testing: mac_training_mask
+30/39 Test: mac_training_mask
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_training_mask_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_mask" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS independent CPU objectives/preparation: 376 checks
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS native GPU mask foundation: 290459 checks on Apple M1 Pro
+NOT VERIFIED: actual CUDA comparison, masked RGB/SSIM and full trainer integration
+<end of output>
+Test time =   1.24 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_mask" end time: Sep 20 20:36 EDT
+"mac_training_mask" time elapsed: 00:00:01
+----------------------------------------------------------
+
+31/39 Testing: mac_training_mask_cuda
+31/39 Test: mac_training_mask_cuda
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_mask_cuda_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_mask_cuda" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+mode0_dtype0_roi0: PASS failures=0
+mode0_dtype0_roi1: PASS failures=0
+mode1_dtype0_roi0: PASS failures=0
+mode1_dtype0_roi1: PASS failures=0
+mode2_dtype0_roi0: PASS failures=0
+mode2_dtype0_roi1: PASS failures=0
+mode3_dtype0_roi0: PASS failures=0
+mode3_dtype0_roi1: PASS failures=0
+mode4_dtype0_roi0: PASS failures=0
+mode4_dtype0_roi1: PASS failures=0
+mode0_dtype1_roi0: PASS failures=0
+mode0_dtype1_roi1: PASS failures=0
+mode1_dtype1_roi0: PASS failures=0
+mode1_dtype1_roi1: PASS failures=0
+mode2_dtype1_roi0: PASS failures=0
+mode2_dtype1_roi1: PASS failures=0
+mode3_dtype1_roi0: PASS failures=0
+mode3_dtype1_roi1: PASS failures=0
+mode4_dtype1_roi0: PASS failures=0
+mode4_dtype1_roi1: PASS failures=0
+mode0_dtype2_roi0: PASS failures=0
+mode0_dtype2_roi1: PASS failures=0
+mode1_dtype2_roi0: PASS failures=0
+mode1_dtype2_roi1: PASS failures=0
+mode2_dtype2_roi0: PASS failures=0
+mode2_dtype2_roi1: PASS failures=0
+mode3_dtype2_roi0: PASS failures=0
+mode3_dtype2_roi1: PASS failures=0
+mode4_dtype2_roi0: PASS failures=0
+mode4_dtype2_roi1: PASS failures=0
+boundary_n0_dtype0: PASS failures=0
+boundary_n0_dtype1: PASS failures=0
+boundary_n0_dtype2: PASS failures=0
+boundary_n1_dtype0: PASS failures=0
+boundary_n1_dtype1: PASS failures=0
+boundary_n1_dtype2: PASS failures=0
+boundary_n31_dtype0: PASS failures=0
+boundary_n31_dtype1: PASS failures=0
+boundary_n31_dtype2: PASS failures=0
+boundary_n32_dtype0: PASS failures=0
+boundary_n32_dtype1: PASS failures=0
+boundary_n32_dtype2: PASS failures=0
+boundary_n33_dtype0: PASS failures=0
+boundary_n33_dtype1: PASS failures=0
+boundary_n33_dtype2: PASS failures=0
+boundary_n255_dtype0: PASS failures=0
+boundary_n255_dtype1: PASS failures=0
+boundary_n255_dtype2: PASS failures=0
+boundary_n256_dtype0: PASS failures=0
+boundary_n256_dtype1: PASS failures=0
+boundary_n256_dtype2: PASS failures=0
+boundary_n257_dtype0: PASS failures=0
+boundary_n257_dtype1: PASS failures=0
+boundary_n257_dtype2: PASS failures=0
+power-1_scale0: PASS failures=0
+power-1_scale0.75: PASS failures=0
+power-1_scale2: PASS failures=0
+power0_scale0: PASS failures=0
+power0_scale0.75: PASS failures=0
+power0_scale2: PASS failures=0
+power0.5_scale0: PASS failures=0
+power0.5_scale0.75: PASS failures=0
+power0.5_scale2: PASS failures=0
+power2_scale0: PASS failures=0
+power2_scale0.75: PASS failures=0
+power2_scale2: PASS failures=0
+alpha_weight0: PASS failures=0
+alpha_weight-2: PASS failures=0
+alpha_weight10: PASS failures=0
+mode0_absent_mask: PASS failures=0
+mode0_absent_roi: PASS failures=0
+mode0_absent_alpha: PASS failures=0
+mode0_absent_all: PASS failures=0
+mode1_absent_mask: PASS failures=0
+mode1_absent_roi: PASS failures=0
+mode1_absent_alpha: PASS failures=0
+mode1_absent_all: PASS failures=0
+mode2_absent_mask: PASS failures=0
+mode2_absent_roi: PASS failures=0
+mode2_absent_alpha: PASS failures=0
+mode2_absent_all: PASS failures=0
+mode3_absent_mask: PASS failures=0
+mode3_absent_roi: PASS failures=0
+mode3_absent_alpha: PASS failures=0
+mode3_absent_all: PASS failures=0
+mode4_absent_mask: PASS failures=0
+mode4_absent_roi: PASS failures=0
+mode4_absent_alpha: PASS failures=0
+mode4_absent_all: PASS failures=0
+roi_zero_mode1: PASS failures=0
+alpha_zero_mode1: PASS failures=0
+equality_mode1: PASS failures=0
+raw_float_bands_mode1: PASS failures=0
+roi_zero_mode3: PASS failures=0
+alpha_zero_mode3: PASS failures=0
+equality_mode3: PASS failures=0
+raw_float_bands_mode3: PASS failures=0
+roi_zero_mode4: PASS failures=0
+alpha_zero_mode4: PASS failures=0
+equality_mode4: PASS failures=0
+raw_float_bands_mode4: PASS failures=0
+alpha_subnormal_sign: PASS failures=0
+mask_nan: PASS failures=0
+mask_infinity: PASS failures=0
+roi_nan: PASS failures=0
+roi_infinity: PASS failures=0
+alpha_nan: PASS failures=0
+alpha_infinity: PASS failures=0
+power_overflow: PASS failures=0
+reduction_overflow: PASS failures=0
+photo_overflow: PASS failures=0
+fd_mode1_0: PASS failures=0
+fd_mode1_-1: PASS failures=0
+fd_mode1_1: PASS failures=0
+fd_mode4_0: PASS failures=0
+fd_mode4_-1: PASS failures=0
+fd_mode4_1: PASS failures=0
+background_n1_layout0_kind0_vec0: PASS failures=0
+background_n1_layout1_kind0_vec0: PASS failures=0
+background_n1_layout1_kind0_vec1: PASS failures=0
+background_n1_layout0_kind1_vec0: PASS failures=0
+background_n33_layout0_kind0_vec0: PASS failures=0
+background_n33_layout1_kind0_vec0: PASS failures=0
+background_n33_layout1_kind0_vec1: PASS failures=0
+background_n33_layout0_kind1_vec0: PASS failures=0
+background_n257_layout0_kind0_vec0: PASS failures=0
+background_n257_layout1_kind0_vec0: PASS failures=0
+background_n257_layout1_kind0_vec1: PASS failures=0
+background_n257_layout0_kind1_vec0: PASS failures=0
+io_invert0_threshold-1: PASS failures=0
+io_invert0_threshold0: PASS failures=0
+io_invert0_threshold0.5: PASS failures=0
+io_invert0_threshold1: PASS failures=0
+io_invert0_threshold2: PASS failures=0
+io_invert1_threshold-1: PASS failures=0
+io_invert1_threshold0: PASS failures=0
+io_invert1_threshold0.5: PASS failures=0
+io_invert1_threshold1: PASS failures=0
+io_invert1_threshold2: PASS failures=0
+Actual CUDA mask comparison: 139 cases, 29171 checks, 0 failures in 0 cases; kernel components=8247, wrapper components=1184, raw bit differences=71, explicit unchanged-output refusals=12
+<end of output>
+Test time =   1.04 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_mask_cuda" end time: Sep 20 20:36 EDT
+"mac_training_mask_cuda" time elapsed: 00:00:01
+----------------------------------------------------------
+
+32/39 Testing: mac_masked_photometric_cpu
+32/39 Test: mac_masked_photometric_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_photometric_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_photometric_cpu" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS independent CPU masked objective/AD/finite differences: 1346 checks; max FP16-adjoint departure from exact derivative=3.9061e-05
+<end of output>
+Test time =   0.25 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_photometric_cpu" end time: Sep 20 20:36 EDT
+"mac_masked_photometric_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+33/39 Testing: mac_masked_photometric
+33/39 Test: mac_masked_photometric
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_photometric_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_photometric" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS independent CPU masked objective/AD/finite differences: 1346 checks; max FP16-adjoint departure from exact derivative=3.9061e-05
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS masked photometric native foundation: 29591 checks on Apple M1 Pro
+NOT VERIFIED: actual CUDA fixture comparison, decoupled appearance and trainer integration
+<end of output>
+Test time =   0.56 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_photometric" end time: Sep 20 20:36 EDT
+"mac_masked_photometric" time elapsed: 00:00:00
+----------------------------------------------------------
+
+34/39 Testing: mac_masked_photometric_cuda
+34/39 Test: mac_masked_photometric_cuda
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_photometric_cuda_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_photometric_cuda" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+dtypes_t0_m0_lambda0: PASS failures=0
+dtypes_t0_m0_lambda0.2: PASS failures=0
+dtypes_t0_m0_lambda1: PASS failures=0
+dtypes_t0_m1_lambda0: PASS failures=0
+dtypes_t0_m1_lambda0.2: PASS failures=0
+dtypes_t0_m1_lambda1: PASS failures=0
+dtypes_t0_m2_lambda0: PASS failures=0
+dtypes_t0_m2_lambda0.2: PASS failures=0
+dtypes_t0_m2_lambda1: PASS failures=0
+dtypes_t1_m0_lambda0: PASS failures=0
+dtypes_t1_m0_lambda0.2: PASS failures=0
+dtypes_t1_m0_lambda1: PASS failures=0
+dtypes_t1_m1_lambda0: PASS failures=0
+dtypes_t1_m1_lambda0.2: PASS failures=0
+dtypes_t1_m1_lambda1: PASS failures=0
+dtypes_t1_m2_lambda0: PASS failures=0
+dtypes_t1_m2_lambda0.2: PASS failures=0
+dtypes_t1_m2_lambda1: PASS failures=0
+shape_1x1_t0: PASS failures=0
+shape_1x1_t1: PASS failures=0
+shape_1x9_t0: PASS failures=0
+shape_1x9_t1: PASS failures=0
+shape_9x1_t0: PASS failures=0
+shape_9x1_t1: PASS failures=0
+shape_10x10_t0: PASS failures=0
+shape_10x10_t1: PASS failures=0
+shape_11x11_t0: PASS failures=0
+shape_11x11_t1: PASS failures=0
+shape_13x17_t0: PASS failures=0
+shape_13x17_t1: PASS failures=0
+shape_16x16_t0: PASS failures=0
+shape_16x16_t1: PASS failures=0
+shape_17x17_t0: PASS failures=0
+shape_17x17_t1: PASS failures=0
+shape_1x31_t0: PASS failures=0
+shape_1x31_t1: PASS failures=0
+shape_1x32_t0: PASS failures=0
+shape_1x32_t1: PASS failures=0
+shape_1x33_t0: PASS failures=0
+shape_1x33_t1: PASS failures=0
+shape_1x255_t0: PASS failures=0
+shape_1x255_t1: PASS failures=0
+shape_1x256_t0: PASS failures=0
+shape_1x256_t1: PASS failures=0
+shape_1x257_t0: PASS failures=0
+shape_1x257_t1: PASS failures=0
+shape_32x33_t0: PASS failures=0
+shape_32x33_t1: PASS failures=0
+zero_lambda0: PASS failures=0
+zero_lambda0.2: PASS failures=0
+zero_lambda1: PASS failures=0
+tiny_lambda0: PASS failures=0
+tiny_lambda0.2: PASS failures=0
+tiny_lambda1: PASS failures=0
+roi_like_lambda0: PASS failures=0
+roi_like_lambda0.2: PASS failures=0
+roi_like_lambda1: PASS failures=0
+negative_positive_sum_lambda0: PASS failures=0
+negative_positive_sum_lambda0.2: PASS failures=0
+negative_positive_sum_lambda1: PASS failures=0
+sparse_lambda0: PASS failures=0
+sparse_lambda0.2: PASS failures=0
+sparse_lambda1: PASS failures=0
+ones_lambda0: PASS failures=0
+ones_lambda0.2: PASS failures=0
+ones_lambda1: PASS failures=0
+constant_lambda0: PASS failures=0
+constant_lambda0.2: PASS failures=0
+constant_lambda1: PASS failures=0
+all_zero_lambda0: PASS failures=0
+all_zero_lambda0.2: PASS failures=0
+all_zero_lambda1: PASS failures=0
+equality_t0_lambda0: PASS failures=0
+equality_t0_lambda0.2: PASS failures=0
+equality_t0_lambda1: PASS failures=0
+equality_t1_lambda0: PASS failures=0
+equality_t1_lambda0.2: PASS failures=0
+equality_t1_lambda1: PASS failures=0
+subnormal_lambda0: PASS failures=0
+subnormal_lambda0.2: PASS failures=0
+subnormal_lambda1: PASS failures=0
+subnormal_weights: PASS failures=0
+input_bits_nan: PASS failures=0
+input_bits_infinity: PASS failures=0
+target_words_nan: PASS failures=0
+target_words_infinity: PASS failures=0
+mask_words_nan: PASS failures=0
+mask_words_infinity: PASS failures=0
+finite_boundary_32.0: PASS failures=0
+finite_boundary_1024.0: PASS failures=0
+finite_boundary_10000000000.0: PASS failures=0
+finite_boundary_3.4028234663852886e+38: PASS failures=0
+weight_reduction_overflow: PASS failures=0
+negative_denominator: PASS failures=0
+zero_denominator_cancellation: PASS failures=0
+fd_-1: PASS failures=0
+fd_0: PASS failures=0
+fd_1: PASS failures=0
+empty_0x0: PASS failures=0
+empty_0x7: PASS failures=0
+lambda_negative: PASS failures=0
+lambda_too_large: PASS failures=0
+lambda_nan: PASS failures=0
+decoupled_route: PASS failures=0
+bool_target: PASS failures=0
+Actual CUDA masked photometric comparison: 105 cases, 51464 checks, 0 failures in 0 cases; compared cases=87, kernel components=48442, raw bit differences=7725, metadata refusals=7, unchanged-output numerical refusals=11
+<end of output>
+Test time =   0.98 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_photometric_cuda" end time: Sep 20 20:36 EDT
+"mac_masked_photometric_cuda" time elapsed: 00:00:00
+----------------------------------------------------------
+
+35/39 Testing: mac_masked_image_bridge_cpu
+35/39 Test: mac_masked_image_bridge_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_image_bridge_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_image_bridge_cpu" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS CPU reference/production metadata: 494 checks (no GPU initialized)
+<end of output>
+Test time =   0.26 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_image_bridge_cpu" end time: Sep 20 20:36 EDT
+"mac_masked_image_bridge_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+36/39 Testing: mac_masked_image_bridge
+36/39 Test: mac_masked_image_bridge
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_image_bridge_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_image_bridge" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS CPU reference/production metadata: 494 checks (no GPU initialized)
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS GPU image bridge: 9453342 total checks on Apple M1 Pro
+This bounded test does not establish CUDA or full trainer parity.
+<end of output>
+Test time =   3.32 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_image_bridge" end time: Sep 20 20:36 EDT
+"mac_masked_image_bridge" time elapsed: 00:00:03
+----------------------------------------------------------
+
+37/39 Testing: mac_masked_loss_operation
+37/39 Test: mac_masked_loss_operation
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_loss_operation_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_loss_operation" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+Controlled masked training loss 1.33162 -> 1.33152
+PASS composed masked Operations: 5022 checks on Apple M1 Pro
+Controlled fixtures do not establish full trainer/CUDA/checkpoint parity.
+<end of output>
+Test time =   1.42 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_loss_operation" end time: Sep 20 20:36 EDT
+"mac_masked_loss_operation" time elapsed: 00:00:01
+----------------------------------------------------------
+
+38/39 Testing: mac_ssi_depth_cpu
+38/39 Test: mac_ssi_depth_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ssi_depth_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_ssi_depth_cpu" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS software binary64 versus native IEEE operations: 102465 checks
+PASS independent source objectives/finite differences/metadata: 216 checks
+PASS CPU-only total: 102681 checks
+<end of output>
+Test time =   0.22 sec
+----------------------------------------------------------
+Test Passed.
+"mac_ssi_depth_cpu" end time: Sep 20 20:36 EDT
+"mac_ssi_depth_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+39/39 Testing: mac_ssi_depth
+39/39 Test: mac_ssi_depth
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ssi_depth_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_ssi_depth" start time: Sep 20 20:36 EDT
+Output:
+----------------------------------------------------------
+PASS software binary64 versus native IEEE operations: 102465 checks
+PASS independent source objectives/finite differences/metadata: 216 checks
+PASS CPU-only total: 102681 checks
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS CPU plus GPU: 163780 checks on Apple M1 Pro
+<end of output>
+Test time =   0.63 sec
+----------------------------------------------------------
+Test Passed.
+"mac_ssi_depth" end time: Sep 20 20:36 EDT
+"mac_ssi_depth" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Sep 20 20:36 EDT
+
+cuda-reference =   2.55 sec*proc
+
+qualification =   2.55 sec*proc
+

@@ -1,0 +1,96 @@
+{
+  "started_at": "2026-09-21T05:09:34.124617+00:00",
+  "request_sha256": "853b3fc9c880044378d96f7d5ab8c1a5c8647c420eff6e51407220d282d30836",
+  "gpu_started": true,
+  "gpu_slot_released": false,
+  "live_owned_child_processes": [
+    85957
+  ],
+  "no_retry": true,
+  "runs": [
+    {
+      "variant": "division_gather",
+      "repeat": 1,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/parent-comparator",
+        "--fixture",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "--sha256",
+        "a9ad8da50eef6d0eeefb461e920115daf4247cf1e071f31ced8e29114a6bb669",
+        "--fnv64",
+        "17612836410702631837",
+        "--fixture2",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "--sha2562",
+        "acdde4bd8c30b4fed3b5750370d24024c147d4a11234b9ff5ee4ea066d3fd301",
+        "--fnv642",
+        "6568609268283255781",
+        "--shader-dir",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/division_gather",
+        "--report",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_gather-repeat-1.json"
+      ],
+      "exit_code": 1,
+      "checks": 162022,
+      "failures": 1048,
+      "report_bytes": 3288919,
+      "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a"
+    },
+    {
+      "variant": "division_gather",
+      "repeat": 2,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/parent-comparator",
+        "--fixture",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "--sha256",
+        "a9ad8da50eef6d0eeefb461e920115daf4247cf1e071f31ced8e29114a6bb669",
+        "--fnv64",
+        "17612836410702631837",
+        "--fixture2",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "--sha2562",
+        "acdde4bd8c30b4fed3b5750370d24024c147d4a11234b9ff5ee4ea066d3fd301",
+        "--fnv642",
+        "6568609268283255781",
+        "--shader-dir",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/division_gather",
+        "--report",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_gather-repeat-2.json"
+      ],
+      "exit_code": 1,
+      "checks": 162022,
+      "failures": 1048,
+      "report_bytes": 3288919,
+      "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a"
+    },
+    {
+      "variant": "division_atomic",
+      "repeat": 1,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/atomic-comparator",
+        "--fixture",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "--sha256",
+        "a9ad8da50eef6d0eeefb461e920115daf4247cf1e071f31ced8e29114a6bb669",
+        "--fnv64",
+        "17612836410702631837",
+        "--fixture2",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "--sha2562",
+        "acdde4bd8c30b4fed3b5750370d24024c147d4a11234b9ff5ee4ea066d3fd301",
+        "--fnv642",
+        "6568609268283255781",
+        "--shader-dir",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/division_atomic",
+        "--report",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_atomic-repeat-1.json"
+      ],
+      "exit_code": 1,
+      "checks": 162022,
+      "failures": 1048,
+      "report_bytes": 3288919,
+      "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a"
+    }
+  ]
+}

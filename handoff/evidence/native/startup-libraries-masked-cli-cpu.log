@@ -1,0 +1,9 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 12: mac_masked_cli_cpu
+1/2 Test #12: mac_masked_cli_cpu ...............   Passed    0.46 sec
+    Start 14: mac_training_runtime_files_cpu
+2/2 Test #14: mac_training_runtime_files_cpu ...   Passed    0.70 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.16 sec

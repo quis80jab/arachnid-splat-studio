@@ -1,0 +1,3 @@
+PASS software binary64 versus native IEEE operations: 102465 checks
+PASS independent source objectives/finite differences/metadata: 216 checks
+PASS CPU-only total: 102681 checks

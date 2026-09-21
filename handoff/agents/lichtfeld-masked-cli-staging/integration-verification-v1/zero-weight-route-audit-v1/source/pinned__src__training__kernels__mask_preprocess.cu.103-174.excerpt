@@ -1,0 +1,72 @@
+            const float* __restrict__ roi_weight,
+            float* __restrict__ grad_alpha,
+            float* __restrict__ partial_sums,
+            const int n,
+            const float power,
+            const float grad_scale,
+            const MaskOpacityMode mode) {
+            float local_sum = 0.0f;
+            for (int idx = static_cast<int>(blockIdx.x) * blockDim.x + threadIdx.x;
+                 idx < n;
+                 idx += blockDim.x * gridDim.x) {
+                float bg = opacity_bg(mask, idx, mode);
+                // pow(0, p)=0, pow(1,p)=1; soft masks use powf.
+                float pen = (bg <= 0.0f) ? 0.0f : ((bg >= 1.0f && power > 0.0f) ? 1.0f : powf(bg, power));
+                if (roi_weight != nullptr) {
+                    pen *= roi_weight[idx];
+                }
+                grad_alpha[idx] = pen * grad_scale;
+                local_sum += alpha[idx] * pen;
+            }
+            local_sum = lfs::core::warp_ops::block_reduce_sum(local_sum);
+            if (threadIdx.x == 0) {
+                partial_sums[blockIdx.x] = local_sum;
+            }
+        }
+
+        __global__ void final_mean_scale_reduce_kernel(
+            const float* __restrict__ partial_sums,
+            float* __restrict__ loss_out,
+            const int num_blocks,
+            const float scale,
+            const int n) {
+            float sum = 0.0f;
+            for (int i = static_cast<int>(threadIdx.x); i < num_blocks; i += blockDim.x) {
+                sum += partial_sums[i];
+            }
+            sum = lfs::core::warp_ops::block_reduce_sum(sum);
+            if (threadIdx.x == 0) {
+                loss_out[0] = scale * (sum / static_cast<float>(n));
+            }
+        }
+
+        template <typename MaskT>
+        __global__ void fuse_alpha_consistent_kernel(
+            const float* __restrict__ alpha,
+            const MaskT* __restrict__ mask,
+            const float* __restrict__ roi_weight,
+            float* __restrict__ grad_alpha,
+            float* __restrict__ partial_sums,
+            const int n,
+            const float grad_scale) {
+            float local_sum = 0.0f;
+            for (int idx = static_cast<int>(blockIdx.x) * blockDim.x + threadIdx.x;
+                 idx < n;
+                 idx += blockDim.x * gridDim.x) {
+                const float mf = mask_as_float(mask, idx);
+                const float diff = alpha[idx] - mf;
+                // Match Tensor::sign: +1 / -1 / 0
+                const float s = (diff > 0.0f) ? 1.0f : ((diff < 0.0f) ? -1.0f : 0.0f);
+                const float abs_d = fabsf(diff);
+                float roi = 1.0f;
+                if (roi_weight != nullptr) {
+                    roi = roi_weight[idx];
+                }
+                grad_alpha[idx] = s * roi * grad_scale;
+                local_sum += abs_d * roi;
+            }
+            local_sum = lfs::core::warp_ops::block_reduce_sum(local_sum);
+            if (threadIdx.x == 0) {
+                partial_sums[blockIdx.x] = local_sum;
+            }
+        }

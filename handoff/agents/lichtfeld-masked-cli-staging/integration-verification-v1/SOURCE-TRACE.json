@@ -1,0 +1,34 @@
+{
+  "src/training/vulkan/checkpoint.cpp": {
+    "sha256": "d555656278ea9920be7213af51820811c44c4b175d5375ddadb431d0688177a8",
+    "bytes": 19379
+  },
+  "src/training/vulkan/checkpoint.hpp": {
+    "sha256": "6dddfaf036ea1588470db4e2388436650bea37cce0c2c7180c974985cab6e855",
+    "bytes": 2785
+  },
+  "src/training/vulkan/resume_inspection.cpp": {
+    "sha256": "6ee767f66373356f9cd75befe12e97e01fd2ba515d20d6b50a736c74f79d833e",
+    "bytes": 14569
+  },
+  "src/training/vulkan/runtime_files.hpp": {
+    "sha256": "8868d9e17e2d02e08dcb9473714f6cf760eee3554ffb6b801fa2ed62ed5d9412",
+    "bytes": 4569
+  },
+  "src/training/vulkan/runtime_libraries.hpp": {
+    "sha256": "bb06685b5fa21336c61b792536c5ff7dbaa161ae79aed1f1bbcbc4aa3c36badc",
+    "bytes": 4521
+  },
+  "src/training/vulkan/train_main.cpp": {
+    "sha256": "075dc05e6b70d931a5eaf3bca1c1ab80fc95322999e1fdc537e4e25b84e7810e",
+    "bytes": 46337
+  },
+  "src/mac_preview/ply_scene.cpp": {
+    "sha256": "1cd06931676c9077a4d72b59c1cfbdc7dd350f9f6354a46986e6d767cc82edd7",
+    "bytes": 9404
+  },
+  "src/gpu/vulkan_context.hpp": {
+    "sha256": "32b45c553a7ad3b95eea6977923f3440e3cee8f6f2cc7587cbaed0faf2525e8c",
+    "bytes": 10993
+  }
+}

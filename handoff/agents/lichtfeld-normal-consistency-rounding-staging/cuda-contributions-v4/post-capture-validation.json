@@ -1,0 +1,10 @@
+{
+  "kind": "CPU_ONLY_POST_CAPTURE_TEST_OBSERVATION",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 /Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/test_capture_result.py",
+  "exit_code": 0,
+  "tests": 10,
+  "reported_duration_seconds": 1.214,
+  "evidence": "Observed exec session 30897 exited 0; all ten unittest cases passed. No subprocess/device API in this suite.",
+  "recorded_at_utc": "2026-09-21T06:08:39.146886+00:00",
+  "test_source_sha256": "ece5e57f715d960a17b0a43f90f0b5ca928eccc5ec8849a4c9ce855a93712347"
+}

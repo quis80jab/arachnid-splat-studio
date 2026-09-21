@@ -1,0 +1,15 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 44: mac_normal_consistency
+1/1 Test #44: mac_normal_consistency ...........***Failed    3.61 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL DepthConsistency: GPU accumulated-depth adjoint got=-0.020081 want=-0.020000
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   3.62 sec
+
+The following tests FAILED:
+	 44 - mac_normal_consistency (Failed)
+Errors while running CTest

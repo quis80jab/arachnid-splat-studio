@@ -1,0 +1,12 @@
+{
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/audit_accumulation.py": "821cbace6d7b1b74aa21e68040c1e84c4eed550295cea41f913840ea4169dd0d",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/site_model.py": "88b032bf731bd12b133c381595766373f618c41c5bc749b554c2f3767fff0e50",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-1.json": "127c52b43c23243ba3ea8aa6383d477158ea6f0425af8f12a959fa68a0604c01",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-2.json": "867ded58d720d8ca00f3301588b3a0b4cce039116902f9f243e0e6ff16ca9c7e"
+  },
+  "files": {
+    "residual-orders.json": "2666c81160960fc81002d0476536d2516d3dd033021baa2ecafcebbaaf8be2c2",
+    "summary.json": "07f8945c3e575bfa56c3c652f124bdb67aeafd2879fdf67f93aa15bb1c1889f5"
+  }
+}

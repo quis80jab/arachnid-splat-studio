@@ -1,0 +1,1 @@
+cumetalc failed: /opt/homebrew/Cellar/llvm/22.1.8/lib/clang/22/include/__clang_cuda_math.h:201:47: unsupported LLVM/NVVM intrinsic '__nv_min'

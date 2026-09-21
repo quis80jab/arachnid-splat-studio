@@ -1,0 +1,52 @@
+{
+  "authority": "CPU falsification using actual isolated CUDA output words, not a scheduler observation",
+  "fixed_direction_orders_tested": 24,
+  "receiver_field_repeat_comparisons_per_order": 88,
+  "original_reference_comparisons_per_order": 176,
+  "minimum_failed_receiver_comparisons": 8,
+  "minimum_failed_reference_comparisons": 16,
+  "qualifying_orders": 0,
+  "direction_legend": [
+    "center=receiver-1 (xp write)",
+    "center=receiver+1 (xm write)",
+    "center=receiver-width (yp write)",
+    "center=receiver+width (ym write)"
+  ],
+  "missing_geometric_centers": "Skipped when outside linear allocation; inactive in-range centers retain observed zero outputs.",
+  "first_counterexample": {
+    "case": "small_depth_exact_seeded",
+    "receivers": [
+      20,
+      105
+    ],
+    "acceptable_order_counts": [
+      16,
+      4
+    ]
+  },
+  "unchanged_bounds": {
+    "alpha": [
+      1e-06,
+      0.0001
+    ],
+    "depth": [
+      5e-07,
+      0.0001
+    ],
+    "diagnostics": [
+      4e-06,
+      1e-05
+    ],
+    "loss": [
+      3e-06,
+      0.0001
+    ],
+    "normal": [
+      3e-07,
+      6e-05
+    ]
+  },
+  "source_or_tolerance_edits": false,
+  "gpu_or_remote_executed": false,
+  "scope": "Rules out a single global permutation of four neighbor contributions with these seeded sums. Does not rule out all context-dependent scheduling algorithms, prove an actual schedule or justify pixel/case-specific branches."
+}

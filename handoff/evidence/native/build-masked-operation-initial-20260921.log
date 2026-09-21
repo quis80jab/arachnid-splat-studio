@@ -1,0 +1,29 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/37] Generating training-shaders/masked_loss_sum.spv
+[2/37] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/operations.cpp.o
+[3/37] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/refinement.cpp.o
+[4/37] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/masked_loss.cpp.o
+[5/37] Linking CXX static library liblfs_vulkan_training.a
+[6/37] Building CXX object CMakeFiles/lichtfeld_mac_training_gpu_numerics.dir/tests/mac_training_gpu_numerics.cpp.o
+[7/37] Building CXX object CMakeFiles/lichtfeld_mac_training_gradient_test.dir/tests/mac_training_gradient_test.cpp.o
+[8/37] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[9/37] Building CXX object CMakeFiles/lichtfeld_mac_training_composite_test.dir/tests/mac_training_composite_test.cpp.o
+[10/37] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_gpu_test.dir/tests/mac_joint_adam_gpu_test.cpp.o
+[11/37] Building CXX object CMakeFiles/lichtfeld_mac_ssim_gpu_test.dir/tests/mac_ssim_gpu_test.cpp.o
+[12/37] Building CXX object CMakeFiles/lichtfeld_mac_refinement_test.dir/tests/mac_refinement_test.cpp.o
+[13/37] Building CXX object CMakeFiles/lichtfeld_mac_training_depth_test.dir/tests/mac_training_depth_test.cpp.o
+[14/37] Building CXX object CMakeFiles/lichtfeld_mac_training_regularization_test.dir/tests/mac_training_regularization_test.cpp.o
+[15/37] Building CXX object CMakeFiles/lichtfeld_mac_masked_image_bridge_test.dir/tests/mac_masked_image_bridge_test.cpp.o
+[16/37] Building CXX object CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o
+FAILED: [code=1] CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o 
+/opt/homebrew/opt/llvm/bin/clang++ -DFMT_SHARED -DLFS_DIAGNOSTICS_NO_CUDA=1 -DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/Users/ben/dev/arachnid-lichtfeld/src -I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src -I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan -I/Users/ben/dev/arachnid-lichtfeld/src/core/include -I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include -isystem /opt/homebrew/include -isystem /Users/ben/work/lichtfeld-local-build/deps/vma -O3 -DNDEBUG -std=gnu++23 -arch arm64 -MD -MT CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o -MF CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o.d -o CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o -c /Users/ben/dev/arachnid-lichtfeld/tests/mac_masked_loss_operation_test.cpp
+/Users/ben/dev/arachnid-lichtfeld/tests/mac_masked_loss_operation_test.cpp:202:11: error: 'auto' deduced as 'double' in declaration of 'after' and deduced as 'mac_preview::Scene' in declaration of 'updated'
+  202 |     const auto after=evaluate(false),updated=s.snapshot();
+      |           ^          ~~~~~~~~~~~~~~~         ~~~~~~~~~~~~
+1 error generated.
+ninja: build stopped: subcommand failed.

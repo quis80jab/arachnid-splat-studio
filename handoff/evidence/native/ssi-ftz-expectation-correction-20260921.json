@@ -1,0 +1,31 @@
+{
+  "schema": "ssi-native-expectation-correction-v1",
+  "recordedAt": "2026-09-21T01:17:52.264066+00:00",
+  "initialFailure": {
+    "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-cuda-apple-initial-20260921.json",
+    "bytes": 3418883,
+    "sha256": "711fa82a7571dd2aeed001aa7cdb7bf5d3ce9509b3a964a3171d9218abddda92"
+  },
+  "correction": "Pre-execution native_expectation=2 for positive subnormal floor was incorrect. CUDA Release FTZ and native both disable anchor and all public outputs in this case are bit-identical. Compare actual outputs rather than demand an invented refusal. No production kernel or numeric bound changed.",
+  "source": {
+    "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_ssi_depth_cuda_test.cpp",
+    "bytes": 13057,
+    "sha256": "0adb825f80644e3d788dc4eae49931fc58cab7d53987cd6ce49a95fcfe99a320"
+  },
+  "policyUnchanged": {
+    "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-native-comparison-policy-20260921.json",
+    "bytes": 1139,
+    "sha256": "f6330646f7108b45d3e563e4b12e441b68654f992cf83584c37ecce6618fe3cf"
+  },
+  "correctedRun": {
+    "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ssi-cuda-apple-ftz-classification-20260921.json",
+    "bytes": 3418883,
+    "sha256": "7d28eef48a04c157f3ccf32afbc1a9ac81b45cdff84c33ccfe308d8d9d9eff12"
+  },
+  "actualCaptureManifest": {
+    "path": "/Users/ben/work/lichtfeld-ssi-cuda-staging/evidence/20260921T010304005880Z/manifest.json",
+    "bytes": 1852,
+    "sha256": "603b6d399503b52949b941d91a2af7c7b3df649a0f84e34a4faacbf2e720e13f"
+  },
+  "fullTrainingParity": false
+}

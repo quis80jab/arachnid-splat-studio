@@ -1,0 +1,164 @@
+Start testing: Sep 20 19:01 EDT
+----------------------------------------------------------
+30/30 Testing: mac_training_mask_cuda
+30/30 Test: mac_training_mask_cuda
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_mask_cuda_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_training_mask_cuda" start time: Sep 20 19:01 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+mode0_dtype0_roi0: PASS failures=0
+mode0_dtype0_roi1: PASS failures=0
+mode1_dtype0_roi0: PASS failures=0
+mode1_dtype0_roi1: PASS failures=0
+mode2_dtype0_roi0: PASS failures=0
+mode2_dtype0_roi1: PASS failures=0
+mode3_dtype0_roi0: PASS failures=0
+mode3_dtype0_roi1: PASS failures=0
+mode4_dtype0_roi0: PASS failures=0
+mode4_dtype0_roi1: PASS failures=0
+mode0_dtype1_roi0: PASS failures=0
+mode0_dtype1_roi1: PASS failures=0
+mode1_dtype1_roi0: PASS failures=0
+mode1_dtype1_roi1: PASS failures=0
+mode2_dtype1_roi0: PASS failures=0
+mode2_dtype1_roi1: PASS failures=0
+mode3_dtype1_roi0: PASS failures=0
+mode3_dtype1_roi1: PASS failures=0
+mode4_dtype1_roi0: PASS failures=0
+mode4_dtype1_roi1: PASS failures=0
+mode0_dtype2_roi0: PASS failures=0
+mode0_dtype2_roi1: PASS failures=0
+mode1_dtype2_roi0: PASS failures=0
+mode1_dtype2_roi1: PASS failures=0
+mode2_dtype2_roi0: PASS failures=0
+mode2_dtype2_roi1: PASS failures=0
+mode3_dtype2_roi0: PASS failures=0
+mode3_dtype2_roi1: PASS failures=0
+mode4_dtype2_roi0: PASS failures=0
+mode4_dtype2_roi1: PASS failures=0
+boundary_n0_dtype0: PASS failures=0
+boundary_n0_dtype1: PASS failures=0
+boundary_n0_dtype2: PASS failures=0
+boundary_n1_dtype0: PASS failures=0
+boundary_n1_dtype1: PASS failures=0
+boundary_n1_dtype2: PASS failures=0
+boundary_n31_dtype0: PASS failures=0
+boundary_n31_dtype1: PASS failures=0
+boundary_n31_dtype2: PASS failures=0
+boundary_n32_dtype0: PASS failures=0
+boundary_n32_dtype1: PASS failures=0
+boundary_n32_dtype2: PASS failures=0
+boundary_n33_dtype0: PASS failures=0
+boundary_n33_dtype1: PASS failures=0
+boundary_n33_dtype2: PASS failures=0
+boundary_n255_dtype0: PASS failures=0
+boundary_n255_dtype1: PASS failures=0
+boundary_n255_dtype2: PASS failures=0
+boundary_n256_dtype0: PASS failures=0
+boundary_n256_dtype1: PASS failures=0
+boundary_n256_dtype2: PASS failures=0
+boundary_n257_dtype0: PASS failures=0
+boundary_n257_dtype1: PASS failures=0
+boundary_n257_dtype2: PASS failures=0
+power-1_scale0: PASS failures=0
+power-1_scale0.75: PASS failures=0
+power-1_scale2: PASS failures=0
+power0_scale0: PASS failures=0
+power0_scale0.75: PASS failures=0
+power0_scale2: PASS failures=0
+power0.5_scale0: PASS failures=0
+power0.5_scale0.75: PASS failures=0
+power0.5_scale2: PASS failures=0
+power2_scale0: PASS failures=0
+power2_scale0.75: PASS failures=0
+power2_scale2: PASS failures=0
+alpha_weight0: PASS failures=0
+alpha_weight-2: PASS failures=0
+alpha_weight10: PASS failures=0
+mode0_absent_mask: PASS failures=0
+mode0_absent_roi: PASS failures=0
+mode0_absent_alpha: PASS failures=0
+mode0_absent_all: PASS failures=0
+mode1_absent_mask: PASS failures=0
+mode1_absent_roi: PASS failures=0
+mode1_absent_alpha: PASS failures=0
+mode1_absent_all: PASS failures=0
+mode2_absent_mask: PASS failures=0
+mode2_absent_roi: PASS failures=0
+mode2_absent_alpha: PASS failures=0
+mode2_absent_all: PASS failures=0
+mode3_absent_mask: PASS failures=0
+mode3_absent_roi: PASS failures=0
+mode3_absent_alpha: PASS failures=0
+mode3_absent_all: PASS failures=0
+mode4_absent_mask: PASS failures=0
+mode4_absent_roi: PASS failures=0
+mode4_absent_alpha: PASS failures=0
+mode4_absent_all: PASS failures=0
+roi_zero_mode1: PASS failures=0
+alpha_zero_mode1: PASS failures=0
+equality_mode1: PASS failures=0
+raw_float_bands_mode1: PASS failures=0
+roi_zero_mode3: PASS failures=0
+alpha_zero_mode3: PASS failures=0
+equality_mode3: PASS failures=0
+raw_float_bands_mode3: PASS failures=0
+roi_zero_mode4: PASS failures=0
+alpha_zero_mode4: PASS failures=0
+equality_mode4: PASS failures=0
+raw_float_bands_mode4: PASS failures=0
+alpha_subnormal_sign: PASS failures=0
+mask_nan: PASS failures=0
+mask_infinity: PASS failures=0
+roi_nan: PASS failures=0
+roi_infinity: PASS failures=0
+alpha_nan: PASS failures=0
+alpha_infinity: PASS failures=0
+power_overflow: PASS failures=0
+reduction_overflow: PASS failures=0
+photo_overflow: PASS failures=0
+fd_mode1_0: PASS failures=0
+fd_mode1_-1: PASS failures=0
+fd_mode1_1: PASS failures=0
+fd_mode4_0: PASS failures=0
+fd_mode4_-1: PASS failures=0
+fd_mode4_1: PASS failures=0
+background_n1_layout0_kind0_vec0: PASS failures=0
+background_n1_layout1_kind0_vec0: PASS failures=0
+background_n1_layout1_kind0_vec1: PASS failures=0
+background_n1_layout0_kind1_vec0: PASS failures=0
+background_n33_layout0_kind0_vec0: PASS failures=0
+background_n33_layout1_kind0_vec0: PASS failures=0
+background_n33_layout1_kind0_vec1: PASS failures=0
+background_n33_layout0_kind1_vec0: PASS failures=0
+background_n257_layout0_kind0_vec0: PASS failures=0
+background_n257_layout1_kind0_vec0: PASS failures=0
+background_n257_layout1_kind0_vec1: PASS failures=0
+background_n257_layout0_kind1_vec0: PASS failures=0
+io_invert0_threshold-1: PASS failures=0
+io_invert0_threshold0: PASS failures=0
+io_invert0_threshold0.5: PASS failures=0
+io_invert0_threshold1: PASS failures=0
+io_invert0_threshold2: PASS failures=0
+io_invert1_threshold-1: PASS failures=0
+io_invert1_threshold0: PASS failures=0
+io_invert1_threshold0.5: PASS failures=0
+io_invert1_threshold1: PASS failures=0
+io_invert1_threshold2: PASS failures=0
+Actual CUDA mask comparison: 139 cases, 29171 checks, 0 failures in 0 cases; kernel components=8247, wrapper components=1184, raw bit differences=71, explicit unchanged-output refusals=12
+<end of output>
+Test time =   1.31 sec
+----------------------------------------------------------
+Test Passed.
+"mac_training_mask_cuda" end time: Sep 20 19:01 EDT
+"mac_training_mask_cuda" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Sep 20 19:01 EDT
+
+cuda-reference =   1.31 sec*proc
+
+qualification =   1.31 sec*proc
+

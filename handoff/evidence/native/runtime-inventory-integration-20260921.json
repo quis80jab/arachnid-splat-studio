@@ -1,0 +1,118 @@
+{
+  "schema": "apple-runtime-file-integration-v1",
+  "buildIdentity": "efe39f2cb03ede87f622c6b9fa86b96498a58868fd0147ac30a46c7df35fe3f6",
+  "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "native": {
+    "passed": 50,
+    "failed": 5,
+    "seconds": 53.92,
+    "failures": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact",
+      "mac_normal_consistency",
+      "mac_normal_prior_depth",
+      "mac_normal_consistency_cuda"
+    ]
+  },
+  "studio": {
+    "passed": 1399,
+    "failed": 0,
+    "skipped": 1,
+    "seconds": 27.1828
+  },
+  "focused": {
+    "passed": 258,
+    "failed": 0
+  },
+  "manifestTests": {
+    "passed": 15
+  },
+  "sourceFreezeChecked": true,
+  "liveBackend": "http://127.0.0.1:8798",
+  "savedWorkspaceCountAfterRestart": 8,
+  "runtimeAttested": false,
+  "resumeAuthorized": false,
+  "fullTrainingParity": false,
+  "files": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+      "bytes": 26941,
+      "sha256": "dd015bcbd347ea9160d4d6e5ed3be4db80af52830556b89d185d3351a4c32539"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp",
+      "bytes": 41363,
+      "sha256": "2fe76f513b2d19cde6a9c35e283d51432fc8e6237c312f0ffca20212d7f99a8d"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/runtime_files.hpp",
+      "bytes": 4397,
+      "sha256": "7f10d6783dff970ca5c828cf6590d009f19f89783fcb21a9421bda9ba0aa7c12"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_runtime_files_test.py",
+      "bytes": 3927,
+      "sha256": "936282938842f6e0c6f0ea738e20c6acdca2472c59ab8d9231c49f414d57d1db"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training.mjs",
+      "bytes": 45902,
+      "sha256": "294d48f75913cd39d85a84171c7962a30a66fcc50c83cb639d5948e6087ce087"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training.test.mjs",
+      "bytes": 67846,
+      "sha256": "4820a84faafc5d3b67da04fb30e3c4ec719e7159f7b6435ee38220c540ad45f8"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training-runtime-provenance.mjs",
+      "bytes": 5870,
+      "sha256": "3bf9f23f33e0a6b5ade2b8f5af9c097aabc2e15964e75156e8a4bf70ab920c03"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training-runtime-provenance.test.mjs",
+      "bytes": 6348,
+      "sha256": "55f1705a042b419dd0e8614e70864a3fbccf8151a766b9cfbd383759b44c38e2"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/runtime-files-full-55.log",
+      "bytes": 28472,
+      "sha256": "fa8e88fe49bb17e00a866701163bfec0526b47dda15b07d0c4ceb12c2d7ed398"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/runtime-files-cpu.log",
+      "bytes": 256,
+      "sha256": "b8a43e0a6adcfd8c910f18b0571a280963ab7e5101c97b92d0b7b21c6b52b9c6"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/runtime-files-real-20260921.json",
+      "bytes": 91030,
+      "sha256": "8b04bdecafef9a09e4e970da28281430c475f316452e460b00d427bcd4fb19ab"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/runtime-files-linkage.log",
+      "bytes": 741,
+      "sha256": "7ea6a77ada94e5feb60584306e770673edb9270f036c39f3687d8d08c9f57f8a"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/runtime-files-freeze-check.log",
+      "bytes": 201,
+      "sha256": "b83ae5343aade7309bb3bc68e23e1b226a3427e0a9dba665921f1c851868702d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/runtime-files-manifest-tests.log",
+      "bytes": 114,
+      "sha256": "baa1a43df734c01d0c1d7799c0c2155193beb52638ced25fe8b68f7a2df87640"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/workspace/apple-runtime-full-tests.log",
+      "bytes": 110838,
+      "sha256": "d2de563082b7322018f2daa89963ba5373ef6f22c64998ed69140b51e2528083"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/workspace/apple-runtime-provenance-tests.log",
+      "bytes": 15688,
+      "sha256": "9e52429125ff466214c04476bfbddbad6793d36370d18df9a471626494161369"
+    }
+  ]
+}

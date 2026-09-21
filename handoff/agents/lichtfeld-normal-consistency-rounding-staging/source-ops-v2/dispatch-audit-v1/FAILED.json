@@ -1,0 +1,1 @@
+{"reason":"Audit assumed gs_pipeline.cpp source was admitted; actual admission covers linked archive/executable, runtime.cpp, shader bytes. Source assertion corrected, binary disassembly retained; no GPU retry."}

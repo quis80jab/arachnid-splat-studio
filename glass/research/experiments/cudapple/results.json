@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-09-12T00:55:43.170209+00:00",
+  "outcome": "native_translated_kernel_correctness_pass; upstream_demo_validation_invalid; general_CUDA_compatibility_blocked",
+  "source": {
+    "repository": "https://github.com/thomaschlt/CUDApple",
+    "commit": "59f87574dbb25de95b5c02122a72edc86baa0b37",
+    "commit_date_utc": "2025-06-10T15:22:53Z",
+    "stock_binary": "bin/cudapple-stock",
+    "local_patch": "patches/swift-host-support.patch"
+  },
+  "device": {
+    "low_power": false,
+    "max_buffer_length": 20100448256,
+    "max_threads_per_group": 1024,
+    "name": "Apple M1 Pro",
+    "recommended_max_working_set": 26800603136,
+    "registry_id": 4294969608,
+    "removable": false,
+    "supports_apple7": true,
+    "supports_metal3": true,
+    "thread_execution_width": 32,
+    "unified_memory": true
+  },
+  "os": "Version 26.2 (Build 25C56)",
+  "stock_build": {
+    "pass": true,
+    "exit_code": 0,
+    "elapsed_seconds": 35.40489600000001,
+    "log": "logs/stock-build.log"
+  },
+  "stock_demos": {
+    "vector_exit_code": 0,
+    "depth_exit_code": 0,
+    "correctness_validated": false,
+    "reason": "Both launch with dimension=0 and zero input/output arrays. Depth scale and bias bindings are omitted. No elementwise CPU comparison.",
+    "logs": [
+      "logs/stock-vector-run.log",
+      "logs/stock-depth-run.log"
+    ],
+    "local_host_patch_does_not_repair_demo_input_generation": true
+  },
+  "native_gpu": {
+    "pass": true,
+    "case_count": 108,
+    "elements_compared": 857124,
+    "guard_elements_compared": 22236,
+    "mismatches": 0,
+    "max_abs_error": 3.814697265625e-06,
+    "tolerance": "abs_error <= 2e-6 + 2e-6 * abs(cpu); guards and invalid outputs must equal exactly",
+    "details": "native-results.json",
+    "shader_edited_by_hand": false,
+    "handwritten_host_harness": "Probe.mm",
+    "vector_origin": "Unmodified upstream src/examples/vector_add.cu",
+    "depth_origin": "Original synthetic CUDA probe authored for this experiment; no LichtFeld code",
+    "cpu_oracle": "Exact input CUDA bodies compiled as C++ with synthetic blockIdx/blockDim/threadIdx; -ffp-contract=off",
+    "per_kernel": {
+      "vectorAdd": {
+        "case_count": 27,
+        "elements_compared": 214281,
+        "guard_elements_compared": 5559,
+        "bit_exact_elements": 214281,
+        "zero_invalid_inputs_checked": 0,
+        "negative_invalid_inputs_checked": 0,
+        "max_abs_error": 0,
+        "mismatches": 0,
+        "gpu_ms_min": 0.007999995432328433,
+        "gpu_ms_median": 0.009458330168854445,
+        "gpu_ms_max": 0.01750000228639692
+      },
+      "depthAffine": {
+        "case_count": 81,
+        "elements_compared": 642843,
+        "guard_elements_compared": 16677,
+        "bit_exact_elements": 603954,
+        "zero_invalid_inputs_checked": 91872,
+        "negative_invalid_inputs_checked": 50085,
+        "max_abs_error": 3.814697265625e-06,
+        "mismatches": 0,
+        "gpu_ms_min": 0.008166665793396533,
+        "gpu_ms_median": 0.009875002433545887,
+        "gpu_ms_max": 0.11341666686348617
+      }
+    },
+    "sizes": [
+      0,
+      1,
+      17,
+      255,
+      256,
+      257,
+      1003,
+      4099,
+      65539
+    ],
+    "threadgroup_sizes": [
+      32,
+      64,
+      256
+    ],
+    "timing_interpretation": "Single correctness dispatches on a loaded workstation; not performance benchmarks"
+  },
+  "patched_swift_host": {
+    "vector": {
+      "cases": [
+        {
+          "guard_elements": 0,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 1
+        },
+        {
+          "guard_elements": 0,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 2
+        },
+        {
+          "guard_elements": 0,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 3
+        },
+        {
+          "guard_elements": 0,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 4
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 17
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 255
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 256
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 257
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 1003
+        }
+      ],
+      "kernel": "vector",
+      "mismatches": 0,
+      "pass": true,
+      "unsupported_scalar_rejected_before_dispatch": true
+    },
+    "depth": {
+      "cases": [
+        {
+          "guard_elements": 0,
+          "max_abs_error": 0,
+          "mismatches": 0,
+          "n": 1
+        },
+        {
+          "guard_elements": 0,
+          "max_abs_error": 2.9802322387695312e-08,
+          "mismatches": 0,
+          "n": 2
+        },
+        {
+          "guard_elements": 0,
+          "max_abs_error": 5.960464477539063e-08,
+          "mismatches": 0,
+          "n": 3
+        },
+        {
+          "guard_elements": 0,
+          "max_abs_error": 5.960464477539063e-08,
+          "mismatches": 0,
+          "n": 4
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 4.76837158203125e-07,
+          "mismatches": 0,
+          "n": 17
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 9.5367431640625e-07,
+          "mismatches": 0,
+          "n": 255
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 9.5367431640625e-07,
+          "mismatches": 0,
+          "n": 256
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 9.5367431640625e-07,
+          "mismatches": 0,
+          "n": 257
+        },
+        {
+          "guard_elements": 64,
+          "max_abs_error": 1.9073486328125e-06,
+          "mismatches": 0,
+          "n": 1003
+        }
+      ],
+      "kernel": "depth",
+      "mismatches": 0,
+      "pass": true,
+      "unsupported_scalar_rejected_before_dispatch": true
+    },
+    "shader_output_identical_to_stock": true,
+    "changes": [
+      "Bind Int32 and Float scalars",
+      "Reject unsupported scalar types instead of silently omitting bindings",
+      "Bound debug reads for short buffers",
+      "Include Float parameters in generated calls",
+      "Return failure status from caught main errors"
+    ],
+    "scope": "3 host files; 26 insertions, 3 deletions; parser and Metal generator unchanged"
+  },
+  "confirmed_blockers": [
+    {
+      "input": "kernels/vector_const.cu",
+      "stage": "CUDA parser",
+      "exit_code": 1,
+      "error": "error at 3:27: expected one of \")\", \"float\", \"int\", \"void\"",
+      "log": "logs/const-input-translation.log"
+    },
+    {
+      "input": "kernels/vector_renamed_index.cu",
+      "stage": "Metal compiler after successful translation",
+      "exit_code": 1,
+      "error": "use of undeclared identifier 'pixel'",
+      "log": "logs/renamed-index-metal-compile.log"
+    }
+  ],
+  "reproduction": {
+    "pass": true,
+    "script": "reproduce.py",
+    "clean_pin_archive_used": true,
+    "offline_dependencies": true,
+    "details": "replays/20260912T005220Z/summary.json",
+    "transcript": "logs/reproduction-transcript.log"
+  },
+  "resource_controls": {
+    "max_build_jobs": 2,
+    "nice_priority": 10,
+    "parallel_gpu_probes": false,
+    "downloaded_crate_bytes": 3362487,
+    "global_installs": false,
+    "toolchain_downloads": false,
+    "nested_agents": false
+  },
+  "scope": {
+    "all_writes_within_experiment": true,
+    "production_app_modified": false,
+    "LichtFeld_fork_modified": false,
+    "trainer_integration_demonstrated": false,
+    "real_capture_data_tested": false,
+    "nan_inf_subnormal_semantics_tested": false
+  },
+  "sha256": {
+    "Probe.mm": "5b15e313cafbad5824bb8a1c0b008cea98e96d7030601c9546a67acc0fb96385",
+    "kernels/depth_affine.cu": "d70072445c78b933e458c5962bc6b73ab2bf9d37fbc08c6b56cf8d4315216efa",
+    "source/src/examples/vector_add.cu": "6a806819f0951b54f95e62be2f50719ce52f0f9bc6aa2ed4f399572cd498186b",
+    "source/src/metal/mod.rs": "beae204c5e805ea7acdbe97ff44b72fee58aa01ac31963a22afd980e751d0089",
+    "source/src/parser/cuda_grammar.rs": "93b4c22edf0402a65bc7c1be97dc94ed6a89387a135a5c50dc2a1d7e00318064",
+    "patches/swift-host-support.patch": "4b79339c2774ee448abe30a313c92e78bf51766aa9240bbe99ce468feefbe4d5",
+    "generated/stock-vector/kernel.metal": "487323c53f598707a3a9342a16085852ce66e8c2df5fc1ea513c3dcc4d3ed775",
+    "generated/stock-depth/kernel.metal": "1f4ca5829cd54534a1daa9fc15b5644677d2b6e676e9f39267fa6b2f1c9e09a0",
+    "generated/patched-vector/kernel.metal": "487323c53f598707a3a9342a16085852ce66e8c2df5fc1ea513c3dcc4d3ed775",
+    "generated/patched-depth/kernel.metal": "1f4ca5829cd54534a1daa9fc15b5644677d2b6e676e9f39267fa6b2f1c9e09a0"
+  }
+}

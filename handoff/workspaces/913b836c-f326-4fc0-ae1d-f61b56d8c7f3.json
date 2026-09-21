@@ -1,0 +1,268 @@
+{
+  "schema": "arachnid.workspace.share",
+  "version": 1,
+  "name": "Native bag \u2014 SLAM verification",
+  "sharedAt": "2026-09-21T06:28:53.625Z",
+  "mediaIncluded": false,
+  "modelsIncluded": false,
+  "state": {
+    "version": 1,
+    "captures": [
+      {
+        "captureId": "media-1",
+        "ref": null,
+        "identity": {
+          "name": "scan-mobile.bag",
+          "kind": "bag",
+          "bytes": 31594519
+        },
+        "inFlow": true,
+        "sourceBox": {
+          "x": 259,
+          "y": 62,
+          "width": 260,
+          "height": 219
+        },
+        "dataBox": {
+          "x": 569,
+          "y": 197,
+          "width": 350,
+          "height": 143
+        },
+        "dataExpanded": false,
+        "removedTopics": [],
+        "topics": [
+          {
+            "topic": "/device_0/sensor_1/Color_0/image/data",
+            "box": {
+              "x": 569,
+              "y": 62,
+              "width": 350,
+              "height": 35
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/device_0/sensor_0/Depth_0/image/data",
+            "box": {
+              "x": 569,
+              "y": 103,
+              "width": 350,
+              "height": 72
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/device_0/sensor_2/Pose_0/pose/transform/data",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/device_0/sensor_0/Depth_0/info/camera_info",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/device_0/sensor_1/Color_0/info/camera_info",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/device_0/sensor_0/Depth_0/tf/1",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          },
+          {
+            "topic": "/device_0/sensor_1/Color_0/tf/2",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 120,
+              "height": 0
+            },
+            "expanded": false
+          }
+        ]
+      }
+    ],
+    "models": [
+      {
+        "nodeId": "d3205980-d51c-46f9-bd4a-2ef8cac11138",
+        "captureId": "media-1",
+        "topic": "/device_0/sensor_1/Color_0/image/data",
+        "adapter": "depth-anything",
+        "modelId": "",
+        "output": "depth",
+        "route": "add",
+        "outputTopic": "/nn/device_0_sensor_1_Color_0_image_data/d3205980",
+        "confidence": 0.25,
+        "imgsz": 512,
+        "device": "auto",
+        "startSec": 0,
+        "durationSec": 0,
+        "stride": 1,
+        "maxFrames": 0,
+        "onnx": {
+          "task": "segmentation",
+          "layout": "NCHW",
+          "outputLayout": "NCHW",
+          "scale": 0.00392156862745098,
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "std": [
+            1,
+            1,
+            1
+          ],
+          "inputName": "",
+          "outputName": ""
+        },
+        "requiredModel": "da3-small",
+        "x": 1182,
+        "y": 43,
+        "width": 310,
+        "height": 333,
+        "inputConnected": true,
+        "depthEnhancement": true,
+        "depthSourceTopic": "/device_0/sensor_0/Depth_0/image/data",
+        "requiresAlignedColor": false,
+        "depthReferenceConnected": true,
+        "lastJobId": null,
+        "connected": false
+      }
+    ],
+    "graph": {
+      "version": 1,
+      "edges": [
+        {
+          "from": {
+            "kind": "capture",
+            "captureId": "media-1"
+          },
+          "to": {
+            "kind": "slam",
+            "nodeId": "bb99100d-f7e6-4e81-98d2-d3801d4ecb78"
+          }
+        },
+        {
+          "from": {
+            "kind": "topic",
+            "captureId": "media-1",
+            "topic": "/device_0/sensor_1/Color_0/image/data"
+          },
+          "to": {
+            "kind": "model",
+            "nodeId": "d3205980-d51c-46f9-bd4a-2ef8cac11138"
+          }
+        },
+        {
+          "from": {
+            "kind": "topic",
+            "captureId": "media-1",
+            "topic": "/device_0/sensor_0/Depth_0/image/data"
+          },
+          "to": {
+            "kind": "model",
+            "nodeId": "d3205980-d51c-46f9-bd4a-2ef8cac11138",
+            "port": "depth-reference"
+          }
+        }
+      ],
+      "slam": [
+        {
+          "id": "bb99100d-f7e6-4e81-98d2-d3801d4ecb78",
+          "captureId": "media-1",
+          "topic": null,
+          "box": {
+            "x": 649,
+            "y": 364,
+            "width": 265,
+            "height": 196
+          }
+        }
+      ]
+    },
+    "weave": {
+      "kind": "topics",
+      "sources": [],
+      "replacements": [],
+      "startSec": 0,
+      "durationSec": 0,
+      "fps": 2,
+      "maxFrames": 0,
+      "srt": ""
+    },
+    "reviews": [
+      {
+        "captureId": "media-1",
+        "topic": "/device_0/sensor_1/Color_0/image/data",
+        "frameIndex": 2,
+        "relativeSec": 8.088556374,
+        "markers": []
+      }
+    ],
+    "view": {
+      "captureId": "media-1",
+      "mode": "flow",
+      "mapMode": "2d",
+      "modelNodeId": null
+    },
+    "canvas": {
+      "zoom": 0.47364152473641524,
+      "origin": {
+        "x": 0,
+        "y": 49.690068493150704
+      },
+      "scrollLeft": 325.5,
+      "scrollTop": 0
+    },
+    "collector": {
+      "x": 968,
+      "y": 62,
+      "width": 190,
+      "height": 199
+    },
+    "notes": [],
+    "panes": {
+      "version": 1,
+      "sourceWidth": 270,
+      "dockHeight": 280,
+      "reviewWidths": {
+        "pre": 0.32051282051282054,
+        "post": 0.32051282051282054,
+        "map": 0.358974358974359
+      },
+      "visible": {
+        "sources": true,
+        "review": true,
+        "pre": true,
+        "post": true,
+        "map": true
+      },
+      "maximized": null
+    }
+  }
+}

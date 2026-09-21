@@ -1,0 +1,84 @@
+{
+  "utc": "2026-09-20T23:46:43.834650+00:00",
+  "scope": "final local inventory, no additional CUDA or Apple execution",
+  "repository_files": {
+    "tools/training_parity/cuda_masked_photometric_reference.py": "f58fe1b75bce563a185734154e96587f3a3c0e701f6c625ac18b30648abf497d",
+    "tests/test_cuda_masked_photometric_fixture.py": "47362a7f81b833e7053d86709536672b44a6ed090cd77e6b9b6929df27c87e9c",
+    "tests/mac_masked_photometric_cuda_fixture.hpp": "ae42ade1deb8a34c04888b883513b03af5fb035cf24c44525e8f13d4f57fade7",
+    "docs/MAC-MASKED-PHOTOMETRIC-CUDA-ORACLE.md": "1351041ebdb863ec903ded3141dc18b175e77161dbd6da0162a3befb5e2a7e1d"
+  },
+  "artifacts": {
+    "authored-bootstrap.py": {
+      "sha256": "83989a95bc2fa189e042295f3cd0f6ebf6aac562d07739570e50e31a2e11cf5d",
+      "bytes": 1285
+    },
+    "authored-worker.py": {
+      "sha256": "c38ff78939db6ee9cf6cfe0ce9f37de30350cbccc818cbcc29086273eedf30ba",
+      "bytes": 18254
+    },
+    "compiled.cubin": {
+      "sha256": "db9095290b02822bcb62981591b297aff208df4a56badd77414ac7f4ef7d596c",
+      "bytes": 113136
+    },
+    "compiled.ptx": {
+      "sha256": "8af087e30b60ce528860284856bff240aabde74c73da576b2f3f9982207014bf",
+      "bytes": 176870
+    },
+    "controller-at-capture.py": {
+      "sha256": "f58fe1b75bce563a185734154e96587f3a3c0e701f6c625ac18b30648abf497d",
+      "bytes": 39118
+    },
+    "extracted.cu": {
+      "sha256": "f593ad383713f8612b049c59323db01615b6c61a5e74d6d60a042c528a552f0c",
+      "bytes": 22023
+    },
+    "fixtures.bin": {
+      "sha256": "91d3d883b2061b1908d0894c547986c099ce5d5d6d320de38b1550fb5bb4ed3f",
+      "bytes": 1853371
+    },
+    "fixtures.json": {
+      "sha256": "40777e6c4456eeaadc38875d9c06f3042c068bcf8eb35b7db6f177984f265709",
+      "bytes": 9491769
+    },
+    "loader-build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "loader-probe": {
+      "sha256": "9de2bcb07e5a0ac13e2b0e690dffc038eac4b3ef27ce2a9b281eb029bfbc0ef0",
+      "bytes": 127728
+    },
+    "loader-probe.cpp": {
+      "sha256": "e091fa40ddb231441bc28c55e05d9217bb4944eaf470baa0db3788a8b26383a0",
+      "bytes": 749
+    },
+    "loader-test.log": {
+      "sha256": "59b7f7ea05faa761d72e821e6081415ae20f3af18112161ba3155ae94dfba119",
+      "bytes": 350
+    },
+    "loader-validation.json": {
+      "sha256": "936cc6ee733aa4fe0cd6414e83fc2a71e80c1b03424c20cb4865a280a1b3232f",
+      "bytes": 878
+    },
+    "offline-observations.json": {
+      "sha256": "f9a7693f647c40a075b6d0dd19673a4d3e13742c9f41786506c191002b196b4d",
+      "bytes": 1157
+    },
+    "request.json": {
+      "sha256": "fed4f1e1c372b5b5dc400670176247785bc025b8e2703249bc287128a57f81cd",
+      "bytes": 928780
+    },
+    "run-1.json": {
+      "sha256": "d89dd1a938a6688672647701643c0e5c6f611bab13b37eea1951117723fad8a0",
+      "bytes": 5606776
+    },
+    "run-2.json": {
+      "sha256": "d89dd1a938a6688672647701643c0e5c6f611bab13b37eea1951117723fad8a0",
+      "bytes": 5606776
+    },
+    "summary.json": {
+      "sha256": "2b11c5004b0217525fb54edde92124a2294186b5bce02835eaab65223d1650f2",
+      "bytes": 1569
+    }
+  }
+}

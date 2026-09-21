@@ -1,0 +1,18 @@
+✔ saved workspace keeps nodes, replacement, pane layout, playhead and markers (2.553ms)
+✔ portable share removes local bindings, paths, signed URLs, model IDs and trusted jobs (1.2475ms)
+✔ importing a shared recipe never trusts injected local recording or job bindings (0.428875ms)
+✔ relink is explicit and file kinds must agree (0.568583ms)
+✔ workspace refuses unknown versions, duplicate records, invalid IDs and dangling models (0.218042ms)
+✔ dimensions are bounded, NaN clocks cannot persist, inherited/prototype payloads refuse (0.336041ms)
+✔ camera metadata is data while real ROS and ARACHNID image schemas remain visual (0.322084ms)
+✔ weave-only records accept absent canvas boxes and built-in models need no weight hint (0.170167ms)
+✔ portable pane preferences cannot smuggle private URLs or credentials (0.283709ms)
+✔ distinct references cannot silently collapse onto one relinked recording (0.765583ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.6655

@@ -1,0 +1,9 @@
+{
+  "status": "WITHDRAWN BEFORE GPU EXECUTION",
+  "request": "prepared/request.json",
+  "request_sha256": "37d3ae5fa86b0e8565dc6aa7e843d174fb639b43e681321b798ab04dfecb6474",
+  "gpu_executed": false,
+  "reason": "Static review found private atomic destinations still declared ComputeWrite in Foundation dispatch. CAS reads and writes them; require ComputeReadWrite for correct barrier planning. No GPU executed, old preparation retained unchanged.",
+  "replacement_source": "atomic-candidate-v2",
+  "replacement_controller": "operation_probe_v2.py"
+}

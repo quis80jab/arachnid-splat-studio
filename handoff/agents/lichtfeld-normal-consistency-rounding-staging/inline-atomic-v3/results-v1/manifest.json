@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/analyze_result.py": "eff0c0f5340b20f12a72a6d7444c1df30942c8676e3dd0a10acecd146ba850bb",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/request.json": "4955fb51116375ad4b6dac658f12e947a602c083703e68db767137ed1fd3027f",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_atomic-repeat-1.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/device-inline_atomic-1.log": "181e674579bf8d8197b6d63cb605aa0e367ab5ad474fef0fd1f12d1de49ff77d",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/device-inline_atomic-2.log": "181e674579bf8d8197b6d63cb605aa0e367ab5ad474fef0fd1f12d1de49ff77d",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/gpu-slot-release.json": "1cf071c71f9284d08b3e5af43b07644457c0214d411b17efa7c83874e8375b77",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/inline_atomic-repeat-1.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/inline_atomic-repeat-2.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/journal.json": "22e29d51c78159cdbddf98c7df53f800c7c2037a840988cc9e4a699098c8bac2",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/shader-admission-inline_atomic-1-after.json": "1a596e2be45fe4252f4a7b99453ece0b99757873edd83c0191f9b5cacef42778",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/shader-admission-inline_atomic-1-before.json": "1a596e2be45fe4252f4a7b99453ece0b99757873edd83c0191f9b5cacef42778",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/shader-admission-inline_atomic-2-after.json": "1a596e2be45fe4252f4a7b99453ece0b99757873edd83c0191f9b5cacef42778",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/shader-admission-inline_atomic-2-before.json": "1a596e2be45fe4252f4a7b99453ece0b99757873edd83c0191f9b5cacef42778",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-1.json": "127c52b43c23243ba3ea8aa6383d477158ea6f0425af8f12a959fa68a0604c01",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-2.json": "867ded58d720d8ca00f3301588b3a0b4cce039116902f9f243e0e6ff16ca9c7e"
+  },
+  "files": {
+    "summary.json": "7372aa558721433e1d6d872869430a4c0988b3415e12e13c1ba0f378eaa50739",
+    "failed-components.json": "5322bb2c7c376be1a7089ff3c9d1f2747fd7138fd431bba8d668b4ecb248afd8",
+    "repeat-differences.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "first-failing-words.json": "276b150303e268716bf577888f474f9a6ac51a97d5052a9f1847de7e53ee1ca3",
+    "topology.json": "bdebbda2d094d94fc276c74cd0cec70cbe7fc11a0826d7794faffe1be13aeb44"
+  }
+}

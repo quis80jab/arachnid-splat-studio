@@ -1,0 +1,134 @@
+{
+  "kind": "independent-host-float32-rounding-diagnostic-not-cuda",
+  "recordedAt": "2026-09-21T01:22:01.018196+00:00",
+  "productionChanged": false,
+  "tolerancesChanged": false,
+  "gpuExecuted": false,
+  "fixture": {
+    "width": 12,
+    "height": 11,
+    "depthAccum": 4.999999987376214e-07,
+    "alpha": 0.5,
+    "expectedDepth": 9.999999974752427e-07,
+    "normal": [
+      1,
+      0,
+      0
+    ],
+    "intrinsics": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "weight": 0.05000000074505806,
+    "depthSeed": -0.019999999552965164
+  },
+  "method": "Each arithmetic operation rounded separately to binary32; binary64 statistics to float normalizer; deterministic source-neighbor gather left/right/up/down. Python host diagnostic only, never production fallback. Compare rounded values against retained GPU failure log; raw native words were not captured in that log.",
+  "rows": [
+    {
+      "pixel": 14,
+      "float32DepthGradient": -0.02008056640625,
+      "float32Bits": 3164897280,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5556030273438,
+        555.5555419921875,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.1111450195312
+    },
+    {
+      "pixel": 63,
+      "float32DepthGradient": -0.02001953125,
+      "float32Bits": 3164864512,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5556030273438,
+        555.5556030273438,
+        0.0,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.1112060546875
+    },
+    {
+      "pixel": 64,
+      "float32DepthGradient": -0.0198974609375,
+      "float32Bits": 3164798976,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5555419921875,
+        555.5556640625,
+        0.0,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.1112060546875
+    },
+    {
+      "pixel": 65,
+      "float32DepthGradient": -0.01995849609375,
+      "float32Bits": 3164831744,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5556030273438,
+        555.5556640625,
+        0.0,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.1112670898438
+    },
+    {
+      "pixel": 66,
+      "float32DepthGradient": -0.0201416015625,
+      "float32Bits": 3164930048,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5556640625,
+        555.5555419921875,
+        0.0,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.1112060546875
+    },
+    {
+      "pixel": 67,
+      "float32DepthGradient": -0.02001953125,
+      "float32Bits": 3164864512,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5556640625,
+        555.5556640625,
+        0.0,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.111328125
+    },
+    {
+      "pixel": 68,
+      "float32DepthGradient": -0.0198974609375,
+      "float32Bits": 3164798976,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5555419921875,
+        555.5556640625,
+        0.0,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.1112060546875
+    },
+    {
+      "pixel": 69,
+      "float32DepthGradient": -0.020263671875,
+      "float32Bits": 3164995584,
+      "referenceInteriorGradient": -0.019999999552965164,
+      "neighborContributions": [
+        -555.5556640625,
+        555.555419921875,
+        0.0,
+        -0.0
+      ],
+      "sumAbsoluteContributions": 1111.111083984375
+    }
+  ],
+  "qualification": "Not actual-CUDA evidence or a tolerance waiver. Establishes an FP32 cancellation hypothesis; exact native/CUDA raw comparison remains necessary."
+}

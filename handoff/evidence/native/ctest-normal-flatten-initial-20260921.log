@@ -1,0 +1,9 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 49: mac_normal_flatten_cpu
+1/2 Test #49: mac_normal_flatten_cpu ...........   Passed    0.38 sec
+    Start 50: mac_normal_flatten
+2/2 Test #50: mac_normal_flatten ...............   Passed    0.60 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.99 sec

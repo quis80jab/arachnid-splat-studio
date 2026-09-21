@@ -1,0 +1,7 @@
+{
+  "stage": "initial isolated CPU link",
+  "compiler": "/opt/homebrew/opt/llvm/bin/clang++",
+  "returncode": 1,
+  "error": "ld: unsupported tapi file type '!tapi-tbd' in YAML file '/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr/lib/libSystem.tbd' for architecture arm64",
+  "resolution": "Explicitly selected existing /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld; no install/repair or environment change."
+}

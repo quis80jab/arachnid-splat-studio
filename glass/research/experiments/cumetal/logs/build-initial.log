@@ -1,0 +1,408 @@
+[  7%] Building CXX object CMakeFiles/cumetal_common.dir/compiler/common/src/metallib.cpp.o
+[  7%] Building CXX object CMakeFiles/cumetal_ptx.dir/compiler/ptx/src/parser.cpp.o
+[ 10%] Linking CXX static library libcumetal_common.a
+[ 14%] Linking CXX static library libcumetal_ptx.a
+[ 14%] Built target cumetal_common
+[ 17%] Building CXX object CMakeFiles/cumetal_air_validate.dir/compiler/air_validate/src/validator.cpp.o
+[ 17%] Built target cumetal_ptx
+[ 21%] Building CXX object CMakeFiles/cumetal_printf_pass.dir/compiler/passes/src/printf_lower.cpp.o
+[ 25%] Linking CXX static library libcumetal_air_validate.a
+[ 25%] Built target cumetal_air_validate
+[ 28%] Building CXX object CMakeFiles/cumetal_air_emitter.dir/compiler/air_emitter/src/emitter.cpp.o
+[ 32%] Linking CXX static library libcumetal_printf_pass.a
+[ 32%] Built target cumetal_printf_pass
+[ 35%] Building CXX object CMakeFiles/cumetal_ir.dir/compiler/ir/src/ir.cpp.o
+[ 39%] Linking CXX static library libcumetal_air_emitter.a
+[ 39%] Built target cumetal_air_emitter
+[ 42%] Building CXX object CMakeFiles/cumetal_ir.dir/compiler/ir/src/nvvm_importer.cpp.o
+[ 46%] Building CXX object CMakeFiles/cumetal_passes.dir/compiler/passes/src/addrspace.cpp.o
+[ 50%] Building CXX object CMakeFiles/cumetal_passes.dir/compiler/passes/src/intrinsic_lower.cpp.o
+[ 53%] Building CXX object CMakeFiles/cumetal_passes.dir/compiler/passes/src/metadata.cpp.o
+[ 57%] Building CXX object CMakeFiles/cumetal_passes.dir/compiler/passes/src/phase1_pipeline.cpp.o
+[ 60%] Building CXX object CMakeFiles/cumetal_passes.dir/compiler/passes/src/threadgroup_tiling.cpp.o
+[ 64%] Linking CXX static library libcumetal_passes.a
+[ 64%] Built target cumetal_passes
+[ 67%] Building CXX object CMakeFiles/cumetal_ir.dir/compiler/ir/src/ptx_importer.cpp.o
+[ 71%] Linking CXX static library libcumetal_ir.a
+[ 71%] Built target cumetal_ir
+[ 78%] Building CXX object CMakeFiles/cumetal_metal_codegen.dir/compiler/metal/src/lower_to_msl.cpp.o
+[ 78%] Building CXX object CMakeFiles/cumetal_metal_codegen.dir/compiler/metal/src/msl_ast.cpp.o
+[ 82%] Linking CXX static library libcumetal_metal_codegen.a
+[ 82%] Built target cumetal_metal_codegen
+[ 89%] Building CXX object CMakeFiles/cumetal_ptx_codegen.dir/compiler/ptx/src/lower_to_llvm.cpp.o
+[ 89%] Building CXX object CMakeFiles/cumetal_ptx_codegen.dir/compiler/ptx/src/lower_to_metal.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/compiler/ptx/src/lower_to_llvm.cpp:2657:80: warning: unused parameter 'reg_name' [-Wunused-parameter]
+ 2657 |         auto emit_extract = [&](const std::string& air_key, const std::string& reg_name, int idx) -> std::optional<std::string> {
+      |                                                                                ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/compiler/ptx/src/lower_to_llvm.cpp:1007:13: warning: unused function 'extract_register_name' [-Wunused-function]
+ 1007 | std::string extract_register_name(std::string_view text) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/compiler/ptx/src/lower_to_llvm.cpp:1042:13: warning: unused function 'sanitize_block_name' [-Wunused-function]
+ 1042 | std::string sanitize_block_name(std::string name) {
+      |             ^~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+[ 92%] Linking CXX static library libcumetal_ptx_codegen.a
+[ 92%] Built target cumetal_ptx_codegen
+[ 96%] Building CXX object CMakeFiles/cumetalc.dir/compiler/cumetalc/main.cpp.o
+[100%] Linking CXX executable cumetalc
+[100%] Built target cumetalc
+[  7%] Built target cumetal_ptx
+[  7%] Built target cumetal_common
+[ 15%] Built target cumetal_printf_pass
+[ 15%] Built target cumetal_air_validate
+[ 22%] Built target cumetal_ir
+[ 33%] Built target cumetal_passes
+[ 37%] Built target cumetal_air_emitter
+[ 43%] Built target cumetal_metal_codegen
+[ 49%] Built target cumetal_ptx_codegen
+[ 50%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/common/fatbin_elf.cpp.o
+[ 52%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/cache/module_cache.cpp.o
+[ 54%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/common/fatbin_ptx.cpp.o
+[ 56%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/common/metal_math_mode.cpp.o
+[ 58%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/driver/cuda_driver.cpp.o
+[ 60%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/error/library_conflict.cpp.o
+[ 62%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/registration/native_registration.cpp.o
+[ 64%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/registration/registration.cpp.o
+[ 66%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/allocation_table.cpp.o
+[ 67%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/library_kernel_source.cpp.o
+[ 69%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cublas.cpp.o
+[ 71%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cufft.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:496:5: warning: 'sgetrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  496 |     sgetrf_(&n, &n, matrix, &lda, pivots, info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:5665:5: note: 'sgetrf_' has been explicitly marked deprecated here
+ 5665 | int sgetrf_(__CLPK_integer *__m, __CLPK_integer *__n, __CLPK_real *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:500:5: warning: 'dgetrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  500 |     dgetrf_(&n, &n, matrix, &lda, pivots, info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:2776:5: note: 'dgetrf_' has been explicitly marked deprecated here
+ 2776 | int dgetrf_(__CLPK_integer *__m, __CLPK_integer *__n, __CLPK_doublereal *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:2253:13: warning: 'cblas_sgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 2253 |             cblas_sgemm(CblasColMajor,
+      |             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:610:6: note: 'cblas_sgemm' has been explicitly marked deprecated here
+  610 | void cblas_sgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:3762:5: warning: 'cblas_cgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 3762 |     cblas_cgemm(CblasColMajor,
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:684:6: note: 'cblas_cgemm' has been explicitly marked deprecated here
+  684 | void cblas_cgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:3788:5: warning: 'cblas_zgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 3788 |     cblas_zgemm(CblasColMajor,
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:719:6: note: 'cblas_zgemm' has been explicitly marked deprecated here
+  719 | void cblas_zgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:3812:5: warning: 'cblas_cgemv' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 3812 |     cblas_cgemv(CblasColMajor, cublas_to_cblas_trans(trans),
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:362:6: note: 'cblas_cgemv' has been explicitly marked deprecated here
+  362 | void cblas_cgemv(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:3834:5: warning: 'cblas_zgemv' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 3834 |     cblas_zgemv(CblasColMajor, cublas_to_cblas_trans(trans),
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:402:6: note: 'cblas_zgemv' has been explicitly marked deprecated here
+  402 | void cblas_zgemv(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:4260:9: warning: 'cblas_cgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 4260 |         cblas_cgemm(CblasColMajor,
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:684:6: note: 'cblas_cgemm' has been explicitly marked deprecated here
+  684 | void cblas_cgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:4288:9: warning: 'cblas_zgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 4288 |         cblas_zgemm(CblasColMajor,
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:719:6: note: 'cblas_zgemm' has been explicitly marked deprecated here
+  719 | void cblas_zgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:136:25: warning: unused variable 'kReduceOpAbsSum' [-Wunused-const-variable]
+  136 | constexpr std::uint32_t kReduceOpAbsSum = 2;
+      |                         ^~~~~~~~~~~~~~~
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:3722:25: warning: unused function 'celem_f' [-Wunused-function]
+ 3722 | static inline cuComplex celem_f(const cuComplex* A, int ld,
+      |                         ^~~~~~~
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublas.cpp:3728:31: warning: unused function 'celem_d' [-Wunused-function]
+ 3728 | static inline cuDoubleComplex celem_d(const cuDoubleComplex* A, int ld,
+      |                               ^~~~~~~
+[ 73%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cufft_metal.cpp.o
+12 warnings generated.
+[ 75%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/curand.cpp.o
+[ 77%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cusparse.cpp.o
+[ 79%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cusolver.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusparse.cpp:71:1: warning: empty struct has size 0 in C, size 1 in C++ [-Wextern-c-compat]
+   71 | struct csrilu02Info {};
+      | ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusparse.cpp:1676:1: warning: empty struct has size 0 in C, size 1 in C++ [-Wextern-c-compat]
+ 1676 | struct cusparseSpSVDescr {
+      | ^
+2 warnings generated.
+[ 81%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cublaslt.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:111:5: warning: 'sgetrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  111 |     sgetrf_(&M, &N, A, &LDA, ipiv.get(), &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:5665:5: note: 'sgetrf_' has been explicitly marked deprecated here
+ 5665 | int sgetrf_(__CLPK_integer *__m, __CLPK_integer *__n, __CLPK_real *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:131:5: warning: 'dgetrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  131 |     dgetrf_(&M, &N, A, &LDA, ipiv.get(), &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:2776:5: note: 'dgetrf_' has been explicitly marked deprecated here
+ 2776 | int dgetrf_(__CLPK_integer *__m, __CLPK_integer *__n, __CLPK_doublereal *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:157:5: warning: 'sgetrs_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  157 |     sgetrs_(&t, &N, &NRHS, const_cast<float*>(A), &LDA, ipiv.get(), B, &LDB, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:5675:5: note: 'sgetrs_' has been explicitly marked deprecated here
+ 5675 | int sgetrs_(char *__trans, __CLPK_integer *__n, __CLPK_integer *__nrhs,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:178:5: warning: 'dgetrs_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  178 |     dgetrs_(&t, &N, &NRHS, const_cast<double*>(A), &LDA, ipiv.get(), B, &LDB, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:2787:5: note: 'dgetrs_' has been explicitly marked deprecated here
+ 2787 | int dgetrs_(char *__trans, __CLPK_integer *__n, __CLPK_integer *__nrhs,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:211:5: warning: 'sgeqrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  211 |     sgeqrf_(&M, &N, A, &LDA, TAU, Workspace, &LW, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:5585:5: note: 'sgeqrf_' has been explicitly marked deprecated here
+ 5585 | int sgeqrf_(__CLPK_integer *__m, __CLPK_integer *__n, __CLPK_real *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:226:5: warning: 'dgeqrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  226 |     dgeqrf_(&M, &N, A, &LDA, TAU, Workspace, &LW, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:2692:5: note: 'dgeqrf_' has been explicitly marked deprecated here
+ 2692 | int dgeqrf_(__CLPK_integer *__m, __CLPK_integer *__n, __CLPK_doublereal *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:264:5: warning: 'spotrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  264 |     spotrf_(&ul, &N, A, &LDA, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:7103:5: note: 'spotrf_' has been explicitly marked deprecated here
+ 7103 | int spotrf_(char *__uplo, __CLPK_integer *__n, __CLPK_real *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:280:5: warning: 'dpotrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  280 |     dpotrf_(&ul, &N, A, &LDA, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:4368:5: note: 'dpotrf_' has been explicitly marked deprecated here
+ 4368 | int dpotrf_(char *__uplo, __CLPK_integer *__n, __CLPK_doublereal *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:298:5: warning: 'spotrs_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  298 |     spotrs_(&ul, &N, &NRHS, const_cast<float*>(A), &LDA, B, &LDB, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:7113:5: note: 'spotrs_' has been explicitly marked deprecated here
+ 7113 | int spotrs_(char *__uplo, __CLPK_integer *__n, __CLPK_integer *__nrhs,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:314:5: warning: 'dpotrs_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  314 |     dpotrs_(&ul, &N, &NRHS, const_cast<double*>(A), &LDA, B, &LDB, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:4378:5: note: 'dpotrs_' has been explicitly marked deprecated here
+ 4378 | int dpotrs_(char *__uplo, __CLPK_integer *__n, __CLPK_integer *__nrhs,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:370:5: warning: 'ssyevd_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  370 |     ssyevd_(&job, &ul, &N, A, &LDA, W, work, &LW, iwork.get(), &liwork, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:7504:5: note: 'ssyevd_' has been explicitly marked deprecated here
+ 7504 | int ssyevd_(char *__jobz, char *__uplo, __CLPK_integer *__n, __CLPK_real *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:394:5: warning: 'dsyevd_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  394 |     dsyevd_(&job, &ul, &N, A, &LDA, W, work, &LW, iwork.get(), &liwork, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:4817:5: note: 'dsyevd_' has been explicitly marked deprecated here
+ 4817 | int dsyevd_(char *__jobz, char *__uplo, __CLPK_integer *__n,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:445:5: warning: 'sgesvd_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  445 |     sgesvd_(&ju, &jvt, &M, &N, A, &LDA, S, U, &LDU, VT, &LDVT, work, &LW, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:5630:5: note: 'sgesvd_' has been explicitly marked deprecated here
+ 5630 | int sgesvd_(char *__jobu, char *__jobvt, __CLPK_integer *__m,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:474:5: warning: 'dgesvd_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  474 |     dgesvd_(&ju, &jvt, &M, &N, A, &LDA, S, U, &LDU, VT, &LDVT, work, &LW, &info);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:2739:5: note: 'dgesvd_' has been explicitly marked deprecated here
+ 2739 | int dgesvd_(char *__jobu, char *__jobvt, __CLPK_integer *__m,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:591:9: warning: 'spotrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  591 |         spotrf_(&uplo, &N, A.data(), &lda, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:7103:5: note: 'spotrf_' has been explicitly marked deprecated here
+ 7103 | int spotrf_(char *__uplo, __CLPK_integer *__n, __CLPK_real *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:603:9: warning: 'spotrs_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  603 |         spotrs_(&uplo, &N, &nrhs, A.data(), &lda, x, &ldb, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:7113:5: note: 'spotrs_' has been explicitly marked deprecated here
+ 7113 | int spotrs_(char *__uplo, __CLPK_integer *__n, __CLPK_integer *__nrhs,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:644:9: warning: 'dpotrf_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  644 |         dpotrf_(&uplo, &N, A.data(), &lda, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:4368:5: note: 'dpotrf_' has been explicitly marked deprecated here
+ 4368 | int dpotrf_(char *__uplo, __CLPK_integer *__n, __CLPK_doublereal *__a,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:656:9: warning: 'dpotrs_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  656 |         dpotrs_(&uplo, &N, &nrhs, A.data(), &lda, x, &ldb, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:4378:5: note: 'dpotrs_' has been explicitly marked deprecated here
+ 4378 | int dpotrs_(char *__uplo, __CLPK_integer *__n, __CLPK_integer *__nrhs,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:700:9: warning: 'sgels_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  700 |         sgels_(&trans, &M, &N, &nrhs, A.data(), &lda, x, &ldb, &work_query, &lwork, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:5521:5: note: 'sgels_' has been explicitly marked deprecated here
+ 5521 | int sgels_(char *__trans, __CLPK_integer *__m, __CLPK_integer *__n,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:706:9: warning: 'sgels_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  706 |         sgels_(&trans, &M, &N, &nrhs, A.data(), &lda, x, &ldb, work.data(), &lwork, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:5521:5: note: 'sgels_' has been explicitly marked deprecated here
+ 5521 | int sgels_(char *__trans, __CLPK_integer *__m, __CLPK_integer *__n,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:756:9: warning: 'dgels_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  756 |         dgels_(&trans, &M, &N, &nrhs, A.data(), &lda, x, &ldb, &work_query, &lwork, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:2622:5: note: 'dgels_' has been explicitly marked deprecated here
+ 2622 | int dgels_(char *__trans, __CLPK_integer *__m, __CLPK_integer *__n,
+      |     ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cusolver.cpp:762:9: warning: 'dgels_' is deprecated: first deprecated in macOS 13.3 - The CLAPACK interface is deprecated.  Please compile with -DACCELERATE_NEW_LAPACK to access the new lapack headers. [-Wdeprecated-declarations]
+  762 |         dgels_(&trans, &M, &N, &nrhs, A.data(), &lda, x, &ldb, work.data(), &lwork, &info);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/clapack.h:2622:5: note: 'dgels_' has been explicitly marked deprecated here
+ 2622 | int dgels_(char *__trans, __CLPK_integer *__m, __CLPK_integer *__n,
+      |     ^
+22 warnings generated.
+[ 83%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cudnn.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublaslt.cpp:620:13: warning: 'cblas_dgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+  620 |             cblas_dgemm(CblasColMajor, transA, transB,
+      |             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:647:6: note: 'cblas_dgemm' has been explicitly marked deprecated here
+  647 | void cblas_dgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cublaslt.cpp:638:13: warning: 'cblas_sgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+  638 |             cblas_sgemm(CblasColMajor, transA, transB,
+      |             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:610:6: note: 'cblas_sgemm' has been explicitly marked deprecated here
+  610 | void cblas_sgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+2 warnings generated.
+[ 84%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/nvml.cpp.o
+[ 86%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/nccl.cpp.o
+[ 88%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/nvrtc.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:744:9: warning: 'cblas_sscal' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+  744 |         cblas_sscal(y_size, b, yf, 1);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:238:6: note: 'cblas_sscal' has been explicitly marked deprecated here
+  238 | void cblas_sscal(const int __N, const float __alpha, float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:762:13: warning: 'cblas_sgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+  762 |             cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+      |             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:610:6: note: 'cblas_sgemm' has been explicitly marked deprecated here
+  610 | void cblas_sgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:910:14: warning: 'cblas_sscal' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+  910 |         else cblas_sscal(dx_size, b, dxf, 1);
+      |              ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:238:6: note: 'cblas_sscal' has been explicitly marked deprecated here
+  238 | void cblas_sscal(const int __N, const float __alpha, float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:921:13: warning: 'cblas_sgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+  921 |             cblas_sgemm(CblasRowMajor, CblasTrans, CblasNoTrans,
+      |             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:610:6: note: 'cblas_sgemm' has been explicitly marked deprecated here
+  610 | void cblas_sgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:1063:14: warning: 'cblas_sscal' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 1063 |         else cblas_sscal(dw_size, b, dwf, 1);
+      |              ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:238:6: note: 'cblas_sscal' has been explicitly marked deprecated here
+  238 | void cblas_sscal(const int __N, const float __alpha, float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:1080:13: warning: 'cblas_sgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 1080 |             cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasTrans,
+      |             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:610:6: note: 'cblas_sgemm' has been explicitly marked deprecated here
+  610 | void cblas_sgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:1253:9: warning: 'cblas_sscal' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 1253 |         cblas_sscal(count, b, cf, 1);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:238:6: note: 'cblas_sscal' has been explicitly marked deprecated here
+  238 | void cblas_sscal(const int __N, const float __alpha, float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:1254:9: warning: 'cblas_saxpy' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 1254 |         cblas_saxpy(count, a, af, 1, cf, 1);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:148:6: note: 'cblas_saxpy' has been explicitly marked deprecated here
+  148 | void cblas_saxpy(const int __N, const float __alpha, const float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:1327:5: warning: 'cblas_sscal' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 1327 |     cblas_sscal(count, a, yf, 1);
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:238:6: note: 'cblas_sscal' has been explicitly marked deprecated here
+  238 | void cblas_sscal(const int __N, const float __alpha, float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:1526:9: warning: 'cblas_saxpy' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 1526 |         cblas_saxpy(count, a2, zf, 1, yf, 1);
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:148:6: note: 'cblas_saxpy' has been explicitly marked deprecated here
+  148 | void cblas_saxpy(const int __N, const float __alpha, const float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:1808:25: warning: 'cblas_sscal' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 1808 |     else if (b != 1.0f) cblas_sscal(dx_size, b, dxf, 1);
+      |                         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:238:6: note: 'cblas_sscal' has been explicitly marked deprecated here
+  238 | void cblas_sscal(const int __N, const float __alpha, float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:2218:29: warning: 'cblas_sscal' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 2218 |     else if (bData != 1.0f) cblas_sscal(total, bData, dxf, 1);
+      |                             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:238:6: note: 'cblas_sscal' has been explicitly marked deprecated here
+  238 | void cblas_sscal(const int __N, const float __alpha, float *__X,
+      |      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cudnn.cpp:2699:5: warning: 'cblas_sgemm' is deprecated: first deprecated in macOS 13.3 - An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support. [-Wdeprecated-declarations]
+ 2699 |     cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/vecLib.framework/Headers/cblas.h:610:6: note: 'cblas_sgemm' has been explicitly marked deprecated here
+  610 | void cblas_sgemm(const enum CBLAS_ORDER __Order,
+      |      ^
+13 warnings generated.
+[ 90%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/nvrtc_options.cpp.o
+[ 92%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/cuda_runtime.cpp.o
+[ 94%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/rt/hash_shim.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/hash_shim.cpp:15:11: warning: inline namespace reopened as a non-inline namespace [-Winline-namespace-reopened-noninline]
+   15 | namespace __1 {
+      |           ^
+      | inline 
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/enable_if.h:18:1: note: previous definition is here
+   18 | _LIBCPP_BEGIN_NAMESPACE_STD
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:440:96: note: expanded from macro '_LIBCPP_BEGIN_NAMESPACE_STD'
+  440 | #  define _LIBCPP_BEGIN_NAMESPACE_STD _LIBCPP_BEGIN_UNVERSIONED_NAMESPACE_STD inline namespace _LIBCPP_ABI_NAMESPACE {
+      |                                                                                                ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config_site:13:31: note: expanded from macro '_LIBCPP_ABI_NAMESPACE'
+   13 | #define _LIBCPP_ABI_NAMESPACE __1
+      |                               ^
+1 warning generated.
+[ 96%] Building CXX object CMakeFiles/cumetal_runtime.dir/runtime/metal_backend/metalcpp_impl.cpp.o
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cuda_runtime.cpp:7049:13: warning: enumeration values 'cudaErrorOperatingSystem' and 'cudaErrorCallRequiresNewerDriver' not handled in switch [-Wswitch]
+ 7049 |     switch (error) {
+      |             ^~~~~
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cuda_runtime.cpp:7049:13: note: add missing switch cases
+ 7049 |     switch (error) {
+      |             ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cuda_runtime.cpp:7109:13: warning: enumeration values 'cudaErrorOperatingSystem' and 'cudaErrorCallRequiresNewerDriver' not handled in switch [-Wswitch]
+ 7109 |     switch (error) {
+      |             ^~~~~
+/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/source/runtime/rt/cuda_runtime.cpp:7109:13: note: add missing switch cases
+ 7109 |     switch (error) {
+      |             ^
+[ 98%] Building OBJCXX object CMakeFiles/cumetal_runtime.dir/runtime/metal_backend/metal_backend.mm.o
+2 warnings generated.
+[100%] Linking CXX shared library libcumetal.dylib
+[100%] Built target cumetal_runtime

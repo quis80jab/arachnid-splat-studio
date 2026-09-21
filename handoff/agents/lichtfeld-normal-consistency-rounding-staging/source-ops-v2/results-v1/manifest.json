@@ -1,0 +1,28 @@
+{
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/analyze_operations.py": "249b0f21a6347f271c0dd2c6c845833eff0c392b81cdab09f339cca570080fa5",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/site_model.py": "88b032bf731bd12b133c381595766373f618c41c5bc749b554c2f3767fff0e50",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/audit_sites.py": "fa0ab3acf8772fc8202be7733633da3dc64bbdd1c27ed3d4b2cfc423d33c0490",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/request.json": "853b3fc9c880044378d96f7d5ab8c1a5c8647c420eff6e51407220d282d30836",
+    "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-consistency-cuda-apple-initial-20260921.json": "7e7d3dd15b3ec93c7427e43eea35074a50f1c033dd3b9b9e4230b1a1cd1f5296",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/attempt/apple-full-repeat-1.json": "fc50d85427424a52457073ee0c17f9ad0525f4341983c4861bf84e167c43a4c3",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-1.json": "127c52b43c23243ba3ea8aa6383d477158ea6f0425af8f12a959fa68a0604c01",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-2.json": "867ded58d720d8ca00f3301588b3a0b4cce039116902f9f243e0e6ff16ca9c7e",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/device-division_atomic-1.log": "181e674579bf8d8197b6d63cb605aa0e367ab5ad474fef0fd1f12d1de49ff77d",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/device-division_atomic-2.log": "181e674579bf8d8197b6d63cb605aa0e367ab5ad474fef0fd1f12d1de49ff77d",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/device-division_gather-1.log": "181e674579bf8d8197b6d63cb605aa0e367ab5ad474fef0fd1f12d1de49ff77d",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/device-division_gather-2.log": "181e674579bf8d8197b6d63cb605aa0e367ab5ad474fef0fd1f12d1de49ff77d",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_atomic-repeat-1.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_atomic-repeat-2.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_gather-repeat-1.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/division_gather-repeat-2.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/gpu-slot-release.json": "67491be46d4b8b4699ed6818211b7aa2ef4406d00f26400475da2427c29bad55",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/attempt/journal.json": "bf5d136c036a33815f806ed8902f9cb78f28954a888f9a5fdfdd695ae78c8ba5"
+  },
+  "files": {
+    "summary.json": "a6ecca5c620cd5cbf4410d88a445b6d4367c8786042c668491dcd5d0b2546e94",
+    "failed-components.json": "9e92a15aaf6874a4069f889b374f17d1a93e29e845490ff1eddc5f939c0d1074",
+    "repeat-differences.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "topology.json": "151fd5646fcca714a9a9537ebbcf9baa0f9458abe1bd94191995cff17ad11273"
+  }
+}

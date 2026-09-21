@@ -1,0 +1,1181 @@
+{
+  "label": "replay-archive",
+  "command": [
+    "git",
+    "-C",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/source",
+    "archive",
+    "--format=tar",
+    "-o",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/source.tar",
+    "59f87574dbb25de95b5c02122a72edc86baa0b37"
+  ],
+  "shell": "git -C /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/source archive --format=tar -o /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/source.tar 59f87574dbb25de95b5c02122a72edc86baa0b37",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:20.102364+00:00",
+  "timeout_seconds": 20.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-archive.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.038407082996855024
+}
+
+{
+  "label": "replay-stock-build",
+  "command": [
+    "nice",
+    "-n",
+    "10",
+    "cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "-j",
+    "2",
+    "--manifest-path",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-source/Cargo.toml"
+  ],
+  "shell": "nice -n 10 cargo build --locked --offline -j 2 --manifest-path /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-source/Cargo.toml",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:20.202596+00:00",
+  "timeout_seconds": 120.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-stock-build.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.23188416599441553
+}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+
+{
+  "label": "replay-stock-vector",
+  "command": [
+    "nice",
+    "-n",
+    "10",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock",
+    "-i",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-source/src/examples/vector_add.cu",
+    "-d",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-vector",
+    "--run",
+    "-v"
+  ],
+  "shell": "nice -n 10 /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock -i /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-source/src/examples/vector_add.cu -d /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-vector --run -v",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:20.473244+00:00",
+  "timeout_seconds": 60.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-stock-vector.log",
+  "exit_code": 0,
+  "elapsed_seconds": 1.7393014170011156
+}
+= CUDA Source Analysis ===[0m
+[1;32mINFO [0m ✓ Successfully parsed CUDA program with 1 kernels
+[1;32mINFO [0m 📦 Found kernel: vectorAdd
+[1;32mINFO [0m    ├─ Parameters: 4
+[1;32mINFO [0m 🎯 Selected kernel: vectorAdd
+
+[1;35m=== Metal Translation ===[0m
+[1;32mINFO [0m ✓ Generated Metal shader code
+[1;32mINFO [0m    ├─ Dimensions: 1
+[1;32mINFO [0m    ├─ Grid size: (4096, 1, 1)
+[1;32mINFO [0m    └─ Thread group size: (256, 1, 1)
+
+[1;35m=== File Generation ===[0m
+[1;32mINFO [0m ✓ Written Metal shader: "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-vector/kernel.metal"
+[1;32mINFO [0m ✓ Written Swift files:
+[1;32mINFO [0m    ├─ "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-vector/MetalKernelRunner.swift"
+[1;32mINFO [0m    └─ "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-vector/main.swift"
+
+[1;35m=== Kernel Execution ===[0m
+[1;32mINFO [0m 🚀 Compiling and running the kernel...
+[1;32mINFO [0m ✓ Successfully compiled Swift code
+
+
+=== CUDApple Kernel Execution ===
+• Emulating CUDA kernel: vectorAdd
+
+=== Input Values ===
+
+vec1[0] = 0.0
+vec2[0] = 0.0
+res[0] = 0.0
+vec1[1] = 0.0
+vec2[1] = 0.0
+res[1] = 0.0
+vec1[2] = 0.0
+vec2[2] = 0.0
+res[2] = 0.0
+vec1[3] = 0.0
+vec2[3] = 0.0
+res[3] = 0.0
+vec1[4] = 0.0
+vec2[4] = 0.0
+res[4] = 0.0
+
+=== Metal Device Detection ===
+• Scanning for compatible Metal devices...
+• Using device: Apple M1 Pro
+  ├─ Recommended max threads per threadgroup: MTLSize(width: 1024, height: 1024, depth: 1024)
+  └─ Supports unified memory: Yes
+
+• Allocating buffer 0
+  ├─ Elements: 1000000
+  └─ Size: 4000000 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 1000000
+  └─ Size: 4000000 bytes
+• Successfully allocated buffer 1
+
+• Allocating buffer 2
+  ├─ Elements: 1000000
+  └─ Size: 4000000 bytes
+• Successfully allocated buffer 2
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 2 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 3 (UInt32): 0
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 3907, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 1000000
+Total Threads: 1000192
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 2 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 3 (UInt32): 0
+• Kernel execution completed in 4.738ms
+
+=== Results ===
+• First 5 output values:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+
+
+[1;35m=== Summary ===[0m
+✅ [1;32mSuccessfully completed all operations![0m
+
+{
+  "label": "replay-stock-depth",
+  "command": [
+    "nice",
+    "-n",
+    "10",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock",
+    "-i",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/depth_affine.cu",
+    "-d",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-depth",
+    "--run",
+    "-v"
+  ],
+  "shell": "nice -n 10 /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock -i /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/depth_affine.cu -d /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-depth --run -v",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:22.248065+00:00",
+  "timeout_seconds": 60.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-stock-depth.log",
+  "exit_code": 0,
+  "elapsed_seconds": 1.0445860830004676
+}
+
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+[1;33m   CUDApple v1.0.0[0m
+[0m   Running CUDA code directly on your Mac chip
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+
+
+[1;35m=== CUDA Source Analysis ===[0m
+[1;32mINFO [0m ✓ Successfully parsed CUDA program with 1 kernels
+[1;32mINFO [0m 📦 Found kernel: depthAffine
+[1;32mINFO [0m    ├─ Parameters: 5
+[1;32mINFO [0m 🎯 Selected kernel: depthAffine
+
+[1;35m=== Metal Translation ===[0m
+[1;32mINFO [0m ✓ Generated Metal shader code
+[1;32mINFO [0m    ├─ Dimensions: 1
+[1;32mINFO [0m    ├─ Grid size: (4096, 1, 1)
+[1;32mINFO [0m    └─ Thread group size: (256, 1, 1)
+
+[1;35m=== File Generation ===[0m
+[1;32mINFO [0m ✓ Written Metal shader: "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-depth/kernel.metal"
+[1;32mINFO [0m ✓ Written Swift files:
+[1;32mINFO [0m    ├─ "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-depth/MetalKernelRunner.swift"
+[1;32mINFO [0m    └─ "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-depth/main.swift"
+
+[1;35m=== Kernel Execution ===[0m
+[1;32mINFO [0m 🚀 Compiling and running the kernel...
+[1;32mINFO [0m ✓ Successfully compiled Swift code
+
+
+=== CUDApple Kernel Execution ===
+• Emulating CUDA kernel: depthAffine
+
+=== Input Values ===
+
+depth[0] = 0.0
+output[0] = 0.0
+depth[1] = 0.0
+output[1] = 0.0
+depth[2] = 0.0
+output[2] = 0.0
+depth[3] = 0.0
+output[3] = 0.0
+depth[4] = 0.0
+output[4] = 0.0
+
+=== Metal Device Detection ===
+• Scanning for compatible Metal devices...
+• Using device: Apple M1 Pro
+  ├─ Recommended max threads per threadgroup: MTLSize(width: 1024, height: 1024, depth: 1024)
+  └─ Supports unified memory: Yes
+
+• Allocating buffer 0
+  ├─ Elements: 1000000
+  └─ Size: 4000000 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 1000000
+  └─ Size: 4000000 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 2 (UInt32): 0
+Buffer 3 (UInt32): 0
+Buffer 4 (UInt32): 0
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 3907, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 1000000
+Total Threads: 1000192
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+Buffer 2 (UInt32): 0
+Buffer 3 (UInt32): 0
+Buffer 4 (UInt32): 0
+• Kernel execution completed in 3.938ms
+
+=== Results ===
+• First 5 output values:
+  [0]: 0.0
+  [1]: 0.0
+  [2]: 0.0
+  [3]: 0.0
+  [4]: 0.0
+
+
+[1;35m=== Summary ===[0m
+✅ [1;32mSuccessfully completed all operations![0m
+
+{
+  "label": "replay-probe-build",
+  "command": [
+    "nice",
+    "-n",
+    "10",
+    "xcrun",
+    "clang++",
+    "-std=c++17",
+    "-O2",
+    "-ffp-contract=off",
+    "-fobjc-arc",
+    "-framework",
+    "Metal",
+    "-framework",
+    "Foundation",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/Probe.mm",
+    "-o",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/Probe"
+  ],
+  "shell": "nice -n 10 xcrun clang++ -std=c++17 -O2 -ffp-contract=off -fobjc-arc -framework Metal -framework Foundation /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/Probe.mm -o /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/Probe",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:23.329807+00:00",
+  "timeout_seconds": 60.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-probe-build.log",
+  "exit_code": 0,
+  "elapsed_seconds": 1.115250458002265
+}
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/Probe.mm:29:13: warning: 'fastMathEnabled' is deprecated: first deprecated in macOS 15.0 - Use mathMode instead [-Wdeprecated-declarations]
+   29 |     options.fastMathEnabled=NO;
+      |             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Metal.framework/Headers/MTLLibrary.h:308:39: note: 'fastMathEnabled' has been explicitly marked deprecated here
+  308 | @property (readwrite, nonatomic) BOOL fastMathEnabled API_DEPRECATED("Use mathMode instead", macos(10.11, 15.0), ios(8.0, 18.0));
+      |                                       ^
+1 warning generated.
+
+{
+  "label": "replay-native",
+  "command": [
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/Probe",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-vector/kernel.metal",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-depth/kernel.metal",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/native-results.json"
+  ],
+  "shell": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/Probe /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-vector/kernel.metal /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-depth/kernel.metal /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/native-results.json",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:24.482078+00:00",
+  "timeout_seconds": 60.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-native.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.3430006670023431
+}
+device=Apple M1 Pro cases=108 elements=857124 guards=22236 mismatches=0 max_abs_error=3.81469727e-06 pass=true
+
+{
+  "label": "replay-host-patch",
+  "command": [
+    "git",
+    "-C",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-source",
+    "apply",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/patches/swift-host-support.patch"
+  ],
+  "shell": "git -C /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-source apply /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/patches/swift-host-support.patch",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:24.861758+00:00",
+  "timeout_seconds": 20.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-host-patch.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.040343792003113776
+}
+
+{
+  "label": "replay-host-build",
+  "command": [
+    "nice",
+    "-n",
+    "10",
+    "cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "-j",
+    "2",
+    "--manifest-path",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-source/Cargo.toml"
+  ],
+  "shell": "nice -n 10 cargo build --locked --offline -j 2 --manifest-path /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-source/Cargo.toml",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:24.940604+00:00",
+  "timeout_seconds": 120.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-host-build.log",
+  "exit_code": 0,
+  "elapsed_seconds": 2.0267848750008852
+}
+   Compiling cudapple v1.0.0 (/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-source)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s
+
+{
+  "label": "replay-patched-vector",
+  "command": [
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target/debug/cudapple",
+    "-i",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-source/src/examples/vector_add.cu",
+    "-d",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector"
+  ],
+  "shell": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target/debug/cudapple -i /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/stock-source/src/examples/vector_add.cu -d /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:27.008367+00:00",
+  "timeout_seconds": 20.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-patched-vector.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.34830441599478945
+}
+
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+[1;33m   CUDApple v1.0.0[0m
+[0m   Running CUDA code directly on your Mac chip
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+
+
+[1;35m=== CUDA Source Analysis ===[0m
+
+[1;35m=== Metal Translation ===[0m
+
+[1;35m=== File Generation ===[0m
+
+[1;35m=== Summary ===[0m
+✅ [1;32mSuccessfully completed all operations![0m
+
+To run the kernel, use the --run flag or execute the following commands:
+cd "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector"
+xcrun -sdk macosx swiftc MetalKernelRunner.swift main.swift -o kernel_runner
+./kernel_runner
+
+{
+  "label": "replay-swift-vector-build",
+  "command": [
+    "nice",
+    "-n",
+    "10",
+    "xcrun",
+    "swiftc",
+    "-j",
+    "2",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/vector/main.swift",
+    "-o",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/probe"
+  ],
+  "shell": "nice -n 10 xcrun swiftc -j 2 /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/vector/main.swift -o /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/probe",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:27.406533+00:00",
+  "timeout_seconds": 60.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-swift-vector-build.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.5016072080034064
+}
+ never used; consider replacing with '_' or removing it [#no-usage]
+19 |         let bias: Float = -0.017
+20 |         let result = try runner.vectorAdd(vec1: a, vec2: b, res: initial, dim: Int32(n))
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/vector/main.swift:19:13: warning: immutable value 'bias' was never used; consider replacing with '_' or removing it [#no-usage]
+17 |         let initial = [Float](repeating: sentinel, count: count)
+18 |         let scale: Float = 1.003
+19 |         let bias: Float = -0.017
+   |             `- warning: immutable value 'bias' was never used; consider replacing with '_' or removing it [#no-usage]
+20 |         let result = try runner.vectorAdd(vec1: a, vec2: b, res: initial, dim: Int32(n))
+21 |         var mismatches = 0
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift:36:24: warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 34 |         // Create pipeline state from generated shader
+ 35 |         let compileOptions = MTLCompileOptions()
+ 36 |         compileOptions.fastMathEnabled = false
+    |                        `- warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 37 |         compileOptions.languageVersion = .version2_4
+ 38 | 
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift:177:16: warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+175 |         if inputs.count == 4, 
+176 |            let batchSize = inputs[2].data as? UInt32,
+177 |            let numClasses = inputs[3].data as? UInt32 {
+    |                `- warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+178 |             // This is likely a softmax kernel, use batch_size as problem size
+179 |             adjustedProblemSize = Int(batchSize)
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift:73:53: warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 71 |         print("  └─ Size: \(MemoryLayout<T>.stride * data.count) bytes")
+ 72 |         
+ 73 |         guard let buffer = device.makeBuffer(bytes: data,
+    |                                                     `- warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 74 |                                            length: MemoryLayout<T>.stride * data.count,
+ 75 |                                            options: .storageModeShared) else {
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+
+{
+  "label": "replay-swift-vector",
+  "command": [
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/probe",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/swift-vector-results.json"
+  ],
+  "shell": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/probe /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/swift-vector-results.json",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:27.948058+00:00",
+  "timeout_seconds": 30.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-swift-vector.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.454627333994722
+}
+er Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: -7.875
+  [1]: -6.921875
+  [2]: -5.96875
+  [3]: -5.015625
+  [4]: -4.0625
+Buffer 2 first 5 elements:
+  [0]: -7.875
+  [1]: -6.585592
+  [2]: -5.305033
+  [3]: -4.0244746
+  [4]: -2.743916
+Buffer 3 (UInt32): 256
+
+• Allocating buffer 0
+  ├─ Elements: 321
+  └─ Size: 1284 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 321
+  └─ Size: 1284 bytes
+• Successfully allocated buffer 1
+
+• Allocating buffer 2
+  ├─ Elements: 321
+  └─ Size: 1284 bytes
+• Successfully allocated buffer 2
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: -7.875
+  [1]: -6.921875
+  [2]: -5.96875
+  [3]: -5.015625
+  [4]: -4.0625
+Buffer 2 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 3 (UInt32): 257
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 2, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 321
+Total Threads: 512
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: -7.875
+  [1]: -6.921875
+  [2]: -5.96875
+  [3]: -5.015625
+  [4]: -4.0625
+Buffer 2 first 5 elements:
+  [0]: -7.875
+  [1]: -6.585592
+  [2]: -5.305033
+  [3]: -4.0244746
+  [4]: -2.743916
+Buffer 3 (UInt32): 257
+
+• Allocating buffer 0
+  ├─ Elements: 1067
+  └─ Size: 4268 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 1067
+  └─ Size: 4268 bytes
+• Successfully allocated buffer 1
+
+• Allocating buffer 2
+  ├─ Elements: 1067
+  └─ Size: 4268 bytes
+• Successfully allocated buffer 2
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: -7.875
+  [1]: -6.921875
+  [2]: -5.96875
+  [3]: -5.015625
+  [4]: -4.0625
+Buffer 2 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 3 (UInt32): 1003
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 5, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 1067
+Total Threads: 1280
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: -7.875
+  [1]: -6.921875
+  [2]: -5.96875
+  [3]: -5.015625
+  [4]: -4.0625
+Buffer 2 first 5 elements:
+  [0]: -7.875
+  [1]: -6.585592
+  [2]: -5.305033
+  [3]: -4.0244746
+  [4]: -2.743916
+Buffer 3 (UInt32): 1003
+
+• Allocating buffer 0
+  ├─ Elements: 8
+  └─ Size: 32 bytes
+• Successfully allocated buffer 0
+
+{
+  "label": "replay-patched-depth",
+  "command": [
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target/debug/cudapple",
+    "-i",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/depth_affine.cu",
+    "-d",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth"
+  ],
+  "shell": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target/debug/cudapple -i /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/depth_affine.cu -d /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:28.438895+00:00",
+  "timeout_seconds": 20.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-patched-depth.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.005952040999545716
+}
+
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+[1;33m   CUDApple v1.0.0[0m
+[0m   Running CUDA code directly on your Mac chip
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+
+
+[1;35m=== CUDA Source Analysis ===[0m
+
+[1;35m=== Metal Translation ===[0m
+
+[1;35m=== File Generation ===[0m
+
+[1;35m=== Summary ===[0m
+✅ [1;32mSuccessfully completed all operations![0m
+
+To run the kernel, use the --run flag or execute the following commands:
+cd "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth"
+xcrun -sdk macosx swiftc MetalKernelRunner.swift main.swift -o kernel_runner
+./kernel_runner
+
+{
+  "label": "replay-swift-depth-build",
+  "command": [
+    "nice",
+    "-n",
+    "10",
+    "xcrun",
+    "swiftc",
+    "-j",
+    "2",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/depth/main.swift",
+    "-o",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/probe"
+  ],
+  "shell": "nice -n 10 xcrun swiftc -j 2 /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/depth/main.swift -o /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/probe",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:28.479357+00:00",
+  "timeout_seconds": 60.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-swift-depth-build.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.5684229160033283
+}
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift:36:24: warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 34 |         // Create pipeline state from generated shader
+ 35 |         let compileOptions = MTLCompileOptions()
+ 36 |         compileOptions.fastMathEnabled = false
+    |                        `- warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 37 |         compileOptions.languageVersion = .version2_4
+ 38 | 
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift:181:16: warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+179 |         if inputs.count == 4, 
+180 |            let batchSize = inputs[2].data as? UInt32,
+181 |            let numClasses = inputs[3].data as? UInt32 {
+    |                `- warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+182 |             // This is likely a softmax kernel, use batch_size as problem size
+183 |             adjustedProblemSize = Int(batchSize)
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/MetalKernelRunner.swift:77:53: warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 75 |         print("  └─ Size: \(MemoryLayout<T>.stride * data.count) bytes")
+ 76 |         
+ 77 |         guard let buffer = device.makeBuffer(bytes: data,
+    |                                                     `- warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 78 |                                            length: MemoryLayout<T>.stride * data.count,
+ 79 |                                            options: .storageModeShared) else {
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/depth/main.swift:16:13: warning: immutable value 'b' was never used; consider replacing with '_' or removing it [#no-usage]
+14 |             return Float((i*37)%2003+1)/113.0
+15 |         }
+16 |         let b: [Float] = (0..<count).map { Float(($0*61)%1009-504)/64.0 }
+   |             `- warning: immutable value 'b' was never used; consider replacing with '_' or removing it [#no-usage]
+17 |         let initial = [Float](repeating: sentinel, count: count)
+18 |         let scale: Float = 1.003
+
+{
+  "label": "replay-swift-depth",
+  "command": [
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/probe",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/swift-depth-results.json"
+  ],
+  "shell": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-depth/probe /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/swift-depth-results.json",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:29.086543+00:00",
+  "timeout_seconds": 30.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-swift-depth.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.5860205420030979
+}
+6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 256
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 2, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 320
+Total Threads: 512
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 256
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 321
+  └─ Size: 1284 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 321
+  └─ Size: 1284 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 257
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 2, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 321
+Total Threads: 512
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 257
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 1067
+  └─ Size: 4268 bytes
+• Successfully allocated buffer 0
+
+• Allocating buffer 1
+  ├─ Elements: 1067
+  └─ Size: 4268 bytes
+• Successfully allocated buffer 1
+
+=== Buffer Contents Before Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 123456.75
+  [1]: 123456.75
+  [2]: 123456.75
+  [3]: 123456.75
+  [4]: 123456.75
+Buffer 2 (UInt32): 1003
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+=== Kernel Configuration ===
+Grid Size: MTLSize(width: 5, height: 1, depth: 1)
+Thread Group Size: MTLSize(width: 256, height: 1, depth: 1)
+Problem Size: 1067
+Total Threads: 1280
+
+=== Buffer Contents After Kernel Execution ===
+Buffer 0 first 5 elements:
+  [0]: 0.0
+  [1]: 0.33628318
+  [2]: 0.6637168
+  [3]: 0.99115044
+  [4]: 1.3185841
+Buffer 1 first 5 elements:
+  [0]: 0.0
+  [1]: 0.32029203
+  [2]: 0.648708
+  [3]: 0.9771239
+  [4]: 1.3055398
+Buffer 2 (UInt32): 1003
+Buffer 3 (UInt32): 1065378382
+Buffer 4 (UInt32): 3163243414
+
+• Allocating buffer 0
+  ├─ Elements: 8
+  └─ Size: 32 bytes
+• Successfully allocated buffer 0
+
+{
+  "label": "replay-const-limit",
+  "command": [
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock",
+    "-i",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/vector_const.cu",
+    "-d",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/const-input"
+  ],
+  "shell": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock -i /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/vector_const.cu -d /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/const-input",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:29.709037+00:00",
+  "timeout_seconds": 20.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-const-limit.log",
+  "exit_code": 1,
+  "elapsed_seconds": 0.005480375002662186
+}
+
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+[1;33m   CUDApple v1.0.0[0m
+[0m   Running CUDA code directly on your Mac chip
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+
+
+[1;35m=== CUDA Source Analysis ===[0m
+Error: Failed to parse CUDA program
+
+Caused by:
+    Failed to parse CUDA program: error at 3:27: expected one of ")", "float", "int", "void"
+
+{
+  "label": "replay-rename-translation",
+  "command": [
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock",
+    "-i",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/vector_renamed_index.cu",
+    "-d",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index"
+  ],
+  "shell": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/cudapple-stock -i /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/kernels/vector_renamed_index.cu -d /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:29.748277+00:00",
+  "timeout_seconds": 20.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-rename-translation.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.004982124999514781
+}
+
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+[1;33m   CUDApple v1.0.0[0m
+[0m   Running CUDA code directly on your Mac chip
+[1;36m╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸[0m
+
+
+[1;35m=== CUDA Source Analysis ===[0m
+
+[1;35m=== Metal Translation ===[0m
+
+[1;35m=== File Generation ===[0m
+
+[1;35m=== Summary ===[0m
+✅ [1;32mSuccessfully completed all operations![0m
+
+To run the kernel, use the --run flag or execute the following commands:
+cd "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index"
+xcrun -sdk macosx swiftc MetalKernelRunner.swift main.swift -o kernel_runner
+./kernel_runner
+
+{
+  "label": "replay-rename-limit",
+  "command": [
+    "xcrun",
+    "-sdk",
+    "macosx",
+    "metal",
+    "-c",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal",
+    "-o",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.air"
+  ],
+  "shell": "xcrun -sdk macosx metal -c /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal -o /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.air",
+  "cwd": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple",
+  "started_at": "2026-09-12T00:52:29.786924+00:00",
+  "timeout_seconds": 30.0,
+  "environment": {
+    "CARGO_HOME": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/cargo-home",
+    "CARGO_TARGET_DIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/target",
+    "CARGO_BUILD_JOBS": "2",
+    "CLANG_MODULE_CACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "SWIFT_MODULECACHE_PATH": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/module-cache",
+    "TMPDIR": "/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/tmp"
+  },
+  "log_file": "logs/replay-rename-limit.log",
+  "exit_code": 1,
+  "elapsed_seconds": 0.9398908330040285
+}
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:12:21: error: use of undeclared identifier 'pixel'
+                if (pixel < dim) {
+                    ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:13:25: error: use of undeclared identifier 'pixel'
+                    res[pixel] = vec1[pixel] + vec2[pixel];
+                        ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:13:39: error: use of undeclared identifier 'pixel'
+                    res[pixel] = vec1[pixel] + vec2[pixel];
+                                      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:13:53: error: use of undeclared identifier 'pixel'
+                    res[pixel] = vec1[pixel] + vec2[pixel];
+                                                    ^
+4 errors generated.
+
+REPRODUCTION PASSED: /Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/summary.json

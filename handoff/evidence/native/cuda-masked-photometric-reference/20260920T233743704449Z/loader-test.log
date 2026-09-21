@@ -1,0 +1,6 @@
+PASS standalone C++ loader: 105 cases; 98 actual forward/scalar cases; 93 actual adjoints
+PASS rejected truncated: Photometric fixture checksum
+PASS rejected appended: Photometric fixture checksum
+PASS rejected magic: Photometric fixture checksum
+PASS rejected tiny: Photometric fixture file bound
+PASS rejected payload: Photometric fixture checksum

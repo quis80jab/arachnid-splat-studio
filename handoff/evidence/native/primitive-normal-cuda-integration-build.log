@@ -1,0 +1,16 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/7] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[2/7] Building CXX object CMakeFiles/lichtfeld_mac_primitive_normal_cuda_test.dir/tests/mac_primitive_normal_cuda_test.cpp.o
+FAILED: [code=1] CMakeFiles/lichtfeld_mac_primitive_normal_cuda_test.dir/tests/mac_primitive_normal_cuda_test.cpp.o 
+/opt/homebrew/opt/llvm/bin/clang++ -DFMT_SHARED -DLFS_DIAGNOSTICS_NO_CUDA=1 -DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan -I/Users/ben/work/lichtfeld-local-build/training -I/Users/ben/dev/arachnid-lichtfeld/src -I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src -I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan -I/Users/ben/dev/arachnid-lichtfeld/src/core/include -I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include -isystem /opt/homebrew/include -isystem /Users/ben/work/lichtfeld-local-build/deps/vma -O3 -DNDEBUG -std=gnu++23 -arch arm64 -fno-fast-math -ffp-contract=off -MD -MT CMakeFiles/lichtfeld_mac_primitive_normal_cuda_test.dir/tests/mac_primitive_normal_cuda_test.cpp.o -MF CMakeFiles/lichtfeld_mac_primitive_normal_cuda_test.dir/tests/mac_primitive_normal_cuda_test.cpp.o.d -o CMakeFiles/lichtfeld_mac_primitive_normal_cuda_test.dir/tests/mac_primitive_normal_cuda_test.cpp.o -c /Users/ben/dev/arachnid-lichtfeld/tests/mac_primitive_normal_cuda_test.cpp
+In file included from /Users/ben/dev/arachnid-lichtfeld/tests/mac_primitive_normal_cuda_test.cpp:32:
+/Users/ben/work/lichtfeld-local-build/training/mac_primitive_normal_cuda_binding.hpp:3:10: fatal error: 'mac_primitive_normal_cuda_fixture.hpp' file not found
+    3 | #include "mac_primitive_normal_cuda_fixture.hpp"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+ninja: build stopped: subcommand failed.

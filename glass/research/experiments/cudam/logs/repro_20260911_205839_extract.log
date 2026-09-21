@@ -1,0 +1,9 @@
+{
+  "source": "source/core/translator/kernel_translator.py",
+  "source_sha256": "beb4189f0ef880a0f58490b1608176c41903d81a837e962fce7ee51582891c5a",
+  "method": "_generate_simd_utilities",
+  "line_start": 985,
+  "line_end": 1014,
+  "literal_sha256": "e1e7529f3f18df7e70434b2e651899c67af3f7fab1eebc16edd3ffb7befbebb5",
+  "extraction": "Python ast.literal_eval of exact returned string; package import bypassed; no translation claim"
+}

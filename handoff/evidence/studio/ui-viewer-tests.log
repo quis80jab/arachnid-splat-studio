@@ -1,0 +1,24 @@
+✔ rail stays within its usable bounds and persists collapsed state (0.847542ms)
+✔ only verified completed Apple artifacts are offered in SuperSplat (9.099125ms)
+✔ Z16 normalization removes padding and converts big endian before deprojection (0.2015ms)
+✔ invalid poses never become world-frame geometry (0.113083ms)
+✔ indexed SLAM loads matching frames only and uses native pose and RGB (1.378625ms)
+✔ channel routing does not mistake static sensor transforms for poses (0.187875ms)
+✔ stale color and poses are excluded from the measured frame (0.157459ms)
+✔ point bounds can fit translated geometry without changing it (0.118041ms)
+✔ viewer applies the same 180-degree Z transform to a real camera and gaze (0.893959ms)
+✔ rotated COLMAP camera looks along world forward, excluding points behind it (0.115ms)
+✔ unknown and device clocks never become a fabricated UTC calendar date (1.219083ms)
+✔ a short unevaluated diagnostic does not replace the evaluated splat by default (0.23525ms)
+✔ a diagnostic camera must be an exact member of the trained COLMAP model (0.363708ms)
+✔ explicit ARKit world keeps camera and gaze Y-up without altering the source pose (0.102542ms)
+✔ ARKit adapter changes display rotation before viewer computes bounds; default remains unchanged (0.287375ms)
+✔ embedded viewer publishes readiness only from the renderer first-frame hook (0.181959ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.264333

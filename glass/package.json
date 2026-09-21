@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "pngjs": "7.0.0"
+  },
+  "name": "splat-glass-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test *.test.mjs tools/rig_bag_sample.test.mjs tools/tank_capture_prepare.test.mjs tools/apple_metric_depth.test.mjs"
+  }
+}

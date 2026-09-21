@@ -1,0 +1,236 @@
+{
+  "status": "OFFLINE_INPUT_SOURCE_DESIGN_ONLY_NOT_EXECUTABLE_REQUEST",
+  "cases": 85,
+  "planned_launches_per_repeat": 184,
+  "planned_repeats": 2,
+  "maximum_owned_device_bytes": 46932,
+  "source_sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+}
+[
+  {
+    "case": "small_depth_exact_seeded",
+    "reason": "First/median/last failed receiver from immutable actual Apple/CUDA report",
+    "receivers": [
+      20,
+      32,
+      105
+    ],
+    "centers": [
+      0,
+      19,
+      20,
+      21,
+      31,
+      32,
+      33,
+      44,
+      93,
+      104,
+      106,
+      117
+    ],
+    "source_input_sha256": "804644e640e206d888d25d92ed9391eb5367b34ace977f74f6cf1add98cc09f8",
+    "captured_final_bits": [
+      1065353216,
+      1110704128,
+      1119092736,
+      0,
+      982622900,
+      1106771968
+    ],
+    "normalization_policy": "Future execution must compare fresh baseline finals to captured words before interpreting isolated cases; discrepancies retained. No synthetic finals."
+  },
+  {
+    "case": "small_fx_bits_1065353215",
+    "reason": "First/median/last failed receiver from immutable actual Apple/CUDA report",
+    "receivers": [
+      20,
+      32,
+      105
+    ],
+    "centers": [
+      0,
+      19,
+      20,
+      21,
+      31,
+      32,
+      33,
+      44,
+      93,
+      104,
+      106,
+      117
+    ],
+    "source_input_sha256": "37985621139a9b584d857810e4cb58798a16405a09a4f61348b5c53dfbcca279",
+    "captured_final_bits": [
+      1065353216,
+      1110704128,
+      1119092736,
+      0,
+      982622900,
+      1106771968
+    ],
+    "normalization_policy": "Future execution must compare fresh baseline finals to captured words before interpreting isolated cases; discrepancies retained. No synthetic finals."
+  },
+  {
+    "case": "small_depth_all_ulp_1",
+    "reason": "First/median/last failed receiver from immutable actual Apple/CUDA report",
+    "receivers": [
+      20,
+      32,
+      105
+    ],
+    "centers": [
+      0,
+      19,
+      20,
+      21,
+      31,
+      32,
+      33,
+      44,
+      93,
+      104,
+      106,
+      117
+    ],
+    "source_input_sha256": "e533bf21f9733ba90249c4968775438570f7cb60ab4518c0407d227dee90cce3",
+    "captured_final_bits": [
+      1065353216,
+      1110704128,
+      1119092736,
+      0,
+      982622900,
+      1106771968
+    ],
+    "normalization_policy": "Future execution must compare fresh baseline finals to captured words before interpreting isolated cases; discrepancies retained. No synthetic finals."
+  },
+  {
+    "case": "small_single_depth_65_64",
+    "reason": "First/median/last failed receiver from immutable actual Apple/CUDA report; also the uniquely perturbed depth receiver",
+    "receivers": [
+      20,
+      32,
+      65,
+      105
+    ],
+    "centers": [
+      0,
+      19,
+      20,
+      21,
+      31,
+      32,
+      33,
+      44,
+      53,
+      64,
+      66,
+      77,
+      93,
+      104,
+      106,
+      117
+    ],
+    "source_input_sha256": "365c5c40e7ee4a5756352d329c758e12247f0e4c084c97cbb0d523d1317053e1",
+    "captured_final_bits": [
+      1065353216,
+      1110704128,
+      1119092736,
+      2883797933,
+      982622900,
+      1106771968
+    ],
+    "normalization_policy": "Future execution must compare fresh baseline finals to captured words before interpreting isolated cases; discrepancies retained. No synthetic finals."
+  },
+  {
+    "case": "ordinary_w0_11x12",
+    "reason": "First three receiver indices with raw CUDA word not obtainable under any modeled local-term permutation",
+    "receivers": [
+      12,
+      21,
+      37
+    ],
+    "centers": [
+      0,
+      13,
+      20,
+      22,
+      25,
+      33,
+      38,
+      49
+    ],
+    "source_input_sha256": "b2eb7dbd08a9eb0deaa05287960765d3719a954ba05890f6a0d3e3526d12e3e6",
+    "captured_final_bits": [
+      1065353216,
+      1114832897,
+      1119092736,
+      1064144030,
+      978829730,
+      1106771968
+    ],
+    "normalization_policy": "Future execution must compare fresh baseline finals to captured words before interpreting isolated cases; discrepancies retained. No synthetic finals."
+  },
+  {
+    "case": "ordinary_w1_11x12",
+    "reason": "First three receiver indices with raw CUDA word not obtainable under any modeled local-term permutation",
+    "receivers": [
+      3,
+      16,
+      39
+    ],
+    "centers": [
+      0,
+      15,
+      17,
+      27,
+      28,
+      38,
+      40,
+      51
+    ],
+    "source_input_sha256": "68933cb50598fe0220902db8bf4b8ef2ca1cdfd749422a8d2ffb79f6e0b807b7",
+    "captured_final_bits": [
+      1065353216,
+      1111577068,
+      1119092736,
+      1064144445,
+      981965280,
+      1106771968
+    ],
+    "normalization_policy": "Future execution must compare fresh baseline finals to captured words before interpreting isolated cases; discrepancies retained. No synthetic finals."
+  },
+  {
+    "case": "ordinary_w0_32x33",
+    "reason": "First three receiver indices with raw CUDA word not obtainable under any modeled local-term permutation",
+    "receivers": [
+      12,
+      96,
+      159
+    ],
+    "centers": [
+      0,
+      45,
+      63,
+      95,
+      97,
+      126,
+      129,
+      158,
+      160,
+      192
+    ],
+    "source_input_sha256": "bf0e3c3ff40704e44fc204f88eafd638bff917a8ee0c4e068e55f061e3f55348",
+    "captured_final_bits": [
+      1065353216,
+      1142747136,
+      1147699200,
+      1064144937,
+      950471045,
+      1106771968
+    ],
+    "normalization_policy": "Future execution must compare fresh baseline finals to captured words before interpreting isolated cases; discrepancies retained. No synthetic finals."
+  }
+]

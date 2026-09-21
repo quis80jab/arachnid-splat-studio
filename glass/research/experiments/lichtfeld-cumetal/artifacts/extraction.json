@@ -1,0 +1,16 @@
+[
+  {
+    "name": "compute_dead_mask_kernel",
+    "source": "/Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu",
+    "first_line": 13,
+    "last_line": 32,
+    "exact_definition_sha256": "70b9a9efdb4f1aaa3c056a0b594a328b90319a0f257e4d321b57f3204bd1c7e7"
+  },
+  {
+    "name": "compute_near_zero_rotation_mask_kernel",
+    "source": "/Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu",
+    "first_line": 59,
+    "last_line": 71,
+    "exact_definition_sha256": "284fa9f4ea88656f1a846fe21a20f1301d6a82965651e85f4d5f8b42fd9b2860"
+  }
+]

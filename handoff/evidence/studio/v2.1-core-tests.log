@@ -1,0 +1,58 @@
+✔ completed execution requires independently readable checkpoint, metrics, PNGs and full PLY (10.954708ms)
+✔ a success report cannot bypass remote cleanup or request/binary identity (3.87475ms)
+✔ a new digest cannot bless a corrupt or nonfinite Gaussian body (5.178541ms)
+✔ different final budget, split, or a less visible optimization field refuses (9.318625ms)
+✔ float32 parameter serialization is accepted within the trainer precision (5.226709ms)
+✔ final evaluation is mandatory and cannot be duplicated or claimed at an earlier step (11.203917ms)
+✔ digest-matched truncated PNG or missing held-out comparisons still refuse (5.599583ms)
+✔ artifact inventory cannot escape to another job (3.912041ms)
+✔ checkpoint JSON must end at its declared byte range (3.935ms)
+✔ dataset selection is scoped to capture identity and cannot address arbitrary paths (6.285333ms)
+✔ an invalid prepared tree remains visible with a refusal reason (2.54975ms)
+✔ worker process parses split progress and final unterminated JSON without trusting completion text (41.375125ms)
+✔ cancellation allows the worker to report verified remote cleanup before local exit (71.487333ms)
+✔ a worker ignoring TERM is forcibly stopped without reporting remote cleanup (80.82375ms)
+✖ an exited worker cannot leave a pipe-closing local subprocess behind (56.883ms)
+✔ server shutdown cancels registered worker jobs and waits for their cleanup (0.721125ms)
+✔ service installs only through the canonical gate and persists the completed request (15.417875ms)
+✔ failed gate retains diagnosis without a completed report or sentinel (8.184917ms)
+✔ active jobs serialize submissions and confirmed cancel never installs staged artifacts (6.891083ms)
+✔ unknown cancellation cleanup stays blocking through server restart (8.8195ms)
+✔ source changes during execution prevent completion despite an exit-zero worker (8.905916ms)
+✔ failed jobs present the actual error while retaining progress in the separate log (0.902417ms)
+✔ trained history hashes full bytes once across repeated history and viewer requests (11.100084ms)
+✔ V2 history cannot bypass its immutable request and completion gate (4.568458ms)
+✔ same-length PLY corruption invalidates a cached success even with restored mtime (4.661333ms)
+✔ replacement inode, truncation, missing file and changed expected hash invalidate PLY proof (6.351084ms)
+✔ saved validation boolean cannot bless garbage or reject independently verified bytes (4.177416ms)
+✔ digest-matched nonfinite vertices, zero quaternions and trainer-count mismatch still refuse (10.069875ms)
+✔ capture signature is rechecked even when trained PLY is cached (4.377041ms)
+✔ saved depth runs use the real exported validator and cache only unchanged artifacts (12.393292ms)
+✔ missing preview, invalid source RGB and extra source frame revoke saved depth success (9.782292ms)
+✔ edited prediction report, saved model or embedded report cannot reuse cached depth verdict (7.998541ms)
+✔ restarted unfinished depth runs are interrupted, and changed captures do not inherit history (3.839625ms)
+✔ artifact hash cache is bounded and detects mutation during validation (3.176541ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 33
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 425.972292
+
+✖ failing tests:
+
+test at reconstruction-service.test.mjs:73:1
+✖ an exited worker cannot leave a pipe-closing local subprocess behind (56.883ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/ben/work/splat-glass-mockup/reconstruction-service.test.mjs:79:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /ESRCH/,
+    operator: 'throws',
+    diff: 'simple'
+  }

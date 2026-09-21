@@ -1,0 +1,9 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 40: mac_normal_loss_cpu
+1/2 Test #40: mac_normal_loss_cpu ..............   Passed    0.42 sec
+    Start 42: mac_normal_soft64
+2/2 Test #42: mac_normal_soft64 ................   Passed    0.21 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.63 sec

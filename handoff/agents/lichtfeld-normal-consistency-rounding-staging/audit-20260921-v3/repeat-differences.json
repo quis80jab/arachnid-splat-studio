@@ -1,0 +1,1896 @@
+{
+  "authority": "Stored actual CUDA repeat raw differences, including scheduling nondeterminism",
+  "differences": [
+    {
+      "case": "ordinary_w0_11x12",
+      "field": "first_grad_alpha_bits",
+      "index": 64,
+      "repeat1_bits": 1022796758,
+      "repeat2_bits": 1022796757
+    },
+    {
+      "case": "ordinary_w0_11x12",
+      "field": "first_grad_alpha_bits",
+      "index": 66,
+      "repeat1_bits": 1022551033,
+      "repeat2_bits": 1022551034
+    },
+    {
+      "case": "ordinary_w0_11x12",
+      "field": "grad_alpha_bits",
+      "index": 64,
+      "repeat1_bits": 1022796758,
+      "repeat2_bits": 1022796757
+    },
+    {
+      "case": "ordinary_w0_11x12",
+      "field": "grad_alpha_bits",
+      "index": 66,
+      "repeat1_bits": 1022551033,
+      "repeat2_bits": 1022551034
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 112,
+      "repeat1_bits": 1022769690,
+      "repeat2_bits": 1022769688
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 117,
+      "repeat1_bits": 1023168861,
+      "repeat2_bits": 1023168859
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 121,
+      "repeat1_bits": 1022725938,
+      "repeat2_bits": 1022725940
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 122,
+      "repeat1_bits": 1022620212,
+      "repeat2_bits": 1022620214
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "grad_alpha_bits",
+      "index": 112,
+      "repeat1_bits": 1022769690,
+      "repeat2_bits": 1022769688
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "grad_alpha_bits",
+      "index": 117,
+      "repeat1_bits": 1023168861,
+      "repeat2_bits": 1023168859
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "grad_alpha_bits",
+      "index": 121,
+      "repeat1_bits": 1022725938,
+      "repeat2_bits": 1022725940
+    },
+    {
+      "case": "ordinary_w0_15x17",
+      "field": "grad_alpha_bits",
+      "index": 122,
+      "repeat1_bits": 1022620212,
+      "repeat2_bits": 1022620214
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_depth_bits",
+      "index": 113,
+      "repeat1_bits": 3164614907,
+      "repeat2_bits": 3164614906
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 114,
+      "repeat1_bits": 1022686544,
+      "repeat2_bits": 1022686543
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 115,
+      "repeat1_bits": 1022810466,
+      "repeat2_bits": 1022810465
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 122,
+      "repeat1_bits": 1022584895,
+      "repeat2_bits": 1022584896
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 124,
+      "repeat1_bits": 1022831007,
+      "repeat2_bits": 1022831006
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 125,
+      "repeat1_bits": 1022854432,
+      "repeat2_bits": 1022854431
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 132,
+      "repeat1_bits": 1022912229,
+      "repeat2_bits": 1022912228
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 138,
+      "repeat1_bits": 1022588859,
+      "repeat2_bits": 1022588858
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 139,
+      "repeat1_bits": 1022958779,
+      "repeat2_bits": 1022958780
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_depth_bits",
+      "index": 113,
+      "repeat1_bits": 3164614907,
+      "repeat2_bits": 3164614906
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 114,
+      "repeat1_bits": 1022686544,
+      "repeat2_bits": 1022686543
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 115,
+      "repeat1_bits": 1022810466,
+      "repeat2_bits": 1022810465
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 122,
+      "repeat1_bits": 1022584895,
+      "repeat2_bits": 1022584896
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 124,
+      "repeat1_bits": 1022831007,
+      "repeat2_bits": 1022831006
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 125,
+      "repeat1_bits": 1022854432,
+      "repeat2_bits": 1022854431
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 132,
+      "repeat1_bits": 1022912229,
+      "repeat2_bits": 1022912228
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 138,
+      "repeat1_bits": 1022588859,
+      "repeat2_bits": 1022588858
+    },
+    {
+      "case": "ordinary_w0_16x16",
+      "field": "grad_alpha_bits",
+      "index": 139,
+      "repeat1_bits": 1022958779,
+      "repeat2_bits": 1022958780
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_depth_bits",
+      "index": 23,
+      "repeat1_bits": 3165057874,
+      "repeat2_bits": 3165057873
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_depth_bits",
+      "index": 200,
+      "repeat1_bits": 3164875858,
+      "repeat2_bits": 3164875857
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_depth_bits",
+      "index": 217,
+      "repeat1_bits": 3164851829,
+      "repeat2_bits": 3164851828
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 21,
+      "repeat1_bits": 1023194517,
+      "repeat2_bits": 1023194518
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 22,
+      "repeat1_bits": 1023063146,
+      "repeat2_bits": 1023063147
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 24,
+      "repeat1_bits": 1023273716,
+      "repeat2_bits": 1023273715
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 25,
+      "repeat1_bits": 1023018626,
+      "repeat2_bits": 1023018627
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 27,
+      "repeat1_bits": 1023267327,
+      "repeat2_bits": 1023267328
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 48,
+      "repeat1_bits": 1022994480,
+      "repeat2_bits": 1022994479
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 49,
+      "repeat1_bits": 1022665749,
+      "repeat2_bits": 1022665748
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 79,
+      "repeat1_bits": 1022776596,
+      "repeat2_bits": 1022776597
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 82,
+      "repeat1_bits": 1022613072,
+      "repeat2_bits": 1022613071
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 145,
+      "repeat1_bits": 1022540997,
+      "repeat2_bits": 1022540998
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 146,
+      "repeat1_bits": 1022742909,
+      "repeat2_bits": 1022742910
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 206,
+      "repeat1_bits": 1022626633,
+      "repeat2_bits": 1022626632
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 213,
+      "repeat1_bits": 1022619599,
+      "repeat2_bits": 1022619600
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022776243,
+      "repeat2_bits": 1022776242
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 217,
+      "repeat1_bits": 1022734592,
+      "repeat2_bits": 1022734591
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 220,
+      "repeat1_bits": 1022779823,
+      "repeat2_bits": 1022779824
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 221,
+      "repeat1_bits": 1022615236,
+      "repeat2_bits": 1022615235
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 222,
+      "repeat1_bits": 1022616113,
+      "repeat2_bits": 1022616114
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 226,
+      "repeat1_bits": 1022980581,
+      "repeat2_bits": 1022980582
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 237,
+      "repeat1_bits": 1022738063,
+      "repeat2_bits": 1022738064
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_depth_bits",
+      "index": 23,
+      "repeat1_bits": 3165057874,
+      "repeat2_bits": 3165057873
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_depth_bits",
+      "index": 200,
+      "repeat1_bits": 3164875858,
+      "repeat2_bits": 3164875857
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_depth_bits",
+      "index": 217,
+      "repeat1_bits": 3164851829,
+      "repeat2_bits": 3164851828
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 21,
+      "repeat1_bits": 1023194517,
+      "repeat2_bits": 1023194518
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 22,
+      "repeat1_bits": 1023063146,
+      "repeat2_bits": 1023063147
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 24,
+      "repeat1_bits": 1023273716,
+      "repeat2_bits": 1023273715
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 25,
+      "repeat1_bits": 1023018626,
+      "repeat2_bits": 1023018627
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 27,
+      "repeat1_bits": 1023267327,
+      "repeat2_bits": 1023267328
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 48,
+      "repeat1_bits": 1022994480,
+      "repeat2_bits": 1022994479
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 49,
+      "repeat1_bits": 1022665749,
+      "repeat2_bits": 1022665748
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 79,
+      "repeat1_bits": 1022776596,
+      "repeat2_bits": 1022776597
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 82,
+      "repeat1_bits": 1022613072,
+      "repeat2_bits": 1022613071
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 145,
+      "repeat1_bits": 1022540997,
+      "repeat2_bits": 1022540998
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 146,
+      "repeat1_bits": 1022742909,
+      "repeat2_bits": 1022742910
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 206,
+      "repeat1_bits": 1022626633,
+      "repeat2_bits": 1022626632
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 213,
+      "repeat1_bits": 1022619599,
+      "repeat2_bits": 1022619600
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022776243,
+      "repeat2_bits": 1022776242
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 217,
+      "repeat1_bits": 1022734592,
+      "repeat2_bits": 1022734591
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 220,
+      "repeat1_bits": 1022779823,
+      "repeat2_bits": 1022779824
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 221,
+      "repeat1_bits": 1022615236,
+      "repeat2_bits": 1022615235
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 222,
+      "repeat1_bits": 1022616113,
+      "repeat2_bits": 1022616114
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 226,
+      "repeat1_bits": 1022980581,
+      "repeat2_bits": 1022980582
+    },
+    {
+      "case": "ordinary_w0_17x19",
+      "field": "grad_alpha_bits",
+      "index": 237,
+      "repeat1_bits": 1022738063,
+      "repeat2_bits": 1022738064
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 927,
+      "repeat1_bits": 3164854820,
+      "repeat2_bits": 3164854819
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 936,
+      "repeat1_bits": 3164845487,
+      "repeat2_bits": 3164845488
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 282,
+      "repeat1_bits": 1022749781,
+      "repeat2_bits": 1022749780
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 326,
+      "repeat1_bits": 1022728686,
+      "repeat2_bits": 1022728687
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 481,
+      "repeat1_bits": 1022726065,
+      "repeat2_bits": 1022726066
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 538,
+      "repeat1_bits": 1022763014,
+      "repeat2_bits": 1022763013
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "grad_depth_bits",
+      "index": 927,
+      "repeat1_bits": 3164854820,
+      "repeat2_bits": 3164854819
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "grad_depth_bits",
+      "index": 936,
+      "repeat1_bits": 3164845487,
+      "repeat2_bits": 3164845488
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "grad_alpha_bits",
+      "index": 282,
+      "repeat1_bits": 1022749781,
+      "repeat2_bits": 1022749780
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "grad_alpha_bits",
+      "index": 326,
+      "repeat1_bits": 1022728686,
+      "repeat2_bits": 1022728687
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "grad_alpha_bits",
+      "index": 481,
+      "repeat1_bits": 1022726065,
+      "repeat2_bits": 1022726066
+    },
+    {
+      "case": "ordinary_w0_32x33",
+      "field": "grad_alpha_bits",
+      "index": 538,
+      "repeat1_bits": 1022763014,
+      "repeat2_bits": 1022763013
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_depth_bits",
+      "index": 216,
+      "repeat1_bits": 3165063250,
+      "repeat2_bits": 3165063251
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 113,
+      "repeat1_bits": 1022979449,
+      "repeat2_bits": 1022979448
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 114,
+      "repeat1_bits": 1022977695,
+      "repeat2_bits": 1022977694
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 117,
+      "repeat1_bits": 1023410732,
+      "repeat2_bits": 1023410733
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 120,
+      "repeat1_bits": 1022372747,
+      "repeat2_bits": 1022372746
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 121,
+      "repeat1_bits": 1022255608,
+      "repeat2_bits": 1022255607
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 125,
+      "repeat1_bits": 1023122032,
+      "repeat2_bits": 1023122030
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 126,
+      "repeat1_bits": 1023144839,
+      "repeat2_bits": 1023144838
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 132,
+      "repeat1_bits": 1023053584,
+      "repeat2_bits": 1023053583
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 134,
+      "repeat1_bits": 1023300739,
+      "repeat2_bits": 1023300740
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 138,
+      "repeat1_bits": 1022990570,
+      "repeat2_bits": 1022990569
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 139,
+      "repeat1_bits": 1022414223,
+      "repeat2_bits": 1022414224
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 141,
+      "repeat1_bits": 1022956901,
+      "repeat2_bits": 1022956902
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 201,
+      "repeat1_bits": 1022964600,
+      "repeat2_bits": 1022964601
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 209,
+      "repeat1_bits": 1023127473,
+      "repeat2_bits": 1023127471
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 213,
+      "repeat1_bits": 1022971876,
+      "repeat2_bits": 1022971878
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 214,
+      "repeat1_bits": 1022223091,
+      "repeat2_bits": 1022223092
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022936203,
+      "repeat2_bits": 1022936204
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "first_grad_alpha_bits",
+      "index": 218,
+      "repeat1_bits": 1022975458,
+      "repeat2_bits": 1022975459
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_depth_bits",
+      "index": 216,
+      "repeat1_bits": 3165063250,
+      "repeat2_bits": 3165063251
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 113,
+      "repeat1_bits": 1022979449,
+      "repeat2_bits": 1022979448
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 114,
+      "repeat1_bits": 1022977695,
+      "repeat2_bits": 1022977694
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 117,
+      "repeat1_bits": 1023410732,
+      "repeat2_bits": 1023410733
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 120,
+      "repeat1_bits": 1022372747,
+      "repeat2_bits": 1022372746
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 121,
+      "repeat1_bits": 1022255608,
+      "repeat2_bits": 1022255607
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 125,
+      "repeat1_bits": 1023122032,
+      "repeat2_bits": 1023122030
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 126,
+      "repeat1_bits": 1023144839,
+      "repeat2_bits": 1023144838
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 132,
+      "repeat1_bits": 1023053584,
+      "repeat2_bits": 1023053583
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 134,
+      "repeat1_bits": 1023300739,
+      "repeat2_bits": 1023300740
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 138,
+      "repeat1_bits": 1022990570,
+      "repeat2_bits": 1022990569
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 139,
+      "repeat1_bits": 1022414223,
+      "repeat2_bits": 1022414224
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 141,
+      "repeat1_bits": 1022956901,
+      "repeat2_bits": 1022956902
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 201,
+      "repeat1_bits": 1022964600,
+      "repeat2_bits": 1022964601
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 209,
+      "repeat1_bits": 1023127473,
+      "repeat2_bits": 1023127471
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 213,
+      "repeat1_bits": 1022971876,
+      "repeat2_bits": 1022971878
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 214,
+      "repeat1_bits": 1022223091,
+      "repeat2_bits": 1022223092
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022936203,
+      "repeat2_bits": 1022936204
+    },
+    {
+      "case": "ordinary_w1_15x17",
+      "field": "grad_alpha_bits",
+      "index": 218,
+      "repeat1_bits": 1022975458,
+      "repeat2_bits": 1022975459
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 81,
+      "repeat1_bits": 1022020869,
+      "repeat2_bits": 1022020870
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 82,
+      "repeat1_bits": 1022621207,
+      "repeat2_bits": 1022621208
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 86,
+      "repeat1_bits": 1022565552,
+      "repeat2_bits": 1022565551
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 87,
+      "repeat1_bits": 1022662588,
+      "repeat2_bits": 1022662589
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 90,
+      "repeat1_bits": 1022846104,
+      "repeat2_bits": 1022846103
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 91,
+      "repeat1_bits": 1022952481,
+      "repeat2_bits": 1022952482
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 92,
+      "repeat1_bits": 1022693275,
+      "repeat2_bits": 1022693276
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 94,
+      "repeat1_bits": 1023349707,
+      "repeat2_bits": 1023349706
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 102,
+      "repeat1_bits": 1022538070,
+      "repeat2_bits": 1022538071
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 103,
+      "repeat1_bits": 1022785411,
+      "repeat2_bits": 1022785412
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 105,
+      "repeat1_bits": 1022842477,
+      "repeat2_bits": 1022842476
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 110,
+      "repeat1_bits": 1023082003,
+      "repeat2_bits": 1023082002
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 210,
+      "repeat1_bits": 1022848762,
+      "repeat2_bits": 1022848764
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 211,
+      "repeat1_bits": 1022830870,
+      "repeat2_bits": 1022830871
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 212,
+      "repeat1_bits": 1022692624,
+      "repeat2_bits": 1022692623
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 214,
+      "repeat1_bits": 1022730338,
+      "repeat2_bits": 1022730337
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022784792,
+      "repeat2_bits": 1022784791
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 217,
+      "repeat1_bits": 1022804097,
+      "repeat2_bits": 1022804098
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 218,
+      "repeat1_bits": 1022584918,
+      "repeat2_bits": 1022584917
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 219,
+      "repeat1_bits": 1022763781,
+      "repeat2_bits": 1022763779
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 220,
+      "repeat1_bits": 1022827918,
+      "repeat2_bits": 1022827919
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "first_grad_alpha_bits",
+      "index": 221,
+      "repeat1_bits": 1022573421,
+      "repeat2_bits": 1022573422
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 81,
+      "repeat1_bits": 1022020869,
+      "repeat2_bits": 1022020870
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 82,
+      "repeat1_bits": 1022621207,
+      "repeat2_bits": 1022621208
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 86,
+      "repeat1_bits": 1022565552,
+      "repeat2_bits": 1022565551
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 87,
+      "repeat1_bits": 1022662588,
+      "repeat2_bits": 1022662589
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 90,
+      "repeat1_bits": 1022846104,
+      "repeat2_bits": 1022846103
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 91,
+      "repeat1_bits": 1022952481,
+      "repeat2_bits": 1022952482
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 92,
+      "repeat1_bits": 1022693275,
+      "repeat2_bits": 1022693276
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 94,
+      "repeat1_bits": 1023349707,
+      "repeat2_bits": 1023349706
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 102,
+      "repeat1_bits": 1022538070,
+      "repeat2_bits": 1022538071
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 103,
+      "repeat1_bits": 1022785411,
+      "repeat2_bits": 1022785412
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 105,
+      "repeat1_bits": 1022842477,
+      "repeat2_bits": 1022842476
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 110,
+      "repeat1_bits": 1023082003,
+      "repeat2_bits": 1023082002
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 210,
+      "repeat1_bits": 1022848762,
+      "repeat2_bits": 1022848764
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 211,
+      "repeat1_bits": 1022830870,
+      "repeat2_bits": 1022830871
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 212,
+      "repeat1_bits": 1022692624,
+      "repeat2_bits": 1022692623
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 214,
+      "repeat1_bits": 1022730338,
+      "repeat2_bits": 1022730337
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022784792,
+      "repeat2_bits": 1022784791
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 217,
+      "repeat1_bits": 1022804097,
+      "repeat2_bits": 1022804098
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 218,
+      "repeat1_bits": 1022584918,
+      "repeat2_bits": 1022584917
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 219,
+      "repeat1_bits": 1022763781,
+      "repeat2_bits": 1022763779
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 220,
+      "repeat1_bits": 1022827918,
+      "repeat2_bits": 1022827919
+    },
+    {
+      "case": "ordinary_w1_16x16",
+      "field": "grad_alpha_bits",
+      "index": 221,
+      "repeat1_bits": 1022573421,
+      "repeat2_bits": 1022573422
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_depth_bits",
+      "index": 123,
+      "repeat1_bits": 3164902168,
+      "repeat2_bits": 3164902169
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_depth_bits",
+      "index": 180,
+      "repeat1_bits": 3164869318,
+      "repeat2_bits": 3164869319
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_depth_bits",
+      "index": 183,
+      "repeat1_bits": 3164887650,
+      "repeat2_bits": 3164887649
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 21,
+      "repeat1_bits": 1023284471,
+      "repeat2_bits": 1023284472
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 22,
+      "repeat1_bits": 1023013708,
+      "repeat2_bits": 1023013707
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 25,
+      "repeat1_bits": 1022932233,
+      "repeat2_bits": 1022932232
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 28,
+      "repeat1_bits": 1023353336,
+      "repeat2_bits": 1023353337
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 78,
+      "repeat1_bits": 1022582457,
+      "repeat2_bits": 1022582458
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 80,
+      "repeat1_bits": 1022752046,
+      "repeat2_bits": 1022752047
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 81,
+      "repeat1_bits": 1022577444,
+      "repeat2_bits": 1022577443
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 111,
+      "repeat1_bits": 1022936369,
+      "repeat2_bits": 1022936370
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 119,
+      "repeat1_bits": 1022847284,
+      "repeat2_bits": 1022847283
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 124,
+      "repeat1_bits": 1022816385,
+      "repeat2_bits": 1022816384
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 139,
+      "repeat1_bits": 1022924032,
+      "repeat2_bits": 1022924031
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 180,
+      "repeat1_bits": 1022770360,
+      "repeat2_bits": 1022770361
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 184,
+      "repeat1_bits": 1022844487,
+      "repeat2_bits": 1022844488
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 192,
+      "repeat1_bits": 1022847816,
+      "repeat2_bits": 1022847817
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 211,
+      "repeat1_bits": 1022885573,
+      "repeat2_bits": 1022885574
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 212,
+      "repeat1_bits": 1022808898,
+      "repeat2_bits": 1022808897
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 213,
+      "repeat1_bits": 1022587238,
+      "repeat2_bits": 1022587237
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 214,
+      "repeat1_bits": 1022596001,
+      "repeat2_bits": 1022596002
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022761799,
+      "repeat2_bits": 1022761800
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 216,
+      "repeat1_bits": 1022997095,
+      "repeat2_bits": 1022997094
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 217,
+      "repeat1_bits": 1022774796,
+      "repeat2_bits": 1022774798
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 220,
+      "repeat1_bits": 1022825546,
+      "repeat2_bits": 1022825545
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 226,
+      "repeat1_bits": 1023126498,
+      "repeat2_bits": 1023126499
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 232,
+      "repeat1_bits": 1022915611,
+      "repeat2_bits": 1022915612
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "first_grad_alpha_bits",
+      "index": 237,
+      "repeat1_bits": 1022713190,
+      "repeat2_bits": 1022713191
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_depth_bits",
+      "index": 123,
+      "repeat1_bits": 3164902168,
+      "repeat2_bits": 3164902169
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_depth_bits",
+      "index": 180,
+      "repeat1_bits": 3164869318,
+      "repeat2_bits": 3164869319
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_depth_bits",
+      "index": 183,
+      "repeat1_bits": 3164887650,
+      "repeat2_bits": 3164887649
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 21,
+      "repeat1_bits": 1023284471,
+      "repeat2_bits": 1023284472
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 22,
+      "repeat1_bits": 1023013708,
+      "repeat2_bits": 1023013707
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 25,
+      "repeat1_bits": 1022932233,
+      "repeat2_bits": 1022932232
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 28,
+      "repeat1_bits": 1023353336,
+      "repeat2_bits": 1023353337
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 78,
+      "repeat1_bits": 1022582457,
+      "repeat2_bits": 1022582458
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 80,
+      "repeat1_bits": 1022752046,
+      "repeat2_bits": 1022752047
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 81,
+      "repeat1_bits": 1022577444,
+      "repeat2_bits": 1022577443
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 111,
+      "repeat1_bits": 1022936369,
+      "repeat2_bits": 1022936370
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 119,
+      "repeat1_bits": 1022847284,
+      "repeat2_bits": 1022847283
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 124,
+      "repeat1_bits": 1022816385,
+      "repeat2_bits": 1022816384
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 139,
+      "repeat1_bits": 1022924032,
+      "repeat2_bits": 1022924031
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 180,
+      "repeat1_bits": 1022770360,
+      "repeat2_bits": 1022770361
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 184,
+      "repeat1_bits": 1022844487,
+      "repeat2_bits": 1022844488
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 192,
+      "repeat1_bits": 1022847816,
+      "repeat2_bits": 1022847817
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 211,
+      "repeat1_bits": 1022885573,
+      "repeat2_bits": 1022885574
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 212,
+      "repeat1_bits": 1022808898,
+      "repeat2_bits": 1022808897
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 213,
+      "repeat1_bits": 1022587238,
+      "repeat2_bits": 1022587237
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 214,
+      "repeat1_bits": 1022596001,
+      "repeat2_bits": 1022596002
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 215,
+      "repeat1_bits": 1022761799,
+      "repeat2_bits": 1022761800
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 216,
+      "repeat1_bits": 1022997095,
+      "repeat2_bits": 1022997094
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 217,
+      "repeat1_bits": 1022774796,
+      "repeat2_bits": 1022774798
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 220,
+      "repeat1_bits": 1022825546,
+      "repeat2_bits": 1022825545
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 226,
+      "repeat1_bits": 1023126498,
+      "repeat2_bits": 1023126499
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 232,
+      "repeat1_bits": 1022915611,
+      "repeat2_bits": 1022915612
+    },
+    {
+      "case": "ordinary_w1_17x19",
+      "field": "grad_alpha_bits",
+      "index": 237,
+      "repeat1_bits": 1022713190,
+      "repeat2_bits": 1022713191
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 47,
+      "repeat1_bits": 3164926818,
+      "repeat2_bits": 3164926817
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 60,
+      "repeat1_bits": 3164912928,
+      "repeat2_bits": 3164912927
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 75,
+      "repeat1_bits": 3164860929,
+      "repeat2_bits": 3164860928
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 84,
+      "repeat1_bits": 3164882388,
+      "repeat2_bits": 3164882389
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 314,
+      "repeat1_bits": 3164876759,
+      "repeat2_bits": 3164876760
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 333,
+      "repeat1_bits": 3164857974,
+      "repeat2_bits": 3164857973
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 399,
+      "repeat1_bits": 3164876143,
+      "repeat2_bits": 3164876142
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_depth_bits",
+      "index": 905,
+      "repeat1_bits": 3164863271,
+      "repeat2_bits": 3164863270
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 91,
+      "repeat1_bits": 1022712545,
+      "repeat2_bits": 1022712544
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 219,
+      "repeat1_bits": 1022748322,
+      "repeat2_bits": 1022748321
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 326,
+      "repeat1_bits": 1022758018,
+      "repeat2_bits": 1022758017
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 385,
+      "repeat1_bits": 1022715931,
+      "repeat2_bits": 1022715930
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 392,
+      "repeat1_bits": 1022799910,
+      "repeat2_bits": 1022799909
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 476,
+      "repeat1_bits": 1022774278,
+      "repeat2_bits": 1022774279
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 568,
+      "repeat1_bits": 1022667753,
+      "repeat2_bits": 1022667754
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 655,
+      "repeat1_bits": 1022687042,
+      "repeat2_bits": 1022687043
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 668,
+      "repeat1_bits": 1022739082,
+      "repeat2_bits": 1022739083
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 700,
+      "repeat1_bits": 1022705182,
+      "repeat2_bits": 1022705183
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "first_grad_alpha_bits",
+      "index": 713,
+      "repeat1_bits": 1022786354,
+      "repeat2_bits": 1022786355
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 47,
+      "repeat1_bits": 3164926818,
+      "repeat2_bits": 3164926817
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 60,
+      "repeat1_bits": 3164912928,
+      "repeat2_bits": 3164912927
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 75,
+      "repeat1_bits": 3164860929,
+      "repeat2_bits": 3164860928
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 84,
+      "repeat1_bits": 3164882388,
+      "repeat2_bits": 3164882389
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 314,
+      "repeat1_bits": 3164876759,
+      "repeat2_bits": 3164876760
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 333,
+      "repeat1_bits": 3164857974,
+      "repeat2_bits": 3164857973
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 399,
+      "repeat1_bits": 3164876143,
+      "repeat2_bits": 3164876142
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_depth_bits",
+      "index": 905,
+      "repeat1_bits": 3164863271,
+      "repeat2_bits": 3164863270
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 91,
+      "repeat1_bits": 1022712545,
+      "repeat2_bits": 1022712544
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 219,
+      "repeat1_bits": 1022748322,
+      "repeat2_bits": 1022748321
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 326,
+      "repeat1_bits": 1022758018,
+      "repeat2_bits": 1022758017
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 385,
+      "repeat1_bits": 1022715931,
+      "repeat2_bits": 1022715930
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 392,
+      "repeat1_bits": 1022799910,
+      "repeat2_bits": 1022799909
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 476,
+      "repeat1_bits": 1022774278,
+      "repeat2_bits": 1022774279
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 568,
+      "repeat1_bits": 1022667753,
+      "repeat2_bits": 1022667754
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 655,
+      "repeat1_bits": 1022687042,
+      "repeat2_bits": 1022687043
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 668,
+      "repeat1_bits": 1022739082,
+      "repeat2_bits": 1022739083
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 700,
+      "repeat1_bits": 1022705182,
+      "repeat2_bits": 1022705183
+    },
+    {
+      "case": "ordinary_w1_32x33",
+      "field": "grad_alpha_bits",
+      "index": 713,
+      "repeat1_bits": 1022786354,
+      "repeat2_bits": 1022786355
+    },
+    {
+      "case": "roi_center_excluded_receiver_live",
+      "field": "first_grad_depth_bits",
+      "index": 75,
+      "repeat1_bits": 3165016531,
+      "repeat2_bits": 3165016532
+    },
+    {
+      "case": "roi_center_excluded_receiver_live",
+      "field": "first_grad_alpha_bits",
+      "index": 69,
+      "repeat1_bits": 1023134648,
+      "repeat2_bits": 1023134647
+    },
+    {
+      "case": "roi_center_excluded_receiver_live",
+      "field": "first_grad_alpha_bits",
+      "index": 75,
+      "repeat1_bits": 1023067512,
+      "repeat2_bits": 1023067510
+    },
+    {
+      "case": "roi_center_excluded_receiver_live",
+      "field": "grad_depth_bits",
+      "index": 75,
+      "repeat1_bits": 3165016531,
+      "repeat2_bits": 3165016532
+    },
+    {
+      "case": "roi_center_excluded_receiver_live",
+      "field": "grad_alpha_bits",
+      "index": 69,
+      "repeat1_bits": 1023134648,
+      "repeat2_bits": 1023134647
+    },
+    {
+      "case": "roi_center_excluded_receiver_live",
+      "field": "grad_alpha_bits",
+      "index": 75,
+      "repeat1_bits": 1023067512,
+      "repeat2_bits": 1023067510
+    }
+  ],
+  "disjoint_cuda_repeat_intervals": []
+}

@@ -1,0 +1,25 @@
+{
+  "shader": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_flatten_add.spv",
+  "sha256": "173f87e2edcc4f8d042d5d9321fb0aec32ca6a149254a24da10a7e98e65e57d3",
+  "arithmetic": [
+    [
+      "%345",
+      "FMul"
+    ],
+    [
+      "%376",
+      "FMul"
+    ],
+    [
+      "%397",
+      "FDiv"
+    ],
+    [
+      "%418",
+      "FAdd"
+    ]
+  ],
+  "noContractionVerified": true,
+  "float64": false,
+  "validated": true
+}

@@ -1,0 +1,104 @@
+✔ executable and both shader roots receive immutable original observations without authority (91.403ms)
+▶ native runtime declarations reject malformed versions, scope, roots, limits and identity
+  ✔ schema (2.599458ms)
+  ✔ pin (2.20425ms)
+  ✔ build (2.25775ms)
+  ✔ flag (1.898459ms)
+  ✔ resume (1.557792ms)
+  ✔ gpu (1.620042ms)
+  ✔ scope (2.321541ms)
+  ✔ unknown (1.485167ms)
+  ✔ omissions (1.530375ms)
+  ✔ unknownRoot (2.298292ms)
+  ✔ relativeRoot (2.46775ms)
+  ✔ rootSlash (1.455666ms)
+  ✔ escape (1.636958ms)
+  ✔ absolute (1.829458ms)
+  ✔ duplicate (2.849041ms)
+  ✔ missingGroup (1.422958ms)
+  ✔ wrongBinary (1.525042ms)
+  ✔ twoBinaries (2.466ms)
+  ✔ oversize (2.022125ms)
+  ✔ zero (1.820417ms)
+  ✔ wrongKind (1.718833ms)
+  ✔ hugeCount (2.183208ms)
+  ✔ badRun (1.883083ms)
+  ✔ field (2.097958ms)
+✔ native runtime declarations reject malformed versions, scope, roots, limits and identity (49.201041ms)
+▶ shader edits, rewrites and same-byte replacement invalidate original observation
+  ✔ edit (80.796792ms)
+  ✔ rewrite (69.958416ms)
+  ✔ replace (72.555833ms)
+  ✔ delete (59.703791ms)
+  ✔ extent (57.0725ms)
+✔ shader edits, rewrites and same-byte replacement invalidate original observation (340.71775ms)
+▶ links and original size discrepancies cannot be captured
+  ✔ symlink (23.513083ms)
+  ✔ hardlink (15.814958ms)
+  ✔ rootSymlink (5.0895ms)
+  ✔ short (27.756875ms)
+  ✔ empty (21.131584ms)
+✔ links and original size discrepancies cannot be captured (93.888875ms)
+✔ cross-root edits while a later root is read cannot pass capture (29.862916ms)
+✔ cancel capture/revalidation, reject extra options, and permit terminal verification (79.450875ms)
+✖ startup dylib files are hashed while system UUIDs remain metadata, without loaded-page authority (48.645583ms)
+▶ startup library rewrites, replacements and alias changes invalidate the original observation
+  ✔ edit (88.419208ms)
+  ✔ rewrite (86.877042ms)
+  ✔ replace (107.416208ms)
+  ✔ delete (48.613042ms)
+  ✔ retarget (47.024625ms)
+✔ startup library rewrites, replacements and alias changes invalidate the original observation (378.89625ms)
+▶ startup library declarations cannot invent complete attestation or bypass path and byte limits
+  ✔ schema (3.514167ms)
+  ✔ phase (1.968416ms)
+  ✔ authority (1.885708ms)
+  ✔ missing (2.66875ms)
+  ✔ extra (1.7505ms)
+  ✔ empty (1.768833ms)
+  ✔ huge (2.000125ms)
+  ✔ uuid (2.329417ms)
+  ✔ duplicate (1.788042ms)
+  ✔ nonSystem (1.807375ms)
+  ✔ misclassified (1.883209ms)
+  ✔ systemFile (2.081709ms)
+  ✔ zero (2.169708ms)
+  ✔ oversize (1.870916ms)
+  ✔ escape (2.068292ms)
+  ✔ slash (3.411041ms)
+  ✔ directory (1.708ms)
+  ✔ binaryAlias (1.785709ms)
+✔ startup library declarations cannot invent complete attestation or bypass path and byte limits (39.749833ms)
+▶ late edits to shaders or library aliases during another file read refuse capture
+  ✔ shader (48.234708ms)
+  ✔ alias (33.771083ms)
+✔ late edits to shaders or library aliases during another file read refuse capture (82.275833ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 68
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1297.216083
+
+✖ failing tests:
+
+test at apple-training-runtime-provenance.test.mjs:102:1
+✖ startup dylib files are hashed while system UUIDs remain metadata, without loaded-page authority (48.645583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'aa725e51a9d8e9a8abe3cefa68561d19a4b06c6f1526e46e3a55a23aef753c73'
+  - '79bd7d7fd684b399857cb38b38b901e01eb3b60e63a1245529926bb38880260b'
+  
+      at TestContext.<anonymous> (file:///Users/ben/work/splat-glass-mockup/apple-training-runtime-provenance.test.mjs:109:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aa725e51a9d8e9a8abe3cefa68561d19a4b06c6f1526e46e3a55a23aef753c73',
+    expected: '79bd7d7fd684b399857cb38b38b901e01eb3b60e63a1245529926bb38880260b',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

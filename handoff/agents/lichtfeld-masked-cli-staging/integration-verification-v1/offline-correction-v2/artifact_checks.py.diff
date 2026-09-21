@@ -1,0 +1,47 @@
+--- original-prepared/artifact_checks.py
++++ corrected/artifact_checks.py
+@@ -13,6 +13,14 @@
+ SEED = {'xyz': [.11, -.06, 3.2], 'sh0': [.4, -.2, -.3], 'shN': [0.]*4,
+         'scaling': [-1.2, -1.8, -2.0], 'rotation': [1., .12, -.1, .03], 'opacity': [1.2]}
+ MAX_ARTIFACT = 4 * 1024 * 1024
++# Verified with the native compiler's libc++ headers and a CPU-only stream probe.
++# libc++ rotates 312 words at the cursor; it does NOT serialize a cursor token.
++# This is a bounded fixture ABI, not a portable C++ engine-state interchange ABI.
++RNG_PROFILE = 'libcxx-mt19937_64-rotated-312-u64-decimal-v1'
++# Independent std::mt19937_64(1), followed by exactly two draws. train_main.cpp
++# consumes one draw per iteration even when training.size() == 1. See the probe
++# in offline-correction-v2; this is a state identity check, not a loss tolerance.
++RNG_SEED1_TWO_DRAWS_SHA256 = 'd778446bc55cd70393d7055b3410ba39bcb36507a66be0070602b691b3b9500a'
+ 
+ def require(ok, reason):
+     if not ok:
+@@ -89,12 +97,14 @@
+     rng = meta['random_state']['mt19937_64']
+     require(type(rng) is str and len(rng) <= 65536 and rng == rng.strip(), 'RNG string')
+     tokens = rng.split(' ')
+-    require(len(tokens) == 313 and all(t.isascii() and t.isdecimal() for t in tokens), 'mt19937_64 state shape')
+-    for t in tokens[:312]: integer(int(t),0,(1<<64)-1,'RNG word')
+-    integer(int(tokens[-1]),0,312,'RNG cursor')
+-    require(any(int(t) for t in tokens[:312]), 'zero RNG state')
+-    # Native inspection, not this shape check, must establish actual RNG roundtrip.
+-    return {'metadata':meta, 'arrays':arrays, 'words':words, 'sha256':sha(data)}
++    require(len(tokens) == 312 and all(1 <= len(t) <= 20 and t.isascii() and t.isdecimal() for t in tokens),
++            'mt19937_64 libc++ rotated-312 state shape; other library profiles unsupported')
++    for t in tokens:
++        integer(int(t),0,(1<<64)-1,'RNG word')
++        require(t == str(int(t)), 'noncanonical RNG decimal')
++    require(any(int(t) for t in tokens), 'zero RNG state')
++    # Shape is distinct from the exact seeded schedule check in audit_success.
++    return {'metadata':meta, 'arrays':arrays, 'words':words, 'sha256':sha(data), 'rngProfile':RNG_PROFILE}
+ 
+ def ply(data):
+     require(0 < len(data) <= MAX_ARTIFACT, 'PLY size limit')
+@@ -139,6 +149,8 @@
+     keys(schedule, ('dataset_id','loss','lr_scale','ssim_weight','recipe','initial_gaussians','refinement_windows',
+                     'total_split','total_pruned','topology_changes','topology_events'), 'schedule keys')
+     require(meta['iteration'] == 2 and schedule['initial_gaussians'] == 1, 'iteration/count consequence')
++    require(sha(meta['random_state']['mt19937_64'].encode('ascii')) == RNG_SEED1_TWO_DRAWS_SHA256,
++            'RNG must match seed 1 and exactly two native sampling draws')
+     require(all(schedule[k] == 0 for k in ('refinement_windows','total_split','total_pruned','topology_changes')) and
+             schedule['topology_events'] == [], 'fixed-count topology consequence')
+     recipe = expected_recipe(case,build)

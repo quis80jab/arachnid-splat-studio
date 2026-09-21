@@ -1,0 +1,160 @@
+Start testing: Sep 20 20:13 EDT
+----------------------------------------------------------
+34/36 Testing: mac_masked_photometric_cuda
+34/36 Test: mac_masked_photometric_cuda
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_photometric_cuda_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_photometric_cuda" start time: Sep 20 20:13 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+dtypes_t0_m0_lambda0: PASS failures=0
+dtypes_t0_m0_lambda0.2: PASS failures=0
+dtypes_t0_m0_lambda1: PASS failures=0
+dtypes_t0_m1_lambda0: PASS failures=0
+dtypes_t0_m1_lambda0.2: PASS failures=0
+dtypes_t0_m1_lambda1: PASS failures=0
+dtypes_t0_m2_lambda0: PASS failures=0
+dtypes_t0_m2_lambda0.2: PASS failures=0
+dtypes_t0_m2_lambda1: PASS failures=0
+dtypes_t1_m0_lambda0: PASS failures=0
+dtypes_t1_m0_lambda0.2: PASS failures=0
+dtypes_t1_m0_lambda1: PASS failures=0
+dtypes_t1_m1_lambda0: PASS failures=0
+dtypes_t1_m1_lambda0.2: PASS failures=0
+dtypes_t1_m1_lambda1: PASS failures=0
+dtypes_t1_m2_lambda0: PASS failures=0
+dtypes_t1_m2_lambda0.2: PASS failures=0
+dtypes_t1_m2_lambda1: PASS failures=0
+shape_1x1_t0: PASS failures=0
+shape_1x1_t1: PASS failures=0
+shape_1x9_t0: PASS failures=0
+shape_1x9_t1: PASS failures=0
+shape_9x1_t0: PASS failures=0
+shape_9x1_t1: PASS failures=0
+shape_10x10_t0: PASS failures=0
+shape_10x10_t1: PASS failures=0
+shape_11x11_t0: PASS failures=0
+shape_11x11_t1: PASS failures=0
+shape_13x17_t0: PASS failures=0
+shape_13x17_t1: PASS failures=0
+shape_16x16_t0: PASS failures=0
+shape_16x16_t1: PASS failures=0
+shape_17x17_t0: PASS failures=0
+shape_17x17_t1: PASS failures=0
+shape_1x31_t0: PASS failures=0
+shape_1x31_t1: PASS failures=0
+shape_1x32_t0: PASS failures=0
+shape_1x32_t1: PASS failures=0
+shape_1x33_t0: PASS failures=0
+shape_1x33_t1: PASS failures=0
+shape_1x255_t0: PASS failures=0
+shape_1x255_t1: PASS failures=0
+shape_1x256_t0: PASS failures=0
+shape_1x256_t1: PASS failures=0
+shape_1x257_t0: PASS failures=0
+shape_1x257_t1: PASS failures=0
+shape_32x33_t0: PASS failures=0
+shape_32x33_t1: PASS failures=0
+zero_lambda0: PASS failures=0
+zero_lambda0.2: PASS failures=0
+zero_lambda1: PASS failures=0
+tiny_lambda0: PASS failures=0
+tiny_lambda0.2: PASS failures=0
+tiny_lambda1: PASS failures=0
+roi_like_lambda0: PASS failures=0
+roi_like_lambda0.2: PASS failures=0
+roi_like_lambda1: PASS failures=0
+negative_positive_sum_lambda0: PASS failures=0
+negative_positive_sum_lambda0.2: PASS failures=0
+negative_positive_sum_lambda1: PASS failures=0
+sparse_lambda0: PASS failures=0
+sparse_lambda0.2: PASS failures=0
+sparse_lambda1: PASS failures=0
+ones_lambda0: PASS failures=0
+ones_lambda0.2: PASS failures=0
+ones_lambda1: PASS failures=0
+constant_lambda0: PASS failures=0
+constant_lambda0.2: PASS failures=0
+constant_lambda1: PASS failures=0
+all_zero_lambda0: PASS failures=0
+all_zero_lambda0.2: PASS failures=0
+all_zero_lambda1: PASS failures=0
+equality_t0_lambda0: PASS failures=0
+equality_t0_lambda0.2: PASS failures=0
+equality_t0_lambda1: PASS failures=0
+equality_t1_lambda0: PASS failures=0
+equality_t1_lambda0.2: PASS failures=0
+equality_t1_lambda1: PASS failures=0
+subnormal_lambda0: PASS failures=0
+subnormal_lambda0.2: PASS failures=0
+subnormal_lambda1: PASS failures=0
+subnormal_weights: PASS failures=0
+input_bits_nan: PASS failures=0
+input_bits_infinity: PASS failures=0
+target_words_nan: PASS failures=0
+target_words_infinity: PASS failures=0
+mask_words_nan: PASS failures=0
+mask_words_infinity: PASS failures=0
+finite_boundary_32.0: PASS failures=0
+finite_boundary_1024.0: PASS failures=0
+finite_boundary_10000000000.0: PASS failures=0
+finite_boundary_3.4028234663852886e+38: PASS failures=0
+weight_reduction_overflow: PASS failures=0
+negative_denominator: PASS failures=0
+zero_denominator_cancellation: PASS failures=0
+fd_-1: PASS failures=0
+fd_0: PASS failures=0
+fd_1: PASS failures=0
+empty_0x0: PASS failures=0
+empty_0x7: PASS failures=0
+lambda_negative: PASS failures=0
+lambda_too_large: PASS failures=0
+lambda_nan: PASS failures=0
+decoupled_route: PASS failures=0
+bool_target: PASS failures=0
+Actual CUDA masked photometric comparison: 105 cases, 51464 checks, 0 failures in 0 cases; compared cases=87, kernel components=48442, raw bit differences=7725, metadata refusals=7, unchanged-output numerical refusals=11
+<end of output>
+Test time =   1.04 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_photometric_cuda" end time: Sep 20 20:13 EDT
+"mac_masked_photometric_cuda" time elapsed: 00:00:01
+----------------------------------------------------------
+
+35/36 Testing: mac_masked_image_bridge_cpu
+35/36 Test: mac_masked_image_bridge_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_image_bridge_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_image_bridge_cpu" start time: Sep 20 20:13 EDT
+Output:
+----------------------------------------------------------
+PASS CPU reference/production metadata: 494 checks (no GPU initialized)
+<end of output>
+Test time =   0.25 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_image_bridge_cpu" end time: Sep 20 20:13 EDT
+"mac_masked_image_bridge_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+36/36 Testing: mac_masked_image_bridge
+36/36 Test: mac_masked_image_bridge
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_image_bridge_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_image_bridge" start time: Sep 20 20:13 EDT
+Output:
+----------------------------------------------------------
+PASS CPU reference/production metadata: 494 checks (no GPU initialized)
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS GPU image bridge: 9453342 total checks on Apple M1 Pro
+This bounded test does not establish CUDA or full trainer parity.
+<end of output>
+Test time =   3.46 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_image_bridge" end time: Sep 20 20:13 EDT
+"mac_masked_image_bridge" time elapsed: 00:00:03
+----------------------------------------------------------
+
+End testing: Sep 20 20:13 EDT

@@ -1,0 +1,14 @@
+# Pinned depth-only path. Install with uv pip --python ~/.venvs/depth-anything/bin/python.
+# Source modules are loaded from the separately pinned DEPTH_ANYTHING_REPO checkout.
+# No xformers, gsplat, pycolmap, Open3D or web UI dependencies needed for this adapter.
+torch==2.14.0
+torchvision==0.29.0
+numpy==1.26.4
+pillow==12.3.0
+opencv-python==4.11.0.86
+huggingface-hub==1.30.0
+safetensors==0.8.0
+einops==0.8.2
+omegaconf==2.3.1
+addict==2.4.0
+e3nn==0.6.0

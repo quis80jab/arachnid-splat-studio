@@ -1,0 +1,1 @@
+PASS 24 isolated captured CUDA words with independent CPU fused model; no GPU

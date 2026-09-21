@@ -1,0 +1,177 @@
+{
+  "recordedAt": "2026-09-21T02:08:33.541247+00:00",
+  "reference": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "buildId": "304573b1db07d5e0fef71a3b8213383d1df54ae2ea3bae93d09bf38e9817ff1d",
+  "nativeSuite": {
+    "pass": 45,
+    "total": 50,
+    "failed": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact",
+      "mac_normal_consistency",
+      "mac_normal_prior_depth",
+      "mac_normal_consistency_cuda"
+    ],
+    "seconds": 55.21,
+    "exitCode": 8
+  },
+  "flatten": {
+    "cpuChecks": 973,
+    "gpuModeTotalChecks": 3161707,
+    "failures": 0,
+    "actualCudaCompared": false,
+    "trainerWired": false
+  },
+  "studioSourceProvenance": {
+    "focusedTests": 325,
+    "failures": 0,
+    "runtimeAttested": false,
+    "resumeAuthorized": false,
+    "liveServerReloaded": false
+  },
+  "productionTraining": false,
+  "fullTrainingParity": false,
+  "cudaCheckpointTransfer": false,
+  "artifacts": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+      "bytes": 23589,
+      "sha256": "92f826ec86faae026d2dad5b5441d4f1b5820dc70bb11a348c3769b5604777d4"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_flatten.hpp",
+      "bytes": 4468,
+      "sha256": "330a2bca371308b9517b5841e6db29d84c0d6503904ae4bf5c0366c035679d57"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_flatten.cpp",
+      "bytes": 4376,
+      "sha256": "1b28fcea3a4755370a7e6e1f7591fec2a52d6eebcd2be97e76ccb03a8dd9e865"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/normal_flatten.slang",
+      "bytes": 3405,
+      "sha256": "2256c00ae1de839099b38b788f834438383745e039b8ea833cfb7f7afff8df87"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_flatten_test.cpp",
+      "bytes": 26040,
+      "sha256": "bf656b0882802bc8f1ba5fd4d9881a78cbf278bffa871d7ce22ffae1cafb85d6"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_consistency_cuda_test.cpp",
+      "bytes": 10655,
+      "sha256": "f3659a6b0b899bcae953bc5b9e30f62c35367919a2283ca90a59ed6310650a23"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_consistency_cuda_fixture.hpp",
+      "bytes": 6084,
+      "sha256": "50d0ae024b9234829c3628a00051d03182631b3394d4c71baf4ef3c75a8f170a"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_prior_depth_test.cpp",
+      "bytes": 33911,
+      "sha256": "24808f75c8f0fbbce237581f563c2f23356d481f34249f213534a5fe174e4671"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/build_identity.hpp",
+      "bytes": 114,
+      "sha256": "5dcc131798dfc8c51d4f80a866479ddfdc35923d612adb7ad7ca76fd1b18e6c5"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_flatten_test",
+      "bytes": 1296976,
+      "sha256": "3ebd6355199314b8c91296daa664bfe7d03b91b198a1d4b7e41bf7e778fab135"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_consistency_cuda_test",
+      "bytes": 1513848,
+      "sha256": "ed3ba4fa9d6723ecfe6bce5a7c307e58722c8235466282dd3c4fb32209c682c0"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_prior_depth_test",
+      "bytes": 1364008,
+      "sha256": "66ff11e09cd5c1fc1373bab111a6e8fe311f52b17527f2ba7a3e1d799d8ef5fa"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_flatten_add.spv",
+      "bytes": 12136,
+      "sha256": "173f87e2edcc4f8d042d5d9321fb0aec32ca6a149254a24da10a7e98e65e57d3"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-normal-flatten-20260921.log",
+      "bytes": 4640,
+      "sha256": "842c1bae537b71b863ce286acce8154df6f863c15ff576a28f29447c05206e6d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-normal-flatten-initial-20260921.log",
+      "bytes": 351,
+      "sha256": "557d80941f5eedf3bfb72b317f9d2cde0ef3642c278873556cb5c12d851ed9cd"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-flatten-initial-LastTest-20260921.log",
+      "bytes": 1817,
+      "sha256": "484b5db09d032a7a7bd516a611f7b3f26ab19b3d84f0bef9585b465c6cdad996"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-flatten-integrated-20260921.spvasm",
+      "bytes": 34289,
+      "sha256": "0fca5124f9587233b8698dd402879f4cd64f236b3a0b736f10c44836e86129f8"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-flatten-integrated-shader-audit-20260921.json",
+      "bytes": 441,
+      "sha256": "11099ca0e1722790b8775115fa6f67edbad12e11ac0ce227fd223c6b2b9dfb08"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-flatten-full-20260921.log",
+      "bytes": 27896,
+      "sha256": "63f62f26aec02dd1005ceda0e460f5f9478f4fc49a2d14dc12e360dea64cd4d6"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/flatten-full-LastTest-20260921.log",
+      "bytes": 81865,
+      "sha256": "3416aa4b6094d707e5490091ad279e1e5ec2f0f7043e9e5431484e133e55b8c3"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/prior-depth-normal-cuda-integration-20260921.json",
+      "bytes": 2176,
+      "sha256": "7ee5fc4215c0ef548b19bab2c503dc11e63b2b8b5f75ac806e46e343b5178a46"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training-source-provenance.mjs",
+      "bytes": 3309,
+      "sha256": "8146e524a33680561d949761d1fc2ca8fceb836e057f6147f71fb900453bfe34"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training-source-provenance.test.mjs",
+      "bytes": 5141,
+      "sha256": "bf52397d4700743fdbcf1f238c8baf3d5f86dfcd89e12a3ea75e0f7c46683eee"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training.mjs",
+      "bytes": 42574,
+      "sha256": "c0c1f3d182a9ed1ca749912a2abfed9f87a45bdd3280b1f9f193049ef40cefdc"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/apple-training.test.mjs",
+      "bytes": 62119,
+      "sha256": "d161c3123e7d733d2d0a031bf4be965e492c901dcd4f7497e9f9687087d901f8"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/workspace/apple-source-provenance-verified-tests-20260921.log",
+      "bytes": 21130,
+      "sha256": "948c3898da911e56cc473112fdab4ed9643cf6edeab6e3403f194d7ceb3c9312"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/workspace/apple-source-provenance-durable-write-20260921.log",
+      "bytes": 215,
+      "sha256": "5b7002014b5949b3eca6b571f249d352388543d6dabdff32584c5bbd67536523"
+    },
+    {
+      "path": "/Users/ben/work/splat-glass-mockup/workspace/apple-source-provenance-tank-20260921.json",
+      "bytes": 154745,
+      "sha256": "20a55caf0a987185dd8fbd70798c6445ed5f7803ac483172f09710e2e5d098b6"
+    }
+  ]
+}

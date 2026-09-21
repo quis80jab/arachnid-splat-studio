@@ -1,0 +1,65 @@
+{
+  "adaptation": "Host float3/4 value containers, constructors, single-lane active ballot shim, and explicit input/output wrappers; source fragments unchanged. Not CUDA execution or a CUDA ABI proof.",
+  "fragments": [
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/buffer_utils.h",
+      "first_line": 233,
+      "last_line": 238,
+      "sha256": "2c4351ee3070a35df98d8e7122c0cfeab431286037c3b098e056cb4d40d9de5c"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/utils/helper_math.h",
+      "first_line": 484,
+      "last_line": 486,
+      "sha256": "036a598322fc4376d90858ef6306e750e09795ff390d2e12242244a646e31610"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/utils/helper_math.h",
+      "first_line": 737,
+      "last_line": 739,
+      "sha256": "91c2fc8530a698424e9b36286a990dfc715c2d6e20a738200fbbd40835b4e590"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/utils/helper_math.h",
+      "first_line": 842,
+      "last_line": 844,
+      "sha256": "3ce81d9519de071e79fe1d310abeb6baae89574e9e6caf52b6e98ec6ec48a836"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/utils/helper_math.h",
+      "first_line": 1080,
+      "last_line": 1082,
+      "sha256": "8e758501bbdd115b3a93b0db3f71302bb2a04a85d2f747479ad4068c5b686468"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh",
+      "first_line": 20,
+      "last_line": 33,
+      "sha256": "1d1cc5ab85892cd4a3762558df0efaa373284053f2593f6692eba7a370bf422d"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_forward.cuh",
+      "first_line": 121,
+      "last_line": 145,
+      "sha256": "217b2536118c49fc6c4bb0358c709749d9ccdce09610258f434f0a6cbaa4f7fd"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_forward.cuh",
+      "first_line": 275,
+      "last_line": 289,
+      "sha256": "55338ba401a33bbd9b41d8974baf89592c587ac7b91bb19d78136f9b7f54b674"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh",
+      "first_line": 181,
+      "last_line": 201,
+      "sha256": "1e137f60af7c15da7e6dd3c6af6ace79c419b0a9037e893f880835c6ba4fb275"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh",
+      "first_line": 380,
+      "last_line": 419,
+      "sha256": "4150b5cfdb997db61d23fb33082046eb7201e3d9f07e1ac0ebc7cafd2d7542fb"
+    }
+  ]
+}

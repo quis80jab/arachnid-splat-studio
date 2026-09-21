@@ -1,0 +1,21 @@
+✔ dataset selection is scoped to capture identity and cannot address arbitrary paths (4.875417ms)
+✔ an invalid prepared tree remains visible with a refusal reason (2.026875ms)
+✔ worker process parses split progress and final unterminated JSON without trusting completion text (34.81425ms)
+✔ cancellation allows the worker to report verified remote cleanup before local exit (68.452333ms)
+✔ a worker ignoring TERM is forcibly stopped without reporting remote cleanup (79.317209ms)
+✔ an exited worker cannot leave a pipe-closing local subprocess behind (80.36575ms)
+✔ server shutdown cancels registered worker jobs and waits for their cleanup (0.641125ms)
+✔ service installs only through the canonical gate and persists the completed request (17.919209ms)
+✔ failed gate retains diagnosis without a completed report or sentinel (13.302667ms)
+✔ active jobs serialize submissions and confirmed cancel never installs staged artifacts (9.443208ms)
+✔ unknown cancellation cleanup stays blocking through server restart (11.115125ms)
+✔ source changes during execution prevent completion despite an exit-zero worker (10.938208ms)
+✔ failed jobs present the actual error while retaining progress in the separate log (0.643416ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 452.347167

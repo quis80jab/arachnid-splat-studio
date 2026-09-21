@@ -1,0 +1,11 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 30: mac_training_mask_cuda
+1/1 Test #30: mac_training_mask_cuda ...........   Passed    1.31 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+cuda-reference    =   1.31 sec*proc (1 test)
+qualification     =   1.31 sec*proc (1 test)
+
+Total Test time (real) =   1.31 sec

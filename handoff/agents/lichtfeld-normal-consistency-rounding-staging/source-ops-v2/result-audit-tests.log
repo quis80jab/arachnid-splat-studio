@@ -1,0 +1,17 @@
+test_atomic_helpers_unchanged (__main__.InlineCandidate.test_atomic_helpers_unchanged) ... ok
+test_new_gradient_bindings_private_seed_barriers (__main__.InlineCandidate.test_new_gradient_bindings_private_seed_barriers) ... ok
+test_no_sealed_or_executed_next_request (__main__.InlineCandidate.test_no_sealed_or_executed_next_request) ... ok
+test_validated_cas_only_in_gradient (__main__.InlineCandidate.test_validated_cas_only_in_gradient) ... ok
+test_all_failed_components_keep_original_predicate (__main__.Results.test_all_failed_components_keep_original_predicate) ... ok
+test_compact_word_evidence_matches_actual_report (__main__.Results.test_compact_word_evidence_matches_actual_report) ... ok
+test_immutable_admitted_staging_and_cuda (__main__.Results.test_immutable_admitted_staging_and_cuda) ... ok
+test_link_and_spirv_variants_are_distinct (__main__.Results.test_link_and_spirv_variants_are_distinct) ... ok
+test_order_findings_preserve_arithmetic_limitations (__main__.Results.test_order_findings_preserve_arithmetic_limitations) ... ok
+test_packaged_audit_file_hashes (__main__.Results.test_packaged_audit_file_hashes) ... ok
+test_release_reaped_and_declared_matrix (__main__.Results.test_release_reaped_and_declared_matrix) ... ok
+test_repeat_identity_is_observed_not_scheduler_claim (__main__.Results.test_repeat_identity_is_observed_not_scheduler_claim) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.200s
+
+OK

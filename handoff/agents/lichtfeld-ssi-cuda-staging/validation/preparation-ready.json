@@ -1,0 +1,21 @@
+{
+  "status": "READY_FOR_CUDA_CAPTURE_NOT_EXECUTED",
+  "prepared": "/Users/ben/work/lichtfeld-ssi-cuda-staging/prepared/20260921T004708793118Z",
+  "request_sha256": "271605e669708c01f18bc68d81d043f5e0b5c85aa88195278067f7b00082e5b0",
+  "source_sha256": "6bac756fdd297095b9f187425afc2f88695918e8b3762de3bcd59dd71624fbe4",
+  "worker_sha256": "e5ff15b5453b3c63ee99c00e86d77db926823feae4fe53ac21e49fab73bf7c8b",
+  "cases": 128,
+  "launches_per_repeat": 730,
+  "repeats": 2,
+  "device_payload_bound_bytes": 160000,
+  "preflight_seconds": 12,
+  "remote_worker_seconds": 90,
+  "ssh_attempt_seconds": 105,
+  "expected_gpu_slot_seconds": 120,
+  "downloads_bytes": 0,
+  "cached_wheel_copy_bytes": 76525781,
+  "projected_remote_scratch_bound_bytes": 600000000,
+  "projected_result_transport_bound_bytes": 32000000,
+  "cuda_executed": false,
+  "apple_executed": false
+}

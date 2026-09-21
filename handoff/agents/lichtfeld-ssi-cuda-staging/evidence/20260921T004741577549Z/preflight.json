@@ -1,0 +1,1 @@
+{"checked_at_utc":"2026-09-21T00:47:42.528873+00:00","compute_process_count":2,"driver":"610.88","idle_enough":false,"name":"NVIDIA GeForce RTX 2080","policy":"RTX2080 only; utilization<=10%, used<=1024MiB, free>=256MiB, zero compute-app rows. Query failure refuses; no retries.","total_mib":8192,"used_mib":21,"utilization_percent":0}

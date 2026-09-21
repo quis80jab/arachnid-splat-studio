@@ -1,0 +1,36 @@
+    w.resize(r); // Only private staging changes before publication.
+    const auto shape=r.state.shape;
+    const mask::Shape hw{shape.height,shape.width};
+    const Buffer<float>* target=&r.target.data;
+    if(r.target.layout==photo::Layout::HWC) {
+        w.images.transpose(r.target,photo::Layout::CHW,w.target);
+        target=&w.target;
+    }
+    w.images.compose(r.state,r.background,w.prediction,&w.alpha);
+    const mask::Plane alpha{w.alpha,hw};
+    w.masks.evaluate(hw,r.mode,r.prepared_mask,r.roi,&alpha,r.auxiliary,
+                     w.weights,w.alpha_gradient,w.auxiliary_loss);
+    w.photometric.evaluate({{w.prediction,shape},{*target,shape,r.target.dtype},{w.weights,hw}},
+                           r.photometric,{w.rgb_gradient,w.photo_loss,w.denominator});
+    const bridge::AuxiliaryAlphaAdjoint auxiliary{{w.alpha_gradient,hw}};
+    w.images.adjoint({w.rgb_gradient,shape},r.background,&auxiliary,w.image_gradient);
+    s.clear(w.status,1);
+    const std::array<uint32_t,4> push{};
+    {
+        DeviceGuard batch(&s.pipeline);
+        s.pipeline.dispatch("masked_loss_sum",{{1,1}},push.data(),sizeof(push),
+            {{w.photo_loss.deviceBuffer,Access::ComputeRead},{w.auxiliary_loss.deviceBuffer,Access::ComputeRead},
+             {w.total.deviceBuffer,Access::ComputeWrite},{w.status.deviceBuffer,Access::ComputeReadWrite}});
+    }
+    if(std::bit_cast<uint32_t>(s.read(w.status,1)[0]))
+        throw std::runtime_error("Masked loss refused nonfinite total; previous loss/image gradient unchanged");
+
+    // Map allocation (if any) precedes both non-throwing descriptor swaps.
+    // Old public buffers become private reusable workspace, not leaked handles.
+    auto& loss=s.buffers["loss_scalar"];
+    auto& gradient=s.buffers["image_gradient"];
+    exchange(loss,w.total);
+    exchange(gradient,w.image_gradient);
+    return loss;
+}
+} // namespace lfs::training::vulkan

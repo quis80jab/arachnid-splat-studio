@@ -1,0 +1,31 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start  6: mac_training_runtime
+1/4 Test  #6: mac_training_runtime .............   Passed    0.52 sec
+    Start 11: mac_training_checkpoint
+2/4 Test #11: mac_training_checkpoint ..........   Passed    0.38 sec
+    Start 12: mac_training_cli
+3/4 Test #12: mac_training_cli .................***Failed    9.15 sec
+.......F.....
+======================================================================
+FAIL: test_metric_depth_training_resume_and_heldout_metrics (__main__.CLITest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_training_cli_test.py", line 59, in test_metric_depth_training_resume_and_heldout_metrics
+    self.assertLessEqual(max(abs(x-y) for x,y in zip(a,b)),1e-7)
+AssertionError: 1.1920928955078125e-07 not less than or equal to 1e-07
+
+----------------------------------------------------------------------
+Ran 13 tests in 8.888s
+
+FAILED (failures=1)
+
+    Start 13: mac_training_resume_inspection
+4/4 Test #13: mac_training_resume_inspection ...   Passed    1.78 sec
+
+75% tests passed, 1 tests failed out of 4
+
+Total Test time (real) =  11.84 sec
+
+The following tests FAILED:
+	 12 - mac_training_cli (Failed)
+Errors while running CTest

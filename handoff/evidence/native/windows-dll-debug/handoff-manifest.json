@@ -1,0 +1,290 @@
+{
+  "outcome": "blocked_component_store_corruption",
+  "nativeCpp23Compiled": false,
+  "unitTestsPassed": 9,
+  "installerProcesses": [],
+  "installLockExists": false,
+  "nvrtcCompileSmokePassed": true,
+  "gpuDriver": "610.88",
+  "sourceFiles": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/bootstrap_windows_reference.py",
+      "sha256": "bb753bbe181f95b8c43f79d13cd5c35a6d41ed9cf447eff3ce21a387d968e1dc"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_loader_trace.py",
+      "sha256": "2c94a6d9bc79034d43bb2cf92cc258ed6d50a6d16949e1748a69b12849bddad1"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_nvrtc_smoke.py",
+      "sha256": "cdc80edafcc96baa129357b77c0668484765b284bd9b55539fbb7efc06ddd947"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_probe.py",
+      "sha256": "bdccbb5e58b359af64a555d1a52b2adc9458d5178e5adb6a66f14be3ed428dbe"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_remote.py",
+      "sha256": "668e4c9192708dacc833a0221431dc4b55302a4913423f2acafb15bd4fe8bea4"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_runtime.py",
+      "sha256": "0fa4b83a9415e6ffaebe1839bbc3efa40a76a209e176fe0e2e4616a2abbfa12a"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/windows_dll_bootstrap_test.py",
+      "sha256": "aa2740e873ffcf7762950f5d81320bae5aec77f736e982847f6cf8f1f43983c4"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/docs/WINDOWS-REFERENCE-DLL-DEBUG.md",
+      "sha256": "4c6b09f334c2ebecae93549992e73ed206ed3baa8780a1f82a35c3027ad1b3d9"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/bootstrap-change.patch",
+      "bytes": 10949,
+      "sha256": "441f2e081cfbe1b5ca36ce215c274ce372fafba15a0fdfef638889fb4f4ce579"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/bootstrap-tests.txt",
+      "bytes": 1011,
+      "sha256": "55f186c4c42304543a625c13a0d7b98d8937c2c1f8f1c7e2158fb51fd4e28815"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/bootstrap_windows_reference.before.py",
+      "bytes": 5732,
+      "sha256": "c469f86e33deafdd280a4b8f88e69331d1aa88f29969d375a2b3e3a9089dc828"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/bootstrapper-trace-console.txt",
+      "bytes": 618931,
+      "sha256": "a141e871dbfeca564ccedea47f15701ae3ae162b5d64a0f59084dd091f9026ef"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/bootstrapper-trace-source.py",
+      "bytes": 8243,
+      "sha256": "0852661996eadfb4e2f87f1c4663b3b1af2f46674c5a7bd2855d915b3232716d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/bootstrapper-trace.json",
+      "bytes": 618931,
+      "sha256": "a141e871dbfeca564ccedea47f15701ae3ae162b5d64a0f59084dd091f9026ef"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/bootstrapper-trace.py",
+      "bytes": 8243,
+      "sha256": "0852661996eadfb4e2f87f1c4663b3b1af2f46674c5a7bd2855d915b3232716d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/cbs-source.py",
+      "bytes": 5744,
+      "sha256": "88782ae7145f3d7c2f5458dfe16f6a304f9d0d4ffa1e397d42344727bbca5ac9"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/cbs.json",
+      "bytes": 11399,
+      "sha256": "8ab6026fc3f2e00e027393ad34558b07b17b8f14d55655bda54bbff0191963c0"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/cbs.py",
+      "bytes": 5744,
+      "sha256": "88782ae7145f3d7c2f5458dfe16f6a304f9d0d4ffa1e397d42344727bbca5ac9"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/commands-index.json",
+      "bytes": 13231,
+      "sha256": "ad6306c798d778b30298a88f2f50b8fe60a6f676ae12c72adb941f95e17375a1"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/extracted-bootstrapper-source.py",
+      "bytes": 5757,
+      "sha256": "bf3d9fd5a1a2bd1cece5d4e0f980d018922d8687e3552ebacd1bd7c8fbc7f2f0"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/extracted-bootstrapper.json",
+      "bytes": 1289,
+      "sha256": "e561d3feb24ff901c136f775fa2a1efe6bfcfd27af0880fd04636e8217634a3d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/extracted-bootstrapper.py",
+      "bytes": 5757,
+      "sha256": "bf3d9fd5a1a2bd1cece5d4e0f980d018922d8687e3552ebacd1bd7c8fbc7f2f0"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/final-host-source.py",
+      "bytes": 953,
+      "sha256": "6a7bc283830f7fc981214652a863ac24d0f7a5a0faf264ed49eb42c640a4b081"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/final-host.json",
+      "bytes": 1286,
+      "sha256": "864af0fdc74bac7ee5e13b8bf4f88f267a8f8652fc36b87c5623d64be0480370"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/final-host.py",
+      "bytes": 953,
+      "sha256": "6a7bc283830f7fc981214652a863ac24d0f7a5a0faf264ed49eb42c640a4b081"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/initial-git-status.txt",
+      "bytes": 3513,
+      "sha256": "156af8c573a06253a361bf7246a2c00465167c8ef899e471b0854db50f159479"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/initial.json",
+      "bytes": 11967,
+      "sha256": "4ba7b8a3ff8275c96bc15a08e9f57a64abc35b966d0ffcc71ea054b4164b3bc5"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/initial.py",
+      "bytes": 5438,
+      "sha256": "bdccbb5e58b359af64a555d1a52b2adc9458d5178e5adb6a66f14be3ed428dbe"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/integrity-source.py",
+      "bytes": 6256,
+      "sha256": "11c005b86d15c8e768738da3da323394e096bf31a18a4004d05e36ac06980dba"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/integrity.json",
+      "bytes": 6949,
+      "sha256": "51611998cf36c5fd57ca12c581e6135ea50c9f9730548e4939460c9c29aa7b0a"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/integrity.py",
+      "bytes": 6256,
+      "sha256": "11c005b86d15c8e768738da3da323394e096bf31a18a4004d05e36ac06980dba"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/loader-early.json",
+      "bytes": 420910,
+      "sha256": "c11f507dbad82ddc60f8c60ddd5211c0fd252851f580dabe68bfc827dbea3e1c"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/loader-early.py",
+      "bytes": 7121,
+      "sha256": "27ab1f6993c7c07c30e32f84968970fd7b5d6d4fab774ea99afc40fe40513f43"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/loader.json",
+      "bytes": 8044,
+      "sha256": "b8258d99e3fc2e390ba45ae2ed72724ef2855200fc207ec8b9f6712b5ec80bd8"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/loader.py",
+      "bytes": 5783,
+      "sha256": "53afeba7fa08288501addf0aabe4d383f4c831638309273241316e4653644a78"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/managed-bootstrapper-trace-console.txt",
+      "bytes": 215826,
+      "sha256": "484f3dfa83ed290312b98efdee0aa83b6d0021b39627ddfdd3a01512fec5b2e9"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/managed-bootstrapper-trace-source.py",
+      "bytes": 12778,
+      "sha256": "445a969b966f9f7db2cb7c07cedf9533ec6375e03f20b1e55d3c119b399978ab"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/managed-bootstrapper-trace.json",
+      "bytes": 215826,
+      "sha256": "484f3dfa83ed290312b98efdee0aa83b6d0021b39627ddfdd3a01512fec5b2e9"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/managed-bootstrapper-trace.py",
+      "bytes": 12778,
+      "sha256": "445a969b966f9f7db2cb7c07cedf9533ec6375e03f20b1e55d3c119b399978ab"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/nvrtc-preservation.json",
+      "bytes": 1712,
+      "sha256": "d0e3c9f62976f3ffb390e8edf69c7f7fee69b1e9aad7f203c31193a45fd3af80"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/nvrtc-preservation.py",
+      "bytes": 3128,
+      "sha256": "cdc80edafcc96baa129357b77c0668484765b284bd9b55539fbb7efc06ddd947"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/powershell-trace-console.txt",
+      "bytes": 397245,
+      "sha256": "857a377622b97a21ad88adb71b4dee3516ebf1e63eaf713899a421dc1b8a3ce7"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/powershell-trace-source.py",
+      "bytes": 7123,
+      "sha256": "515a2f801a6e9965ced27e7086b671b5065cbbdeffea576bec768af825c9e236"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/powershell-trace.json",
+      "bytes": 397245,
+      "sha256": "857a377622b97a21ad88adb71b4dee3516ebf1e63eaf713899a421dc1b8a3ce7"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/powershell-trace.py",
+      "bytes": 7123,
+      "sha256": "515a2f801a6e9965ced27e7086b671b5065cbbdeffea576bec768af825c9e236"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/runtime-imports-source.py",
+      "bytes": 5708,
+      "sha256": "c81192144c9684622479ba1218bed818b289285f6645d161040678eda33c9140"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/runtime-imports.json",
+      "bytes": 2022,
+      "sha256": "9847db1c1f0d43533f7a84e80cda68b09b9a094320bfb33518ea049552bf60ad"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/runtime-imports.py",
+      "bytes": 5708,
+      "sha256": "c81192144c9684622479ba1218bed818b289285f6645d161040678eda33c9140"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/runtime.json",
+      "bytes": 20697,
+      "sha256": "44cbd368ea17fd6418b0048c0d2c6d92668eae9df616d5dd9e7239225c5d532a"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/runtime.py",
+      "bytes": 4488,
+      "sha256": "0fa4b83a9415e6ffaebe1839bbc3efa40a76a209e176fe0e2e4616a2abbfa12a"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/targeted-repair-console.txt",
+      "bytes": 2778,
+      "sha256": "d847a6b1eba0cc2fa4d61ef0a881f6deab1919919aa8df757d532c8343d08b5d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/targeted-repair-source.py",
+      "bytes": 6129,
+      "sha256": "d132657a82d5acaf325f5f20e84fe891b1f4f3a8723110193be700c84f115847"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/targeted-repair.json",
+      "bytes": 2778,
+      "sha256": "d847a6b1eba0cc2fa4d61ef0a881f6deab1919919aa8df757d532c8343d08b5d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/targeted-repair.py",
+      "bytes": 6129,
+      "sha256": "d132657a82d5acaf325f5f20e84fe891b1f4f3a8723110193be700c84f115847"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/updated-preflight-source.py",
+      "bytes": 18071,
+      "sha256": "cd9593ab458b9b36a7e0e6e473ca33f6b728eafc61d834878b5d619a5110918b"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/updated-preflight.json",
+      "bytes": 2583,
+      "sha256": "32e3070572bc04f8aff25b61f85982ac7dd717304f0d30b57aba55e6ad801d47"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/updated-preflight.py",
+      "bytes": 18071,
+      "sha256": "cd9593ab458b9b36a7e0e6e473ca33f6b728eafc61d834878b5d619a5110918b"
+    }
+  ]
+}

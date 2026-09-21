@@ -1,0 +1,35 @@
+{
+  "authority": "read-only snapshots of previously reviewed machinery; not executed by importing these files",
+  "files": [
+    {
+      "path": "tools/training_parity/cuda_runtime_oracle.py",
+      "snapshot": "reviewed/cuda_runtime_oracle.py",
+      "sha256": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f"
+    },
+    {
+      "path": "tools/training_parity/cuda_sh_value_oracle.py",
+      "snapshot": "reviewed/cuda_sh_value_oracle.py",
+      "sha256": "34801077191871a5f7475e15fcdc1f9de1d8424ab83b69ebe9e3b378a0f66877"
+    },
+    {
+      "path": "tools/training_parity/cuda_regularization_oracle.py",
+      "snapshot": "reviewed/cuda_regularization_oracle.py",
+      "sha256": "a56469d9eb3240ffe5f619cd867fad4631e6133b8d4fa93492d3e31da54c314f"
+    },
+    {
+      "path": "tools/training_parity/cuda_masked_photometric_reference.py",
+      "snapshot": "reviewed/cuda_masked_photometric_reference.py",
+      "sha256": "f58fe1b75bce563a185734154e96587f3a3c0e701f6c625ac18b30648abf497d"
+    },
+    {
+      "path": "tools/training_parity/prepare_oracle.py",
+      "snapshot": "reviewed/prepare_oracle.py",
+      "sha256": "0a7158999d78a101cb030581bc1be93ff031df53e7e72079790a81793f82201a"
+    },
+    {
+      "path": "tools/training_parity/probe_reference.py",
+      "snapshot": "reviewed/probe_reference.py",
+      "sha256": "ecb0d4be040d622f1262c865891a37fc28d4b631fcef6e4e8d4ca115f18d597b"
+    }
+  ]
+}

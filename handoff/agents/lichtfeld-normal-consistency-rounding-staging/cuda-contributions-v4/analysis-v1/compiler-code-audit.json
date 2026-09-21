@@ -1,0 +1,74 @@
+{
+  "source_sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c",
+  "pinned_ref": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "old_ptx_sha256": "9b2d4e5b9f22b8962cd2f26f099fbf068642b196c01e5b14b3b82faa5e143c2f",
+  "new_ptx_sha256": "21506f2d2265fc9b73b8dbcd6d7593c6e9e7ebea9a9506c1992d9401ed14627b",
+  "old_cubin_sha256": "b73573c5fb3b5ccba4af82384dcd017d65ab70e07cedc6ce6cb674164b9db24b",
+  "new_cubin_sha256": "d15c44213adac875a0fab1ad3318fc84e381a708c4430cb7a69e112f17a474b7",
+  "generated_identifier_old": "00000000_9_oracle_cu_869b3eeb_3824",
+  "generated_identifier_new": "00000000_9_oracle_cu_683c1d0e_3040",
+  "occurrences": [
+    147,
+    147
+  ],
+  "ptx_identical_after_only_generated_identifier_normalization": true,
+  "normalized_ptx_sha256": "86058b8b3e52d767d4e8301c19569880ff5aa2ef018a9e19617361d2a90a3084",
+  "text_sections": [
+    {
+      "entry": ".text._ZN3lfs8training7kernels46_GLOBAL__N__CAPTURE_IDENTIFIER23consistency_grad_kernelILb0EEEvPKfS5_S5_S5_PfS6_S6_S5_PdNS2_10IntrinsicsEiii",
+      "old_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_869b3eeb_382423consistency_grad_kernelILb0EEEvPKfS5_S5_S5_PfS6_S6_S5_PdNS2_10IntrinsicsEiii",
+      "new_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_683c1d0e_304023consistency_grad_kernelILb0EEEvPKfS5_S5_S5_PfS6_S6_S5_PdNS2_10IntrinsicsEiii",
+      "old_sha256": "cd5d12b80b3bddb1a26fb86ccd824a3fe5a567ece562d3f003bc7386ec8df26d",
+      "new_sha256": "cd5d12b80b3bddb1a26fb86ccd824a3fe5a567ece562d3f003bc7386ec8df26d",
+      "bytes": 15488,
+      "byte_identical": true
+    },
+    {
+      "entry": ".text._ZN3lfs8training7kernels46_GLOBAL__N__CAPTURE_IDENTIFIER23consistency_grad_kernelILb1EEEvPKfS5_S5_S5_PfS6_S6_S5_PdNS2_10IntrinsicsEiii",
+      "old_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_869b3eeb_382423consistency_grad_kernelILb1EEEvPKfS5_S5_S5_PfS6_S6_S5_PdNS2_10IntrinsicsEiii",
+      "new_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_683c1d0e_304023consistency_grad_kernelILb1EEEvPKfS5_S5_S5_PfS6_S6_S5_PdNS2_10IntrinsicsEiii",
+      "old_sha256": "70fa339deed00ec651f5ca2da3683b9b7f4b4dacec6df48706b64973d5cfdaca",
+      "new_sha256": "70fa339deed00ec651f5ca2da3683b9b7f4b4dacec6df48706b64973d5cfdaca",
+      "bytes": 15872,
+      "byte_identical": true
+    },
+    {
+      "entry": ".text._ZN3lfs8training7kernels46_GLOBAL__N__CAPTURE_IDENTIFIER24consistency_stats_kernelILb0EEEvPKfS5_S5_S5_PdNS2_10IntrinsicsEiii",
+      "old_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_869b3eeb_382424consistency_stats_kernelILb0EEEvPKfS5_S5_S5_PdNS2_10IntrinsicsEiii",
+      "new_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_683c1d0e_304024consistency_stats_kernelILb0EEEvPKfS5_S5_S5_PdNS2_10IntrinsicsEiii",
+      "old_sha256": "811fff91572781585ea0abc157d639cc627df9f279120724d85448a78e991643",
+      "new_sha256": "811fff91572781585ea0abc157d639cc627df9f279120724d85448a78e991643",
+      "bytes": 14848,
+      "byte_identical": true
+    },
+    {
+      "entry": ".text._ZN3lfs8training7kernels46_GLOBAL__N__CAPTURE_IDENTIFIER24consistency_stats_kernelILb1EEEvPKfS5_S5_S5_PdNS2_10IntrinsicsEiii",
+      "old_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_869b3eeb_382424consistency_stats_kernelILb1EEEvPKfS5_S5_S5_PdNS2_10IntrinsicsEiii",
+      "new_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_683c1d0e_304024consistency_stats_kernelILb1EEEvPKfS5_S5_S5_PdNS2_10IntrinsicsEiii",
+      "old_sha256": "87e47724cab1030054acb2ae37c1f632afeb81579a2e89351e4e44cf02b5a824",
+      "new_sha256": "87e47724cab1030054acb2ae37c1f632afeb81579a2e89351e4e44cf02b5a824",
+      "bytes": 15360,
+      "byte_identical": true
+    },
+    {
+      "entry": ".text._ZN3lfs8training7kernels46_GLOBAL__N__CAPTURE_IDENTIFIER32consistency_finalize_loss_kernelEPKdPKfPfi",
+      "old_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_869b3eeb_382432consistency_finalize_loss_kernelEPKdPKfPfi",
+      "new_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_683c1d0e_304032consistency_finalize_loss_kernelEPKdPKfPfi",
+      "old_sha256": "4fd50599d97d46590c2a3863cd68c3be2f45102e0b458f1435d2d7beebf0f198",
+      "new_sha256": "4fd50599d97d46590c2a3863cd68c3be2f45102e0b458f1435d2d7beebf0f198",
+      "bytes": 2560,
+      "byte_identical": true
+    },
+    {
+      "entry": ".text._ZN3lfs8training7kernels46_GLOBAL__N__CAPTURE_IDENTIFIER33consistency_finalize_stats_kernelEPKdPfif",
+      "old_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_869b3eeb_382433consistency_finalize_stats_kernelEPKdPfif",
+      "new_name": ".text._ZN3lfs8training7kernels46_GLOBAL__N__00000000_9_oracle_cu_683c1d0e_304033consistency_finalize_stats_kernelEPKdPfif",
+      "old_sha256": "5976d70aedabb6d55c52f9bc9f92bcc49e88daff21584f252fdcd1cfedcec108",
+      "new_sha256": "5976d70aedabb6d55c52f9bc9f92bcc49e88daff21584f252fdcd1cfedcec108",
+      "bytes": 11648,
+      "byte_identical": true
+    }
+  ],
+  "source_unchanged": true,
+  "caveat": "Full PTX/CUBIN hashes differ and remain recorded. Generated symbol identity normalization is analysis only; raw compiler artifacts are unchanged."
+}

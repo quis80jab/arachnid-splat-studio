@@ -1,0 +1,7 @@
+{
+  "revision": "windows-ui-exact-image-v2",
+  "reason": "Coordinator authorized permitting verified System32 LogonUI.exe and dwm.exe after follow-up identification showed the zero-row gate rejected Windows UI contexts. Execution admission only, not a numerical-tolerance change.",
+  "parent_request_sha256": "271605e669708c01f18bc68d81d043f5e0b5c85aa88195278067f7b00082e5b0",
+  "original_delivery_verified_files": 57,
+  "original_delivery_manifest_sha256": "ae6dbc865a7b3d6a880b2adca0d5e97311ebcd4d2e456b40d42af4bfb2b87b4c"
+}

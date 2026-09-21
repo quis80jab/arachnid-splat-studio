@@ -1,0 +1,54 @@
+{
+  "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "extraction": "git show exact full pin blobs; no network",
+  "files": [
+    {
+      "path": "src/training/kernels/depth_loss.cu",
+      "snapshot": "sources/src/training/kernels/depth_loss.cu",
+      "sha256": "b5a8fddf9d19d8d25f4d49d9a71f3451a9d1df067b5213d16d7686077643160b",
+      "git_blob": "feee7bc38feb3ea9193fa779061dd91bdb0b72ca"
+    },
+    {
+      "path": "src/training/kernels/depth_loss.hpp",
+      "snapshot": "sources/src/training/kernels/depth_loss.hpp",
+      "sha256": "48fb07930edbbc0007a237059115ba30c64504a031134f3b572e55e7e15686b2",
+      "git_blob": "5039a8ae3abd10ddc02f03e96c568a085b986b33"
+    },
+    {
+      "path": "src/training/include/lfs/core/warp_reduce.cuh",
+      "snapshot": "sources/src/training/include/lfs/core/warp_reduce.cuh",
+      "sha256": "5ccd63bbe531aa477b2808209862eeed78dcc459f2a38df37f19d16e9dbd275c",
+      "git_blob": "65d648d8aba648d04d49beddc088b5fd859f9c48"
+    },
+    {
+      "path": "src/training/trainer.cpp",
+      "snapshot": "sources/src/training/trainer.cpp",
+      "sha256": "f01fde826f74e2eab173e02c77fffab3bcbb7cfc20dee27f4b45d1c18948511d",
+      "git_blob": "3aca665412a8d09a0a45edcdc61887a23f9cd3ec"
+    },
+    {
+      "path": "src/training/depth_anchor/depth_anchor_cache.cpp",
+      "snapshot": "sources/src/training/depth_anchor/depth_anchor_cache.cpp",
+      "sha256": "57d6bb457e95a854b8bc27609262e86ead54443994ecd7748011512e056ea22e",
+      "git_blob": "bc9ce8e4f0fb7011a71317a64d49ed12beb4d31e"
+    },
+    {
+      "path": "src/training/depth_anchor/depth_anchor_cache.hpp",
+      "snapshot": "sources/src/training/depth_anchor/depth_anchor_cache.hpp",
+      "sha256": "8eaba6d2b44cfeb7445eefd0f8f8fa38b2069896e5e3949ffcabe7fde9e216ae",
+      "git_blob": "092b2e23461603c0e16fa43d1756bdec15de12c1"
+    },
+    {
+      "path": "src/training/CMakeLists.txt",
+      "snapshot": "sources/src/training/CMakeLists.txt",
+      "sha256": "25538503ee7383354dee065528fd902865eb268afe31d7e45fa23d3db453afd1",
+      "git_blob": "3b2075eb9bbf67793efd5916b53fdbafe6ebd1a3"
+    },
+    {
+      "path": "src/core/include/core/parameters.hpp",
+      "snapshot": "sources/src/core/include/core/parameters.hpp",
+      "sha256": "afa7de407c8afb8694ca8f5a15e99a917152f529f1aa21536969b48e2b5afad1",
+      "git_blob": "7882cd79c533a5c28ccf523e8026b14368042b06"
+    }
+  ]
+}

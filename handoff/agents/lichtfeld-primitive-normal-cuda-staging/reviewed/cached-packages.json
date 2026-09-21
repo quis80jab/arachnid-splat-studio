@@ -1,0 +1,48 @@
+[
+  {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.8.93",
+    "filename": "nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/45/51/52a3d84baa2136cc8df15500ad731d74d3a1114d4c123e043cb608d4a32b/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+    "size": 73586838,
+    "sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+    "metadata_url": "https://pypi.org/pypi/nvidia-cuda-nvrtc-cu12/12.8.93/json",
+    "metadata_sha256": "5404b710ff4b2bea9098ccb0a4347500fdbcfa8c457961e9e9893fc65ee9ae18",
+    "author": "Nvidia CUDA Installer Team",
+    "author_email": "compute_installer@nvidia.com",
+    "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+    "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+    "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+    "cache_used": true,
+    "verified_sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+    "wheel_metadata": {
+      "Name": "nvidia-cuda-nvrtc-cu12",
+      "Version": "12.8.93",
+      "Author": "Nvidia CUDA Installer Team",
+      "Author-email": "compute_installer@nvidia.com"
+    }
+  },
+  {
+    "name": "nvidia-cuda-cccl-cu12",
+    "version": "12.8.90",
+    "filename": "nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/9e/26/2ff0322bee20945d2009b49de51149acb18308097481cd239d7fb0fb5913/nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+    "size": 2938943,
+    "sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+    "metadata_url": "https://pypi.org/pypi/nvidia-cuda-cccl-cu12/12.8.90/json",
+    "metadata_sha256": "c744f37747722fc1bfd2a2ed3af3fd064cc0cabf5f9edbd7bc8e0d2b67c9144a",
+    "author": "Nvidia CUDA Installer Team",
+    "author_email": "compute_installer@nvidia.com",
+    "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+    "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+    "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+    "cache_used": true,
+    "verified_sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+    "wheel_metadata": {
+      "Name": "nvidia-cuda-cccl-cu12",
+      "Version": "12.8.90",
+      "Author": "Nvidia CUDA Installer Team",
+      "Author-email": "compute_installer@nvidia.com"
+    }
+  }
+]

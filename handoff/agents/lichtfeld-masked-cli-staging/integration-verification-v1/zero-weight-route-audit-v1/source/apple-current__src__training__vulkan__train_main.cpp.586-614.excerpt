@@ -1,0 +1,29 @@
+        const auto before = evaluate();
+        while (iteration < iterations && !cancelled) {
+            const auto& frame = frames[training[random() % training.size()]];
+            auto uniforms = s.forward(frame.camera, frame.width, frame.height);
+            auto push = make_loss_push(frame.width * frame.height, loss_name == "l1" ? LossMode::L1 : LossMode::L2, {0, 0, 0});
+            const bool mixed = loss_name == "l1-ssim" && ssim_weight > 0;
+            const auto rgb_mode = loss_name == "l2" ? LossMode::L2 : LossMode::L1;
+            push = make_loss_push(frame.width * frame.height, rgb_mode, {0, 0, 0});
+            const auto mix = make_photometric_ssim_push(frame.width, frame.height, {0, 0, 0}, ssim_weight);
+            auto& loss = mask_config ? masked_loss_for(frame) : mixed
+                             ? (!frame.uint8_key.empty() ? op.ssim_uint8(s.scene.pixel_state, s.buffers.at(frame.uint8_key), mix)
+                                                         : op.ssim(s.scene.pixel_state, s.buffers.at(frame.key), mix))
+                         : rgb_mode == LossMode::L1 && !frame.uint8_key.empty()
+                             ? op.loss_uint8(s.scene.pixel_state, s.buffers.at(frame.uint8_key), push)
+                             : op.loss(s.scene.pixel_state, s.buffers.at(frame.key), push);
+            Buffer<float>* depth_loss = nullptr;
+            if (depth && depth_weight > 0) {
+                depth->forward(uniforms);
+                depth_loss = &depth->loss(s.buffers.at(frame.depth_key), nullptr, depth_weight);
+            }
+            op.backward(uniforms, depth_weight > 0 ? depth.get() : nullptr);
+            const auto penalties = regularization.apply(scale_reg, opacity_reg);
+            std::vector<const Buffer<float>*> tensors{&loss, &penalties.scale, &penalties.opacity};
+            if (depth_loss)
+                tensors.push_back(depth_loss);
+            for (auto name : kCheckpointGroups)
+                tensors.push_back(&op.gradient(std::string(name)));
+            op.require_finite(tensors);
+            if (refinement)

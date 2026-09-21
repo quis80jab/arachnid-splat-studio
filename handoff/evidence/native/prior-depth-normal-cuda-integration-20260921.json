@@ -1,0 +1,48 @@
+{
+  "fullSuite": {
+    "buildIdentity": "3ab10b61fa69d8cdf528a8a69d6466aea9e629dadf11f84c76c96cea65126e07",
+    "pass": 43,
+    "fail": 4,
+    "total": 47,
+    "seconds": 52.91,
+    "failedTargets": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact",
+      "mac_normal_consistency",
+      "mac_normal_prior_depth"
+    ]
+  },
+  "priorDepth": {
+    "checks": 2141611,
+    "numericalFailures": 144,
+    "tolerancesChanged": false
+  },
+  "newCudaComparison": {
+    "buildIdentity": "575b14b15b8a725820e84776d6521003b57a2a511ddede82c93830c5d009f574",
+    "fullSuiteRun": false,
+    "checks": 162022,
+    "failures": 5328,
+    "finiteComponents": 160158,
+    "rawBitDifferences": 19946,
+    "refusals": 13,
+    "excludedFrozenFinalCases": 4,
+    "sourceArtifactsVerified": 112
+  },
+  "productionTraining": false,
+  "fullTrainingParity": false,
+  "cudaCheckpointTransfer": false,
+  "evidence": {
+    "ctest-prior-depth-full-20260921.log": "a6451c12afcd09f9b8b7b7fbe455d397c0ce3807c58832bf0ac704bdb82efc69",
+    "prior-depth-full-LastTest-20260921.log": "5712007da2ecad2e4f3f8738d85c2529480ba641fa4632420b0a17ceabc35ce0",
+    "ctest-normal-prior-depth-gpu-initial-20260921.log": "190030c479fbdc236c16730155066d1690b197f313e486fc62842cf2bac6ad0d",
+    "normal-prior-depth-gpu-initial-LastTest-20260921.log": "e1912fee903a4e4320c257a425a48b54d4e4e27ca8c67f373f657af21ac9b5a6",
+    "normal-consistency-cuda-native-policy-20260921.json": "5a50a934bf14bc1be6c0153266b2adb19b0564112d06575483ea6d722f2a71a5",
+    "normal-consistency-cuda-comparison-refusals-20260921.json": "c9b1eea984af6cc9c7fac8ce527bbc144d261f0665831e2e16d4ef4bc4fc344d",
+    "normal-consistency-cuda-apple-initial-20260921.json": "7e7d3dd15b3ec93c7427e43eea35074a50f1c033dd3b9b9e4230b1a1cd1f5296",
+    "normal-consistency-cuda-apple-initial-20260921.log": "78958107cce28641aadba601ac01d14e05117153f23d5bcfb70046cfb3d6048b"
+  },
+  "executables": {
+    "lichtfeld_mac_normal_prior_depth_test": "66ff11e09cd5c1fc1373bab111a6e8fe311f52b17527f2ba7a3e1d799d8ef5fa",
+    "lichtfeld_mac_normal_consistency_cuda_test": "ed3ba4fa9d6723ecfe6bce5a7c307e58722c8235466282dd3c4fb32209c682c0"
+  }
+}

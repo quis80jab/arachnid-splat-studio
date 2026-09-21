@@ -1,0 +1,17 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 51: mac_ssi_anchor_cpu
+1/2 Test #51: mac_ssi_anchor_cpu ...............   Passed    0.51 sec
+    Start 52: mac_ssi_anchor
+2/2 Test #52: mac_ssi_anchor ...................***Failed    0.51 sec
+PASS SSI anchor independent CPU reference/fit/metadata: 524 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL after 7078577 checks: GPU numeric refusal
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   1.02 sec
+
+The following tests FAILED:
+	 52 - mac_ssi_anchor (Failed)
+Errors while running CTest

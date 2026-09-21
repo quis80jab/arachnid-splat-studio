@@ -1,0 +1,9 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 32: mac_masked_photometric_cpu
+1/2 Test #32: mac_masked_photometric_cpu .......   Passed    0.36 sec
+    Start 33: mac_masked_photometric
+2/2 Test #33: mac_masked_photometric ...........   Passed    0.81 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.17 sec

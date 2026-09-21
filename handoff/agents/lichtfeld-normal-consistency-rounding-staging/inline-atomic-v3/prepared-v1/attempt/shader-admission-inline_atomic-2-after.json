@@ -1,0 +1,7 @@
+{
+  "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/inline_atomic/normal_consistency_finalize.spv": "577dae7d459d599f68f79a001ef25c70438095965aab321e1c3e8cce1a87e0f4",
+  "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/inline_atomic/normal_consistency_gather.spv": "9b6fc7e5c1500124a3208d0a8ad2e8239c0f9181eab60bf1cb54709f0e71c7e5",
+  "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/inline_atomic/normal_consistency_gradient.spv": "8513cce89497bc383f16c4b811b1cdc0e6b8c6723bc56f7e4a09a841f8274759",
+  "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/inline_atomic/normal_consistency_loss.spv": "75645c09a3c39f775de4b12d7c0d05a76c07282d51e6863fa9387f470c1d972b",
+  "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/inline_atomic/normal_consistency_stats.spv": "fb8dd7490d0207ec6bf6cd64bd30032fb2a92aa25c085a547f59c1d1287dae5c"
+}

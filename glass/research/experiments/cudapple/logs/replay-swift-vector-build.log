@@ -1,0 +1,40 @@
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/vector/main.swift:18:13: warning: immutable value 'scale' was never used; consider replacing with '_' or removing it [#no-usage]
+16 |         let b: [Float] = (0..<count).map { Float(($0*61)%1009-504)/64.0 }
+17 |         let initial = [Float](repeating: sentinel, count: count)
+18 |         let scale: Float = 1.003
+   |             `- warning: immutable value 'scale' was never used; consider replacing with '_' or removing it [#no-usage]
+19 |         let bias: Float = -0.017
+20 |         let result = try runner.vectorAdd(vec1: a, vec2: b, res: initial, dim: Int32(n))
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/support/vector/main.swift:19:13: warning: immutable value 'bias' was never used; consider replacing with '_' or removing it [#no-usage]
+17 |         let initial = [Float](repeating: sentinel, count: count)
+18 |         let scale: Float = 1.003
+19 |         let bias: Float = -0.017
+   |             `- warning: immutable value 'bias' was never used; consider replacing with '_' or removing it [#no-usage]
+20 |         let result = try runner.vectorAdd(vec1: a, vec2: b, res: initial, dim: Int32(n))
+21 |         var mismatches = 0
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift:36:24: warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 34 |         // Create pipeline state from generated shader
+ 35 |         let compileOptions = MTLCompileOptions()
+ 36 |         compileOptions.fastMathEnabled = false
+    |                        `- warning: 'fastMathEnabled' was deprecated in macOS 15.0: Use mathMode instead [#DeprecatedDeclaration]
+ 37 |         compileOptions.languageVersion = .version2_4
+ 38 | 
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift:177:16: warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+175 |         if inputs.count == 4, 
+176 |            let batchSize = inputs[2].data as? UInt32,
+177 |            let numClasses = inputs[3].data as? UInt32 {
+    |                `- warning: immutable value 'numClasses' was never used; consider replacing with '_' or removing it [#no-usage]
+178 |             // This is likely a softmax kernel, use batch_size as problem size
+179 |             adjustedProblemSize = Int(batchSize)
+
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/patched-vector/MetalKernelRunner.swift:73:53: warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 71 |         print("  └─ Size: \(MemoryLayout<T>.stride * data.count) bytes")
+ 72 |         
+ 73 |         guard let buffer = device.makeBuffer(bytes: data,
+    |                                                     `- warning: forming 'UnsafeRawPointer' to a variable of type '[T]'; this is likely incorrect because 'T' may contain an object reference.
+ 74 |                                            length: MemoryLayout<T>.stride * data.count,
+ 75 |                                            options: .storageModeShared) else {
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>

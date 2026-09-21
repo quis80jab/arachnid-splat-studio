@@ -1,0 +1,41 @@
+test_actual_state_auditor_rejects_exit_only_success (test_harness.Artifacts.test_actual_state_auditor_rejects_exit_only_success) ... ok
+test_authored_parser (test_harness.Artifacts.test_authored_parser) ... ok
+test_every_truncation_and_crc (test_harness.Artifacts.test_every_truncation_and_crc) ... ok
+test_false_capability_claims (test_harness.Artifacts.test_false_capability_claims) ... ok
+test_nonfinite_and_negative_variance (test_harness.Artifacts.test_nonfinite_and_negative_variance) ... ok
+test_ply_schema_and_bits (test_harness.Artifacts.test_ply_schema_and_bits) ... ok
+test_schema_order_shapes (test_harness.Artifacts.test_schema_order_shapes) ... ok
+test_strict_header_lengths (test_harness.Artifacts.test_strict_header_lengths) ... ok
+test_strict_json (test_harness.Artifacts.test_strict_json) ... ok
+test_closed_workload (test_harness.Fixtures.test_closed_workload) ... ok
+test_prepared_float_byte_agreement (test_harness.Fixtures.test_prepared_float_byte_agreement) ... ok
+test_refusal_fixtures (test_harness.Fixtures.test_refusal_fixtures) ... ok
+test_runtime_native_512_observation_bound (test_harness.Fixtures.test_runtime_native_512_observation_bound) ... ok
+test_stable_file_refuses_links_growth (test_harness.Fixtures.test_stable_file_refuses_links_growth) ... ok
+test_unbound_no_execute (test_harness.Fixtures.test_unbound_no_execute) ... ok
+test_driver_failure_not_semantic_pass (test_harness.Processes.test_driver_failure_not_semantic_pass) ... ok
+test_invalid_utf8_still_returns_cleanup_proof (test_harness.Processes.test_invalid_utf8_still_returns_cleanup_proof) ... ok
+test_output_limit_cleanup (test_harness.Processes.test_output_limit_cleanup) ... ok
+test_owned_child_group_cleanup (test_harness.Processes.test_owned_child_group_cleanup) ... ok
+test_real_small_cpu_process (test_harness.Processes.test_real_small_cpu_process) ... ok
+test_specific_refusal (test_harness.Processes.test_specific_refusal) ... ok
+test_timeout_cleanup (test_harness.Processes.test_timeout_cleanup) ... ok
+test_actual_orchestration_audited_case_survives_later_failure (test_correction.EvidenceRegression.test_actual_orchestration_audited_case_survives_later_failure) ... ok
+test_actual_orchestration_distinguishes_parse_and_audit_failure (test_correction.EvidenceRegression.test_actual_orchestration_distinguishes_parse_and_audit_failure) ... ok
+test_actual_orchestration_records_production_before_parser_failure (test_correction.EvidenceRegression.test_actual_orchestration_records_production_before_parser_failure) ... ok
+test_bad_utf8_does_not_hide_exit_or_file_production (test_correction.EvidenceRegression.test_bad_utf8_does_not_hide_exit_or_file_production) ... ok
+test_exit_or_device_selection_alone_is_not_gpu_execution_proof (test_correction.EvidenceRegression.test_exit_or_device_selection_alone_is_not_gpu_execution_proof) ... ok
+test_file_proof_is_independent_of_parsing_and_refuses_links (test_correction.EvidenceRegression.test_file_proof_is_independent_of_parsing_and_refuses_links) ... ok
+test_partial_training_then_process_failure_remains_observed (test_correction.EvidenceRegression.test_partial_training_then_process_failure_remains_observed) ... ok
+test_process_success_does_not_require_artifact_audit (test_correction.EvidenceRegression.test_process_success_does_not_require_artifact_audit) ... ok
+test_unknown_child_ownership_never_releases_slot (test_correction.EvidenceRegression.test_unknown_child_ownership_never_releases_slot) ... ok
+test_actual_native_libcxx_checkpoint_and_all_artifacts (test_correction.RNGRegression.test_actual_native_libcxx_checkpoint_and_all_artifacts) ... ok
+test_actual_rng_has_no_serialized_cursor (test_correction.RNGRegression.test_actual_rng_has_no_serialized_cursor) ... ok
+test_malformed_noncanonical_and_foreign_rng_refused (test_correction.RNGRegression.test_malformed_noncanonical_and_foreign_rng_refused) ... ok
+test_saved_cpu_probe_proves_independent_seed_and_canonical_format (test_correction.RNGRegression.test_saved_cpu_probe_proves_independent_seed_and_canonical_format) ... ok
+test_shape_valid_wrong_rng_rejected_by_schedule_audit (test_correction.RNGRegression.test_shape_valid_wrong_rng_rejected_by_schedule_audit) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.686s
+
+OK

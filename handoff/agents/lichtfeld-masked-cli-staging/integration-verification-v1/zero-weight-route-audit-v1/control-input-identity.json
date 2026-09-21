@@ -1,0 +1,19 @@
+{
+  "readOnlyPackagingCheck": true,
+  "rows": [
+    {
+      "cameraRGBROIEqual": true,
+      "frame": 0,
+      "rgbSHA256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151",
+      "roiAndAuxiliaryMasksAllF32One": true,
+      "roiSHA256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+    },
+    {
+      "cameraRGBROIEqual": true,
+      "frame": 1,
+      "rgbSHA256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7",
+      "roiAndAuxiliaryMasksAllF32One": true,
+      "roiSHA256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-09-21T01:11:08.656335+00:00",
+  "binarySha256": "fb0bf0e8c5e68f04cf3b3d2dc2c20ba8f46af757dd5ee5560d7244a41691d409",
+  "syntheticFixtureSha256": "4244a16956800f3b1859f7873e86eaa89a823efcbbcb3aa910107fa36e9647d3",
+  "onlyPreGPURefusals": true,
+  "actualCUDACompared": false,
+  "results": [
+    {
+      "name": "missing-input",
+      "argv": [],
+      "exit": 2,
+      "stdout": "",
+      "stderr": ": Explicit captured fixture, SHA256 and FNV required\n"
+    },
+    {
+      "name": "sha-mismatch",
+      "argv": [
+        "--fixture",
+        "/Users/ben/work/lichtfeld-ssi-cuda-staging/validation/parser-only-not-cuda.bin",
+        "--sha256",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "--fnv64",
+        "2500347816092858377"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": ": SSI CUDA fixture SHA256 mismatch\n"
+    },
+    {
+      "name": "fnv-mismatch",
+      "argv": [
+        "--fixture",
+        "/Users/ben/work/lichtfeld-ssi-cuda-staging/validation/parser-only-not-cuda.bin",
+        "--sha256",
+        "4244a16956800f3b1859f7873e86eaa89a823efcbbcb3aa910107fa36e9647d3",
+        "--fnv64",
+        "0"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": ": SSI fixture checksum\n"
+    },
+    {
+      "name": "synthetic-canary-rejected",
+      "argv": [
+        "--fixture",
+        "/Users/ben/work/lichtfeld-ssi-cuda-staging/validation/parser-only-not-cuda.bin",
+        "--sha256",
+        "4244a16956800f3b1859f7873e86eaa89a823efcbbcb3aa910107fa36e9647d3",
+        "--fnv64",
+        "2500347816092858377"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": ": Expected the frozen complete 128-case SSI capture\n"
+    }
+  ]
+}

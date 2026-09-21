@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-09-21T04:24:21.304384+00:00",
+  "request_sha256": "612182614599a7966d078f7920c56cdb844b09929b8f006c3236370aa967ed2a",
+  "gpu_started": true,
+  "gpu_slot_released": false,
+  "live_owned_child_processes": [
+    76826
+  ],
+  "no_retry": true,
+  "command": [
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/prepared-apple-v3/apple-rounding-probe",
+    "--execute-gpu",
+    "--fixture",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+    "--fnv64",
+    "17612836410702631837",
+    "--shader-dir",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation",
+    "--renderer-shader-dir",
+    "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader",
+    "--report",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/prepared-apple-v3/attempt/apple-probe.json"
+  ],
+  "environment_overrides": {
+    "VK_DRIVER_FILES": "/opt/homebrew/etc/vulkan/icd.d/MoltenVK_icd.json",
+    "VK_ICD_FILENAMES": "/opt/homebrew/etc/vulkan/icd.d/MoltenVK_icd.json"
+  }
+}

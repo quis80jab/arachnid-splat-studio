@@ -1,0 +1,18 @@
+{
+  "status": "ACTUAL_COMPLETED_FAILED_NO_RETRY",
+  "result": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/INLINE-RESULT.md",
+  "summary": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/results-v1/summary.json",
+  "release": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/gpu-slot-release.json",
+  "request_sha256": "4955fb51116375ad4b6dac658f12e947a602c083703e68db767137ed1fd3027f",
+  "gpu_slot_released": true,
+  "live_owned_children": [],
+  "checks_each": 162022,
+  "failures_each": 1048,
+  "report_sha256": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+  "elapsed_seconds": 5.084235666996392,
+  "same_as_previous_variants": true,
+  "primary_cuda_qualified": false,
+  "math_diagnostic_unchanged": true,
+  "post_run_tests": 6,
+  "next": "Offline pinned CUDA per-center contribution preparation; no execution grant"
+}

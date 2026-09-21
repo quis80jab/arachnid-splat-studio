@@ -1,0 +1,34 @@
+✔ uploads the original File after only a bounded prefix read (2.361042ms)
+✔ denied or partially readable File Provider captures never start an upload (0.4685ms)
+✔ empty and oversized selections are refused before reading or network activity (0.249083ms)
+✔ cancel during a pending browser read prevents upload and preserves cancellation (0.148542ms)
+✔ server validation and interrupted uploads remain failures with actionable messages (0.35475ms)
+✔ XHR byte progress shows moving ETA then indeterminate indexing until server success (3.256667ms)
+✔ XHR abort and unreadable/failed responses never emit done (1.078292ms)
+✔ moving byte rate/ETA, stall decay and unknown denominators never imply indexing completion (1.630792ms)
+✔ invalid/stale totals, regressions, zero elapsed and cancelling cannot invent an ETA (0.156417ms)
+✔ job cancellation is pending until work settles; a completed publication is not relabelled cancelled (0.95675ms)
+✔ job limits, status loss and failure reason (0.365625ms)
+✔ cloud polling sends async spec, reports real phases and completes only with item (0.712584ms)
+✔ abort during cloud creation waits for identity and acknowledged cancellation (0.336583ms)
+✔ poll transport failure never claims remote cancelled or complete (0.195292ms)
+✔ actual local-file streaming reports exact bytes, indexes separately, and leaves source unchanged (10.018833ms)
+✔ actual response stream with no length has unknown total; mismatch refuses and cleans only new import (17.285042ms)
+✔ cancel while indexing finishes no catalog publication and removes newly received recording (1.812333ms)
+✔ GCS owned child has no shell, unknown total, cancellation waits for exit and keeps originals (2.118916ms)
+✔ GCS success reports measured destination bytes and failure is not published (2.87125ms)
+✔ mounted hook updates actual fraction, indeterminate phases, text-safe failure and cancel lifecycle (0.3585ms)
+✔ SIGTERM aborts depth and waits for cleanup, imports and collector tasks without cancelling them (12.091458ms)
+✔ repeated shutdown signals share a single bounded cleanup and exit (0.26775ms)
+✔ hung depth cleanup has a deadline and an unsuccessful exit status (26.085375ms)
+✔ HTTP import already in flight drains its response after depth abort (25.233709ms)
+✔ actual SIGTERM waits for stubborn depth process-group termination (2161.098292ms)
+✔ depth grandchild cannot escape cleanup by closing inherited output pipes (2164.772166ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4455.107125

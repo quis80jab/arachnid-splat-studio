@@ -1,0 +1,4 @@
+cumetalc failed: LLVM opt is required for the conservative device-IR normalization pipeline
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48756-99550756273125.o"
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48756-99550756278333.host.ll"
+cumetalc failed: native AOT device compilation failed

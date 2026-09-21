@@ -1,0 +1,11 @@
+actual_apple_model {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 0, 'compared': 160158, 'raw_differences': 14074, 'failed': 1668, 'failed_depth': 1668}
+expected_depth {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 2295, 'compared': 160158, 'raw_differences': 10845, 'failed': 1668, 'failed_depth': 1668}
+ray {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 3205, 'compared': 160158, 'raw_differences': 10448, 'failed': 1496, 'failed_depth': 1496}
+depth_normalization {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 0, 'compared': 160158, 'raw_differences': 14074, 'failed': 1668, 'failed_depth': 1668}
+normal_normalization {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 0, 'compared': 160158, 'raw_differences': 14074, 'failed': 1668, 'failed_depth': 1668}
+depth_adjoint_scale {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 1544, 'compared': 160158, 'raw_differences': 13147, 'failed': 1224, 'failed_depth': 1224}
+normal_adjoint_scale {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 80, 'compared': 160158, 'raw_differences': 14056, 'failed': 1668, 'failed_depth': 1668}
+neighbor_inverse {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 0, 'compared': 160158, 'raw_differences': 14074, 'failed': 1668, 'failed_depth': 1668}
+all_division_sites {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 5930, 'compared': 160158, 'raw_differences': 4725, 'failed': 1048, 'failed_depth': 1048}
+dot_fma_only {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 624, 'compared': 160158, 'raw_differences': 13951, 'failed': 1668, 'failed_depth': 1668}
+all_division_and_dot_fma {'actual_apple_words_compared': 80079, 'different_from_actual_apple': 6055, 'compared': 160158, 'raw_differences': 4411, 'failed': 1048, 'failed_depth': 1048}

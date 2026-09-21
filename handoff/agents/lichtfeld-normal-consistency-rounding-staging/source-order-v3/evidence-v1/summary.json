@@ -1,0 +1,238 @@
+{
+  "authority": "CPU receiver-order feasibility using verified Apple output model, actual CUDA prior seeds and fixed CUDA bounds; not CUDA scheduler measurement",
+  "counts": {
+    "active_receiver_comparisons": 53208,
+    "no_exact_word_under_any_order": 1679,
+    "no_policy_fit_under_any_order": 0,
+    "no_policy_fit_under_cohort_hypothesis": 0,
+    "failed_comparisons": 1048,
+    "failed_without_exact_order": 0,
+    "failed_without_policy_order": 0,
+    "failed_without_cohort_policy_order": 0,
+    "failed_with_outside_policy_possible_order": 1048
+  },
+  "isolated_cuda_term_checks": 48,
+  "isolated_cuda_term_exact": 48,
+  "fixed_direction_hypotheses_single_application": [
+    {
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "failures": 980
+    },
+    {
+      "order": [
+        0,
+        1,
+        3,
+        2
+      ],
+      "failures": 980
+    },
+    {
+      "order": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "failures": 980
+    },
+    {
+      "order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "failures": 980
+    },
+    {
+      "order": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "failures": 2056
+    },
+    {
+      "order": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "failures": 2056
+    },
+    {
+      "order": [
+        3,
+        2,
+        0,
+        1
+      ],
+      "failures": 2056
+    },
+    {
+      "order": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "failures": 2056
+    },
+    {
+      "order": [
+        0,
+        2,
+        3,
+        1
+      ],
+      "failures": 2144
+    },
+    {
+      "order": [
+        0,
+        3,
+        2,
+        1
+      ],
+      "failures": 2144
+    },
+    {
+      "order": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "failures": 2144
+    },
+    {
+      "order": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "failures": 2144
+    },
+    {
+      "order": [
+        3,
+        0,
+        2,
+        1
+      ],
+      "failures": 2902
+    },
+    {
+      "order": [
+        3,
+        1,
+        2,
+        0
+      ],
+      "failures": 2902
+    },
+    {
+      "order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "failures": 3126
+    },
+    {
+      "order": [
+        2,
+        1,
+        3,
+        0
+      ],
+      "failures": 3126
+    },
+    {
+      "order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "failures": 3198
+    },
+    {
+      "order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "failures": 3198
+    },
+    {
+      "order": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "failures": 3340
+    },
+    {
+      "order": [
+        2,
+        1,
+        0,
+        3
+      ],
+      "failures": 3340
+    },
+    {
+      "order": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "failures": 3364
+    },
+    {
+      "order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "failures": 3364
+    },
+    {
+      "order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "failures": 3422
+    },
+    {
+      "order": [
+        1,
+        2,
+        0,
+        3
+      ],
+      "failures": 3422
+    }
+  ],
+  "warp_cohort_caveat": "Requires lockstep direction progression across lanes of one warp; independent-thread scheduling is not established by source, so this is an additional hypothesis.",
+  "no_scheduler_correction_established": true,
+  "no_new_gpu_or_remote": true,
+  "no_new_request_sealed": true
+}

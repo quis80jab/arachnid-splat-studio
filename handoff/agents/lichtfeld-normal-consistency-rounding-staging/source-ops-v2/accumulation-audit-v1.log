@@ -1,0 +1,38 @@
+{
+  "authority": "CPU contributions and serial-order enumeration; no actual CUDA scheduler measurement and no generic accumulation correction established",
+  "operation_hypothesis": "tangent FMA plus RN reciprocal multiplication, all float-division sites; ordinary dot remains separate",
+  "fixed_order_hypotheses": {
+    "native_direction": {
+      "compared": 63564,
+      "raw_differences": 4073,
+      "failed": 1048
+    },
+    "source_center_ascending": {
+      "compared": 63564,
+      "raw_differences": 7509,
+      "failed": 3572
+    },
+    "source_center_descending": {
+      "compared": 63564,
+      "raw_differences": 9830,
+      "failed": 3426
+    },
+    "warp_ascending_then_direction": {
+      "compared": 63564,
+      "raw_differences": 4707,
+      "failed": 1536
+    },
+    "warp_descending_then_direction": {
+      "compared": 63564,
+      "raw_differences": 4873,
+      "failed": 1532
+    }
+  },
+  "enumeration": {
+    "active_receivers_applications": 26604,
+    "no_order_fits_both_fixed_repeats": 0
+  },
+  "native_residual_receivers": 524,
+  "multi_warp_residual_receivers": 524,
+  "production_gather_changed": false
+}

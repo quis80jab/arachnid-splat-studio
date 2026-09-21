@@ -1,0 +1,156 @@
+{
+  "authority": "Static CPU audit of exact executed binaries, admitted shader bytes, recorded commands, admitted runtime.cpp and current supporting loader source; no new GPU",
+  "request_sha256": "853b3fc9c880044378d96f7d5ab8c1a5c8647c420eff6e51407220d282d30836",
+  "binary_foundation": {
+    "division_gather": {
+      "evaluate": {
+        "address": "0x100018fec",
+        "symbol": "__ZN3lfs8training6vulkan18normal_consistency10Foundation8evaluateENS2_6InputsENS2_7OptionsENS2_7OutputsE",
+        "plan_transfer_calls": 5,
+        "relevant_calls": [
+          "1000198c0: 940004b5    \tbl\t0x10001ab94 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "1000199cc: 94000472    \tbl\t0x10001ab94 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "100019d18: 9400039f    \tbl\t0x10001ab94 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "100019e6c: 9400034a    \tbl\t0x10001ab94 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "10001a08c: 940002c2    \tbl\t0x10001ab94 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "10001a0c4: 97fff544    \tbl\t0x1000175d4 <lfs::training::vulkan::Session::read(Buffer<float> const&, unsigned long)>",
+          "10001a158: 94011f95    \tbl\t0x100061fac <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "10001a1c0: 94011f7b    \tbl\t0x100061fac <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "10001a228: 94011f61    \tbl\t0x100061fac <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "10001a294: 94011f46    \tbl\t0x100061fac <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "10001a304: 94011f2a    \tbl\t0x100061fac <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>"
+        ]
+      },
+      "constructor": {
+        "address": "0x100018bec",
+        "symbol": "__ZN3lfs8training6vulkan18normal_consistency10FoundationC2ERNS1_7SessionERKNSt3__14__fs10filesystem4pathE",
+        "plan_transfer_calls": 0
+      },
+      "kernel": {
+        "address": "0x100016004",
+        "symbol": "__ZN3lfs8training6vulkan8Pipeline6kernelERKNSt3__112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEERKNS3_4__fs10filesystem4pathEi",
+        "plan_transfer_calls": 0
+      },
+      "dispatch": {
+        "address": "0x10001678c",
+        "symbol": "__ZN3lfs8training6vulkan8Pipeline8dispatchERKNSt3__112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEENS3_6vectorINS3_4pairImmEENS7_ISE_EEEEPKvmRKNSC_IN16VulkanGSPipeline13TaggedBindingENS7_ISK_EEEE",
+        "plan_transfer_calls": 0
+      },
+      "loader": {
+        "address": "0x100061214",
+        "symbol": "__Z9loadSpirvNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+        "plan_transfer_calls": 0
+      }
+    },
+    "division_atomic": {
+      "evaluate": {
+        "address": "0x1000110c8",
+        "symbol": "__ZN3lfs8training6vulkan18normal_consistency10Foundation8evaluateENS2_6InputsENS2_7OptionsENS2_7OutputsE",
+        "plan_transfer_calls": 7,
+        "relevant_calls": [
+          "10001180c: 940131e1    \tbl\t0x10005df90 <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "100011880: 940131c4    \tbl\t0x10005df90 <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "100011a78: 940004b2    \tbl\t0x100012d40 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "100011b84: 9400046f    \tbl\t0x100012d40 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "100011ed0: 9400039c    \tbl\t0x100012d40 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "100012024: 94000347    \tbl\t0x100012d40 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "100012248: 940002be    \tbl\t0x100012d40 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)::$_0::operator()(char const*, unsigned int, std::__1::vector<VulkanGSPipeline::TaggedBinding, std::__1::allocator<VulkanGSPipeline::TaggedBinding>>) const>",
+          "100012284: 940041b5    \tbl\t0x100022958 <lfs::training::vulkan::Session::read(Buffer<float> const&, unsigned long)>",
+          "100012310: 94012f20    \tbl\t0x10005df90 <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "100012378: 94012f06    \tbl\t0x10005df90 <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "1000123e0: 94012eec    \tbl\t0x10005df90 <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "100012440: 94012ed4    \tbl\t0x10005df90 <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>",
+          "1000124ac: 94012eb9    \tbl\t0x10005df90 <VulkanGSPipeline::planTransfer(std::__1::span<lfs::rendering::vulkan::DeclaredAccess const, 18446744073709551615ul>)>"
+        ]
+      },
+      "constructor": {
+        "address": "0x100010cc8",
+        "symbol": "__ZN3lfs8training6vulkan18normal_consistency10FoundationC2ERNS1_7SessionERKNSt3__14__fs10filesystem4pathE",
+        "plan_transfer_calls": 0
+      },
+      "kernel": {
+        "address": "0x10001fda4",
+        "symbol": "__ZN3lfs8training6vulkan8Pipeline6kernelERKNSt3__112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEERKNS3_4__fs10filesystem4pathEi",
+        "plan_transfer_calls": 0
+      },
+      "dispatch": {
+        "address": "0x10002052c",
+        "symbol": "__ZN3lfs8training6vulkan8Pipeline8dispatchERKNSt3__112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEENS3_6vectorINS3_4pairImmEENS7_ISE_EEEEPKvmRKNSC_IN16VulkanGSPipeline13TaggedBindingENS7_ISK_EEEE",
+        "plan_transfer_calls": 0
+      },
+      "loader": {
+        "address": "0x10005d250",
+        "symbol": "__Z9loadSpirvNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+        "plan_transfer_calls": 0
+      }
+    }
+  },
+  "shaders": {
+    "division_gather-normal_consistency_finalize": {
+      "sha256": "577dae7d459d599f68f79a001ef25c70438095965aab321e1c3e8cce1a87e0f4",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_gather-normal_consistency_gather": {
+      "sha256": "ccbecfbf0b5fe1be022d88cc6b48b87e26fad0b6ac15a86be3b39454781285d7",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_gather-normal_consistency_gradient": {
+      "sha256": "31a59d161d0508802744fbfd7d2ee9b0d9a50e81279801cf8fa482abcd80cce5",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_gather-normal_consistency_loss": {
+      "sha256": "75645c09a3c39f775de4b12d7c0d05a76c07282d51e6863fa9387f470c1d972b",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_gather-normal_consistency_stats": {
+      "sha256": "fb8dd7490d0207ec6bf6cd64bd30032fb2a92aa25c085a547f59c1d1287dae5c",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_atomic-normal_consistency_finalize": {
+      "sha256": "577dae7d459d599f68f79a001ef25c70438095965aab321e1c3e8cce1a87e0f4",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_atomic-normal_consistency_gather": {
+      "sha256": "2c39a62103cdb680c609ccb5e50561641e6188e924875ddb069198c3d5c20bc2",
+      "cas": 2,
+      "atomic_read": 2
+    },
+    "division_atomic-normal_consistency_gradient": {
+      "sha256": "31a59d161d0508802744fbfd7d2ee9b0d9a50e81279801cf8fa482abcd80cce5",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_atomic-normal_consistency_loss": {
+      "sha256": "75645c09a3c39f775de4b12d7c0d05a76c07282d51e6863fa9387f470c1d972b",
+      "cas": 0,
+      "atomic_read": 0
+    },
+    "division_atomic-normal_consistency_stats": {
+      "sha256": "fb8dd7490d0207ec6bf6cd64bd30032fb2a92aa25c085a547f59c1d1287dae5c",
+      "cas": 0,
+      "atomic_read": 0
+    }
+  },
+  "source_loader_chain": [
+    "comparator --shader-dir argument",
+    "Foundation constructor dir/name.spv",
+    "Pipeline::kernel -> createComputePipeline(path.string())",
+    "loadSpirv direct binary ifstream, no basename fallback",
+    "Pipeline::dispatch -> kernels_.at(name)"
+  ],
+  "atomic_executable_contains_staged_private_seed_transfers": true,
+  "atomic_shader_contains_reachable_cas": true,
+  "dispatch_or_link_substitution_found": false,
+  "limitations": [
+    "gs_pipeline.cpp was not a prelaunch source admission; its linked archive and executable were admitted, and executable loader disassembly confirms direct ifstream. Current source is supporting evidence only.",
+    "No per-dispatch shader-module hash was logged by this unmodified comparator during execution. Static chain and prelaunch admission support CAS selection; they do not observe Metal compiler output or establish scheduling.",
+    "Identical outputs do not prove identical thread schedules."
+  ],
+  "gpu_executed": false
+}

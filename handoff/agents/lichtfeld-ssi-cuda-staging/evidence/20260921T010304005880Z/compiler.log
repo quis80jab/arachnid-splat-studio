@@ -1,0 +1,14 @@
+oracle.cu(62): warning #177-D: variable "lfs::training::kernels::depth_loss_slots::kSlotCount" was declared but never referenced
+          constexpr int kSlotCount = 10;
+                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+oracle.cu(75): warning #177-D: variable "lfs::training::kernels::<unnamed>::kThreadsPerBlock" was declared but never referenced
+          constexpr int kThreadsPerBlock = 256;
+                        ^
+
+oracle.cu(77): warning #177-D: variable "lfs::training::kernels::<unnamed>::kMaxBlocks" was declared but never referenced
+          constexpr size_t kMaxBlocks = 1024;
+                           ^
+

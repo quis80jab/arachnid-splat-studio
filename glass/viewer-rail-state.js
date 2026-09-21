@@ -1,0 +1,43 @@
+export const RAIL_DEFAULTS=Object.freeze({width:360,split:.52,hidden:false});
+// Tokens belong to one operation. An older async completion cannot revive a
+// cancelled operation or update controls now owned by its replacement.
+export function revisionGate(){
+  let revision=0;
+  return {begin(){const own=++revision;return ()=>own===revision},cancel(){revision++}};
+}
+export function samePreviewSelection(a,b){
+  return !!a&&!!b&&a.captureId===b.captureId&&a.topic===b.topic&&a.source===b.source;
+}
+// Bound expensive frame decoding to one active + the newest requested frame.
+export function latestFrameQueue(run){
+  let active=false,pending=null;
+  async function drain(){
+    if(active)return;active=true;
+    try{while(pending){const item=pending;pending=null;try{await run(item.value);item.resolve(true)}catch(e){item.reject(e)}}}
+    finally{active=false}
+  }
+  return value=>new Promise((resolve,reject)=>{pending?.resolve(false);pending={value,resolve,reject};void drain()});
+}
+export function railLayout(value={},viewportWidth=1440) {
+  const max=Math.max(260,Math.min(720,viewportWidth-420));
+  return {width:Math.max(260,Math.min(max,Number(value.width)||360)),split:Math.max(.25,Math.min(.75,Number(value.split)||.52)),hidden:value.hidden===true};
+}
+export function splatViewerURL(content,runId) {
+  if(typeof content!=='string'||!content.startsWith('/api/lichtfeld/'))throw Error('Splat preview must reference a Studio artifact');
+  return '/splat-viewer/viewer_template.html?'+new URLSearchParams({content,settings:`/api/lichtfeld/runs/${encodeURIComponent(runId)}/viewer-settings`,noanim:''});
+}
+export function splatChoices(runs,appleJobs=[]) {
+  const out=[];
+  for(const r of runs||[]) {
+    if(!r?.id||!Array.isArray(r.artifacts))continue;
+    for(const j of appleJobs.filter(j=>j.runId===r.id)) {
+      const a=j.artifacts?.trainedPLY;
+      if(j.status!=='experimental-complete'||j.artifactVerified!==true||a?.verified!==true||!(a.bytes>0)||!/^[a-f0-9]{64}$/.test(a.sha256||''))continue;
+      const content=`/api/lichtfeld/apple/jobs/${encodeURIComponent(j.id)}?artifact=trainedPLY`;
+      if(a.url!==content)continue;
+      out.push({id:j.id,label:`Apple GPU · ${j.iterations} iterations · ${j.finishedAt?.slice(0,10)||'preview'}`,url:splatViewerURL(content,r.id),time:j.finishedAt||'',experimental:true});
+    }
+    if(r.status==='success'&&r.artifacts.some(a=>/\.ply$/i.test(a.path)))out.push({id:r.id,label:`CUDA · ${r.id}`,url:splatViewerURL(`/api/lichtfeld/runs/${encodeURIComponent(r.id)}/scene.ply`,r.id),time:r.finishedAt||r.id,experimental:false});
+  }
+  return out.sort((a,b)=>String(b.time).localeCompare(String(a.time)));
+}

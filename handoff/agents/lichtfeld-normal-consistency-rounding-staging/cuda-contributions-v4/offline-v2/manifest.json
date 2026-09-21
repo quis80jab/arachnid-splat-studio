@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepare_offline_v2.py": "6489393d91bb96889e5507a9101cdcfc2ab1da0117d119bbff32878bf8ffee56",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/request.json": "98fac8a9a1f3303e771ce3ab6738b3113ca28b84b2fe6dcf5258f000a9f60280",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-1.json": "127c52b43c23243ba3ea8aa6383d477158ea6f0425af8f12a959fa68a0604c01",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/compiled.ptx": "9b2d4e5b9f22b8962cd2f26f099fbf068642b196c01e5b14b3b82faa5e143c2f",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/prepared/20260921T014135871838Z/authored-worker.py": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/site_model.py": "88b032bf731bd12b133c381595766373f618c41c5bc749b554c2f3767fff0e50",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/results-v1/topology.json": "151fd5646fcca714a9a9537ebbcf9baa0f9458abe1bd94191995cff17ad11273"
+  },
+  "files": {
+    "reviewed-worker.py.txt": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a",
+    "extracted.cu": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c",
+    "cpu-predictions-NOT-CUDA.json": "211346cba8aaddb56d33c4c4ee8ee159d6232c6ecf182a6eb2295b043eb9a206",
+    "source-provenance.json": "56b54d3bf0b7b8609561fe76e03505787fb09392cccf770fbd77f10d89514b1d",
+    "workload-design.json": "9cec6ff9d15f69c731830533d160694d9e749f2f122bb9245fc3aa8b6b187e6e",
+    "existing-ptx-anchors.json": "a99d6f5c242dd649ae54ee0e94d57a4d96d454b03c937227ee02d65ba4302d39"
+  }
+}

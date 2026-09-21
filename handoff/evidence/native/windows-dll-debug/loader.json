@@ -1,0 +1,288 @@
+{
+  "capturedAt": "2026-09-20T21:34:24.110931+00:00",
+  "script": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_loader_trace.py",
+  "scriptSha256": "53afeba7fa08288501addf0aabe4d383f4c831638309273241316e4653644a78",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 45,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": {
+    "command": [
+      "C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-c",
+      "\nimport ctypes as C, json, sys\nfrom ctypes import wintypes as W\nn=C.WinDLL('ntdll'); n.RtlGetCurrentPeb.restype=C.c_void_p; n.RtlGetNtGlobalFlags.restype=W.DWORD\nassert C.sizeof(C.c_void_p)==8\np=n.RtlGetCurrentPeb(); flags=W.DWORD.from_address(p+0xbc)\nassert flags.value==n.RtlGetNtGlobalFlags(), 'PEB offset validation failed'\nflags.value |= 2\nfor dll in ('C:/Windows/Microsoft.NET/Framework64/v4.0.30319/mscoreei.dll', 'C:/Windows/Microsoft.NET/Framework64/v4.0.30319/clr.dll'):\n try:\n  C.WinDLL(dll, use_last_error=True)\n  print(json.dumps({'path':dll,'loaded':True}),flush=True)\n except OSError as e:\n  print(json.dumps({'path':dll,'winerror':e.winerror,'error':str(e)}),flush=True)\n"
+    ],
+    "pid": 6076,
+    "events": [
+      {
+        "event": 3,
+        "path": "\\\\?\\C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "base": "0x7ff77e3d0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\ntdll.dll",
+        "base": "0x7ffb83b30000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\kernel32.dll",
+        "base": "0x7ffb82e60000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\KernelBase.dll",
+        "base": "0x7ffb81850000"
+      },
+      {
+        "event": 2
+      },
+      {
+        "event": 2
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\ucrtbase.dll",
+        "base": "0x7ffb81240000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python312.dll",
+        "base": "0x7ffb598b0000"
+      },
+      {
+        "event": 2
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\vcruntime140.dll",
+        "base": "0x7ffb7cbd0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\ws2_32.dll",
+        "base": "0x7ffb82be0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\version.dll",
+        "base": "0x7ffb7c0c0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\rpcrt4.dll",
+        "base": "0x7ffb83460000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\msvcrt.dll",
+        "base": "0x7ffb81e10000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\bcrypt.dll",
+        "base": "0x7ffb811c0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\advapi32.dll",
+        "base": "0x7ffb82f30000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\sechost.dll",
+        "base": "0x7ffb81d40000"
+      },
+      {
+        "event": 1,
+        "code": "0x80000003",
+        "address": "0x7ffb83c00860",
+        "firstChance": 1
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\sessapart64.dll",
+        "base": "0x7ffb7bea0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\bcryptprimitives.dll",
+        "base": "0x7ffb81640000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python3.dll",
+        "base": "0x29ca4400000"
+      },
+      {
+        "event": 7
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python3.dll",
+        "base": "0x29ca4400000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\DLLs\\_ctypes.pyd",
+        "base": "0x7ffb7cbb0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\ole32.dll",
+        "base": "0x7ffb81b50000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\DLLs\\libffi-8.dll",
+        "base": "0x7ffb7cba0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\combase.dll",
+        "base": "0x7ffb82880000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\gdi32.dll",
+        "base": "0x7ffb81de0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\win32u.dll",
+        "base": "0x7ffb81820000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\gdi32full.dll",
+        "base": "0x7ffb814a0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\msvcp_win.dll",
+        "base": "0x7ffb816d0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\user32.dll",
+        "base": "0x7ffb83020000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\oleaut32.dll",
+        "base": "0x7ffb82710000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll",
+        "base": "0x7ffb62e90000"
+      },
+      {
+        "event": 7
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clr.dll",
+        "base": "0x7ffb57930000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\shlwapi.dll",
+        "base": "0x7ffb81ce0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\ucrtbase_clr0400.dll",
+        "base": "0x180000000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\vcruntime140_clr0400.dll",
+        "base": "0x7ffb7c4a0000"
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\vcruntime140_1_clr0400.dll",
+        "base": "0x7ffb7c490000"
+      },
+      {
+        "event": 1,
+        "code": "0xc0000139",
+        "address": "0x29ca4480000",
+        "firstChance": 1
+      },
+      {
+        "event": 1,
+        "code": "0xc0000139",
+        "address": "0x29ca48bf680",
+        "firstChance": 1
+      },
+      {
+        "event": 1,
+        "code": "0xc0000139",
+        "address": "0x29ca4930050",
+        "firstChance": 1
+      },
+      {
+        "event": 7
+      },
+      {
+        "event": 7
+      },
+      {
+        "event": 7
+      },
+      {
+        "event": 7
+      },
+      {
+        "event": 7
+      },
+      {
+        "event": 6,
+        "path": "\\\\?\\C:\\Windows\\System32\\kernel.appcore.dll",
+        "base": "0x7ffb7f050000"
+      },
+      {
+        "event": 4
+      },
+      {
+        "event": 4
+      },
+      {
+        "event": 4
+      },
+      {
+        "event": 5,
+        "exit": 0
+      }
+    ],
+    "exit": 0,
+    "stdout": "{\"path\": \"C:/Windows/Microsoft.NET/Framework64/v4.0.30319/mscoreei.dll\", \"winerror\": 1114, \"error\": \"[WinError 1114] A dynamic link library (DLL) initialization routine failed\"}\r\n{\"path\": \"C:/Windows/Microsoft.NET/Framework64/v4.0.30319/clr.dll\", \"winerror\": 127, \"error\": \"[WinError 127] The specified procedure could not be found\"}\r\n",
+    "stderr": ""
+  }
+}

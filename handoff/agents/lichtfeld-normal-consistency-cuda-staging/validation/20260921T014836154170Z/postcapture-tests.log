@@ -1,0 +1,9 @@
+test_actual_small_depth_words_and_atomic_order_diagnosis (test_normal_consistency_capture_observations.ObservationTests.test_actual_small_depth_words_and_atomic_order_diagnosis) ... ok
+test_bounded_cpp_loader_reads_both_distinct_actual_fixtures (test_normal_consistency_capture_observations.ObservationTests.test_bounded_cpp_loader_reads_both_distinct_actual_fixtures) ... ok
+test_ptx_atoms_fma_and_library_hashes_are_recorded (test_normal_consistency_capture_observations.ObservationTests.test_ptx_atoms_fma_and_library_hashes_are_recorded) ... ok
+test_repeat_variation_and_unmodified_policy (test_normal_consistency_capture_observations.ObservationTests.test_repeat_variation_and_unmodified_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.685s
+
+OK

@@ -1,0 +1,6 @@
+        for (auto& rate : rates)
+            rate *= lr_scale;
+        const json regularization_config = {{"scaleWeight", scale_reg}, {"opacityWeight", opacity_reg}, {"parameterization", "activated-mean-raw-gradient"}};
+        const json recipe = masked_cli::recipe(json{{"version", 2}, {"backend", "apple-vulkan-experimental"}, {"build_identity", LFS_MAC_TRAINING_BUILD_ID}, {"sampling", "mt19937_64-modulo-training-count"}, {"rates", rates}, {"adam_beta1", 0.9}, {"adam_beta2", 0.999}, {"adam_epsilon", 1e-15}, {"loss", loss_name}, {"ssim_weight", ssim_weight}, {"depth_weight", depth_weight}, {"regularization", regularization_config}, {"rasterizer", "vulkan-pinhole"}, {"optimizer", "dense-fp32"}, {"precision", "fp32-precise"}, {"strategy", strategy}, {"refinement", refinement_config}}, mask_config);
+        const uint64_t seed = args.contains("--seed") ? parse_uint(args.at("--seed")) : 1;
+        std::mt19937_64 random(seed);

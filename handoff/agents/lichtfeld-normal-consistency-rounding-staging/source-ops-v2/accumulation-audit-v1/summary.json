@@ -1,0 +1,376 @@
+{
+  "authority": "CPU contributions and serial-order enumeration; no actual CUDA scheduler measurement and no generic accumulation correction established",
+  "operation_hypothesis": "tangent FMA plus RN reciprocal multiplication, all float-division sites; ordinary dot remains separate",
+  "fixed_order_hypotheses": {
+    "native_direction": {
+      "compared": 63564,
+      "raw_differences": 4073,
+      "failed": 1048
+    },
+    "source_center_ascending": {
+      "compared": 63564,
+      "raw_differences": 7509,
+      "failed": 3572
+    },
+    "source_center_descending": {
+      "compared": 63564,
+      "raw_differences": 9830,
+      "failed": 3426
+    },
+    "warp_ascending_then_direction": {
+      "compared": 63564,
+      "raw_differences": 4707,
+      "failed": 1536
+    },
+    "warp_descending_then_direction": {
+      "compared": 63564,
+      "raw_differences": 4873,
+      "failed": 1532
+    }
+  },
+  "enumeration": {
+    "active_receivers_applications": 26604,
+    "no_order_fits_both_fixed_repeats": 0
+  },
+  "native_residual_receivers": 524,
+  "multi_warp_residual_receivers": 524,
+  "production_gather_changed": false,
+  "witnesses": [
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 20,
+      "application": 1,
+      "native_model_bits": 3164840221,
+      "cuda_bits": [
+        3164831744,
+        3164831744
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 19,
+          "direction": 0,
+          "term_bits": 3289047951
+        },
+        {
+          "center": 21,
+          "direction": 1,
+          "term_bits": 1141564304
+        },
+        {
+          "center": 32,
+          "direction": 3,
+          "term_bits": 3078911083
+        }
+      ],
+      "possible_bits": [
+        3164831744,
+        3164840221
+      ],
+      "both_repeat_compatible_bits": [
+        3164831744
+      ],
+      "multiple_warps": true
+    },
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 21,
+      "application": 1,
+      "native_model_bits": 3164905757,
+      "cuda_bits": [
+        3164897280,
+        3164897280
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 20,
+          "direction": 0,
+          "term_bits": 3289047950
+        },
+        {
+          "center": 22,
+          "direction": 1,
+          "term_bits": 1141564301
+        },
+        {
+          "center": 33,
+          "direction": 3,
+          "term_bits": 3078911085
+        }
+      ],
+      "possible_bits": [
+        3164897280,
+        3164905757
+      ],
+      "both_repeat_compatible_bits": [
+        3164897280
+      ],
+      "multiple_warps": true
+    },
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 26,
+      "application": 1,
+      "native_model_bits": 3164864512,
+      "cuda_bits": [
+        3164840221,
+        3164840221
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 14,
+          "direction": 2,
+          "term_bits": 3078911084
+        },
+        {
+          "center": 25,
+          "direction": 0,
+          "term_bits": 3289047951
+        },
+        {
+          "center": 27,
+          "direction": 1,
+          "term_bits": 1141564303
+        },
+        {
+          "center": 38,
+          "direction": 3,
+          "term_bits": 931427436
+        }
+      ],
+      "possible_bits": [
+        3164831744,
+        3164840221,
+        3164856035,
+        3164864512,
+        3164872989
+      ],
+      "both_repeat_compatible_bits": [
+        3164840221
+      ],
+      "multiple_warps": true
+    },
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 27,
+      "application": 1,
+      "native_model_bits": 3164864512,
+      "cuda_bits": [
+        3164840221,
+        3164840221
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 15,
+          "direction": 2,
+          "term_bits": 3078911084
+        },
+        {
+          "center": 26,
+          "direction": 0,
+          "term_bits": 3289047951
+        },
+        {
+          "center": 28,
+          "direction": 1,
+          "term_bits": 1141564303
+        },
+        {
+          "center": 39,
+          "direction": 3,
+          "term_bits": 931427436
+        }
+      ],
+      "possible_bits": [
+        3164831744,
+        3164840221,
+        3164856035,
+        3164864512,
+        3164872989
+      ],
+      "both_repeat_compatible_bits": [
+        3164840221
+      ],
+      "multiple_warps": true
+    },
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 28,
+      "application": 1,
+      "native_model_bits": 3164831744,
+      "cuda_bits": [
+        3164807453,
+        3164807453
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 16,
+          "direction": 2,
+          "term_bits": 3078911084
+        },
+        {
+          "center": 27,
+          "direction": 0,
+          "term_bits": 3289047951
+        },
+        {
+          "center": 29,
+          "direction": 1,
+          "term_bits": 1141564304
+        },
+        {
+          "center": 40,
+          "direction": 3,
+          "term_bits": 931427436
+        }
+      ],
+      "possible_bits": [
+        3164798976,
+        3164807453,
+        3164823267,
+        3164831744,
+        3164840221
+      ],
+      "both_repeat_compatible_bits": [
+        3164807453
+      ],
+      "multiple_warps": true
+    },
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 29,
+      "application": 1,
+      "native_model_bits": 3164864512,
+      "cuda_bits": [
+        3164840221,
+        3164840221
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 17,
+          "direction": 2,
+          "term_bits": 3078911085
+        },
+        {
+          "center": 28,
+          "direction": 0,
+          "term_bits": 3289047951
+        },
+        {
+          "center": 30,
+          "direction": 1,
+          "term_bits": 1141564303
+        },
+        {
+          "center": 41,
+          "direction": 3,
+          "term_bits": 931427437
+        }
+      ],
+      "possible_bits": [
+        3164831744,
+        3164840221,
+        3164856035,
+        3164864512,
+        3164872989
+      ],
+      "both_repeat_compatible_bits": [
+        3164840221
+      ],
+      "multiple_warps": true
+    },
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 30,
+      "application": 1,
+      "native_model_bits": 3164897280,
+      "cuda_bits": [
+        3164872989,
+        3164872989
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 18,
+          "direction": 2,
+          "term_bits": 3078911084
+        },
+        {
+          "center": 29,
+          "direction": 0,
+          "term_bits": 3289047952
+        },
+        {
+          "center": 31,
+          "direction": 1,
+          "term_bits": 1141564303
+        },
+        {
+          "center": 42,
+          "direction": 3,
+          "term_bits": 931427436
+        }
+      ],
+      "possible_bits": [
+        3164864512,
+        3164872989,
+        3164888803,
+        3164897280,
+        3164905757
+      ],
+      "both_repeat_compatible_bits": [
+        3164872989
+      ],
+      "multiple_warps": true
+    },
+    {
+      "case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 31,
+      "application": 1,
+      "native_model_bits": 3164897280,
+      "cuda_bits": [
+        3164905757,
+        3164905757
+      ],
+      "source_term_center_and_direction": [
+        {
+          "center": 19,
+          "direction": 2,
+          "term_bits": 3078911084
+        },
+        {
+          "center": 30,
+          "direction": 0,
+          "term_bits": 3289047951
+        },
+        {
+          "center": 32,
+          "direction": 1,
+          "term_bits": 1141564302
+        },
+        {
+          "center": 43,
+          "direction": 3,
+          "term_bits": 931427436
+        }
+      ],
+      "possible_bits": [
+        3164864512,
+        3164872989,
+        3164888803,
+        3164897280,
+        3164905757
+      ],
+      "both_repeat_compatible_bits": [
+        3164905757
+      ],
+      "multiple_warps": true
+    }
+  ]
+}

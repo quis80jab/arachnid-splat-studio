@@ -1,0 +1,311 @@
+{
+  "authority": "post-capture independent analysis; CUDA bytes untouched",
+  "actual_cuda_finite_differences": [
+    {
+      "mode": 1,
+      "actual_cuda_loss_finite_difference": 0.16000089406785975,
+      "actual_cuda_adjoint": 0.1600000411272049
+    },
+    {
+      "mode": 4,
+      "actual_cuda_loss_finite_difference": 3.333323399246003,
+      "actual_cuda_adjoint": 3.3333332538604736
+    }
+  ],
+  "open_discrepancies": [
+    {
+      "case": "alpha_subnormal_sign",
+      "expect_mac_refusal": 0,
+      "audit": {
+        "numeric": [
+          {
+            "count": 6,
+            "field": "photo_bits",
+            "max_finite_abs_error": 0.0,
+            "max_finite_relative_error": 0.0,
+            "outside_numeric_policy_count": 0,
+            "outside_numeric_policy_samples": [],
+            "rounded_bit_differences": 0,
+            "samples": []
+          },
+          {
+            "count": 6,
+            "field": "gradient_bits",
+            "max_finite_abs_error": 1.6666666666666667,
+            "max_finite_relative_error": 1.0,
+            "outside_numeric_policy_count": 3,
+            "outside_numeric_policy_samples": [
+              {
+                "actual": "0.0",
+                "actual_bits": 0,
+                "index": 0,
+                "reference_binary64": "1.6666666666666667",
+                "reference_rounded_bits": 1070945621
+              },
+              {
+                "actual": "0.0",
+                "actual_bits": 0,
+                "index": 1,
+                "reference_binary64": "-1.6666666666666667",
+                "reference_rounded_bits": 3218429269
+              },
+              {
+                "actual": "0.0",
+                "actual_bits": 0,
+                "index": 4,
+                "reference_binary64": "1.6666666666666667",
+                "reference_rounded_bits": 1070945621
+              }
+            ],
+            "rounded_bit_differences": 3,
+            "samples": [
+              {
+                "actual_bits": 0,
+                "index": 0,
+                "reference_rounded_bits": 1070945621
+              },
+              {
+                "actual_bits": 0,
+                "index": 1,
+                "reference_rounded_bits": 3218429269
+              },
+              {
+                "actual_bits": 0,
+                "index": 4,
+                "reference_rounded_bits": 1070945621
+              }
+            ]
+          },
+          {
+            "count": 1,
+            "field": "loss_bits",
+            "max_finite_abs_error": 3.918314736290702e-38,
+            "max_finite_relative_error": 1.0,
+            "outside_numeric_policy_count": 0,
+            "outside_numeric_policy_samples": [],
+            "rounded_bit_differences": 1,
+            "samples": [
+              {
+                "actual_bits": 0,
+                "index": 0,
+                "reference_rounded_bits": 22369622
+              }
+            ]
+          }
+        ],
+        "numeric_passed": false,
+        "objective_finite_differences": [],
+        "structural_errors": [],
+        "structural_passed": true
+      }
+    },
+    {
+      "case": "reduction_overflow",
+      "expect_mac_refusal": 1,
+      "audit": {
+        "numeric": [
+          {
+            "count": 33,
+            "field": "photo_bits",
+            "max_finite_abs_error": 0.0,
+            "max_finite_relative_error": 0.0,
+            "outside_numeric_policy_count": 0,
+            "outside_numeric_policy_samples": [],
+            "rounded_bit_differences": 0,
+            "samples": []
+          },
+          {
+            "count": 33,
+            "field": "gradient_bits",
+            "max_finite_abs_error": 9.031006775739314e-09,
+            "max_finite_relative_error": 2.9802322421002005e-08,
+            "outside_numeric_policy_count": 0,
+            "outside_numeric_policy_samples": [],
+            "rounded_bit_differences": 0,
+            "samples": []
+          },
+          {
+            "count": 1,
+            "field": "loss_bits",
+            "max_finite_abs_error": 0.0,
+            "max_finite_relative_error": 0.0,
+            "outside_numeric_policy_count": 1,
+            "outside_numeric_policy_samples": [
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 0,
+                "reference_binary64": "1.6240748362293423e+39",
+                "reference_rounded_bits": 2139095040
+              }
+            ],
+            "rounded_bit_differences": 0,
+            "samples": []
+          }
+        ],
+        "numeric_passed": false,
+        "objective_finite_differences": [],
+        "structural_errors": [],
+        "structural_passed": true
+      }
+    },
+    {
+      "case": "photo_overflow",
+      "expect_mac_refusal": 1,
+      "audit": {
+        "numeric": [
+          {
+            "count": 33,
+            "field": "photo_bits",
+            "max_finite_abs_error": 0.0,
+            "max_finite_relative_error": 0.0,
+            "outside_numeric_policy_count": 33,
+            "outside_numeric_policy_samples": [
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 0,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 1,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 2,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 3,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 4,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 5,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 6,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 7,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 8,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 9,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 10,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 11,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 12,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 13,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 14,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              },
+              {
+                "actual": "inf",
+                "actual_bits": 2139095040,
+                "index": 15,
+                "reference_binary64": "6.805646932770577e+38",
+                "reference_rounded_bits": 2139095040
+              }
+            ],
+            "rounded_bit_differences": 0,
+            "samples": []
+          },
+          {
+            "count": 33,
+            "field": "gradient_bits",
+            "max_finite_abs_error": 0.0,
+            "max_finite_relative_error": 0.0,
+            "outside_numeric_policy_count": 0,
+            "outside_numeric_policy_samples": [],
+            "rounded_bit_differences": 0,
+            "samples": []
+          },
+          {
+            "count": 1,
+            "field": "loss_bits",
+            "max_finite_abs_error": 0.0,
+            "max_finite_relative_error": 0.0,
+            "outside_numeric_policy_count": 0,
+            "outside_numeric_policy_samples": [],
+            "rounded_bit_differences": 0,
+            "samples": []
+          }
+        ],
+        "numeric_passed": false,
+        "objective_finite_differences": [],
+        "structural_errors": [],
+        "structural_passed": true
+      }
+    }
+  ],
+  "total_rounded_bit_differences": 92,
+  "no_mac_gpu_execution": true,
+  "no_discrepancy_waiver": true
+}

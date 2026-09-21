@@ -1,0 +1,274 @@
+{
+  "commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "gpu_executed": false,
+  "cuda_executed": false,
+  "central_build_executed": false,
+  "commands": [
+    {
+      "name": "ssi_anchor_host.cpp.syntax",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-I/Users/ben/work/lichtfeld-ssi-anchor-staging",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-fsyntax-only",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor_host.cpp"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "ssi_anchor.cpp.syntax",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-I/Users/ben/work/lichtfeld-ssi-anchor-staging",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-fsyntax-only",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor.cpp"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "mac_ssi_anchor_test.cpp.syntax",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-I/Users/ben/work/lichtfeld-ssi-anchor-staging",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-fsyntax-only",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/mac_ssi_anchor_test.cpp"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "cpu-compile",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++20",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-DSSI_ANCHOR_CPU_ONLY",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor_host.cpp",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/mac_ssi_anchor_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/cpu-test"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "cpu-test",
+      "command": [
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/cpu-test",
+        "--cpu-only"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "cpu-sanitized-compile",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++20",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-DSSI_ANCHOR_CPU_ONLY",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor_host.cpp",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/mac_ssi_anchor_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/cpu-sanitized-test"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "cpu-sanitized-test",
+      "command": [
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/cpu-sanitized-test",
+        "--cpu-only"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "cpu-linkage",
+      "command": [
+        "/usr/bin/otool",
+        "-L",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/cpu-test"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "shader-compile",
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/ssi_anchor.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "ssi_anchor_collect_main",
+        "-o",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/ssi_anchor_collect.spv"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "spirv-val",
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/ssi_anchor_collect.spv"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "spirv-dis",
+      "command": [
+        "/opt/homebrew/bin/spirv-dis",
+        "/Users/ben/work/lichtfeld-ssi-anchor-staging/validation/ssi_anchor_collect.spv"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clang-version",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "--version"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "slang-version",
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-version"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "spirv-val-version",
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "--version"
+      ],
+      "returncode": 0
+    }
+  ],
+  "versions": {
+    "clang": "Homebrew clang version 22.1.8\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm/22.1.8/bin\nConfiguration file: /opt/homebrew/Cellar/llvm/22.1.8/etc/clang/arm64-apple-darwin25.cfg\n",
+    "slang": "2026.5",
+    "spirv-val": "SPIRV-Tools v2026.3 unknown hash, 2026-07-22T20:34:54+00:00\nTargets:\n  SPIR-V 1.0\n  SPIR-V 1.1\n  SPIR-V 1.2\n  SPIR-V 1.3\n  SPIR-V 1.4\n  SPIR-V 1.5\n  SPIR-V 1.6\n  SPIR-V 1.2 (under OpenCL 2.2 Full Profile semantics)\n  SPIR-V 1.0 (under Vulkan 1.0 semantics)\n  SPIR-V 1.3 (under Vulkan 1.1 semantics)\n  SPIR-V 1.4 (under Vulkan 1.1 semantics)\n  SPIR-V 1.5 (under Vulkan 1.2 semantics)\n  SPIR-V 1.6 (under Vulkan 1.3 semantics) SPIR-V 1.6 (under Vulkan 1.4 semantics)\n"
+  },
+  "verbatim_excerpts": [
+    {
+      "first_line": 504,
+      "last_line": 629,
+      "sha256": "34490610b35999f47884be5c654693166868c17b96316647ff31c3b926dd19f0"
+    },
+    {
+      "first_line": 744,
+      "last_line": 824,
+      "sha256": "5dcc79bb89a3dd89a6bca150891217302415d6998e1e01f640de4a1e224e8bc4"
+    }
+  ],
+  "shader_sha256": "5badfd0714a93e11c539ccdd69c1fc222f1daee2a3033dbb802104159e3b3a52",
+  "spirv_sha256": "019042797f000dcc980e7e1ceda46d2fe155b19cd2f2915050d6434eb9081e7f",
+  "floating_point_observations": {
+    "requested_mode": "precise",
+    "no_contraction_decorations": 0,
+    "explicit_fma_instructions": 0,
+    "claim": "separate SPIR-V multiply/add is observed, hardware non-contraction is NOT established"
+  }
+}

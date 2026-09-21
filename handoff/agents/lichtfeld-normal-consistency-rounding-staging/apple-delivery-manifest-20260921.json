@@ -1,0 +1,22 @@
+{
+  "files": {
+    "APPLE-PROBE-RESULT-20260921.md": "459abecda60a75ada5da58640c346db187227a73e5923b2cf129684dfd958e14",
+    "HANDOFF-APPLE-PROBE-20260921.json": "f11fc5e7a80a620deb8e231af668e454b62fe412e8df5ddfa98649dbce188db0",
+    "analyze_apple_probe_v2.py": "b462531ceb57c7b8ee5d1cbe96ded216d4c0c81f9743946097ff63e00fbf8c57",
+    "apple-analysis-20260921-v1/failure.json": "78e92795fc3cdfc9dbcd21fe20a011668b77238ee65f9963c9d794f7867b8118",
+    "apple-analysis-20260921-v2/cpu-reconstructed-outputs.json": "019e57b2a59a3294fa43f7ddf16e624a595446a947048cb01dc62b8de15f689a",
+    "apple-analysis-20260921-v2/cpu-trace-comparison.json": "4c6938554fe7868fbaefc8d9e98194af46c1379a925b4977da3aba5d886ccc16",
+    "apple-analysis-20260921-v2/isolated-cuda-comparison.json": "c18b5f3dd205e8589104206e63062975965f5788c7d3ac05db3067d864a341f7",
+    "apple-analysis-20260921-v2/manifest.json": "3b7f40c47cfda4a365d2d8de26784cf3f230959f221b0fde2c5819ef2a7cd592",
+    "apple-analysis-20260921-v2/postcapture-tests.log": "5dba83dd1f50a41e5e0d786b8661041439adf9c8be4b1be609920045787cac0e",
+    "apple-analysis-20260921-v2/repeat-differences.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "apple-analysis-20260921-v2/summary.json": "34450727cc4bd8c8ee9e0a40cf85b334c27971b262eae91060033de4e7444ebe",
+    "apple-analysis-20260921-v2/variant-differences.json": "c75e98d6321c444c54f3340f38852d2d762a289aa404cd83ed9dd017e8e140a4",
+    "prepared-apple-v3/attempt/apple-probe.json": "ed7524a125e239fa064395bf94d3974cb1cc28088367988ae395bd375b6dd488",
+    "prepared-apple-v3/attempt/device.log": "9565fe27516d7d2fcd960c33f40d0427337d3ae34e81ca5aed2c48ce2d39de24",
+    "prepared-apple-v3/attempt/gpu-slot-release.json": "8aaab04ae2d14d5fa87ae94388dd27860c07871ffb29901607c53dd4d67368b2",
+    "prepared-apple-v3/attempt/journal.json": "9d6cdf81cb7c03817356e28dfad4239b824f582f5286531c057e90db6f5ca749",
+    "source-revisions/apple-analysis-v1/analyze_apple_probe_v2.py": "163513482994ba9d0075ff38694a143f1a42624743c43c3a32c834c7404f271c",
+    "test_apple_probe_evidence_v2.py": "c62f218a74965d697a70614593983f9b3701eb4951021dd7d82806d674f017a1"
+  }
+}

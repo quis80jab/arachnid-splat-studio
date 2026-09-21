@@ -1,0 +1,28 @@
+{
+  "status": "syntax_control_pass",
+  "library_path": "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/.venv39/lib/python3.9/site-packages/clang/native",
+  "args": [
+    "-x",
+    "cuda",
+    "--cuda-host-only",
+    "-nocudainc",
+    "-nocudalib",
+    "-std=c++14",
+    "-include",
+    "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/inputs/cuda_parse_support.h"
+  ],
+  "diagnostics": [],
+  "functions": [
+    {
+      "name": "vector_depth",
+      "kind": "CursorKind.FUNCTION_DECL",
+      "parameters": [
+        "a",
+        "b",
+        "out",
+        "n"
+      ]
+    }
+  ],
+  "cudam_parser_used": false
+}

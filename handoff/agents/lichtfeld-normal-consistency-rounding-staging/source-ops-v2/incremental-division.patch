@@ -1,0 +1,18 @@
+--- a/tangent-candidate/normal_consistency.slang
++++ b/reciprocal-candidate/normal_consistency.slang
+@@ -65,7 +65,14 @@
+ float load_float(uint b){return ftz(asfloat(b));}
+ float mul(float a,float b){return ftz(checked(ftz(a)*ftz(b)));}
+ float add(float a,float b){return ftz(checked(ftz(a)+ftz(b)));}
+-float divv(float a,float b){return ftz(checked(ftz(a)/ftz(b)));}
++// Experimental CUDA div.approx rounding path: rounded reciprocal then product.
++// Same generic operation at every source float-division site. This is NOT an
++// implementation/proof of NVIDIA rcp.approx bits; actual CUDA gate still applies.
++// Keep the two rounding/FTZ boundaries explicit under -fp-mode precise.
++float divv(float a,float b){
++    float reciprocal=ftz(checked(1.0f/ftz(b)));
++    return mul(a,reciprocal);
++}
+ float root(float x){return ftz(checked(sqrt(ftz(x))));}
+ float dot3(float3 a,float3 b){return add(add(mul(a.x,b.x),mul(a.y,b.y)),mul(a.z,b.z));}
+ float3 scaled(float3 a,float s){return float3(mul(a.x,s),mul(a.y,s),mul(a.z,s));}

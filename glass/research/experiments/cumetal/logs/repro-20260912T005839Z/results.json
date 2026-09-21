@@ -1,0 +1,232 @@
+{
+  "schema": "arachnid.cumetal.experiment/v1",
+  "status": "pass",
+  "quick_rerun": true,
+  "upstream_commit": "a67d5d31f517e6d41558baf09a5ca23ff593eeb3",
+  "vf64_submodule_commit": "729021777455da72db8809d9ef1269c677d88b3f",
+  "vector_add": {
+    "elements_checked": 16384,
+    "gpu_provenance": "CUMETAL_PROVENANCE event=kernel_launch kernel=\"_Z10vector_addPKfS0_Pfi\" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name=\"Apple M1 Pro\" math_mode=precompiled compile_cache_hit=false launch_success=true duration_ns=14875 grid=(64,1,1) block=(256,1,1) unsupported_reason=\"\"",
+    "log": "/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/logs/repro-20260912T005839Z/vector-run.log"
+  },
+  "real_tank": {
+    "cumetal": [
+      {
+        "backend": "cumetal",
+        "case": 6,
+        "width": 256,
+        "height": 192,
+        "stride": 256,
+        "block": 160,
+        "elements": 49152,
+        "checked_float_components": 196608,
+        "invalid_pixels": 14194,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 9.53674316e-07,
+        "warm_dispatch_sync_median_ms": 0.259792,
+        "cpu_scalar_median_ms": 0.119875,
+        "copy_roundtrip_with_launch_ms": 2.055084,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.027375,
+        "gpu_duration_ms_all_10": [
+          0.030749,
+          0.027249,
+          0.027499,
+          0.027291,
+          0.027541,
+          0.027249,
+          0.027416,
+          0.02725,
+          0.027375,
+          0.027499
+        ],
+        "gpu_launch_successes": 10,
+        "log": "/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/logs/repro-20260912T005839Z/tank-cumetal-run.log"
+      }
+    ],
+    "direct_metal": [
+      {
+        "backend": "direct_metal",
+        "case": 6,
+        "width": 256,
+        "height": 192,
+        "stride": 256,
+        "block": 160,
+        "elements": 49152,
+        "checked_float_components": 196608,
+        "invalid_pixels": 14194,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 9.53674316e-07,
+        "warm_dispatch_sync_median_ms": 0.184334,
+        "cpu_scalar_median_ms": 0.125583,
+        "copy_roundtrip_with_launch_ms": 0.214583,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.026833,
+        "gpu_duration_ms_all_10": [
+          0.030125,
+          0.02675,
+          0.026792,
+          0.02675,
+          0.026875,
+          0.0265,
+          0.026875,
+          0.026875,
+          0.026833,
+          0.026792
+        ],
+        "gpu_launch_successes": 10,
+        "log": "/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/logs/repro-20260912T005839Z/tank-direct-run.log"
+      }
+    ],
+    "fixture_metadata": {
+      "schema": "arachnid.cumetal.real-depth-fixture/v1",
+      "source": "/Users/ben/work/splat-glass-mockup/workspace/tank-test/ipad-may27-256-split/tank-real.mcap",
+      "source_sha256": "2985c79805552a69c2aaa0207569ee69325e0f0833a59bb62f91bb2d5ee6c8e9",
+      "source_bytes": 75642747,
+      "source_unchanged": true,
+      "source_topic": "/d455/depth",
+      "message_encoding": "cdr",
+      "schema_name": "arachnid.sensor.DepthImage",
+      "sequence": 0,
+      "log_time_ns": "1779909273577651739",
+      "publish_time_ns": "1779909273577651739",
+      "payload_sha256": "4ac7cc84711578e66d5fd545b5c65468cf92f559c38b058de276c8484ecdfd79",
+      "raw_depth_sha256": "dbcec307464a54387ffdfd7dcb8496ce6ff44878e18e9ded87d448a151642383",
+      "float_depth_sha256": "19a003b4d779f60cd95532f43831bb2f2d7e0c3ee8462c24f0b6fb29a388b6f8",
+      "params_sha256": "3492ff3cf13364710346d36773303405f5609cca02a322274da1e888cc7f32e3",
+      "width": 256,
+      "height": 192,
+      "depth_scale_m": 0.0010000000474974513,
+      "calibration": {
+        "timestamp_ns": 1779909273577651700,
+        "frame_id": "arkit_color_optical",
+        "width": 256,
+        "height": 192,
+        "fx": 213.5940399169922,
+        "fy": 213.5940399169922,
+        "cx": 127.72672271728516,
+        "cy": 95.6592788696289,
+        "K": [
+          213.5940399169922,
+          0,
+          127.72672271728516,
+          0,
+          213.5940399169922,
+          95.6592788696289,
+          0,
+          0,
+          1
+        ],
+        "D": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "distortion_model": "none",
+        "calibration_source": "recorded CameraInfo; ARKit color resampled to sceneDepth grid"
+      },
+      "zeros": 14194,
+      "sentinels": 0,
+      "valid": 34958,
+      "min_raw": 2666,
+      "max_raw": 24359,
+      "preparation_report_sha256": "1528ea6992fdb91d5c8b0d91995d9c259c0ca3ad76fec183f632984f34d98858",
+      "source_frame_report": {
+        "name": "0001.png",
+        "split": "heldout",
+        "timestamp": "1779909273577651739",
+        "timestamp_ns": "1779909273577651739",
+        "sourceOrdinal": 0,
+        "colorLogTimeNs": "5380917",
+        "depthLogTimeNs": "209",
+        "poseLogTimeNs": "5408334",
+        "pose_source": "arkit",
+        "sourceImageSha256": "acb5c7bc9daae43241ea2bdc9522532e011e4d83aa7f9c7a849f4d29af694ad5",
+        "sourceColorPayloadSha256": "142e98fbd8d9718479c8cdd9f73d8502f7d468e73e915de4c3c01ef78db8c539",
+        "sourceDepthPayloadSha256": "dbcec307464a54387ffdfd7dcb8496ce6ff44878e18e9ded87d448a151642383",
+        "sourcePosePayloadSha256": "ac052a4058e0e9c2abb77438db3905f95f638917bc9dbcf5f38b1f0494883cf3",
+        "sourceDepthUnitsM": 0.0010000000474974513,
+        "seedCount": 0,
+        "validDepthPixels": 34958,
+        "saturatedDepthPixels": 0,
+        "model": {
+          "R": [
+            0.9979238614175452,
+            0.013790814539682329,
+            -0.06291089132915001,
+            0.018747435800720542,
+            -0.996706937371613,
+            0.07889115695816266,
+            -0.06161574850956447,
+            -0.07990678587974666,
+            -0.9948961780537577
+          ],
+          "t": [
+            2.2487580420147997,
+            1.208570675909393,
+            -6.58831110454952
+          ],
+          "qvec": [
+            -0.039751559693219904,
+            0.9986900140738011,
+            0.008145232725336524,
+            -0.03117249549005509
+          ],
+          "opticalC2W": [
+            0.9979238614175452,
+            0.018747435800720542,
+            -0.06161574850956447,
+            0.013790814539682329,
+            -0.996706937371613,
+            -0.07990678587974666,
+            -0.06291089132915001,
+            0.07889115695816266,
+            -0.9948961780537577
+          ],
+          "cameraCenter": [
+            -2.6726906299591064,
+            0.6471278071403503,
+            -6.508559703826904
+          ]
+        }
+      },
+      "scope": "One recorded frame, camera-coordinate depth deprojection, no pose/registration or scene-quality qualification. Raw uint16 values exactly converted to float32; recorded scale and intrinsics cast to float32. Affine bias zero, max z 65.535m.",
+      "reader_files": [
+        {
+          "path": "weave.mjs",
+          "sha256": "63f3d7cbfddcd4bb70bb20b328a556d7cf681b8ee7dac2458235394952b24449"
+        },
+        {
+          "path": "reader/scan-viewer.js",
+          "sha256": "94e9edaebed7f0b875e815e4d065d79e04fcdd67e2f070997f218f88c8be1516"
+        },
+        {
+          "path": "reader/vendor/fzstd.js",
+          "sha256": "130091b3474147ac059b418d5137f033252d3e0f4f31ed3392d918461a91453a"
+        }
+      ]
+    }
+  },
+  "correctness_contract": {
+    "oracle": "Independent scalar host algorithm, double camera arithmetic rounded to float32; loop vectorization disabled. GPU FMA contraction disabled.",
+    "valid_coordinates_tolerance": "abs(error) <= 2e-5 + 2e-6*abs(expected)",
+    "mask_invalid_output_and_tail_guards": "exact",
+    "synthetic_raw_inputs": "zero, negative, NaN, +/-infinity, 65535 sentinel, positive depths; affine-out-of-range values",
+    "raw_input_stride": "padded rows with poisoned padding",
+    "gpu_no_cpu_fallback": true
+  },
+  "timing_caveats": [
+    "Concurrent parent UI/engineering work on the same M1 Pro; load was not controlled. No saturation test or throughput claim.",
+    "Two warmups then seven resident dispatch/sync samples. GPU command-buffer timestamps taken from real completion logs.",
+    "Trace overhead is included in CuMetal wall timings; direct trace is written after its wall timer.",
+    "Copy roundtrip includes upload, launch/synchronize, and output copy; allocation, fixture generation and oracle are excluded. This is one sample per case.",
+    "Scalar CPU oracle is double precision and deliberately unvectorized, not an optimized production baseline.",
+    "No production speedup established; frame parsing, model inference, render, transport, camera registration, training and UI are excluded."
+  ],
+  "reproduction_commands": "/Users/ben/work/splat-glass-mockup/research/experiments/cumetal/logs/repro-20260912T005839Z/commands.jsonl",
+  "wall_time_concurrent_load": true
+}

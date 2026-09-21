@@ -1,0 +1,58 @@
+{
+  "timestamp_utc": "2026-09-21T00:53:37.273525+00:00",
+  "status": "BLOCKED_CAPTURE_FINISHED_GPU_SLOT_RELEASED",
+  "cuda_executed": false,
+  "apple_executed": false,
+  "nvrtc_compiled": false,
+  "live_remote_children_owned_by_this_task": [],
+  "external_compute_process_entries": 2,
+  "external_process_identities": [
+    {
+      "pid": 1272,
+      "name": "LogonUI.exe",
+      "memory": "[N/A]"
+    },
+    {
+      "pid": 1280,
+      "name": "dwm.exe",
+      "memory": "[N/A]"
+    }
+  ],
+  "remote_attempts": 1,
+  "remote_workloads_started": 0,
+  "automatic_retry_planned": false,
+  "prepared": "/Users/ben/work/lichtfeld-ssi-cuda-staging/prepared/20260921T004708793118Z",
+  "evidence": "/Users/ben/work/lichtfeld-ssi-cuda-staging/evidence/20260921T004741577549Z",
+  "request_sha256": "271605e669708c01f18bc68d81d043f5e0b5c85aa88195278067f7b00082e5b0",
+  "source_sha256": "6bac756fdd297095b9f187425afc2f88695918e8b3762de3bcd59dd71624fbe4",
+  "preflight": {
+    "checked_at_utc": "2026-09-21T00:47:42.528873+00:00",
+    "compute_process_count": 2,
+    "driver": "610.88",
+    "idle_enough": false,
+    "name": "NVIDIA GeForce RTX 2080",
+    "policy": "RTX2080 only; utilization<=10%, used<=1024MiB, free>=256MiB, zero compute-app rows. Query failure refuses; no retries.",
+    "total_mib": 8192,
+    "used_mib": 21,
+    "utilization_percent": 0
+  },
+  "offline_validation": {
+    "passed": 12,
+    "actual_cuda_tests_skipped": 4,
+    "log": "validation/offline-final-tests.log"
+  },
+  "files": {
+    "cuda_ssi_depth_reference.py": "0e6cb6e04361714a21b5254de8de22ecbcbf725cc65941a4124ef0ae2da3d963",
+    "remote_workload.py": "331806f48bbf3c8f6f00f9ebc34b7ff855285c2e8d94fa0b9f173c9d6402b3b0",
+    "mac_ssi_depth_cuda_fixture.hpp": "c7fa5e4fea46de91266e80149ef56b4ff452f4677b0914a82399d711c0dfc671",
+    "test_cuda_ssi_depth_fixture.py": "51e60da3f35d291a2ad3b4a9650c85e6b2326a3124c7371a71241ed0c6c0fe18",
+    "MAC-SSI-DEPTH-CUDA-ORACLE.md": "699900fe893e7019924cb42711c75c16c404ba421c0786c6646ff61445fe2200"
+  },
+  "prepared_manifest_sha256": "2c92f7234483c0afebeabce4595e13dd680ea2fa1021ccd23ff0609a5c84aa0e",
+  "evidence_manifest_sha256": "4bcb904fd582843e7f85fb8299db74ae2ba6e314e3542781a58c1a17ff648b0d",
+  "numerical_observations": "None: no kernels executed, no actual fixture generated. Numeric policy unchanged.",
+  "frozen_ssi_delivery": "All prior 33 hashes verified unchanged; no edits or rebuilds",
+  "follow_up_identification": "/Users/ben/work/lichtfeld-ssi-cuda-staging/diagnostics/20260921T005219652363Z/process-identification.json",
+  "external_identity_authority": "One separately authorized read-only follow-up; not original preflight identities. No capture retry or policy relaxation.",
+  "remote_identification_queries_after_attempt": 1
+}

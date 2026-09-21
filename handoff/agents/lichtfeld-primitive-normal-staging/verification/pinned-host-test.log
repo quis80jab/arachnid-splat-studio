@@ -1,0 +1,1 @@
+PASS primitive normal CPU geometric/FD/metadata + pinned HOST source: 6341 checks, numeric failures=0; no GPU initialized

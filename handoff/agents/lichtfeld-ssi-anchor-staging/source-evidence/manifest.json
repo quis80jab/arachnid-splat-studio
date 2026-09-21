@@ -1,0 +1,45 @@
+{
+  "commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "files": [
+    {
+      "path": "src/training/kernels/depth_loss.cu",
+      "sha256": "b5a8fddf9d19d8d25f4d49d9a71f3451a9d1df067b5213d16d7686077643160b",
+      "git_blob": "feee7bc38feb3ea9193fa779061dd91bdb0b72ca"
+    },
+    {
+      "path": "src/training/kernels/depth_loss.hpp",
+      "sha256": "48fb07930edbbc0007a237059115ba30c64504a031134f3b572e55e7e15686b2",
+      "git_blob": "5039a8ae3abd10ddc02f03e96c568a085b986b33"
+    },
+    {
+      "path": "src/training/depth_anchor/depth_anchor_cache.cpp",
+      "sha256": "57d6bb457e95a854b8bc27609262e86ead54443994ecd7748011512e056ea22e",
+      "git_blob": "bc9ce8e4f0fb7011a71317a64d49ed12beb4d31e"
+    },
+    {
+      "path": "src/training/depth_anchor/depth_anchor_cache.hpp",
+      "sha256": "8eaba6d2b44cfeb7445eefd0f8f8fa38b2069896e5e3949ffcabe7fde9e216ae",
+      "git_blob": "092b2e23461603c0e16fa43d1756bdec15de12c1"
+    },
+    {
+      "path": "src/training/trainer.cpp",
+      "sha256": "f01fde826f74e2eab173e02c77fffab3bcbb7cfc20dee27f4b45d1c18948511d",
+      "git_blob": "3aca665412a8d09a0a45edcdc61887a23f9cd3ec"
+    },
+    {
+      "path": "src/core/camera.cpp",
+      "sha256": "0dd3440aee00e37744bf4f9c27ef58816a4c509fa80e231b57dcc352cf2545a5",
+      "git_blob": "4ec779b81158472da3540b1bce5f175f33ff6ab7"
+    },
+    {
+      "path": "src/core/include/core/camera.hpp",
+      "sha256": "4ee8b7cf982becee712b226a239f189cc983ffd79a4432954532bef5cedb2f9a",
+      "git_blob": "9969fdb0e6f87f009957bce9661d9298d465781d"
+    },
+    {
+      "path": "src/core/image_io.cpp",
+      "sha256": "216fb08e65371a454559f57ccfceb2af2f02a5bdda171526ec6a53ac4ecdb846",
+      "git_blob": "0cffb9fab083f6807e78cb424a4e37b7db32cf4f"
+    }
+  ]
+}

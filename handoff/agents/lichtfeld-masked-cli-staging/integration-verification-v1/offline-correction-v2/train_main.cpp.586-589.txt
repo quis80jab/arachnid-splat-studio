@@ -1,0 +1,4 @@
+        const auto before = evaluate();
+        while (iteration < iterations && !cancelled) {
+            const auto& frame = frames[training[random() % training.size()]];
+            auto uniforms = s.forward(frame.camera, frame.width, frame.height);

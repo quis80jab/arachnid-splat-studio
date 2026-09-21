@@ -1,0 +1,34 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (1.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/29] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/buffer.cpp.o
+[2/29] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/gs_pipeline.cpp.o
+[3/29] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/perf_timer.cpp.o
+[4/29] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/gs_renderer.cpp.o
+[5/29] Linking CXX static library src/rendering/rasterizer/vulkan/liblfs_vulkan_rasterizer.a
+[6/29] Building CXX object CMakeFiles/lfs_mac_preview_host.dir/src/mac_preview/vulkan_preview.cpp.o
+[7/29] Linking CXX static library liblfs_mac_preview_host.a
+[8/29] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/runtime.cpp.o
+[9/29] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/operations.cpp.o
+[10/29] Linking CXX static library liblfs_vulkan_training.a
+[11/29] Building CXX object CMakeFiles/lichtfeld_mac_training_runtime_test.dir/tests/mac_training_runtime_test.cpp.o
+[12/29] Building CXX object CMakeFiles/lichtfeld_mac_training_gpu_numerics.dir/tests/mac_training_gpu_numerics.cpp.o
+[13/29] Building CXX object CMakeFiles/lichtfeld_mac_training_gradient_test.dir/tests/mac_training_gradient_test.cpp.o
+[14/29] Building CXX object CMakeFiles/lichtfeld_mac_training_composite_test.dir/tests/mac_training_composite_test.cpp.o
+[15/29] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[16/29] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_gpu_test.dir/tests/mac_joint_adam_gpu_test.cpp.o
+[17/29] Linking CXX executable lichtfeld_mac_gpu_smoke
+[18/29] Linking CXX executable lichtfeld_mac_camera_gpu_test
+[19/29] Linking CXX executable LichtFeld-Mac-Preview.app/Contents/MacOS/LichtFeld-Mac-Preview
+[20/29] Building CXX object CMakeFiles/lichtfeld_mac_ssim_gpu_test.dir/tests/mac_ssim_gpu_test.cpp.o
+[21/29] Linking CXX executable lichtfeld_mac_training_runtime_test
+[22/29] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+[23/29] Linking CXX executable lichtfeld_mac_training_gradient_test
+[24/29] Linking CXX executable lichtfeld_mac_train
+[25/29] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+[26/29] Linking CXX executable lichtfeld_mac_training_composite_test
+[27/29] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+[28/29] Linking CXX executable lichtfeld_mac_ssim_gpu_test

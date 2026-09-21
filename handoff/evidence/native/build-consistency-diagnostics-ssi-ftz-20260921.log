@@ -1,0 +1,7 @@
+[0/2] Re-checking globbed directories...
+[1/5] Building CXX object CMakeFiles/lichtfeld_mac_ssi_depth_cuda_test.dir/tests/mac_ssi_depth_cuda_test.cpp.o
+[2/5] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o
+[3/5] Linking CXX executable lichtfeld_mac_ssi_depth_cuda_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[4/5] Linking CXX executable lichtfeld_mac_normal_consistency_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release

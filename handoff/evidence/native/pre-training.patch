@@ -1,0 +1,408 @@
+diff --git a/.gitignore b/.gitignore
+index d01adefc..2eb3c200 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -23,6 +23,7 @@ tests/data/param_json_golden/*
+ !tests/data/param_json_golden/*.json
+ *.pt
+ *.py
++!src/mac_preview/tests/*.py
+ !scripts/lichtfeld_mcp_bridge.py
+ !tools/gdb/lfs_pretty_printers.py
+ !src/python/_lfs_panel_contract.py
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 05bb4e27..9b794cc4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,6 +2,20 @@
+ #
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ 
++# Native Mac bring-up target. This builds the existing Vulkan Gaussian renderer,
++# not the CUDA trainer or the complete Studio UI. Keep this before vcpkg/CUDA
++# discovery so a preview does not install the full training dependency closure.
++option(LFS_BUILD_MAC_PREVIEW "Build the experimental native Mac Gaussian preview" OFF)
++if(LFS_BUILD_MAC_PREVIEW)
++    cmake_minimum_required(VERSION 3.30)
++    project(LichtFeld-Mac-Preview VERSION 0.5.3 LANGUAGES C CXX)
++    if(NOT APPLE)
++        message(FATAL_ERROR "LFS_BUILD_MAC_PREVIEW requires macOS")
++    endif()
++    include(cmake/MacPreview.cmake)
++    return()
++endif()
++
+ # windows/linux platform independent
+ set(RAW_VCPKG_PATH $ENV{VCPKG_ROOT})
+ file(TO_CMAKE_PATH "${RAW_VCPKG_PATH}" VCPKG_ROOT)
+@@ -91,7 +105,35 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+     set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+ endif()
+ 
+-project(LichtFeld-Studio VERSION 0.5.3 LANGUAGES CUDA CXX C)
++# ARACHNID Metal port (docs/METAL-PORT.md): GPU backend selection. CUDA everywhere
++# except macOS, where the (in-progress) Metal backend is the only option.
++if(APPLE)
++    set(_LFS_BACKEND_DEFAULT "METAL")
++else()
++    set(_LFS_BACKEND_DEFAULT "CUDA")
++endif()
++set(LFS_BACKEND "${_LFS_BACKEND_DEFAULT}" CACHE STRING "GPU backend (CUDA | METAL)")
++set_property(CACHE LFS_BACKEND PROPERTY STRINGS CUDA METAL)
++if(NOT LFS_BACKEND MATCHES "^(CUDA|METAL)$")
++    message(FATAL_ERROR "LFS_BACKEND must be CUDA or METAL, got '${LFS_BACKEND}'")
++endif()
++
++# The METAL backend split is incomplete: many targets still reference CUDA
++# unconditionally. Fail fast and clearly; the escape hatch is for port work on
++# the build system itself.
++if(LFS_BACKEND STREQUAL "METAL" AND NOT LFS_ALLOW_APPLE_CONFIGURE)
++    message(FATAL_ERROR
++        "The METAL backend is not buildable yet: the CUDA->Metal backend split is in "
++        "progress (see docs/METAL-PORT.md). Configure with -DLFS_ALLOW_APPLE_CONFIGURE=ON "
++        "only if you are working on the port's build system.")
++endif()
++
++if(LFS_BACKEND STREQUAL "CUDA")
++    project(LichtFeld-Studio VERSION 0.5.3 LANGUAGES CUDA CXX C)
++else()
++    # OBJCXX for the metal-cpp / Apple-framework shims the Metal backend adds.
++    project(LichtFeld-Studio VERSION 0.5.3 LANGUAGES CXX C OBJCXX)
++endif()
+ 
+ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/SelectFastLinker.cmake")
+ 
+@@ -125,7 +167,9 @@ endif()
+ # The application ships CUDA DLLs and links CUDA::cudart throughout the target graph.
+ # Keep CUDA language targets on the shared runtime as well; MSVC otherwise adds
+ # cudart_static.lib implicitly, which collides with cudart.lib when linking DLLs.
+-set(CMAKE_CUDA_RUNTIME_LIBRARY Shared CACHE STRING "CUDA runtime linkage" FORCE)
++if(LFS_BACKEND STREQUAL "CUDA")
++    set(CMAKE_CUDA_RUNTIME_LIBRARY Shared CACHE STRING "CUDA runtime linkage" FORCE)
++endif()
+ 
+ # On Windows with a multi-config generator (MSVC/Visual Studio, Ninja Multi-Config),
+ # route all build outputs to build/<Config>/ so Debug and Release binaries are
+@@ -362,7 +406,8 @@ set(CMAKE_CUDA_STANDARD 20)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+ 
+-# CUDA setup
++# CUDA setup (skipped entirely for the METAL backend — see docs/METAL-PORT.md)
++if(LFS_BACKEND STREQUAL "CUDA")
+ # On Windows, nvidia-smi.exe is in System32, but CMake might be running as 32-bit
+ # which causes WOW64 redirection. Explicitly search in Sysnative to avoid this.
+ if(WIN32)
+@@ -549,6 +594,7 @@ if(NOT TARGET CUDA::nvToolsExt)
+ endif()
+ 
+ message(STATUS "CUDA Toolkit ${CUDAToolkit_VERSION} found at ${CUDAToolkit_TARGET_DIR}")
++endif() # LFS_BACKEND STREQUAL "CUDA"
+ 
+ # Find packages
+ find_package(TBB REQUIRED)
+@@ -607,7 +653,7 @@ target_compile_definitions(glm::glm INTERFACE GLM_FORCE_DEPTH_ZERO_TO_ONE)
+ 
+ # TORCH_CUDA_ARCH_LIST is already defined by Torch
+ # use it here as the global default CUDA architecture list too
+-if(LichtFeld-Studio_CUDA_ARCH)
++if(LFS_BACKEND STREQUAL "CUDA" AND LichtFeld-Studio_CUDA_ARCH)
+     set(CMAKE_CUDA_ARCHITECTURES "${LichtFeld-Studio_CUDA_ARCH}" CACHE STRING "CUDA architectures" FORCE)
+ endif()
+ 
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index cc97d03b..cf7d4bae 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -170,9 +170,15 @@ if(MSVC)
+     )
+     target_link_options(lfs_core PRIVATE /ignore:4217)
+ else()
++    # Apple clang on arm64 rejects -march=native; -mcpu=native is the equivalent.
++    if(APPLE)
++        set(LFS_NATIVE_ARCH_FLAG -mcpu=native)
++    else()
++        set(LFS_NATIVE_ARCH_FLAG -march=native)
++    endif()
+     target_compile_options(lfs_core PRIVATE
+         $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Debug>>:-O0 -g -fno-omit-frame-pointer -DDEBUG>
+-        $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Release>>:-O3 -DNDEBUG -march=native>
++        $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Release>>:-O3 -DNDEBUG ${LFS_NATIVE_ARCH_FLAG}>
+         $<$<AND:$<COMPILE_LANGUAGE:CUDA>,$<CONFIG:Debug>>:-O0 -g -lineinfo --extended-lambda --expt-relaxed-constexpr>
+         $<$<AND:$<COMPILE_LANGUAGE:CUDA>,$<CONFIG:Release>>:-O3 -use_fast_math --extended-lambda --expt-relaxed-constexpr>
+     )
+diff --git a/src/core/cuda_error.cpp b/src/core/cuda_error.cpp
+index 9e75a090..add127cf 100644
+--- a/src/core/cuda_error.cpp
++++ b/src/core/cuda_error.cpp
+@@ -878,7 +878,10 @@ namespace lfs::core {
+         const cudaError_t result = cudaPointerGetAttributes(&attributes, pointer);
+         finish_cuda_check(result, state, "cudaPointerGetAttributes(&attributes, pointer)",
+                           std::format("validating CUDA pointer '{}' ({})", name, pointer), location);
+-        if (attributes.type != cudaMemoryTypeDevice) {
++        // B200 / CUDA 13 often reports allocator pointers as Managed (type 3).
++        // Device kernels still accept them; reject only host/unregistered.
++        if (attributes.type != cudaMemoryTypeDevice &&
++            attributes.type != cudaMemoryTypeManaged) {
+             detail::assertion_failed(
+                 "LFS boundary contract", "attributes.type == cudaMemoryTypeDevice",
+                 std::format("CUDA pointer '{}' has memory type {} instead of device type {}",
+diff --git a/src/diagnostics/include/diagnostics/vram_profiler.hpp b/src/diagnostics/include/diagnostics/vram_profiler.hpp
+index 5fff818e..37171e07 100644
+--- a/src/diagnostics/include/diagnostics/vram_profiler.hpp
++++ b/src/diagnostics/include/diagnostics/vram_profiler.hpp
+@@ -13,6 +13,11 @@
+ #include <string_view>
+ #include <vector>
+ 
++// Define LFS_DIAGNOSTICS_NO_CUDA when compiling vram_profiler.cpp to omit CUDA
++// headers and runtime calls. Leave it unset for the upstream CUDA behavior.
++// Allocation ledgers, CPU timing and caller-supplied process/Vulkan accounting
++// remain active; unavailable CUDA samples must not be interpreted as zero usage.
++
+ namespace lfs::diagnostics {
+ 
+     enum class VramAllocationMethod : std::uint8_t {
+@@ -241,6 +246,8 @@ namespace lfs::diagnostics {
+         std::size_t total_used = 0;
+         std::size_t total = 0;
+         std::string device_name;
++        // Always false with LFS_DIAGNOSTICS_NO_CUDA, including when generic
++        // process memory has been supplied via updateProcessMemory().
+         bool cuda_memory_valid = false;
+         bool cuda_pool_valid = false;
+         bool process_memory_valid = false;
+@@ -381,6 +388,8 @@ namespace lfs::diagnostics {
+         void recordTimerSample(std::string_view scope, double elapsed_ms);
+         void clearScope(std::string_view scope);
+ 
++        /// Begins CUDA event timing; returns -1 when unavailable (always with
++        /// LFS_DIAGNOSTICS_NO_CUDA). No GPU timing sample is produced in that case.
+         std::int32_t acquireGpuEventPair(std::string_view scope, void* stream);
+         void releaseGpuEventPair(std::int32_t pair, void* stream);
+         void drainGpuEvents();
+@@ -407,6 +416,8 @@ namespace lfs::diagnostics {
+         /// Late configure() samples include unrelated allocations in ex_cache_net.
+         [[nodiscard]] std::size_t cudaDeviceBaselineBytes() const;
+ 
++        /// Refreshes accounting; CUDA memory/pool validity remains false when
++        /// LFS_DIAGNOSTICS_NO_CUDA is defined. CPU/Vulkan values are retained.
+         void sampleCudaMemory();
+         void updateProcessMemory(std::size_t process_used,
+                                  std::size_t total_used,
+diff --git a/src/diagnostics/vram_profiler.cpp b/src/diagnostics/vram_profiler.cpp
+index 45bda27f..93714597 100644
+--- a/src/diagnostics/vram_profiler.cpp
++++ b/src/diagnostics/vram_profiler.cpp
+@@ -9,7 +9,9 @@
+ #include <chrono>
+ #include <cmath>
+ #include <cstdlib>
++#ifndef LFS_DIAGNOSTICS_NO_CUDA
+ #include <cuda_runtime.h>
++#endif
+ #include <deque>
+ #include <iterator>
+ #include <list>
+@@ -66,7 +68,9 @@ namespace lfs::diagnostics {
+         constexpr std::size_t kIterRingCapacity = 60;
+         constexpr std::size_t kTopNLive = 10;
+         constexpr std::size_t kHistRingCapacity = 256;
++#ifndef LFS_DIAGNOSTICS_NO_CUDA
+         constexpr std::size_t kGpuEventPoolSize = 64;
++#endif
+ 
+         template <std::size_t Capacity>
+         struct RingBuffer {
+@@ -128,6 +132,7 @@ namespace lfs::diagnostics {
+             std::int64_t max_vram_decrease_bytes = 0;
+         };
+ 
++#ifndef LFS_DIAGNOSTICS_NO_CUDA
+         struct PendingGpuEvent {
+             std::string scope;
+             cudaEvent_t start = nullptr;
+@@ -135,6 +140,7 @@ namespace lfs::diagnostics {
+             bool start_recorded = false;
+             bool stop_recorded = false;
+         };
++#endif
+ 
+         struct HistogramSeries {
+             RingBuffer<kHistRingCapacity> ring;
+@@ -241,6 +247,12 @@ namespace lfs::diagnostics {
+ 
+         [[nodiscard]] bool sample_cuda_used_bytes(std::size_t& used_bytes,
+                                                   std::size_t* total_bytes = nullptr) {
++#ifdef LFS_DIAGNOSTICS_NO_CUDA
++            // Unavailable: leave outputs untouched and never record a VRAM delta.
++            (void)used_bytes;
++            (void)total_bytes;
++            return false;
++#else
+             std::size_t free_bytes = 0;
+             std::size_t total = 0;
+             if (cudaMemGetInfo(&free_bytes, &total) != cudaSuccess || total < free_bytes) {
+@@ -251,6 +263,7 @@ namespace lfs::diagnostics {
+                 *total_bytes = total;
+             }
+             return true;
++#endif
+         }
+ 
+         [[nodiscard]] std::string method_label(const VramAllocationMethod method) {
+@@ -343,9 +356,11 @@ namespace lfs::diagnostics {
+         std::unordered_map<std::string, std::uint64_t> total_counters;
+         std::unordered_map<std::string, HistogramSeries> histograms;
+ 
++#ifndef LFS_DIAGNOSTICS_NO_CUDA
+         std::array<PendingGpuEvent, kGpuEventPoolSize> gpu_event_pool{};
+         std::array<bool, kGpuEventPoolSize> gpu_event_in_use{};
+         std::deque<std::int32_t> gpu_event_pending;
++#endif
+ 
+         RingBuffer<kIterRingCapacity> iter_ms_ring;
+         double iter_ms_last = 0.0;
+@@ -823,6 +838,11 @@ namespace lfs::diagnostics {
+     }
+ 
+     std::int32_t VramProfiler::acquireGpuEventPair(std::string_view scope, void* stream) {
++#ifdef LFS_DIAGNOSTICS_NO_CUDA
++        (void)scope;
++        (void)stream;
++        return -1;
++#else
+         if (!enabled()) {
+             return -1;
+         }
+@@ -853,9 +873,14 @@ namespace lfs::diagnostics {
+             return static_cast<std::int32_t>(i);
+         }
+         return -1;
++#endif
+     }
+ 
+     void VramProfiler::releaseGpuEventPair(const std::int32_t pair, void* stream) {
++#ifdef LFS_DIAGNOSTICS_NO_CUDA
++        (void)pair;
++        (void)stream;
++#else
+         if (pair < 0 || static_cast<std::size_t>(pair) >= kGpuEventPoolSize) {
+             return;
+         }
+@@ -872,9 +897,11 @@ namespace lfs::diagnostics {
+             }
+         }
+         impl_->gpu_event_in_use[static_cast<std::size_t>(pair)] = false;
++#endif
+     }
+ 
+     void VramProfiler::drainGpuEvents() {
++#ifndef LFS_DIAGNOSTICS_NO_CUDA
+         if (!enabled()) {
+             return;
+         }
+@@ -906,6 +933,7 @@ namespace lfs::diagnostics {
+             impl_->gpu_event_in_use[idx] = false;
+             it = impl_->gpu_event_pending.erase(it);
+         }
++#endif
+     }
+ 
+     void VramProfiler::setGauge(std::string_view key, const double value) {
+@@ -1103,6 +1131,16 @@ namespace lfs::diagnostics {
+             process = impl_->process;
+         }
+ 
++#ifdef LFS_DIAGNOSTICS_NO_CUDA
++        // Generic process/Vulkan samples are not evidence of CUDA availability.
++        process.cuda_used = 0;
++        process.cuda_total = 0;
++        process.cuda_pool_used = 0;
++        process.cuda_pool_reserved = 0;
++        process.cuda_pool_fragmentation = 0;
++        process.cuda_memory_valid = false;
++        process.cuda_pool_valid = false;
++#else
+         std::size_t free_bytes = 0;
+         std::size_t total_bytes = 0;
+         if (cudaMemGetInfo(&free_bytes, &total_bytes) == cudaSuccess && total_bytes >= free_bytes) {
+@@ -1127,6 +1165,7 @@ namespace lfs::diagnostics {
+             }
+         }
+ #endif
++#endif // LFS_DIAGNOSTICS_NO_CUDA
+ 
+         {
+             std::lock_guard lock(impl_->mutex);
+@@ -1170,11 +1209,13 @@ namespace lfs::diagnostics {
+         impl_->process.total = total;
+         impl_->process.device_name = std::move(device_name);
+         impl_->process.process_memory_valid = process_used > 0 || total_used > 0 || total > 0;
++#ifndef LFS_DIAGNOSTICS_NO_CUDA
+         if (!impl_->process.cuda_memory_valid && total_used > 0 && total > 0) {
+             impl_->process.cuda_used = total_used;
+             impl_->process.cuda_total = total;
+             impl_->process.cuda_memory_valid = true;
+         }
++#endif
+         impl_->sequence.fetch_add(1, std::memory_order_relaxed);
+     }
+ 
+diff --git a/src/visualizer/window/vulkan_context.cpp b/src/visualizer/window/vulkan_context.cpp
+index 9914635e..166cb4bf 100644
+--- a/src/visualizer/window/vulkan_context.cpp
++++ b/src/visualizer/window/vulkan_context.cpp
+@@ -2130,6 +2130,14 @@ namespace lfs::vis {
+             appendUniqueExtension(extensions, VK_KHR_EXTERNAL_SEMAPHORE_CAPABILITIES_EXTENSION_NAME);
+         }
+ 
++        // Portability drivers (MoltenVK on macOS) hide their physical device unless the
++        // instance opts into enumerating portability-subset implementations.
++        const bool enable_portability_enumeration =
++            extensionAvailable(available_extensions, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
++        if (enable_portability_enumeration) {
++            appendUniqueExtension(extensions, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
++        }
++
+         instance_surface_maintenance_enabled_ =
+             extensionAvailable(available_extensions, VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME) &&
+             extensionAvailable(available_extensions, VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME);
+@@ -2191,6 +2199,9 @@ namespace lfs::vis {
+         VkInstanceCreateInfo create_info{};
+         create_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+         create_info.pNext = validation_enabled_ ? &debug_create_info : nullptr;
++        if (enable_portability_enumeration) {
++            create_info.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
++        }
+         create_info.pApplicationInfo = &app_info;
+         create_info.enabledLayerCount = static_cast<uint32_t>(layers.size());
+         create_info.ppEnabledLayerNames = layers.data();
+@@ -2552,6 +2563,11 @@ namespace lfs::vis {
+         }
+ 
+         std::vector<const char*> extensions{VK_KHR_SWAPCHAIN_EXTENSION_NAME};
++        // Spec: a device advertising VK_KHR_portability_subset (MoltenVK) requires it to
++        // be enabled. String literal — the name macro hides behind VK_ENABLE_BETA_EXTENSIONS.
++        if (extensionAvailable(available_extensions, "VK_KHR_portability_subset")) {
++            appendUniqueExtension(extensions, "VK_KHR_portability_subset");
++        }
+         const bool has_external_memory =
+             instance_external_memory_capabilities_enabled_ &&
+             extensionAvailable(available_extensions, VK_KHR_EXTERNAL_MEMORY_EXTENSION_NAME);
+diff --git a/vcpkg.json b/vcpkg.json
+index ff6dd515..b1c96283 100644
+--- a/vcpkg.json
++++ b/vcpkg.json
+@@ -12,7 +12,10 @@
+         "avcodec",
+         "avfilter",
+         "avformat",
+-        "nvcodec",
++        {
++          "name": "nvcodec",
++          "platform": "!osx"
++        },
+         "swscale",
+         "x264"
+       ]

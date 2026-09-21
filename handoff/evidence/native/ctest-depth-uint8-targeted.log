@@ -1,0 +1,15 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start  9: mac_training_gpu_numerics
+1/5 Test  #9: mac_training_gpu_numerics ........   Passed    0.86 sec
+    Start 12: mac_training_cli
+2/5 Test #12: mac_training_cli .................   Passed    7.04 sec
+    Start 14: mac_training_joint_adam
+3/5 Test #14: mac_training_joint_adam ..........   Passed    0.44 sec
+    Start 16: mac_training_ssim
+4/5 Test #16: mac_training_ssim ................   Passed    0.78 sec
+    Start 21: mac_training_depth
+5/5 Test #21: mac_training_depth ...............   Passed    4.03 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  13.16 sec

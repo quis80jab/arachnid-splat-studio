@@ -1,0 +1,21 @@
+test_all_cuda_translation_units_accounted_for (test_training_parity_manifest.TrainingParityManifestTests.test_all_cuda_translation_units_accounted_for) ... ok
+test_artifact_and_probe_provenance (test_training_parity_manifest.TrainingParityManifestTests.test_artifact_and_probe_provenance) ... ok
+test_document_inventory_matches_manifest (test_training_parity_manifest.TrainingParityManifestTests.test_document_inventory_matches_manifest) ... ok
+test_every_training_tensor_source_has_a_contract (test_training_parity_manifest.TrainingParityManifestTests.test_every_training_tensor_source_has_a_contract) ... ok
+test_executed_nvrtc_oracle_authenticates_source_binaries_and_cases (test_training_parity_manifest.TrainingParityManifestTests.test_executed_nvrtc_oracle_authenticates_source_binaries_and_cases) ... ok
+test_immutable_pin_and_source_hashes_regenerate (test_training_parity_manifest.TrainingParityManifestTests.test_immutable_pin_and_source_hashes_regenerate) ... ok
+test_no_apple_or_full_training_completion_claims (test_training_parity_manifest.TrainingParityManifestTests.test_no_apple_or_full_training_completion_claims) ... ok
+test_oracle_excerpts_reproduce_without_cuda (test_training_parity_manifest.TrainingParityManifestTests.test_oracle_excerpts_reproduce_without_cuda) ... ok
+test_oracle_extraction_does_not_end_at_comment_or_string_braces (test_training_parity_manifest.TrainingParityManifestTests.test_oracle_extraction_does_not_end_at_comment_or_string_braces) ... ok
+test_port_commit_lineage_does_not_move_cuda_reference (test_training_parity_manifest.TrainingParityManifestTests.test_port_commit_lineage_does_not_move_cuda_reference) ... ok
+test_probe_timeout_and_no_untrusted_banner_retention (test_training_parity_manifest.TrainingParityManifestTests.test_probe_timeout_and_no_untrusted_banner_retention) ... ok
+test_runtime_surface_macros_cli_and_defaults (test_training_parity_manifest.TrainingParityManifestTests.test_runtime_surface_macros_cli_and_defaults) ... ok
+test_snapshot_covers_newly_indexed_source_absent_from_pin (test_training_parity_manifest.TrainingParityManifestTests.test_snapshot_covers_newly_indexed_source_absent_from_pin) ... ok
+test_tampered_dirty_observation_is_rejected (test_training_parity_manifest.TrainingParityManifestTests.test_tampered_dirty_observation_is_rejected) ... ok
+test_tampered_inventory_and_completion_are_rejected (test_training_parity_manifest.TrainingParityManifestTests.test_tampered_inventory_and_completion_are_rejected) ... ok
+test_worktree_observation_is_separate_and_optional (test_training_parity_manifest.TrainingParityManifestTests.test_worktree_observation_is_separate_and_optional) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.556s
+
+OK

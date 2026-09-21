@@ -1,0 +1,26 @@
+{
+  "status": "actual_cuda_repeated_numeric_discrepancies_open",
+  "repeat_equal": true,
+  "repeat_sha256": [
+    "afd7447e53eb2889162606afcdfadcea4b09325cd5def0f87cbcbaf7abdbf41f",
+    "afd7447e53eb2889162606afcdfadcea4b09325cd5def0f87cbcbaf7abdbf41f"
+  ],
+  "evidence_integrity_passed": true,
+  "numeric_policy_passed": false,
+  "fixture_path": "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-mask-reference/20260920T224145316477Z/fixtures.json",
+  "fixture_sha256": "89487d0718a139e6f69a8073ce67153fd99575cb475b00c9f2dbfb7d277066dc",
+  "source_sha256": "bbbb7cdb6eef485115bbe67451dc54a3b4ce1906b8f4fa95448e7f8785f0ab42",
+  "cases": 139,
+  "actual_kernel_cases": 115,
+  "full_trainer_parity": false,
+  "apple_gpu_executed": false,
+  "numeric_discrepancy_cases": [
+    "alpha_subnormal_sign",
+    "reduction_overflow",
+    "photo_overflow"
+  ],
+  "binary_path": "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-mask-reference/20260920T224145316477Z/fixtures.bin",
+  "binary_sha256": "f79e8ca94e4007e65d675ae687b6c7cb3998cf73cfc38712ebb9cb1dcbfafea5",
+  "header_path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_mask_cuda_fixture.hpp",
+  "header_sha256": "2eaaea57fdcf00f6b2b23d2837d66955e690811372c134ebc74277a253274e5c"
+}

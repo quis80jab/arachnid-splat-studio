@@ -1,0 +1,21 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 13: mac_training_runtime_files_cpu
+1/6 Test #13: mac_training_runtime_files_cpu ......   Passed    0.70 sec
+    Start 54: mac_primitive_normal_cpu
+2/6 Test #54: mac_primitive_normal_cpu ............   Passed    0.02 sec
+    Start 55: mac_primitive_normal
+3/6 Test #55: mac_primitive_normal ................   Passed    1.44 sec
+    Start 56: mac_primitive_normal_cuda
+4/6 Test #56: mac_primitive_normal_cuda ...........   Passed    2.13 sec
+    Start 57: mac_primitive_normal_fixture_cpu
+5/6 Test #57: mac_primitive_normal_fixture_cpu ....   Passed    0.34 sec
+    Start 58: mac_comparison_report_harness_cpu
+6/6 Test #58: mac_comparison_report_harness_cpu ...   Passed    2.43 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Label Time Summary:
+component         =   2.13 sec*proc (1 test)
+cuda-reference    =   2.13 sec*proc (1 test)
+
+Total Test time (real) =   7.06 sec

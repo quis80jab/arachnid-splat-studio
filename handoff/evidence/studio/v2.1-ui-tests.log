@@ -1,0 +1,47 @@
+✔ completed progress uses its verified checkpoint, not the last streamed beat (13.149292ms)
+✔ RGB payload matches the API and strips all unapproved depth/path options (0.888334ms)
+✔ RGBD seeds remain initialization metadata, never a depth training mode (0.184875ms)
+✔ resource bounds use the tighter advertised target/profile limit and V2.1 cap (1.454541ms)
+✔ Gaussian hard bounds accept 50k and 1.5m independently of the 500k default (0.210208ms)
+✔ advertised narrower minimums and maximums bound payloads at both endpoints (0.541166ms)
+✔ advertised wider ranges cannot weaken hard bounds and disjoint ranges refuse (0.188292ms)
+✔ catalog refresh retains the 500k default and permits a selected 1.5m cap (1.348792ms)
+✔ unavailable worker, dataset and current profile preserve their refusal reasons (0.1265ms)
+✔ all active states and unknown states prevent duplicates; terminal states permit another run (0.221875ms)
+✔ job selection resumes an active run even when a newer terminal record is first (0.096416ms)
+✔ completion requires a result ID and never represents an inspection quality pass (0.095667ms)
+✔ active jobs use the processing tone; only verified completion uses the completed tone (0.108958ms)
+✔ failure, interruption, unknown states and unconfirmed cleanup retain an error tone (0.123292ms)
+✔ state, progress, bounded log tail and cancellation display reflect backend facts (0.124167ms)
+✔ load reads capture-scoped catalogs and history; idle UI does not poll (0.222208ms)
+✔ start is blocked until history is known and submits the exact bounded payload once (0.479917ms)
+✔ active jobs poll every two seconds, publish a verified result once, then stop (6.972875ms)
+✔ dispose stops scheduled polls; reopening reloads the still-running backend job (0.503208ms)
+✔ a pending submission survives close/reopen and cannot be submitted twice (0.918542ms)
+✔ late GET responses after close are aborted and cannot update state or show results (0.520083ms)
+✔ a stale training poll cannot overwrite a cancellation acknowledgement (0.985542ms)
+✔ cancel is not repeated while pending or while server reports cancelling (0.481791ms)
+✔ failed cancellation stays visible and continues status polling (0.419417ms)
+✔ transient polling errors retain the active job and retry without duplicate submission (0.986ms)
+✔ history errors refuse starts and retry while the dialog is open (0.987291ms)
+✔ run refusal and uncertain POST outcomes are visible and reconcile job history (0.368791ms)
+✔ malformed or cross-capture jobs never overwrite the capture under review (0.481458ms)
+✔ catalog failures fail closed while existing active history remains reviewable (0.140834ms)
+✔ refresh after Prepare discovers datasets and preserves an existing dataset selection (0.204292ms)
+✔ stale catalog refreshes cannot restore unavailable data over a newer refresh (0.17725ms)
+✔ a stale history refresh cannot overwrite a newer submitted job (0.26375ms)
+✔ verified result refresh errors remain visible and can be retried (0.72725ms)
+✔ interrupted with cleanupPending remains blocking, pollable and cancellable for reconciliation (0.632ms)
+✔ any cleanupPending record blocks new work even if a terminal state or result is present (0.096584ms)
+✔ slow GPU probes expose waiting while dataset and job review load independently (0.850417ms)
+✔ Check GPU forces a fresh probe; refreshing prepared datasets does not probe the worker (0.486375ms)
+✔ Prepare auto-selects a new opaque prepared ID or the explicit returned dataset ID (0.39575ms)
+✔ preparing another dataset does not switch the locked selection while a run is active (0.188375ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.469

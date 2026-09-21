@@ -1,0 +1,117 @@
+{
+  "checks": {
+    "compiler": {
+      "argv": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "--version"
+      ],
+      "stderr": "",
+      "stdout": "Homebrew clang version 22.1.8\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm/22.1.8/bin\nConfiguration file: /opt/homebrew/Cellar/llvm/22.1.8/etc/clang/arm64-apple-darwin25.cfg\n"
+    },
+    "nativeLibraries": {
+      "argv": [
+        "/usr/bin/otool",
+        "-L",
+        "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train"
+      ],
+      "stderr": "",
+      "stdout": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train:\n\t/opt/homebrew/opt/vulkan-loader/lib/libvulkan.1.dylib (compatibility version 1.0.0, current version 1.4.0)\n\t/opt/homebrew/opt/spdlog/lib/libspdlog.1.17.dylib (compatibility version 1.17.0, current version 1.17.0)\n\t/opt/homebrew/opt/fmt/lib/libfmt.12.dylib (compatibility version 12.0.0, current version 12.2.0)\n\t/opt/homebrew/opt/sdl3/lib/libSDL3.0.dylib (compatibility version 401.0.0, current version 401.14.0)\n\t/opt/homebrew/opt/glm/lib/libglm.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n"
+    },
+    "probeLibraries": {
+      "argv": [
+        "/usr/bin/otool",
+        "-L",
+        "offline-correction-v2/rng_probe"
+      ],
+      "stderr": "",
+      "stdout": "offline-correction-v2/rng_probe:\n\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n"
+    }
+  },
+  "claims": {
+    "centralBuild": false,
+    "cpuOnlyProbe": true,
+    "gpuExecuted": false,
+    "nativeResumeAdmission": false,
+    "nativeTrainerExecuted": false,
+    "portableCppRngInterchange": false
+  },
+  "compilerProof": {
+    "bytes": 139144,
+    "path": "/opt/homebrew/Cellar/llvm/22.1.8/bin/clang-22",
+    "sha256": "305697d3868243dca6e4aabf4f628df7de135d701eb4fd78f6a5d7528fef4395"
+  },
+  "dependencyFile": {
+    "bytes": 68433,
+    "path": "offline-correction-v2/rng_probe.d",
+    "sha256": "501ab16f7f8546bc91d575c3e40dfa29eacb234f0b816f8c16235dcb5c28cc10"
+  },
+  "excerpts": [
+    {
+      "bytes": 938,
+      "first": 430,
+      "last": 435,
+      "path": "offline-correction-v2/train_main.cpp.430-435.txt",
+      "sha256": "526b1cb4fd33f56a80e2bc55e4e63822c5ee97382423cfa2a9b3f248a0435fc0",
+      "source": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp"
+    },
+    {
+      "bytes": 917,
+      "first": 480,
+      "last": 491,
+      "path": "offline-correction-v2/train_main.cpp.480-491.txt",
+      "sha256": "e6715109653e28abef68f58b8a4b358056ac450c5e6a88b6e9fec6323c0fff2a",
+      "source": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp"
+    },
+    {
+      "bytes": 852,
+      "first": 530,
+      "last": 533,
+      "path": "offline-correction-v2/train_main.cpp.530-533.txt",
+      "sha256": "68d733b88f05cab5c1347656d0766922afeb9f13e56f7e810744f30ec36dc4d5",
+      "source": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp"
+    },
+    {
+      "bytes": 253,
+      "first": 586,
+      "last": 589,
+      "path": "offline-correction-v2/train_main.cpp.586-589.txt",
+      "sha256": "311dce7295ebd7e7bfa8afeb04b844fd50fe8997de2147affc7b044fb73193b8",
+      "source": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp"
+    },
+    {
+      "bytes": 578,
+      "first": 403,
+      "last": 416,
+      "path": "offline-correction-v2/mersenne_twister_engine.h.403-416.txt",
+      "sha256": "df867ec7d713279f35691e78413ce8fa210dca9cacc16a7c6efbc2144b311085",
+      "source": "/opt/homebrew/Cellar/llvm/22.1.8/include/c++/v1/__random/mersenne_twister_engine.h"
+    },
+    {
+      "bytes": 524,
+      "first": 435,
+      "last": 449,
+      "path": "offline-correction-v2/mersenne_twister_engine.h.435-449.txt",
+      "sha256": "9a213ee60c9f12329fa5f5c1660a6a67d37445b1b367465bdb38f4585d0d5c68",
+      "source": "/opt/homebrew/Cellar/llvm/22.1.8/include/c++/v1/__random/mersenne_twister_engine.h"
+    }
+  ],
+  "libraryHeader": {
+    "bytes": 16712,
+    "path": "/opt/homebrew/Cellar/llvm/22.1.8/include/c++/v1/__random/mersenne_twister_engine.h",
+    "sha256": "88f4ec19133ec539b42c9e30787a3ae2a87a262ff02e3ea7e8267246d6cf76aa"
+  },
+  "nativeCompileEntry": {
+    "command": "/opt/homebrew/opt/llvm/bin/clang++ -DFMT_SHARED -DLFS_DIAGNOSTICS_NO_CUDA=1 -DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\\\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\\\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/Users/ben/work/lichtfeld-local-build/training -I/Users/ben/dev/arachnid-lichtfeld/src -I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src -I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan -I/Users/ben/dev/arachnid-lichtfeld/src/core/include -I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include -isystem /opt/homebrew/include -isystem /Users/ben/work/lichtfeld-local-build/deps/vma -O3 -DNDEBUG -std=gnu++23 -arch arm64 -o CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o -c /Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp",
+    "directory": "/Users/ben/work/lichtfeld-local-build/training",
+    "file": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp",
+    "output": "/Users/ben/work/lichtfeld-local-build/training/CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o"
+  },
+  "nativeSource": {
+    "bytes": 46337,
+    "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/train_main.cpp",
+    "sha256": "075dc05e6b70d931a5eaf3bca1c1ab80fc95322999e1fdc537e4e25b84e7810e"
+  },
+  "platform": "Darwin-25.2.0-arm64-arm-64bit-Mach-O",
+  "python": "3.14.7",
+  "schema": "masked-cli-rng-libcxx-evidence-v1"
+}

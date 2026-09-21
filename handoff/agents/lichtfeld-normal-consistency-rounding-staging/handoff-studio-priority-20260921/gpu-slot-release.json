@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-09-21T02:54:52.719887+00:00",
+  "gpu_slot_released": true,
+  "probe_started": false,
+  "live_owned_child_processes": [],
+  "reason": "User redirected priority before authorized Apple probe launched. No GPU job run; parity remains open.",
+  "preserved_manifest_sha256": "79f2ea27f2b2fa411e86b0b14b01af27c46d28dce28757acafd7738226daf7fb"
+}

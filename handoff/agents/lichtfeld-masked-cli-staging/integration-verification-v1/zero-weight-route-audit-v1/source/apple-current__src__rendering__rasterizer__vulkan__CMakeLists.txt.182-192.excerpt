@@ -1,0 +1,11 @@
+# Conservative training baseline: complete legacy per-pixel EWA backward and
+# split-fp32 raw-parameter projection backward. No native float atomics needed
+# on MoltenVK. Other backward kernels retain legacy/experimental contracts.
+# Host ABI and coverage restrictions: docs/MAC-BACKWARD-ABI.md.
+if(LFS_BUILD_MAC_TRAINING)
+        _vulkan_add_slang_shader(rasterize_backward alphablend_shader.slang
+                EXPORT_MODE=1 BACKWARD_MODE=0 USE_EMULATED_F32_ATOMIC=1)
+        _vulkan_add_slang_shader(projection_backward vertex_shader.slang
+                EXPORT_MODE=1 USE_EMULATED_INT64=1)
+endif()
+

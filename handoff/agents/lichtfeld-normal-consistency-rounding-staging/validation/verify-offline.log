@@ -1,0 +1,52 @@
+rounding-cpu-compile 0  
+rounding-cpu-repeat-1 0 PASS 24 isolated captured CUDA words with independent CPU fused model; no GPU
+ 
+rounding-cpu-repeat-2 0 PASS 24 isolated captured CUDA words with independent CPU fused model; no GPU
+ 
+rounding-cpu-sanitized-compile 0  
+rounding-cpu-sanitized-repeat-1 0 PASS 24 isolated captured CUDA words with independent CPU fused model; no GPU
+ 
+rounding-cpu-sanitized-repeat-2 0 PASS 24 isolated captured CUDA words with independent CPU fused model; no GPU
+ 
+python-tests 0  test_all_isolated_active_cuda_words (test_rounding_evidence.Evidence.test_all_isolated_active_cuda_words) ... ok
+test_boundary_membership (test_rounding_evidence.Evidence.test_boundary_membership) ... ok
+test_cancellation_is_not_generic_zero (test_rounding_evidence.Evidence.test_cancellation_is_not_generic_zero) ... ok
+test_fused_model_independent_exact_rational (test_rounding_evidence.Evidence.test_fused_model_independent_exact_rational) ... ok
+test_parent_gate_unchanged (test_rounding_evidence.Evidence.test_parent_gate_unchanged) ... ok
+test_patch_is_bounded (test_rounding_evidence.Evidence.test_patch_is_bounded) ... ok
+test_source_inputs_immutable (test_rounding_evidence.Evidence.test_source_inputs_immutable) ... ok
+test_unchanged_two_policies_are_disjoint (test_rounding_evidence.Evidence.test_unchanged_two_policies_are_disjoint) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.215s
+
+OK
+
+apple-probe-syntax 0  
+normal_consistency-stats 0  
+normal_consistency-stats-val 0  
+normal_consistency-finalize 0  
+normal_consistency-finalize-val 0  
+normal_consistency-gradient 0  
+normal_consistency-gradient-val 0  
+normal_consistency-loss 0  
+normal_consistency-loss-val 0  
+normal_consistency-gather 0  
+normal_consistency-gather-val 0  
+normal_consistency-probe 0  
+normal_consistency-probe-val 0  
+normal_prior_depth-stats 0  
+normal_prior_depth-stats-val 0  
+normal_prior_depth-finalize 0  
+normal_prior_depth-finalize-val 0  
+normal_prior_depth-gradient 0  
+normal_prior_depth-gradient-val 0  
+normal_prior_depth-loss 0  
+normal_prior_depth-loss-val 0  
+normal_prior_depth-gather 0  
+normal_prior_depth-gather-val 0  
+rounding_probe_candidate 0  
+rounding_probe_candidate-val 0  
+rounding_probe_baseline 0  
+rounding_probe_baseline-val 0  
+PASS offline verification; no GPU execution

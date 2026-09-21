@@ -13,6 +13,7 @@ const driveRoot = path.join(tempRoot, "drive");
 const gcsRoot = path.join(tempRoot, "gcs");
 let registry;
 let presignCalls = 0;
+let s3DownloadSignals = 0;
 
 before(() => {
   for (const root of [siteDir, localRoot, driveRoot, gcsRoot]) fs.mkdirSync(root, { recursive: true });
@@ -63,6 +64,7 @@ before(() => {
       return Response.json({ ok: true, url: "https://signed.test/scan.mcap" });
     }
     if (value === "https://signed.test/scan.mcap") {
+      if (options.signal) s3DownloadSignals += 1;
       const range = options.headers?.Range;
       const match = /^bytes=(\d+)-(\d+)$/.exec(range || "");
       const start = match ? Number(match[1]) : 0;
@@ -152,6 +154,18 @@ test("rejects traversal and proxies S3 range reads", async () => {
   assert.equal((await content.response.arrayBuffer()).byteLength, 8);
   await registry.content("s3", mcap.id, "bytes=8-15");
   assert.equal(presignCalls, 1);
+});
+
+test("gives an S3 import its own long-lived download signal", async () => {
+  const imported = await registry.importSource({
+    provider: "s3",
+    id: "tank/ipad-pro-m4-001/scan.mcap",
+    name: "s3-copy.mcap",
+  });
+  assert.equal(imported.provider, "s3");
+  assert.equal(imported.bytes, fs.statSync(fixture).size);
+  assert.equal(s3DownloadSignals > 0, true);
+  assert.equal(fs.existsSync(path.join(siteDir, imported.relativePath)), true);
 });
 
 test("relatedGroup exposes the engine group with roles, identity, and evidence", async () => {

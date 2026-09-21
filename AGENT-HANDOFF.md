@@ -1,0 +1,305 @@
+# Continue ARACHNID Studio and Apple GPU training
+
+Prepared **2026-09-21** at Ben's request: “create a handoff that i can give to an
+agent to continue, push everything.” This is a preservation checkpoint, **not a
+full-parity release**. Begin here instead of reconstructing the task from the
+August design corpus or old completion notifications.
+
+## Prompt to give the next agent
+
+> Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,
+> `docs/MAC-TRAINING-STATUS.md` and `docs/MAC-PARITY-LOOP.md`. Continue implementing
+> and verifying full training-feature parity with LichtFeld revision
+> `02f40876803a2cfb78c9602be2dc05a4e433280f`, while preserving the working Studio
+> capture, NN, depth and preview paths. Use at most two workers with disjoint
+> source ownership; the coordinator integrates and serializes builds/GPU work.
+> Read the two final worker handoffs before repeating any investigation. Match
+> pinned CUDA behavior for the documented tiny-depth conflict; keep independent
+> mathematical deviations as separate diagnostics. Do not relax CUDA fixtures
+> or limits, substitute algorithms under production names, silently redirect
+> local jobs, reset unsupported checkpoint state, or label partial work complete.
+> Make implementation/test progress, preserve failed evidence, and update the
+> checkpoint ledger. The heartbeat is paused for this transfer; take ownership
+> before resuming it. Recheck actual processes and user activity before restarting
+> the live server. The next concrete work is identified below.
+
+## Repositories, branches and local locations
+
+| Purpose | Remote and handoff branch | Existing checkout |
+| --- | --- | --- |
+| Current Studio source, older Electron app, research and handoffs | [quis80jab/arachnid-splat-studio](https://github.com/quis80jab/arachnid-splat-studio/tree/codex/studio-apple-handoff-20260921), `codex/studio-apple-handoff-20260921` | `/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/Development/arachnid-splat-studio` |
+| Native Apple GPU trainer and CUDA reference source/evidence | [quis80jab/arachnid-lichtfeld](https://github.com/quis80jab/arachnid-lichtfeld/tree/codex/apple-training-handoff-20260921), `codex/apple-training-handoff-20260921` | `/Users/ben/dev/arachnid-lichtfeld` |
+| Existing front-end, bag tooling, worker and historical M5–M8 implementation | [quis80jab/Development](https://github.com/quis80jab/Development/tree/codex/splatstudio-worker-handoff-20260921), `codex/splatstudio-worker-handoff-20260921` | `/Users/ben/work/splatstudio-build` |
+
+These repositories are private. The native checkout's `origin` still points to
+public **MrNeRF/LichtFeld-Studio**; the writable user remote is **`arachnid`**.
+Never push the ARACHNID work to the upstream project. No force push is needed.
+`handoff/PUSH-RECEIPT.json` records the verified pushed revisions once published.
+
+**The live UI is `/Users/ben/work/splat-glass-mockup`, at
+`http://127.0.0.1:8798/`.** It was not a Git repository. This handoff archives its
+source byte-for-byte under **`glass/`** in the Studio repository. `app/` is the
+earlier Electron implementation, still imported for selected adapters. Editing
+only `app/` does not change the page on 8798.
+
+The running server was left on the original live directory. Its `workspace/`
+contains real user inputs, persistent graphs and training results. Do not replace
+that directory with this source archive. For continued work on this machine,
+either keep the live directory and copy reviewed source changes into `glass/`
+before committing, or deliberately migrate the server/data to the tracked
+checkout after an idle check. Do not maintain two independently edited UIs.
+The archive script refuses to overwrite a changed archived file; it is not a
+live synchronization service.
+
+## Preserved state and evidence
+
+- [handoff/MANIFEST.json](handoff/MANIFEST.json) hashes copied source/evidence and
+  names omitted local payloads. `python3 handoff/verify_snapshot.py` verifies the
+  archive without running a GPU job. The snapshot contains 4,271 files, including
+  eight sanitized workspace share exports under `handoff/workspaces/`.
+- `glass/research/` contains the source, patches, logs and findings for CuMetal,
+  CUDAM, CUDApple, on-device work and worker-v2 planning. Downloaded toolchains,
+  cloned dependency trees and compiled binaries remain local.
+- `handoff/agents/` preserves authored staging work and bounded evidence from
+  the native workers. It is **diagnostic staging**, not automatically integrated
+  code. Historical source copies must not overwrite newer parent code.
+- `handoff/evidence/studio/` and `handoff/evidence/native/` preserve test logs,
+  admissions, runtime identities and CUDA fixture data. Larger omitted raw
+  arrays are still on this workstation and referenced by original manifests.
+- Real MCAP/ROS bags, images, trained splats/checkpoints, neural model weights,
+  build products, Python environments and credentials are excluded from Git.
+  Nothing was deleted. The real user workspace is about 39 GB.
+- Secrets remain at
+  `~/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/secrets/arachnid-secrets.env`.
+  Use environment variables or the existing external loader. Never paste its
+  contents into a report, model request, Git commit or browser bundle.
+
+## What works now
+
+Studio has node-based recording import and topic previews, a synchronized
+scrubber with PRE/POST, saved/shared workspaces, adjustable panes and text size,
+Drive/S3 source selection, import progress/ETA, topic drag and multiselect,
+multiple NN branches from one topic, `.pth` model selection, a SLAM preview node,
+the Depth Anything shortcut, and actual node connections into the Weaver.
+The right rail contains the bag/SLAM view above the SuperSplat result view.
+
+Review [glass/UI-NODE-WORKFLOW-TODO.md](glass/UI-NODE-WORKFLOW-TODO.md),
+[verification](glass/UI-NODE-WORKFLOW-VERIFICATION.md) and
+[SLAM evidence](handoff/evidence/studio/ui-slam-review.md). The saved workspace
+`Tank — node workflow upgrade`, id
+`d0226bbd-cba3-4915-9d7a-2e6d5c312c15`, was revision 6 at verification. Eight
+saved workspace byte hashes survived the last backend refresh. The upper viewer
+rendered 106,869 tank points; the lower viewer displayed an actual trained splat.
+Real YOLO/SegFormer/Depth Anything node outputs were woven with original clocks
+and input hashes retained. This does not mean arbitrary uploaded weights run
+without an appropriate model adapter.
+
+Do not “fix” a pose mismatch with ordinal pairing. The F-15 capture with 2,530
+poses but 106 depth frames remains explicitly limited where synchronization is
+unproven. Relative Depth Anything predictions are not metric measurements.
+
+Native training has a real GPU-resident forward → loss → backward → Adam loop
+through Slang/Vulkan/MoltenVK, experimental PLY/checkpoint export, cancellation,
+same-build recovery tests, and bounded depth/mask/SSIM/regularization components.
+It exposes **This Mac · Apple GPU (experimental)**. It does not have production
+FastGS/3DGUT/edge, all strategies, production checkpoint transfer or full parity.
+
+The first qualification machine remains the **32 GB M1 Pro**, default **24 GiB
+owned training-buffer ceiling**. Peak owned buffers are not total system/GPU
+memory. CUDA remains the reference and larger-job route. MPS/CPU NN adapters
+remain separate from this Gaussian-training port.
+
+## Last verified checks and exact build
+
+| Check | Result / evidence |
+| --- | --- |
+| Live Studio full suite | **1,470 pass, 0 fail, 1 skip**, 31.80 s; `handoff/evidence/studio/apple-launch-lease-final-tests.log` |
+| Native full CTest baseline | **54/59 pass**, five failures below; `handoff/evidence/native/startup-libraries-masked-cli-full.log` |
+| Latest primitive-normal CUDA component | **113,104 checks, 0 failures**; still a bounded component |
+| Parked Electron source-adapter regression, rerun during handoff | **5/5 pass**, including long-lived S3 download signal |
+| Existing worker meshing tools, rerun during handoff | **47/47 pass**, including exact frame-stem depth pairing |
+| Archived Studio source, regular local bag fixture present | **1,465 pass, 0 fail, 6 private-data skips**, 35.78 s; `handoff/evidence/archive-studio-tests-verified.log` |
+
+The source archive was also tested separately. An empty archive initially
+exposed two tests that require the untracked real `scan-mobile.bag`; a symlink
+correctly failed the regular-file provenance guard. The original 64,567,884-byte
+bag was then copied into the archive's ignored `glass/workspace/inputs/` solely
+for verification. No test assertion or provenance guard was weakened. See
+`handoff/evidence/archive-studio-tests-verified.log` and
+`handoff/VALIDATION.json` for the final archive result and private-data skips.
+A fresh clone needs that fixture for those two real-data tests.
+
+Current native build directory:
+`/Users/ben/work/lichtfeld-local-build/training`.
+
+- Build identity: `8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61`
+- Executable `lichtfeld_mac_train`: 1,814,176 bytes;
+  SHA256 `ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d`
+- CUDA reference pin: `02f40876803a2cfb78c9602be2dc05a4e433280f`
+- Inventory: 2,212 pinned sources, 71 CUDA translation units, 41 feature groups.
+
+The handoff commits do not rebuild that executable. The freeze tool now accepts
+descendant port commits while continuing to read all reference bytes from the
+immutable pin; independent ancestry tests reject unrelated history. Regenerate
+the observation after reviewed source changes; never change the CUDA pin to
+make a test pass.
+
+The five native failing targets remain:
+
+1. `mac_training_sh_value_cuda_exact`
+2. `mac_training_sh_rounding_cuda_exact`
+3. `mac_normal_consistency`
+4. `mac_normal_prior_depth`
+5. `mac_normal_consistency_cuda`
+
+Do not report `fullTrainingParity`, `productionTraining`,
+`cudaCheckpointTransfer`, or masked continuation as enabled.
+
+## The two frozen workers: latest findings and next action
+
+### Normal consistency / CUDA accumulation
+
+Read [the final handoff](handoff/agents/lichtfeld-normal-consistency-rounding-staging/FINAL-HANDOFF-20260921.md)
+and its manifests first. Local root:
+`/Users/ben/work/lichtfeld-normal-consistency-rounding-staging`.
+
+The original integrated Apple baseline has **5,328 failures / 162,022 checks**.
+Unintegrated tangent and reciprocal/CAS candidates reduce this to 1,668 and
+**1,048 failures** respectively. These are failed candidates, not production
+fixes. The independent mathematical test's 144 failures remain diagnostic.
+
+The latest real CUDA contribution capture has **37,128 baseline checks with
+zero failures**, 232 raw local-model differences over 1,344 words, and no isolated
+contribution repeat differences. The sampled 24 failing Apple comparisons had
+matching local CUDA terms. Testing all 24 fixed accumulation orders finds **no
+qualifying order**: best fails 8/88 comparisons; two receivers require disjoint
+order sets. This rules out that proposed generic fixed-order fix for the sampled
+criteria. It does not prove a GPU scheduler model.
+
+Next: read `accumulation-order-v5/evidence-v1/counterexample.json` and the local
+word analysis, then design a source-supported accumulation diagnostic. The
+`source-dot-v5` preparation scripts were authored but **never executed or
+validated**; they predict the same 1,048 full-gate failures and must not be
+promoted as the solution. Keep new proposals staged until independently checked.
+
+### Masked CLI verifier / zero-weight equivalence
+
+Read [the final handoff](handoff/agents/lichtfeld-masked-cli-staging/FINAL-AGENT-HANDOFF-20260921.md)
+and `integration-verification-v1/zero-weight-route-audit-v1/DIAGNOSIS.md`.
+Local root: `/Users/ben/work/lichtfeld-masked-cli-staging`.
+
+The first harness failure was its incorrect RNG decoder: libc++ serializes 312
+rotated `mt19937_64` words without a cursor. A matching-compiler CPU probe and
+36 offline tests validate the correction. The latest bounded run completed
+**17 real two-iteration Apple cases**, each with parsed/audited checkpoint and
+matching PLY. The matrix still **FAILED** zero-alpha exact moment equality.
+
+Zero-alpha versus None differs in 12 Adam words (max absolute
+`6.912159733474255e-11`); even two identical None runs differ in 21 moment words.
+Scene parameters/RNG/losses match. This invalidates the harness's assumed
+bitwise repeatability, but does not establish a new numerical bound or prove
+the route correct. No native route bug or fix is established. Four post-GPU
+inspection checks were not reached.
+
+Next: implement the proposed small **same-resident-state boundary diagnostic**:
+one 17×15 forward, repeated None/zero-alpha/zero-opacity loss captures, then
+three backward calls with one fixed image adjoint. Capture scalar/HWC4 and raw
+gradients before the optimizer. Separate loss-route identity from unordered
+FP32 accumulation. The proposal is not implemented or admitted yet. Do not
+rerun the full failed matrix or fit tolerances to the observed errors.
+
+## Other unfinished work, in dependency order
+
+1. Complete Studio resume admission and launch integration using the existing
+   policy/IO/native-inspector/staging modules and the new real lease. Read all
+   `glass/APPLE-RESUME-*.md`, then `APPLE-LAUNCH-LEASE-HANDOFF.md` and
+   `APPLE-RUNTIME-PROVENANCE.md`. Resume is still disabled. Original provenance,
+   runtime/source mutation boundaries, job lifecycle and post-run verification
+   remain requirements; successful staging alone is not continuation.
+2. Resolve strict SH value quantization: the ordinary oracle has one packed-word
+   mismatch, and the near-half-bin oracle has 2,571 mismatches. Keep exact CUDA
+   word checks. A previous reciprocal-multiply candidate did not generalize.
+3. Finish C03/C04 core Tensor/backend operations and C05/C06 distinct rasterizer
+   behavior; do not relabel the existing experimental Vulkan renderer.
+4. Complete quantized optimizer integration, scheduling and MRNF/MCMC/IGS+;
+   `gradient-refine` is explicitly a different experimental strategy.
+5. Integrate pinned SSI/normal/mask components into the real trainer, then
+   bilateral grids, PPISP/controller and sparsity. Passing standalone kernels
+   do not establish complete training-feature support.
+6. Implement production LFKP/.licht state and CUDA↔Mac continuation, including
+   optimizer, strategies, scheduler and RNG. `.lfapple` is experimental.
+7. Qualify all supported combinations across three seeds: held-out PSNR within
+   0.3 dB and SSIM within 0.01 of matching CUDA; independently validated metric
+   depth within 5%; tank → validated Orin → XT2, exported geometry/orientation,
+   cancellation/OOM/resume and no CUDA dependency in the Mac executable.
+
+The full **C01–C18** table is in the native loop document. Nothing in this
+priority list reduces its acceptance scope.
+
+## External blockers and process ownership
+
+- Full matching CUDA application build is still unavailable. Installed Windows
+  LichtFeld v0.5.3 is **not** the pinned reference. Bounded cached NVRTC 12.8 CUDA
+  component captures work on the RTX 2080.
+- Windows installer DLL error 1114 was diagnosed to corrupt CLR/component-store
+  files; file-specific repairs failed. Do not repeat unchanged installers or
+  invasive OS repairs. Read native `docs/WINDOWS-REFERENCE-DLL-DEBUG.md`.
+- L4 authorization still requires an interactive change. Do not repeatedly retry
+  unchanged authentication or silently move a selected local job there.
+- Meitner `01a0c0a4-d524-7770-9f7b-cb8473851d5a` and Huygens
+  `01a0c0a4-d5ac-74e3-b345-5a12622e16d8` are **closed**, with all owned children
+  reaped. No outstanding device grant or queued retry remains. Historical
+  requests are consumed; create a fresh reviewed request for future runs.
+- Heartbeat **`finish-cuda-mac-training-parity` is PAUSED** for this handoff.
+  Do not create a duplicate. Resume through the Codex automation tool only
+  after taking ownership of the work and confirming no other agent is running it.
+- The last backend refresh was 06:08:54 UTC. Server exec session was `40193`;
+  session IDs are historical, not durable process ownership. Recheck port/process
+  state. Leave user imports, graphs and browser pages alone during inspection.
+
+## Start and verify
+
+On this workstation, the existing site remains at `http://127.0.0.1:8798/`.
+Check its listener and active jobs before starting another server. The current
+server uses its own `workspace/` relative to its source directory.
+
+For a separate source checkout (empty local data):
+
+```sh
+cd /path/to/arachnid-splat-studio/glass
+npm ci
+SPLAT_STUDIO_APP=/path/to/arachnid-splat-studio/app \
+SPLAT_STUDIO_FRONTEND=/path/to/Development/orin-drone/splatstudio \
+  npm start
+```
+
+Use a free port if 8798 is already occupied; see `server.mjs` for the current
+port option. `SPLAT_STUDIO_LICHTFELD_VIEWER` can point to the native fork's
+`src/visualizer/gui/resources/viewer`. Private captures, models, Python runtimes,
+GPU host configuration and external secrets are intentionally not installed by
+`npm ci`.
+
+Native build, only after checking that no build/GPU job owns the device:
+
+```sh
+cd /Users/ben/dev/arachnid-lichtfeld
+LFS_MAC_BUILD_JOBS=1 LFS_MAC_LINKER_FLAGS=-Wl,-ld_classic \
+  bash scripts/build_mac_training.sh
+ctest --test-dir /Users/ben/work/lichtfeld-local-build/training \
+  --output-on-failure -j1
+python3 tools/training_parity/freeze.py --check-worktree
+python3 -m unittest discover -s tests -p test_training_parity_manifest.py -v
+```
+
+The old linker flag is an opt-in workaround for an observed linker stall, not
+a proven root cause. Dependencies are under `~/work/lichtfeld-local-build/deps`;
+read native `docs/MAC-LOCAL-BUILD.md` for setup. Some CUDA comparison defaults
+still use absolute workstation fixture paths. Their fixture binaries and source
+are archived under `handoff/evidence/native/` and `handoff/agents/`. Preserve
+hashes and use the existing CMake fixture overrides when relocating; do not
+silently substitute generated CPU fixtures for actual CUDA data.
+
+Do not rerun the archive script as a routine test. For integrity, use
+`python3 handoff/verify_snapshot.py`. For new changes, run relevant tests first,
+then a bounded integration/build check. Inspect actual rendered output when
+changing UI/viewers; HTTP 200 and passing unit tests alone are insufficient.

@@ -1,0 +1,28 @@
+{
+  "cancelJob": "v2-dd43fd4f-df8e-4d3c-9ed9-b20f6c4ab45e",
+  "state": "cancelled",
+  "lastStreamedIteration": 4900,
+  "remoteCleanup": {
+    "confirmed": true,
+    "reason": "Owned remote trainer tree closed and owned task removed"
+  },
+  "noSentinel": true,
+  "noInstalledReport": true,
+  "preserved": [
+    {
+      "id": "v2-55350240-c5f7-4e47-85af-4721a365c1b3",
+      "sha256": "c39e4be7e0af05edfece20672b7c3e5abdd68d7c0cac045404f08dd4bbccbd54",
+      "bytes": 124001531
+    },
+    {
+      "id": "tank256-rgb-depth-seeded-20260908T234145Z-740471",
+      "sha256": "085a2b03b36cf874ab028a7744cf6cc43a0b4b8b3f8d692df52ac1249c24556b",
+      "bytes": 124001531
+    },
+    {
+      "id": "orin32-rgb-20260908T224259Z-949639",
+      "sha256": "d68b8a1c40c2c4adccb872519e123283c9a17adeeb22117122a80e6a17fdf2aa",
+      "bytes": 40261603
+    }
+  ]
+}

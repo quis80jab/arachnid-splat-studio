@@ -1,0 +1,113 @@
+{
+  "kind": "masked-loss-bridge-component-qualification",
+  "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "capabilities": {
+    "backend": "apple-vulkan-experimental",
+    "bufferBudgetBytes": 25769803776,
+    "buildIdentity": "840eee687e06582c31d26893dbab84210bdb7eef67f1c17cc24bb84211363044",
+    "checkpointFormat": "apple-fp32-v1",
+    "checkpointInspection": "apple-resume-inspection-v1",
+    "cudaCheckpointTransfer": false,
+    "cudaRuntimeRequired": false,
+    "experimentalTraining": true,
+    "fullTrainingParity": false,
+    "label": "This Mac \u00b7 Apple GPU (experimental)",
+    "losses": [
+      "l1",
+      "l2",
+      "l1-ssim"
+    ],
+    "maxRefinementGaussians": 2000000,
+    "metricDepthLoss": "expected-camera-z-l1-experimental",
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "precision": "fp32; Metal fast math disabled",
+    "productionTraining": false,
+    "rasterizers": [
+      "vulkan-pinhole"
+    ],
+    "refinementCheckpointFormat": "apple-fp32-v2",
+    "regularization": [
+      "scale-activated-mean",
+      "opacity-activated-mean"
+    ],
+    "schemaVersion": 1,
+    "strategies": [
+      "fixed-count",
+      "gradient-refine"
+    ],
+    "unsupported": [
+      "fastgs-parity",
+      "gsplat-3dgut-parity",
+      "edge-parity",
+      "mrnf",
+      "mcmc",
+      "igs+",
+      "masks",
+      "depth-loss-cuda-parity",
+      "normal-loss",
+      "bilateral-grid",
+      "ppisp",
+      "sparsity",
+      "multi-depth-wave",
+      "CUDA-resume"
+    ]
+  },
+  "native": {
+    "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+    "bytes": 1692304,
+    "sha256": "04823e9849ecaa55b8356cd643bf893664423b6b332921a657cf657073b1107c"
+  },
+  "linkedLibraries": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train:\n\t/opt/homebrew/opt/vulkan-loader/lib/libvulkan.1.dylib (compatibility version 1.0.0, current version 1.4.0)\n\t/opt/homebrew/opt/spdlog/lib/libspdlog.1.17.dylib (compatibility version 1.17.0, current version 1.17.0)\n\t/opt/homebrew/opt/fmt/lib/libfmt.12.dylib (compatibility version 12.0.0, current version 12.2.0)\n\t/opt/homebrew/opt/sdl3/lib/libSDL3.0.dylib (compatibility version 401.0.0, current version 401.14.0)\n\t/opt/homebrew/opt/glm/lib/libglm.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n",
+  "suite": {
+    "passed": 34,
+    "failed": 2,
+    "targets": 36,
+    "seconds": 42.88,
+    "failures": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact"
+    ]
+  },
+  "maskedCuda": {
+    "cases": 105,
+    "checks": 51464,
+    "kernelComponents": 48442,
+    "rawBitDifferencesWithinDeclaredBounds": 7725,
+    "metadataRefusals": 7,
+    "numericalRefusalsWithUnchangedOutputs": 11,
+    "fixtureIntegrityTests": 13
+  },
+  "bridge": {
+    "cpuChecks": 494,
+    "gpuModeTotalChecksIncludingCPU": 9453342,
+    "syntheticRendererBackward": true,
+    "productionIntegration": false
+  },
+  "evidence": [
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-masked-image-bridge-20260921.log",
+      "bytes": 3765,
+      "sha256": "dbfae9787a22e08fed593b3bb47bbbc89578c9bbe2eaf6a9171d6bda094abebd"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-masked-image-bridge-initial-20260921.log",
+      "bytes": 473,
+      "sha256": "98567181d8dc7b71ffeb0cf48015abc77c1abab55e587cc1cfb9e5d5a475bae6"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/masked-image-bridge-initial-LastTest-20260921.log",
+      "bytes": 6259,
+      "sha256": "a532f05c3426dfc767bf1a4f60bf27b812354a4afba9abd893faaab26d28acac"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-masked-image-bridge-full-20260921.log",
+      "bytes": 9509,
+      "sha256": "f70956b281d4579bd3f1837eb01257d4f24c7ae81953a3db1f838efdbf4a0f69"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/masked-image-bridge-full-LastTest-20260921.log",
+      "bytes": 49638,
+      "sha256": "39074943127acc4668d17c7e8fade4c30d829fd7ee44c2b6934d90f5ff0f5b65"
+    }
+  ]
+}

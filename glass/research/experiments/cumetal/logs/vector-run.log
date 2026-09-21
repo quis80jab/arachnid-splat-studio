@@ -1,0 +1,2 @@
+CUMETAL_PROVENANCE event=kernel_launch kernel="_Z10vector_addPKfS0_Pfi" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name="Apple M1 Pro" math_mode=precompiled compile_cache_hit=false launch_success=true duration_ns=15583 grid=(64,1,1) block=(256,1,1) unsupported_reason=""
+PASS: samples/vectorAdd produced correct output for 16384 elements

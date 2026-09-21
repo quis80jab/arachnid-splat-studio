@@ -1,0 +1,20 @@
+test_artifact_manifest (test_cuda_ssi_depth_fixture.ActualCaptureTests.test_artifact_manifest) ... skipped 'actual CUDA capture not yet selected; preparation tests are offline'
+test_observations_preserve_discrepancies_without_reclassifying (test_cuda_ssi_depth_fixture.ActualCaptureTests.test_observations_preserve_discrepancies_without_reclassifying) ... skipped 'actual CUDA capture not yet selected; preparation tests are offline'
+test_provenance_actual_compiler_driver_and_flags (test_cuda_ssi_depth_fixture.ActualCaptureTests.test_provenance_actual_compiler_driver_and_flags) ... skipped 'actual CUDA capture not yet selected; preparation tests are offline'
+test_raw_repeats_canaries_mutations_and_binary (test_cuda_ssi_depth_fixture.ActualCaptureTests.test_raw_repeats_canaries_mutations_and_binary) ... skipped 'actual CUDA capture not yet selected; preparation tests are offline'
+test_attempt_evidence_manifest (test_cuda_ssi_depth_fixture.BlockedAttemptTests.test_attempt_evidence_manifest) ... ok
+test_preflight_did_not_launch_worker_or_claim_cuda (test_cuda_ssi_depth_fixture.BlockedAttemptTests.test_preflight_did_not_launch_worker_or_claim_cuda) ... ok
+test_prepared_request_and_policy_unchanged (test_cuda_ssi_depth_fixture.BlockedAttemptTests.test_prepared_request_and_policy_unchanged) ... ok
+test_cases_bits_schema_and_coverage (test_cuda_ssi_depth_fixture.PreparationTests.test_cases_bits_schema_and_coverage) ... ok
+test_cpp_loader_bounded_parser_only (test_cuda_ssi_depth_fixture.PreparationTests.test_cpp_loader_bounded_parser_only) ... ok
+test_frozen_ssi_delivery_untouched (test_cuda_ssi_depth_fixture.PreparationTests.test_frozen_ssi_delivery_untouched) ... ok
+test_independent_objective_and_detached_finite_differences (test_cuda_ssi_depth_fixture.PreparationTests.test_independent_objective_and_detached_finite_differences) ... ok
+test_no_remote_action_without_capture_authorization (test_cuda_ssi_depth_fixture.PreparationTests.test_no_remote_action_without_capture_authorization) ... ok
+test_scaffold_cache_only_and_worker_separation (test_cuda_ssi_depth_fixture.PreparationTests.test_scaffold_cache_only_and_worker_separation) ... ok
+test_source_full_blobs_and_verbatim_excerpts (test_cuda_ssi_depth_fixture.PreparationTests.test_source_full_blobs_and_verbatim_excerpts) ... ok
+test_source_skip_disable_clamp_and_fit_gate (test_cuda_ssi_depth_fixture.PreparationTests.test_source_skip_disable_clamp_and_fit_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.575s
+
+OK (skipped=4)

@@ -1,0 +1,80 @@
+{
+  "created_at": "2026-09-21T04:21:31.482632+00:00",
+  "status": "offline ready; parent holds GPU slot for full55 CTest; no diagnostic grant or execution",
+  "gpu_slot_held": false,
+  "gpu_executed": false,
+  "remote_executed": false,
+  "central_build_executed": false,
+  "live_owned_child_processes": [],
+  "remote_process_status": "not queried; parent Studio child completion does not establish remote termination",
+  "old_delivery_unchanged": true,
+  "baseline_requested_runtime_approval": "efe39f2cb03ede87f622c6b9fa86b96498a58868fd0147ac30a46c7df35fe3f6",
+  "request_path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/prepared-apple-v3/request.json",
+  "request_sha256": "612182614599a7966d078f7920c56cdb844b09929b8f006c3236370aa967ed2a",
+  "limits": {
+    "device_seconds": 30,
+    "logical_gpu_payload_bytes": 1048576,
+    "session_budget_bytes": 33554432,
+    "report_bytes": 4194304,
+    "log_bytes": 262144,
+    "dispatches": 12,
+    "attempts": 1
+  },
+  "slot_request_seconds": 60,
+  "model_summary": {
+    "separate_rn": {
+      "components": 160158,
+      "outside_policy": 5328,
+      "raw_differences": 19946,
+      "unexplained_by_any_serial_order": 5324,
+      "cases": 102,
+      "applications": 104
+    },
+    "candidate_tangent_fma_rn": {
+      "components": 160158,
+      "outside_policy": 1668,
+      "raw_differences": 14074,
+      "unexplained_by_any_serial_order": 526,
+      "cases": 102,
+      "applications": 104
+    },
+    "diagnostic_only_tangent_dot_reciprocal": {
+      "components": 160158,
+      "outside_policy": 1048,
+      "raw_differences": 4411,
+      "unexplained_by_any_serial_order": 0,
+      "cases": 102,
+      "applications": 104
+    }
+  },
+  "stored_apple_model": {
+    "compared_words": 80079,
+    "raw_differences": 0
+  },
+  "interval_gap": 3.0317807920277745e-05,
+  "no_policy_waiver": true,
+  "tests": {
+    "python_passed": 16,
+    "cpp_normal_and_sanitized_exact_checks": 96,
+    "original_validated_shader_artifacts": 13,
+    "immutable_cuda_manifest_entries": 22,
+    "hash_admission_files": 1302
+  },
+  "files": {
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/audit_rounding_v2.py": "d04d2c9784bb8d56de89a24e03ba39f6bd1e55b0c1bdf45ccb5b47ef739b53bd",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/compare_stored_apple_v2.py": "eb1a79ddc6f09a9399167e25ebde06fe88b5df9197f8ab3d592a9d112cf809e0",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/apple_probe_v2.py": "b08f725b61f042e53d7548d3b7f39e371ae5fd09b0ec3745ac717a58107c0195",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/mac_normal_consistency_rounding_probe_v2.cpp": "121fd4ef1f31a09c9acb641e6c5e06c88efde90fa8c8b1b999373a915e086a47",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/test_rounding_audit_v2.py": "23d4858f9a69a34af2660e440516fd88f72472283e2d91cb16aea27656d67114",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/OFFLINE-AUDIT-20260921.md": "a0280a1ade34694e10d33148124a9e553b936b5510f319812049db413b9ad486"
+  },
+  "execute_only_after_specific_grant": [
+    "python3",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/apple_probe_v2.py",
+    "--request",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/prepared-apple-v3/request.json",
+    "--request-sha256",
+    "612182614599a7966d078f7920c56cdb844b09929b8f006c3236370aa967ed2a",
+    "--execute-after-coordinator-grant"
+  ]
+}

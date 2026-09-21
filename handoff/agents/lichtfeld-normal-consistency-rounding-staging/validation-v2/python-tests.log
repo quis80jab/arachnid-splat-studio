@@ -1,0 +1,21 @@
+test_all_isolated_active_cuda_words (test_rounding_evidence.Evidence.test_all_isolated_active_cuda_words) ... ok
+test_boundary_membership (test_rounding_evidence.Evidence.test_boundary_membership) ... ok
+test_cancellation_is_not_generic_zero (test_rounding_evidence.Evidence.test_cancellation_is_not_generic_zero) ... ok
+test_fused_model_independent_exact_rational (test_rounding_evidence.Evidence.test_fused_model_independent_exact_rational) ... ok
+test_parent_gate_unchanged (test_rounding_evidence.Evidence.test_parent_gate_unchanged) ... ok
+test_patch_is_bounded (test_rounding_evidence.Evidence.test_patch_is_bounded) ... ok
+test_source_inputs_immutable (test_rounding_evidence.Evidence.test_source_inputs_immutable) ... ok
+test_unchanged_two_policies_are_disjoint (test_rounding_evidence.Evidence.test_unchanged_two_policies_are_disjoint) ... ok
+test_audit_files_immutable (test_rounding_audit_v2.Audit.test_audit_files_immutable) ... ok
+test_both_repeats_and_two_application_coverage (test_rounding_audit_v2.Audit.test_both_repeats_and_two_application_coverage) ... ok
+test_disjoint_witness_uses_same_input_and_exact_zero_sum (test_rounding_audit_v2.Audit.test_disjoint_witness_uses_same_input_and_exact_zero_sum) ... ok
+test_original_evidence_and_current_source_bytes (test_rounding_audit_v2.Audit.test_original_evidence_and_current_source_bytes) ... ok
+test_prepared_hash_admission_is_offline (test_rounding_audit_v2.Audit.test_prepared_hash_admission_is_offline) ... ok
+test_probe_scope_and_output_bound (test_rounding_audit_v2.Audit.test_probe_scope_and_output_bound) ... ok
+test_request_and_payload_drift_refuse_before_device (test_rounding_audit_v2.Audit.test_request_and_payload_drift_refuse_before_device) ... ok
+test_stored_repeat_nondeterminism_not_rewritten (test_rounding_audit_v2.Audit.test_stored_repeat_nondeterminism_not_rewritten) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.406s
+
+OK

@@ -1,0 +1,13 @@
+{
+  "name": "tank-real.mcap",
+  "id": "067226d9-4c9b-4ece-abc4-adf58d584071",
+  "source": "Local import",
+  "bytes": 18914591,
+  "originalSha256": "1f472152626f5b2c46850a63e06039ddc9460787b1258abd445a1c786b978054",
+  "importSha256": "1f472152626f5b2c46850a63e06039ddc9460787b1258abd445a1c786b978054",
+  "newIndependentPath": true,
+  "driveConnected": false,
+  "driveCode": "EPERM",
+  "sourceTestsPassed": 33,
+  "resumeFoundationTestsPassed": 310
+}

@@ -1,0 +1,13 @@
+{
+  "source_sha256": "2985c79805552a69c2aaa0207569ee69325e0f0833a59bb62f91bb2d5ee6c8e9",
+  "width": 256,
+  "height": 192,
+  "zeros": 14194,
+  "sentinels": 0,
+  "valid": 34958,
+  "min_raw": 2666,
+  "max_raw": 24359,
+  "log_time_ns": "1779909273577651739",
+  "raw_depth_sha256": "dbcec307464a54387ffdfd7dcb8496ce6ff44878e18e9ded87d448a151642383",
+  "source_unchanged": true
+}

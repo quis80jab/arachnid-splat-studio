@@ -1,0 +1,22 @@
+Undefined symbols for architecture arm64:
+  "lfs::core::getCurrentCUDAStream()", referenced from:
+      lfs::training::pruning::launch_compute_dead_mask(float const*, float const*, unsigned char*, unsigned long, float, void*) in cumetalc-ptx-48905-99595316063166.o
+      lfs::training::pruning::launch_compute_near_zero_rotation_mask(float const*, unsigned char*, unsigned long, void*) in cumetalc-ptx-48905-99595316063166.o
+  "lfs::core::record_cuda_breadcrumb(char const*, char const*, unsigned int, CUstream_st*)", referenced from:
+      lfs::training::pruning::launch_compute_dead_mask(float const*, float const*, unsigned char*, unsigned long, float, void*) in cumetalc-ptx-48905-99595316063166.o
+      lfs::training::pruning::launch_compute_near_zero_rotation_mask(float const*, unsigned char*, unsigned long, void*) in cumetalc-ptx-48905-99595316063166.o
+  "lfs::core::cuda_sync_debug_enabled()", referenced from:
+      lfs::training::pruning::launch_compute_dead_mask(float const*, float const*, unsigned char*, unsigned long, float, void*) in cumetalc-ptx-48905-99595316063166.o
+      lfs::training::pruning::launch_compute_near_zero_rotation_mask(float const*, unsigned char*, unsigned long, void*) in cumetalc-ptx-48905-99595316063166.o
+  "lfs::core::handle_cuda_launch_check_slow_path(cudaError, CUstream_st*, char const*, lfs::core::SourceSite, unsigned long long)", referenced from:
+      lfs::training::pruning::launch_compute_dead_mask(float const*, float const*, unsigned char*, unsigned long, float, void*) in cumetalc-ptx-48905-99595316063166.o
+      lfs::training::pruning::launch_compute_near_zero_rotation_mask(float const*, unsigned char*, unsigned long, void*) in cumetalc-ptx-48905-99595316063166.o
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48905-99595316063166.o"
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48905-99595316077291.host.ll"
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48905-99595316081375.metal"
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48905-99595316083625.metallib"
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48905-99595316085708.native.cpp"
+cumetalc: kept intermediate "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/tmp/cumetalc-ptx-48905-99595316087833.native.o"
+cumetalc failed: linking "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/artifacts/pruning_stock_host_cxx20" failed

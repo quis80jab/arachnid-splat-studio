@@ -1,0 +1,89 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 11: mac_training_checkpoint
+1/3 Test #11: mac_training_checkpoint ..........   Passed    0.47 sec
+    Start 12: mac_training_cli
+2/3 Test #12: mac_training_cli .................   Passed    9.64 sec
+    Start 13: mac_training_resume_inspection
+3/3 Test #13: mac_training_resume_inspection ...***Failed    1.57 sec
+......FF.FFFFF
+======================================================================
+FAIL: test_growth_scores_events_and_counters_are_validated (__main__.InspectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 258, in test_growth_scores_events_and_counters_are_validated
+    update_checkpoint(self.cp,payload_change=bad_score);self.inspect(code=2,contains='nonnegative')
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 140, in inspect
+    self.assertIn(contains,result.stdout+result.stderr)
+AssertionError: 'nonnegative' not found in '{"message":"Resume inspection: binary identity changed","status":"failed"}\n'
+
+======================================================================
+FAIL: test_missing_driver_control_proves_gpu_is_unavailable (__main__.InspectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 182, in test_missing_driver_control_proves_gpu_is_unavailable
+    self.assertIn('Vulkan',r.stderr)
+AssertionError: 'Vulkan' not found in '{"message":"Precise training requires VK_EXT_layer_settings for MoltenVK math configuration","status":"failed"}\n'
+
+======================================================================
+FAIL: test_prepared_order_and_changed_hashes_refuse (__main__.InspectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 262, in test_prepared_order_and_changed_hashes_refuse
+    self.inspect(r,code=2,contains='identity/order')
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 140, in inspect
+    self.assertIn(contains,result.stdout+result.stderr)
+AssertionError: 'identity/order' not found in '{"message":"Resume inspection: binary identity changed","status":"failed"}\n'
+
+======================================================================
+FAIL: test_rgb_depth_and_camera_contents_are_checked_not_only_hashes (__main__.InspectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 278, in test_rgb_depth_and_camera_contents_are_checked_not_only_hashes
+    self.inspect(code=2,contains=reason)
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 140, in inspect
+    self.assertIn(contains,result.stdout+result.stderr)
+AssertionError: 'RGB tensor outside' not found in '{"message":"Resume inspection: binary identity changed","status":"failed"}\n'
+
+======================================================================
+FAIL: test_rng_trailing_short_and_foreign_serializations_refuse (__main__.InspectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 223, in test_rng_trailing_short_and_foreign_serializations_refuse
+    self.inspect(code=2,contains='generator state')
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 140, in inspect
+    self.assertIn(contains,result.stdout+result.stderr)
+AssertionError: 'generator state' not found in '{"message":"Resume inspection: binary identity changed","status":"failed"}\n'
+
+======================================================================
+FAIL: test_symlink_and_hardlink_inputs_refuse (__main__.InspectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 298, in test_symlink_and_hardlink_inputs_refuse
+    self.inspect(request,code=2,contains='symlink')
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 140, in inspect
+    self.assertIn(contains,result.stdout+result.stderr)
+AssertionError: 'symlink' not found in '{"message":"Resume inspection: binary identity changed","status":"failed"}\n'
+
+======================================================================
+FAIL: test_uint8_equivalence_depth_count_and_metric_registration (__main__.InspectionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 289, in test_uint8_equivalence_depth_count_and_metric_registration
+    self.dataset.write_text(json.dumps(data));self.rebind_dataset();self.inspect(code=2,contains='RGB tensors disagree')
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/mac_resume_inspection_test.py", line 140, in inspect
+    self.assertIn(contains,result.stdout+result.stderr)
+AssertionError: 'RGB tensors disagree' not found in '{"message":"Resume inspection: binary identity changed","status":"failed"}\n'
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.445s
+
+FAILED (failures=7)
+
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =  11.67 sec
+
+The following tests FAILED:
+	 13 - mac_training_resume_inspection (Failed)
+Errors while running CTest

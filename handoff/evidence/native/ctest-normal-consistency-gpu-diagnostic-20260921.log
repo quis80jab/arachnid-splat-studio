@@ -1,0 +1,63 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 44: mac_normal_consistency
+1/1 Test #44: mac_normal_consistency ...........***Failed    2.88 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+DepthConsistency case 1 1x1 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 2 1x1 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 3 3x3 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 4 3x3 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 5 9x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 6 9x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 7 10x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 8 10x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 9 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 10 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 11 17x19 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 12 17x19 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 13 513x513 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 14 513x513 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 15 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 16 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 17 11x12 roi=0 weight=0 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 18 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=45,9,-2,20
+DepthConsistency case 19 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 20 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 21 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 22 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 23 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 24 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 25 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 26 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 27 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 28 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 29 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 30 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 31 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 32 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 33 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 34 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 35 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 36 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 37 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 38 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 39 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 40 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 41 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 42 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 43 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 44 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 45 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 46 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 47 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=20,18,4.8,5.2
+DepthConsistency case 48 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=1,1,0,0
+FAIL DepthConsistency: GPU accumulated-depth adjoint[14] got=-0.020081 want=-0.020000
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   2.88 sec
+
+The following tests FAILED:
+	 44 - mac_normal_consistency (Failed)
+Errors while running CTest

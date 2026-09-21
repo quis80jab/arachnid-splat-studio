@@ -1,0 +1,163 @@
+{
+  "capturedAt": "2026-09-20T21:31:23.320385+00:00",
+  "script": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_probe.py",
+  "scriptSha256": "bdccbb5e58b359af64a555d1a52b2adc9458d5178e5adb6a66f14be3ed428dbe",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 90,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": {
+    "capturedAt": "2026-09-20T21:31:23.241527+00:00",
+    "context": {
+      "pid": 6736,
+      "parentPid": 3756,
+      "sessionId": 0,
+      "windowStation": "Service-0x0-14577ea$",
+      "desktop": "Default",
+      "admin": true,
+      "pythonBits": 64,
+      "python": "C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+    },
+    "bootstrapper": {
+      "path": "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\vs_BuildTools.exe",
+      "bytes": 4478032,
+      "sha256": "985969f472caad75d993a5cb4c35a6a4271460cc12b343e2433b994d173aa990",
+      "machine": "0x14c",
+      "imports": [
+        "ole32.dll",
+        "COMCTL32.dll",
+        "RPCRT4.dll",
+        "SHELL32.dll",
+        "SHLWAPI.dll",
+        "USER32.dll",
+        "ADVAPI32.dll",
+        "KERNEL32.dll",
+        "OLEAUT32.dll"
+      ]
+    },
+    "installLockExists": false,
+    "commands": [
+      {
+        "command": [
+          "query",
+          "session"
+        ],
+        "exit": 1,
+        "stdout": " SESSIONNAME       USERNAME                 ID  STATE   TYPE        DEVICE \r\n>services                                    0  Disc                        \r\n console                                     1  Conn                        \r\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "tasklist",
+          "/fo",
+          "csv",
+          "/nh"
+        ],
+        "exit": 0,
+        "stdout": "\"System Idle Process\",\"0\",\"Services\",\"0\",\"8 K\"\r\n\"System\",\"4\",\"Services\",\"0\",\"80 K\"\r\n\"Registry\",\"172\",\"Services\",\"0\",\"21,644 K\"\r\n\"smss.exe\",\"556\",\"Services\",\"0\",\"1,232 K\"\r\n\"csrss.exe\",\"728\",\"Services\",\"0\",\"5,868 K\"\r\n\"wininit.exe\",\"684\",\"Services\",\"0\",\"7,276 K\"\r\n\"csrss.exe\",\"712\",\"Console\",\"1\",\"5,132 K\"\r\n\"winlogon.exe\",\"856\",\"Console\",\"1\",\"10,788 K\"\r\n\"services.exe\",\"892\",\"Services\",\"0\",\"10,328 K\"\r\n\"lsass.exe\",\"912\",\"Services\",\"0\",\"17,956 K\"\r\n\"svchost.exe\",\"652\",\"Services\",\"0\",\"18,012 K\"\r\n\"fontdrvhost.exe\",\"688\",\"Services\",\"0\",\"4,284 K\"\r\n\"fontdrvhost.exe\",\"692\",\"Console\",\"1\",\"4,176 K\"\r\n\"svchost.exe\",\"1104\",\"Services\",\"0\",\"11,760 K\"\r\n\"svchost.exe\",\"1148\",\"Services\",\"0\",\"7,816 K\"\r\n\"svchost.exe\",\"1224\",\"Services\",\"0\",\"9,136 K\"\r\n\"LogonUI.exe\",\"1272\",\"Console\",\"1\",\"68,480 K\"\r\n\"dwm.exe\",\"1280\",\"Console\",\"1\",\"81,396 K\"\r\n\"svchost.exe\",\"1412\",\"Services\",\"0\",\"16,580 K\"\r\n\"svchost.exe\",\"1572\",\"Services\",\"0\",\"11,548 K\"\r\n\"svchost.exe\",\"1652\",\"Services\",\"0\",\"9,060 K\"\r\n\"NVDisplay.Container.exe\",\"1664\",\"Services\",\"0\",\"41,736 K\"\r\n\"svchost.exe\",\"1728\",\"Services\",\"0\",\"5,816 K\"\r\n\"svchost.exe\",\"1736\",\"Services\",\"0\",\"6,692 K\"\r\n\"svchost.exe\",\"1744\",\"Services\",\"0\",\"18,788 K\"\r\n\"svchost.exe\",\"1756\",\"Services\",\"0\",\"6,332 K\"\r\n\"svchost.exe\",\"1900\",\"Services\",\"0\",\"284,216 K\"\r\n\"svchost.exe\",\"1908\",\"Services\",\"0\",\"6,144 K\"\r\n\"svchost.exe\",\"1924\",\"Services\",\"0\",\"9,328 K\"\r\n\"Memory Compression\",\"2008\",\"Services\",\"0\",\"N/A\"\r\n\"svchost.exe\",\"908\",\"Services\",\"0\",\"6,216 K\"\r\n\"svchost.exe\",\"2068\",\"Services\",\"0\",\"7,696 K\"\r\n\"svchost.exe\",\"2088\",\"Services\",\"0\",\"8,128 K\"\r\n\"svchost.exe\",\"2096\",\"Services\",\"0\",\"7,372 K\"\r\n\"svchost.exe\",\"2252\",\"Services\",\"0\",\"6,756 K\"\r\n\"svchost.exe\",\"2260\",\"Services\",\"0\",\"8,700 K\"\r\n\"svchost.exe\",\"2336\",\"Services\",\"0\",\"8,904 K\"\r\n\"svchost.exe\",\"2384\",\"Services\",\"0\",\"8,260 K\"\r\n\"svchost.exe\",\"2468\",\"Services\",\"0\",\"8,904 K\"\r\n\"svchost.exe\",\"2480\",\"Services\",\"0\",\"6,852 K\"\r\n\"svchost.exe\",\"2488\",\"Services\",\"0\",\"10,204 K\"\r\n\"svchost.exe\",\"2592\",\"Services\",\"0\",\"11,844 K\"\r\n\"svchost.exe\",\"2608\",\"Services\",\"0\",\"9,140 K\"\r\n\"svchost.exe\",\"2732\",\"Services\",\"0\",\"7,972 K\"\r\n\"svchost.exe\",\"2840\",\"Services\",\"0\",\"10,616 K\"\r\n\"spoolsv.exe\",\"3028\",\"Services\",\"0\",\"16,392 K\"\r\n\"svchost.exe\",\"3052\",\"Services\",\"0\",\"21,512 K\"\r\n\"svchost.exe\",\"2300\",\"Services\",\"0\",\"8,516 K\"\r\n\"svchost.exe\",\"3120\",\"Services\",\"0\",\"20,988 K\"\r\n\"NVDisplay.Container.exe\",\"3160\",\"Console\",\"1\",\"161,932 K\"\r\n\"svchost.exe\",\"3568\",\"Services\",\"0\",\"14,832 K\"\r\n\"svchost.exe\",\"3576\",\"Services\",\"0\",\"50,596 K\"\r\n\"AdobeUpdateService.exe\",\"3584\",\"Services\",\"0\",\"7,992 K\"\r\n\"svchost.exe\",\"3592\",\"Services\",\"0\",\"30,288 K\"\r\n\"blnsvr.exe\",\"3600\",\"Services\",\"0\",\"9,272 K\"\r\n\"qemu-ga.exe\",\"3608\",\"Services\",\"0\",\"13,452 K\"\r\n\"svchost.exe\",\"3616\",\"Services\",\"0\",\"8,644 K\"\r\n\"vdservice.exe\",\"3632\",\"Services\",\"0\",\"5,760 K\"\r\n\"sshd.exe\",\"3640\",\"Services\",\"0\",\"8,136 K\"\r\n\"svchost.exe\",\"3648\",\"Services\",\"0\",\"20,064 K\"\r\n\"flexihub64.exe\",\"3668\",\"Services\",\"0\",\"16,292 K\"\r\n\"svchost.exe\",\"3676\",\"Services\",\"0\",\"7,268 K\"\r\n\"svchost.exe\",\"3700\",\"Services\",\"0\",\"6,268 K\"\r\n\"svchost.exe\",\"3716\",\"Services\",\"0\",\"11,352 K\"\r\n\"DbxSvc.exe\",\"3724\",\"Services\",\"0\",\"6,476 K\"\r\n\"svchost.exe\",\"3268\",\"Services\",\"0\",\"9,860 K\"\r\n\"svchost.exe\",\"4112\",\"Services\",\"0\",\"5,908 K\"\r\n\"tailscaled.exe\",\"4204\",\"Services\",\"0\",\"75,344 K\"\r\n\"svchost.exe\",\"4316\",\"Services\",\"0\",\"13,644 K\"\r\n\"vdagent.exe\",\"4640\",\"Console\",\"1\",\"6,148 K\"\r\n\"svchost.exe\",\"4940\",\"Services\",\"0\",\"7,820 K\"\r\n\"MsMpEng.exe\",\"4996\",\"Services\",\"0\",\"268,380 K\"\r\n\"tailscaled.exe\",\"5016\",\"Services\",\"0\",\"104,716 K\"\r\n\"svchost.exe\",\"4840\",\"Services\",\"0\",\"15,156 K\"\r\n\"MpDefenderCoreService.exe\",\"5504\",\"Services\",\"0\",\"24,152 K\"\r\n\"svchost.exe\",\"5900\",\"Services\",\"0\",\"9,228 K\"\r\n\"svchost.exe\",\"5908\",\"Services\",\"0\",\"7,844 K\"\r\n\"svchost.exe\",\"5988\",\"Services\",\"0\",\"10,548 K\"\r\n\"dasHost.exe\",\"6036\",\"Services\",\"0\",\"14,044 K\"\r\n\"svchost.exe\",\"3708\",\"Services\",\"0\",\"8,336 K\"\r\n\"svchost.exe\",\"6288\",\"Services\",\"0\",\"8,012 K\"\r\n\"SearchIndexer.exe\",\"6488\",\"Services\",\"0\",\"23,148 K\"\r\n\"dllhost.exe\",\"6552\",\"Services\",\"0\",\"12,684 K\"\r\n\"svchost.exe\",\"3552\",\"Services\",\"0\",\"9,052 K\"\r\n\"AggregatorHost.exe\",\"5460\",\"Services\",\"0\",\"8,904 K\"\r\n\"WmiPrvSE.exe\",\"2376\",\"Services\",\"0\",\"40,900 K\"\r\n\"WmiPrvSE.exe\",\"5476\",\"Services\",\"0\",\"12,724 K\"\r\n\"NisSrv.exe\",\"2288\",\"Services\",\"0\",\"14,588 K\"\r\n\"svchost.exe\",\"5300\",\"Services\",\"0\",\"10,044 K\"\r\n\"MoUsoCoreWorker.exe\",\"6228\",\"Services\",\"0\",\"30,224 K\"\r\n\"svchost.exe\",\"1304\",\"Services\",\"0\",\"17,756 K\"\r\n\"svchost.exe\",\"2504\",\"Services\",\"0\",\"22,024 K\"\r\n\"svchost.exe\",\"3852\",\"Services\",\"0\",\"12,248 K\"\r\n\"svchost.exe\",\"680\",\"Services\",\"0\",\"11,616 K\"\r\n\"svchost.exe\",\"6340\",\"Services\",\"0\",\"11,340 K\"\r\n\"svchost.exe\",\"6200\",\"Services\",\"0\",\"15,308 K\"\r\n\"svchost.exe\",\"5408\",\"Services\",\"0\",\"10,352 K\"\r\n\"svchost.exe\",\"6128\",\"Services\",\"0\",\"12,404 K\"\r\n\"svchost.exe\",\"3900\",\"Services\",\"0\",\"11,124 K\"\r\n\"dllhost.exe\",\"5160\",\"Services\",\"0\",\"14,760 K\"\r\n\"msdtc.exe\",\"2076\",\"Services\",\"0\",\"11,028 K\"\r\n\"Defrag.exe\",\"4220\",\"Services\",\"0\",\"2,564 K\"\r\n\"conhost.exe\",\"1208\",\"Services\",\"0\",\"540 K\"\r\n\"svchost.exe\",\"6928\",\"Services\",\"0\",\"17,416,808 K\"\r\n\"sshd.exe\",\"1948\",\"Services\",\"0\",\"8,700 K\"\r\n\"sshd.exe\",\"6396\",\"Services\",\"0\",\"9,100 K\"\r\n\"cmd.exe\",\"3756\",\"Services\",\"0\",\"4,212 K\"\r\n\"conhost.exe\",\"2204\",\"Services\",\"0\",\"12,756 K\"\r\n\"python.exe\",\"6736\",\"Services\",\"0\",\"16,664 K\"\r\n\"tasklist.exe\",\"2276\",\"Services\",\"0\",\"9,416 K\"\r\n\"WmiPrvSE.exe\",\"3860\",\"Services\",\"0\",\"9,656 K\"\r\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "wevtutil",
+          "qe",
+          "Application",
+          "/q:*[System[TimeCreated[timediff(@SystemTime) <= 7200000] and (Level=1 or Level=2 or Level=3)]]",
+          "/c:25",
+          "/rd:true",
+          "/f:xml"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "-NoLogo",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "[System.Environment]::Version.ToString()"
+        ],
+        "exit": 4294901760,
+        "stdout": "",
+        "stderr": "Version v4.0.30319 of the .NET Framework is not installed and it is required to run version 3 of Windows PowerShell.\r\n"
+      }
+    ],
+    "runtimeFiles": [
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\clr.dll",
+        "exists": true,
+        "bytes": 8086064
+      },
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\mscoreei.dll",
+        "exists": true,
+        "bytes": 545192
+      },
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\mscorlib.dll",
+        "exists": true,
+        "bytes": 5721024
+      },
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\mscorwks.dll",
+        "exists": false,
+        "bytes": null
+      },
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clr.dll",
+        "exists": true,
+        "bytes": 9999800
+      },
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll",
+        "exists": true,
+        "bytes": 609192
+      },
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+        "exists": true,
+        "bytes": 5450688
+      },
+      {
+        "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorwks.dll",
+        "exists": false,
+        "bytes": null
+      }
+    ],
+    "werReports": [
+      "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\AppCrash_vs_setup_bootstr_68b0c2827e1f48ef888ec730647f878d5eb6b49_71ead4ed_26167bae-d536-429e-b6fc-b12942e2d795",
+      "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\AppCrash_vs_setup_bootstr_68b0c2827e1f48ef888ec730647f878d5eb6b49_71ead4ed_39201e6f-0b72-47ab-ac90-05596e118cb6",
+      "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\AppCrash_vs_setup_bootstr_68b0c2827e1f48ef888ec730647f878d5eb6b49_71ead4ed_848a5bf7-4220-4b8e-b04b-49987230350e",
+      "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\AppCrash_vs_setup_bootstr_68b0c2827e1f48ef888ec730647f878d5eb6b49_71ead4ed_9128aab1-473e-4800-911d-3a17d8c7b05b",
+      "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\AppCrash_vs_setup_bootstr_68b0c2827e1f48ef888ec730647f878d5eb6b49_71ead4ed_9d22d7dc-84a0-4b6f-b9dc-af4cd819ec36",
+      "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\AppCrash_vs_setup_bootstr_68b0c2827e1f48ef888ec730647f878d5eb6b49_71ead4ed_fddaed30-af66-456f-bde5-abb601f2862a"
+    ]
+  }
+}

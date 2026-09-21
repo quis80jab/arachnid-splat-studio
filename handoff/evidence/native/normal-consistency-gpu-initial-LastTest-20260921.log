@@ -1,0 +1,21 @@
+Start testing: Sep 20 21:13 EDT
+----------------------------------------------------------
+44/44 Testing: mac_normal_consistency
+44/44 Test: mac_normal_consistency
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_consistency_test" "--shader-dir" "/Users/ben/work/lichtfeld-local-build/training/training-shaders"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_normal_consistency" start time: Sep 20 21:13 EDT
+Output:
+----------------------------------------------------------
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL DepthConsistency: GPU accumulated-depth adjoint got=-0.020081 want=-0.020000
+<end of output>
+Test time =   3.61 sec
+----------------------------------------------------------
+Test Failed.
+"mac_normal_consistency" end time: Sep 20 21:13 EDT
+"mac_normal_consistency" time elapsed: 00:00:03
+----------------------------------------------------------
+
+End testing: Sep 20 21:13 EDT

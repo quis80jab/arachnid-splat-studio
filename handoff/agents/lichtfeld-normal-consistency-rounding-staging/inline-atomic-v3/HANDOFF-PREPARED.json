@@ -1,0 +1,106 @@
+{
+  "status": "READY_FOR_EXACT_COORDINATOR_REVIEW_NO_GPU_GRANT",
+  "request": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/request.json",
+  "request_sha256": "4955fb51116375ad4b6dac658f12e947a602c083703e68db767137ed1fd3027f",
+  "baseline": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+  "source_pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "input_hashes": 1352,
+  "resolved_aliases": 12,
+  "binary_sha256": "5bb692497258c72dc013b465aa780bc10d381b15418d1a539813b47b9c10ffa5",
+  "limits": {
+    "attempts": 1,
+    "variants": 1,
+    "repeats_each": 2,
+    "slot_seconds": 60,
+    "device_seconds_total": 30,
+    "session_budget_bytes": 268435456,
+    "fixture_cases_each": 119,
+    "pixels_per_case": 1056,
+    "evaluate_calls_total_upper": 234,
+    "compute_dispatches_total_upper": 1170,
+    "report_bytes_each": 16777216,
+    "log_bytes_total": 262144
+  },
+  "fixture_sha256": {
+    "fixtures-run-1.bin": "a9ad8da50eef6d0eeefb461e920115daf4247cf1e071f31ced8e29114a6bb669",
+    "fixtures-run-2.bin": "acdde4bd8c30b4fed3b5750370d24024c147d4a11234b9ff5ee4ea066d3fd301"
+  },
+  "gpu_executed": false,
+  "attempt_exists": false,
+  "live_owned_children": [],
+  "no_retry": true,
+  "release_file_if_executed": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/gpu-slot-release.json",
+  "policy": {
+    "schema": "normal-consistency-acceptance-v2",
+    "recorded_at": "2026-09-21T04:36:50.504578+00:00",
+    "source_pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "exact_user_choice": "Match pinned CUDA behavior; retain the mathematical deviation as a separate diagnostic.",
+    "supersedes": "Deferral solely because unchanged CUDA and independent mathematical reference intervals are disjoint. Existing reports are historical and remain immutable.",
+    "primary": {
+      "authority": "Both immutable actual pinned CUDA repeats, with original public API coverage exclusions and refusal checks",
+      "tolerances": {
+        "normal": [
+          3e-07,
+          6e-05
+        ],
+        "depth": [
+          5e-07,
+          0.0001
+        ],
+        "alpha": [
+          1e-06,
+          0.0001
+        ],
+        "loss": [
+          3e-06,
+          0.0001
+        ],
+        "diagnostics": [
+          4e-06,
+          1e-05
+        ]
+      },
+      "requires_zero_failed_checks_for_qualification": true,
+      "raw_discrepancies_retained": true,
+      "case_specific_tolerances": false,
+      "fixture_changes": false
+    },
+    "independent_diagnostic": {
+      "authority": "Original mathematical objectives / long-double and Decimal references / finite differences; independent of CUDA arithmetic",
+      "original_native_failed_checks": 144,
+      "original_native_total_checks": 5339056,
+      "original_bounds_and_results_preserved": true,
+      "does_not_override_primary_cuda_acceptance": true,
+      "does_not_become_cuda_reference": true,
+      "witness_gap": 3.0317807920277745e-05,
+      "witness_case": "small_depth_exact_seeded",
+      "field": "depth",
+      "index": 14
+    },
+    "unresolved_primary": {
+      "candidate_full_foundation_gpu_executed": false,
+      "offline_candidate_predicted_failures": 1668,
+      "offline_not_explained_by_serial_order": 526,
+      "isolated_actual_apple_probe_is_not_full_foundation": true
+    },
+    "scope": {
+      "candidate": "Only tangent positive-product FMA helper, unchanged from previously delivered candidate",
+      "prior_depth": "No new test or integration in this request",
+      "masked_cli": "Parked unchanged; no staging files authored",
+      "gpu_grant_received_for_this_request": false
+    }
+  },
+  "previous_primary_failures": 1048,
+  "independent_mathematics_unchanged": true,
+  "shader_change": "Same CAS helper functions moved into per-center gradient loop before reduction; final ABI pass validates seeds",
+  "host_change": "Gradient bindings11/12 private RW destinations; existing seed copies and transactional publication unchanged",
+  "verification": {
+    "shader_modules": 5,
+    "strict_cpp_syntax": true,
+    "isolated_link": true,
+    "preparation_tests": 9,
+    "read_only_admission": "1352 hashes pass",
+    "device_tests": 0
+  },
+  "read_only_admission_command": "PYTHONDONTWRITEBYTECODE=1 python3 /Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/inline_probe.py --request /Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/request.json --request-sha256 4955fb51116375ad4b6dac658f12e947a602c083703e68db767137ed1fd3027f"
+}

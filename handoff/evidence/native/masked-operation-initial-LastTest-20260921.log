@@ -1,0 +1,22 @@
+Start testing: Sep 20 20:31 EDT
+----------------------------------------------------------
+37/37 Testing: mac_masked_loss_operation
+37/37 Test: mac_masked_loss_operation
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_loss_operation_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_loss_operation" start time: Sep 20 20:31 EDT
+Output:
+----------------------------------------------------------
+Vulkan device: Apple M1 Pro, subgroup=32
+Controlled masked training loss 1.33162 -> 1.33152
+PASS composed masked Operations: 5017 checks on Apple M1 Pro
+Controlled fixtures do not establish full trainer/CUDA/checkpoint parity.
+<end of output>
+Test time =   1.67 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_loss_operation" end time: Sep 20 20:31 EDT
+"mac_masked_loss_operation" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Sep 20 20:31 EDT

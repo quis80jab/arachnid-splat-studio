@@ -1,0 +1,4 @@
+        auto checkpoint = [&] {Checkpoint state;state.scene=s.snapshot();state.iteration=iteration;for(auto name:kCheckpointGroups){std::string n(name);state.optimizer[n]={s.read(s.buffers.at("m_"+n)),s.read(s.buffers.at("v_"+n))};}
+            if(refinement)state.refinement_scores=s.read(refinement->scores());
+            std::ostringstream generator;generator<<random;state.random_state={{"mt19937_64",generator.str()}};state.schedule_state={{"dataset_id",dataset_id},{"loss",loss_name},{"lr_scale",lr_scale},{"ssim_weight",ssim_weight},{"recipe",recipe},{"initial_gaussians",initial_gaussians},{"refinement_windows",refine_windows},{"total_split",total_split},{"total_pruned",total_pruned},{"topology_changes",topology_changes},{"topology_events",topology_events}};
+            save_checkpoint(output/"state.lfapple",state);return state.scene; };

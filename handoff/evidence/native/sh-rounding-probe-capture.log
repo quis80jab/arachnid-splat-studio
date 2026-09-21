@@ -1,0 +1,17 @@
+{
+  "status": "bounded_cuda_sh_value_oracle_verified",
+  "fixture_path": "tools/training_parity/evidence/cuda-sh-value-20260920T230810579902Z/fixtures.json",
+  "fixture_sha256": "145642df89dc76c74fac4017bfc6a4224462783508febb166b51340de8e4c325",
+  "repeat_equal": true,
+  "repeat_sha256": [
+    "23a322c3807db74bb43ccc6eb663d15b988a3d26b4717d7b7d9248bac1b63558",
+    "23a322c3807db74bb43ccc6eb663d15b988a3d26b4717d7b7d9248bac1b63558"
+  ],
+  "full_cuda_app_parity": false,
+  "cases": 32,
+  "source_sha256": "98a66c9ef7784a25e50e504778a4c6ff72319c67bd6224924585527e071c8dd0",
+  "binary_path": "tools/training_parity/evidence/cuda-sh-value-20260920T230810579902Z/fixtures.bin",
+  "binary_sha256": "ee62608abdb3f9c28a9e8b9d5a1ff322a6bac0df1d96513784f6d7516d7659f1",
+  "header_path": "tests/mac_sh_value_rounding_cuda_fixture.hpp",
+  "header_sha256": "1578ed9af98fa2d4492ce898118b7347da6597c9cc59c0605c6cc44d33e31bd9"
+}

@@ -1,0 +1,88 @@
+▶ FAKE capabilities are read from JSON; incompatible/non-JSON/non-Mac fail closed
+  ✔ {"badCapabilities":"not JSON"} (5.238917ms)
+  ✔ {"cap":{"schemaVersion":1,"backend":"apple-vulkan-experimental","pinnedRevision":"02f40876803a2cfb78c9602be2dc05a4e433280f","buildIdentity":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","experimentalTraining":true,"productionTraining":false,"fullTrainingParity":true,"cudaRuntimeRequired":false,"strategies":["fixed-count"]}} (3.691625ms)
+  ✔ {"capExit":2} (2.837583ms)
+  ✔ {"options":{"platform":"linux"}} (2.743292ms)
+✔ FAKE capabilities are read from JSON; incompatible/non-JSON/non-Mac fail closed (20.360292ms)
+✔ FAKE venv-like executable symlink is validated without replacing its invocation path (14.220125ms)
+▶ FAKE effective capability budget matches the native argument, including a lower trusted override
+  ✔ default (12.487708ms)
+  ✔ default (8.985417ms)
+  ✔ 512 (8.9845ms)
+✔ FAKE effective capability budget matches the native argument, including a lower trusted override (33.917209ms)
+✔ LIVE venv interpreter imports Pillow with the sidecar environment; training remains FAKE (85.215583ms)
+ℹ Actual configured venv imported Pillow 12.3.0; no native training executed
+✔ FAKE successful job uses only approved inputs, new outputs, local pinned arguments and clean environment (10.508334ms)
+✔ FAKE request validation rejects paths, extra switches, missing opt-in and out-of-range iterations before spawn (4.141458ms)
+▶ FAKE history approval, seed hash and containment must validate before preparation
+  ✔ reject (4.834083ms)
+  ✔ hash (4.225375ms)
+  ✔ outside (6.154458ms)
+  ✔ report (5.095291ms)
+  ✔ dataset (4.29225ms)
+✔ FAKE history approval, seed hash and containment must validate before preparation (25.037667ms)
+▶ FAKE zero exit is insufficient: report, PLY/header, count, identity and symlinks are verified
+  ✔ 0 (7.147333ms)
+  ✔ 1 (7.880459ms)
+  ✔ 2 (7.451125ms)
+  ✔ 3 (5.699042ms)
+  ✔ 4 (7.8605ms)
+  ✔ 5 (8.837667ms)
+  ✔ 6 (7.727666ms)
+  ✔ 7 (7.394792ms)
+  ✔ 8 (6.963333ms)
+  ✔ 9 (7.756625ms)
+  ✔ 10 (7.122292ms)
+  ✔ 11 (7.623375ms)
+✔ FAKE zero exit is insufficient: report, PLY/header, count, identity and symlinks are verified (90.528584ms)
+▶ FAKE prep failure or approved camera mutation never launches training
+  ✔ {"prepExit":2} (6.045083ms)
+  ✔ {} (7.594541ms)
+  ✔ {"throwSpawn":"prep"} (5.59325ms)
+  ✔ {"errorSpawn":"prep"} (5.732042ms)
+✔ FAKE prep failure or approved camera mutation never launches training (25.416209ms)
+✔ FAKE cancellation signals the process group and preserves checkpoint only on native exit 130 (11.1115ms)
+✔ FAKE stuck cancellation escalates to process-group SIGKILL, keeps one slot, and invents no checkpoint (24.990459ms)
+✔ FAKE cancel/dispose during preparation prevents native work and disposal is idempotent (6.100792ms)
+✔ FAKE tails are bounded and timeout fails without artifacts (22.255125ms)
+✔ UI uses exact parent hooks, opt-in body and cancellation action; it never auto-trains (0.736417ms)
+✔ UI exposes only verified experimental report/PLY URLs and rejects stale replies (0.38775ms)
+✔ UI verified PLY viewer reuses source run settings; verified exit-130 cancellation exposes only checkpoint (0.3305ms)
+▶ UI refuses unverified, foreign, malformed, or cross-job artifact URLs and fabricated completion
+  ✔ 0 (0.116334ms)
+  ✔ 1 (0.089709ms)
+  ✔ 2 (0.087041ms)
+  ✔ 3 (0.077333ms)
+  ✔ 4 (0.074209ms)
+  ✔ 5 (0.079958ms)
+  ✔ 6 (0.072875ms)
+  ✔ 7 (0.069417ms)
+  ✔ 8 (0.068708ms)
+  ✔ 9 (0.071125ms)
+  ✔ 10 (0.066166ms)
+  ✔ 11 (0.079167ms)
+  ✔ 12 (0.065625ms)
+  ✔ 13 (0.05775ms)
+  ✔ 14 (0.073167ms)
+  ✔ 15 (0.069458ms)
+  ✔ 16 (0.067791ms)
+  ✔ 17 (0.065208ms)
+✔ UI refuses unverified, foreign, malformed, or cross-job artifact URLs and fabricated completion (1.85825ms)
+▶ UI transient poll/cancel failures retain a scheduled status refresh until a verified terminal response
+  ✔ poll (1.003791ms)
+  ✔ cancel (0.18ms)
+✔ UI transient poll/cancel failures retain a scheduled status refresh until a verified terminal response (1.324208ms)
+✔ FAKE list isolates runs, returns newest verified snapshots and revokes changed artifacts (19.961542ms)
+✔ FAKE service/UI remount rediscovers active/completed/cancelled jobs without auto-start and can cancel (17.121292ms)
+✔ UI rediscovery filters foreign runs, prioritizes active work, fails closed on bad lists and ignores disposed replies (0.49175ms)
+✔ LIVE read-only capability probe of actual local native binary (no prep or training) (19.512541ms)
+ℹ Actual capability buildIdentity=66d0aa2f95c70217f57ff7eaf259ed026d49e15fce0d502de0e356882ff65834; no training executed
+✔ FAKE get rechecks path identity on artifact serving and revokes a replaced symlink (8.171833ms)
+ℹ tests 71
+ℹ suites 0
+ℹ pass 71
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 493.08325

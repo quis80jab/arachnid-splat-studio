@@ -1,0 +1,5 @@
+{
+  "withdrawn_unexecuted_request": "77f4cd09a7ba0140acad5deecc1ceeef346749a89c7b1a771f9e72a9567b66b5",
+  "reason": "Removed initial cuda_executed:false from controller combined result so it cannot persist on actual execution. Offline auditor now distinguishes partial observed CUDA outputs and uncertain child-started outcomes. Source/inputs/bounds unchanged; no remote/device run.",
+  "old_files_preserved": true
+}

@@ -1,0 +1,14 @@
+test_admission_rejects_wrong_identity_before_any_child (test_full_foundation_preparation.PreparationTest.test_admission_rejects_wrong_identity_before_any_child) ... ok
+test_all_five_shaders_valid_and_only_two_have_fma (test_full_foundation_preparation.PreparationTest.test_all_five_shaders_valid_and_only_two_have_fma) ... ok
+test_independent_math_stays_independent (test_full_foundation_preparation.PreparationTest.test_independent_math_stays_independent) ... ok
+test_one_predeclared_repeat_no_adaptive_variant (test_full_foundation_preparation.PreparationTest.test_one_predeclared_repeat_no_adaptive_variant) ... ok
+test_only_tangent_source_changes (test_full_foundation_preparation.PreparationTest.test_only_tangent_source_changes) ... ok
+test_original_primary_bounds_and_exact_user_choice (test_full_foundation_preparation.PreparationTest.test_original_primary_bounds_and_exact_user_choice) ... ok
+test_previous_actual_probe_release_preserved (test_full_foundation_preparation.PreparationTest.test_previous_actual_probe_release_preserved) ... ok
+test_refused_attempt_releases_and_cannot_retry (test_full_foundation_preparation.PreparationTest.test_refused_attempt_releases_and_cannot_retry) ... GPU SLOT RELEASED; no live owned child; no retry: /Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/cpu-mock-zhpoho5d/attempt/gpu-slot-release.json
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.307s
+
+OK

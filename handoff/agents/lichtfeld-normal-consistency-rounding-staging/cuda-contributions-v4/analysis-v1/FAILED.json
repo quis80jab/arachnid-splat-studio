@@ -1,0 +1,6 @@
+{
+  "status": "OFFLINE_ANALYSIS_FAILED_PARTIAL_OUTPUTS_RETAINED",
+  "error": "KeyError: diagnostic; immutable policy key is diagnostics",
+  "source_sha256": "cfd01ea760252d7b912a6100aec1218aff7dae61d7c43b703a7c708d854c1bbb",
+  "no_device_or_remote_work": true
+}

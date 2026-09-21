@@ -1,0 +1,415 @@
+[
+  {
+    "case": "small_depth_isolated_center_13",
+    "active_centers": [
+      13
+    ],
+    "parts": [
+      {
+        "field": "depth",
+        "index": 1,
+        "cuda_repeat": 1,
+        "model_bits": 931427436,
+        "cuda_bits": 931427436,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 1,
+        "cuda_repeat": 2,
+        "model_bits": 931427436,
+        "cuda_bits": 931427436,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 12,
+        "cuda_repeat": 1,
+        "model_bits": 1141564303,
+        "cuda_bits": 1141564303,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 12,
+        "cuda_repeat": 2,
+        "model_bits": 1141564303,
+        "cuda_bits": 1141564303,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 14,
+        "cuda_repeat": 1,
+        "model_bits": 3289047951,
+        "cuda_bits": 3289047951,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 14,
+        "cuda_repeat": 2,
+        "model_bits": 3289047951,
+        "cuda_bits": 3289047951,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 25,
+        "cuda_repeat": 1,
+        "model_bits": 3078911084,
+        "cuda_bits": 3078911084,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 25,
+        "cuda_repeat": 2,
+        "model_bits": 3078911084,
+        "cuda_bits": 3078911084,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 1,
+        "cuda_repeat": 1,
+        "model_bits": 2911560591,
+        "cuda_bits": 2911560591,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 1,
+        "cuda_repeat": 2,
+        "model_bits": 2911560591,
+        "cuda_bits": 2911560591,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 12,
+        "cuda_repeat": 1,
+        "model_bits": 3121717941,
+        "cuda_bits": 3121717941,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 12,
+        "cuda_repeat": 2,
+        "model_bits": 3121717941,
+        "cuda_bits": 3121717941,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 14,
+        "cuda_repeat": 1,
+        "model_bits": 974234293,
+        "cuda_bits": 974234293,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 14,
+        "cuda_repeat": 2,
+        "model_bits": 974234293,
+        "cuda_bits": 974234293,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 25,
+        "cuda_repeat": 1,
+        "model_bits": 764076943,
+        "cuda_bits": 764076943,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 25,
+        "cuda_repeat": 2,
+        "model_bits": 764076943,
+        "cuda_bits": 764076943,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "case": "small_depth_isolated_center_15",
+    "active_centers": [
+      15
+    ],
+    "parts": [
+      {
+        "field": "depth",
+        "index": 3,
+        "cuda_repeat": 1,
+        "model_bits": 931427436,
+        "cuda_bits": 931427436,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 3,
+        "cuda_repeat": 2,
+        "model_bits": 931427436,
+        "cuda_bits": 931427436,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 14,
+        "cuda_repeat": 1,
+        "model_bits": 1141564303,
+        "cuda_bits": 1141564303,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 14,
+        "cuda_repeat": 2,
+        "model_bits": 1141564303,
+        "cuda_bits": 1141564303,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 16,
+        "cuda_repeat": 1,
+        "model_bits": 3289047951,
+        "cuda_bits": 3289047951,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 16,
+        "cuda_repeat": 2,
+        "model_bits": 3289047951,
+        "cuda_bits": 3289047951,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 27,
+        "cuda_repeat": 1,
+        "model_bits": 3078911084,
+        "cuda_bits": 3078911084,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 27,
+        "cuda_repeat": 2,
+        "model_bits": 3078911084,
+        "cuda_bits": 3078911084,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 3,
+        "cuda_repeat": 1,
+        "model_bits": 2911560591,
+        "cuda_bits": 2911560591,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 3,
+        "cuda_repeat": 2,
+        "model_bits": 2911560591,
+        "cuda_bits": 2911560591,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 14,
+        "cuda_repeat": 1,
+        "model_bits": 3121717941,
+        "cuda_bits": 3121717941,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 14,
+        "cuda_repeat": 2,
+        "model_bits": 3121717941,
+        "cuda_bits": 3121717941,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 16,
+        "cuda_repeat": 1,
+        "model_bits": 974234293,
+        "cuda_bits": 974234293,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 16,
+        "cuda_repeat": 2,
+        "model_bits": 974234293,
+        "cuda_bits": 974234293,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 27,
+        "cuda_repeat": 1,
+        "model_bits": 764076943,
+        "cuda_bits": 764076943,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 27,
+        "cuda_repeat": 2,
+        "model_bits": 764076943,
+        "cuda_bits": 764076943,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "case": "small_depth_isolated_center_2",
+    "active_centers": [],
+    "parts": []
+  },
+  {
+    "case": "small_depth_isolated_center_26",
+    "active_centers": [
+      26
+    ],
+    "parts": [
+      {
+        "field": "depth",
+        "index": 14,
+        "cuda_repeat": 1,
+        "model_bits": 3078911084,
+        "cuda_bits": 3078911084,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 14,
+        "cuda_repeat": 2,
+        "model_bits": 3078911084,
+        "cuda_bits": 3078911084,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 25,
+        "cuda_repeat": 1,
+        "model_bits": 1141564303,
+        "cuda_bits": 1141564303,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 25,
+        "cuda_repeat": 2,
+        "model_bits": 1141564303,
+        "cuda_bits": 1141564303,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 27,
+        "cuda_repeat": 1,
+        "model_bits": 3289047951,
+        "cuda_bits": 3289047951,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 27,
+        "cuda_repeat": 2,
+        "model_bits": 3289047951,
+        "cuda_bits": 3289047951,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 38,
+        "cuda_repeat": 1,
+        "model_bits": 931427436,
+        "cuda_bits": 931427436,
+        "exact": true
+      },
+      {
+        "field": "depth",
+        "index": 38,
+        "cuda_repeat": 2,
+        "model_bits": 931427436,
+        "cuda_bits": 931427436,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 14,
+        "cuda_repeat": 1,
+        "model_bits": 764076943,
+        "cuda_bits": 764076943,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 14,
+        "cuda_repeat": 2,
+        "model_bits": 764076943,
+        "cuda_bits": 764076943,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 25,
+        "cuda_repeat": 1,
+        "model_bits": 3121717941,
+        "cuda_bits": 3121717941,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 25,
+        "cuda_repeat": 2,
+        "model_bits": 3121717941,
+        "cuda_bits": 3121717941,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 27,
+        "cuda_repeat": 1,
+        "model_bits": 974234293,
+        "cuda_bits": 974234293,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 27,
+        "cuda_repeat": 2,
+        "model_bits": 974234293,
+        "cuda_bits": 974234293,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 38,
+        "cuda_repeat": 1,
+        "model_bits": 2911560591,
+        "cuda_bits": 2911560591,
+        "exact": true
+      },
+      {
+        "field": "alpha",
+        "index": 38,
+        "cuda_repeat": 2,
+        "model_bits": 2911560591,
+        "cuda_bits": 2911560591,
+        "exact": true
+      }
+    ]
+  }
+]

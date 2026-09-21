@@ -1,0 +1,35 @@
+{
+  "scope": "Real tank, same-build experimental Apple, fixed-count L1/SSIM, one step then resume to two vs two uninterrupted steps. Not CUDA or Studio resume.",
+  "state.lfapple": {
+    "resumed": {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-inspection-resumed2-20260920/state.lfapple",
+      "bytes": 372008226,
+      "sha256": "1ec43816f61129b7ebe32a36fff56f27d1a509d2c593b4c79c828d7ef2dd689f"
+    },
+    "uninterrupted": {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-inspection-uninterrupted2-20260920/state.lfapple",
+      "bytes": 372008226,
+      "sha256": "8a98e11b27210fc4a01a1040962597043f3125c1cc11ec2de7d705e957b1bd45"
+    },
+    "byteIdentical": false
+  },
+  "trained.ply": {
+    "resumed": {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-inspection-resumed2-20260920/trained.ply",
+      "bytes": 124001598,
+      "sha256": "fd34319d883499c8abdc159df0f4bddaf338e1a3c3e6529e81e7b49a89c1d2df"
+    },
+    "uninterrupted": {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/tank-inspection-uninterrupted2-20260920/trained.ply",
+      "bytes": 124001598,
+      "sha256": "1e9c9a6ce5e476fa160041dbb5d408d9236b4dfc2117b25c260bf4e653a7f066"
+    },
+    "byteIdentical": false
+  },
+  "heldoutAfterEqual": false,
+  "iteration": 2,
+  "gaussians": 500000,
+  "buildIdentity": "43e104d79ee05ff5aff94c83e93aeba0b60b225fcb42e475e00ef43b79247fa7",
+  "peakOwnedGPUBufferBytes": 738650104,
+  "inputDatasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552"
+}

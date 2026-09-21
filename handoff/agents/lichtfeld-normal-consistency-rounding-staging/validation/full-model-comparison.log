@@ -1,0 +1,20 @@
+(0, 0, 0, 0) fails 6232 unexplained by order 5676
+small_depth_exact_seeded 90 160 160
+small_depth_zero_seed 90 182 182
+cross_boundary_near 50 4 0
+(1, 0, 0, 0) fails 2686 unexplained by order 1026
+small_depth_exact_seeded 90 46 10
+small_depth_zero_seed 90 46 12
+cross_boundary_near 62 0 0
+(1, 0, 1, 0) fails 2686 unexplained by order 1026
+small_depth_exact_seeded 90 46 10
+small_depth_zero_seed 90 46 12
+cross_boundary_near 62 0 0
+(1, 1, 1, 0) fails 2686 unexplained by order 1026
+small_depth_exact_seeded 90 46 10
+small_depth_zero_seed 90 46 12
+cross_boundary_near 62 0 0
+(1, 0, 1, 1) fails 2078 unexplained by order 512
+small_depth_exact_seeded 90 34 0
+small_depth_zero_seed 90 34 0
+cross_boundary_near 62 0 0

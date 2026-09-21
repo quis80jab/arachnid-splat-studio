@@ -1,0 +1,181 @@
+/Users/ben/work/lichtfeld-masked-cli-staging/new/tests/mac_masked_cli_test.cpp:151:41: error: invalid operands to binary expression ('std::string' (aka 'basic_string<char>') and 'const nlohmann::basic_json<>')
+  151 |         check(hash(read(r.dir/filename))==digest, "independently authored SHA");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~^ ~~~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__variant/monostate.h:28:45: note: candidate function not viable: no known conversion from 'std::string' (aka 'basic_string<char>') to 'monostate' for 1st argument
+   28 | _LIBCPP_HIDE_FROM_ABI inline constexpr bool operator==(monostate, monostate) noexcept { return true; }
+      |                                             ^          ~~~~~~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__system_error/error_condition.h:95:35: note: candidate function not viable: no known conversion from 'std::string' (aka 'basic_string<char>') to 'const error_condition' for 1st argument
+   95 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const error_condition& __x, const error_condition& __y) _NOEXCEPT {
+      |                                   ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__system_error/error_code.h:91:35: note: candidate function not viable: no known conversion from 'std::string' (aka 'basic_string<char>') to 'const error_code' for 1st argument
+   91 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const error_code& __x, const error_code& __y) _NOEXCEPT {
+      |                                   ^          ~~~~~~~~~~~~~~~~~~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__system_error/error_code.h:95:35: note: candidate function not viable: no known conversion from 'std::string' (aka 'basic_string<char>') to 'const error_code' for 1st argument
+   95 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const error_code& __x, const error_condition& __y) _NOEXCEPT {
+      |                                   ^          ~~~~~~~~~~~~~~~~~~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__system_error/error_code.h:95:35: note: candidate function (with reversed parameter order) not viable: no known conversion from 'std::string' (aka 'basic_string<char>') to 'const error_condition' for 1st argument
+   95 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const error_code& __x, const error_condition& __y) _NOEXCEPT {
+      |                                   ^          ~~~~~~~~~~~~~~~~~~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__utility/pair.h:452:1: note: candidate template ignored: could not match 'pair' against 'basic_string'
+  452 | operator==(const pair<_T1, _T2>& __x, const pair<_U1, _U2>& __y)
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__utility/pair.h:452:1: note: candidate template ignored: could not match 'pair' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/reverse_iterator.h:203:1: note: candidate template ignored: could not match 'reverse_iterator' against 'basic_string'
+  203 | operator==(const reverse_iterator<_Iter1>& __x, const reverse_iterator<_Iter2>& __y)
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/unique_ptr.h:633:1: note: candidate template ignored: could not match 'unique_ptr' against 'basic_string'
+  633 | operator==(const unique_ptr<_T1, _D1>& __x, const unique_ptr<_T2, _D2>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/unique_ptr.h:633:1: note: candidate template ignored: could not match 'unique_ptr' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/unique_ptr.h:679:1: note: candidate template ignored: could not match 'unique_ptr' against 'basic_string'
+  679 | operator==(const unique_ptr<_T1, _D1>& __x, nullptr_t) _NOEXCEPT {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/unique_ptr.h:679:1: note: candidate template ignored: could not match 'unique_ptr' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/allocator.h:150:1: note: candidate template ignored: could not match 'allocator' against 'basic_string'
+  150 | operator==(const allocator<_Tp>&, const allocator<_Up>&) _NOEXCEPT {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/allocator.h:150:1: note: candidate template ignored: could not match 'allocator' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/move_iterator.h:255:1: note: candidate template ignored: could not match 'move_iterator' against 'basic_string'
+  255 | operator==(const move_iterator<_Iter1>& __x, const move_iterator<_Iter2>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/move_iterator.h:255:1: note: candidate template ignored: could not match 'move_iterator' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/tuple:1197:1: note: candidate template ignored: could not match 'tuple' against 'basic_string'
+ 1197 | operator==(const tuple<_Tp...>& __x, const tuple<_Up...>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/tuple:1197:1: note: candidate template ignored: could not match 'tuple' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__functional/function.h:779:35: note: candidate template ignored: could not match 'function' against 'basic_string'
+  779 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const function<_Rp(_ArgTypes...)>& __f, nullptr_t) _NOEXCEPT {
+      |                                   ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__functional/function.h:779:35: note: candidate template ignored: could not match 'function' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/shared_ptr.h:964:35: note: candidate template ignored: could not match 'shared_ptr' against 'basic_string'
+  964 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const shared_ptr<_Tp>& __x, const shared_ptr<_Up>& __y) _NOEXCEPT {
+      |                                   ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/shared_ptr.h:964:35: note: candidate template ignored: could not match 'shared_ptr' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/shared_ptr.h:1010:35: note: candidate template ignored: could not match 'shared_ptr' against 'basic_string'
+ 1010 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const shared_ptr<_Tp>& __x, nullptr_t) _NOEXCEPT {
+      |                                   ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__memory/shared_ptr.h:1010:35: note: candidate template ignored: could not match 'shared_ptr' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/wrap_iter.h:126:1: note: candidate template ignored: could not match '__wrap_iter' against 'basic_string'
+  126 | operator==(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) _NOEXCEPT {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/wrap_iter.h:132:1: note: candidate template ignored: could not match '__wrap_iter' against 'basic_string'
+  132 | operator==(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) _NOEXCEPT {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/wrap_iter.h:132:1: note: candidate template ignored: could not match '__wrap_iter' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/array:477:1: note: candidate template ignored: could not match 'array' against 'basic_string'
+  477 | operator==(const array<_Tp, _Size>& __x, const array<_Tp, _Size>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1455:38: note: candidate template ignored: could not match 'optional' against 'basic_string'
+ 1455 | _LIBCPP_HIDE_FROM_ABI constexpr bool operator==(const optional<_Tp>& __x, const optional<_Up>& __y) {
+      |                                      ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1455:38: note: candidate template ignored: could not match 'optional' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1541:38: note: candidate template ignored: could not match 'optional' against 'basic_string'
+ 1541 | _LIBCPP_HIDE_FROM_ABI constexpr bool operator==(const optional<_Tp>& __x, nullopt_t) noexcept {
+      |                                      ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1541:38: note: candidate template ignored: could not match 'optional' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1618:38: note: candidate template ignored: could not match 'optional' against 'basic_string'
+ 1618 | _LIBCPP_HIDE_FROM_ABI constexpr bool operator==(const optional<_Tp>& __x, const _Up& __v) {
+      |                                      ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1618:38: note: candidate template ignored: could not match 'optional' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1629:38: note: candidate template ignored: could not match 'optional' against 'nlohmann::basic_json'
+ 1629 | _LIBCPP_HIDE_FROM_ABI constexpr bool operator==(const _Tp& __v, const optional<_Up>& __x) {
+      |                                      ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/optional:1629:38: note: candidate template ignored: could not match 'optional' against 'basic_string'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/unordered_map:1623:28: note: candidate template ignored: could not match 'unordered_map' against 'basic_string'
+ 1623 | _LIBCPP_HIDE_FROM_ABI bool operator==(const unordered_map<_Key, _Tp, _Hash, _Pred, _Alloc>& __x,
+      |                            ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/unordered_map:2291:28: note: candidate template ignored: could not match 'unordered_multimap' against 'basic_string'
+ 2291 | _LIBCPP_HIDE_FROM_ABI bool operator==(const unordered_multimap<_Key, _Tp, _Hash, _Pred, _Alloc>& __x,
+      |                            ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__vector/comparison.h:27:1: note: candidate template ignored: could not match 'vector' against 'basic_string'
+   27 | operator==(const vector<_Tp, _Allocator>& __x, const vector<_Tp, _Allocator>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/istream_iterator.h:88:35: note: candidate template ignored: could not match 'istream_iterator' against 'basic_string'
+   88 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const istream_iterator<_Tp, _CharT, _Traits, _Distance>& __x,
+      |                                   ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__iterator/istreambuf_iterator.h:96:1: note: candidate template ignored: could not match 'istreambuf_iterator' against 'basic_string'
+   96 | operator==(const istreambuf_iterator<_CharT, _Traits>& __a, const istreambuf_iterator<_CharT, _Traits>& __b) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/variant:1443:38: note: candidate template ignored: could not match 'variant' against 'basic_string'
+ 1443 | _LIBCPP_HIDE_FROM_ABI constexpr bool operator==(const variant<_Types...>& __lhs, const variant<_Types...>& __rhs) {
+      |                                      ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/string_view:756:1: note: candidate template ignored: could not match 'basic_string_view' against 'basic_string'
+  756 | operator==(basic_string_view<_CharT, _Traits> __lhs,
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/string_view:756:1: note: candidate template ignored: could not match 'basic_string_view' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/string:3562:1: note: candidate template ignored: could not match 'basic_string' against 'nlohmann::basic_json'
+ 3562 | operator==(const basic_string<_CharT, _Traits, _Allocator>& __lhs,
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/string:3570:1: note: candidate template ignored: could not match 'const _CharT * _Nonnull' against 'nlohmann::basic_json<>'
+ 3570 | operator==(const basic_string<_CharT, _Traits, _Allocator>& __lhs,
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/string:3570:1: note: candidate template ignored: could not match 'basic_string' against 'nlohmann::basic_json'
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/forward_list:1505:1: note: candidate template ignored: could not match 'forward_list' against 'basic_string'
+ 1505 | operator==(const forward_list<_Tp, _Alloc>& __x, const forward_list<_Tp, _Alloc>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/map:1558:1: note: candidate template ignored: could not match 'map' against 'basic_string'
+ 1558 | operator==(const map<_Key, _Tp, _Compare, _Allocator>& __x, const map<_Key, _Tp, _Compare, _Allocator>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/map:2083:1: note: candidate template ignored: could not match 'multimap' against 'basic_string'
+ 2083 | operator==(const multimap<_Key, _Tp, _Compare, _Allocator>& __x, const multimap<_Key, _Tp, _Compare, _Allocator>& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/valarray:2949:1: note: candidate template ignored: requirement 'std::__is_val_expr<std::string>::value' was not satisfied [with _Expr1 = std::string, _Expr2 = nlohmann::basic_json<>]
+ 2949 | operator==(const _Expr1& __x, const _Expr2& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/valarray:2958:1: note: candidate template ignored: requirement 'std::__is_val_expr<std::string>::value' was not satisfied [with _Expr = std::string]
+ 2958 | operator==(const _Expr& __x, const typename _Expr::value_type& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/valarray:2967:1: note: candidate template ignored: requirement 'std::__is_val_expr<nlohmann::basic_json<std::map, std::vector, std::string, bool, long long, unsigned long long, double, std::allocator, nlohmann::adl_serializer, std::vector<unsigned char, std::allocator<unsigned char>>, void>>::value' was not satisfied [with _Expr = nlohmann::basic_json<>]
+ 2967 | operator==(const typename _Expr::value_type& __x, const _Expr& __y) {
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__ios/fpos.h:65:35: note: candidate template ignored: could not match 'fpos' against 'basic_string'
+   65 | inline _LIBCPP_HIDE_FROM_ABI bool operator==(const fpos<_StateT>& __x, const fpos<_StateT>& __y) {
+      |                                   ^
+/opt/homebrew/include/nlohmann/json.hpp:3727:10: note: candidate template ignored: constraints not satisfied [with ScalarType = std::string]
+ 3727 |     bool operator==(ScalarType rhs) const noexcept
+      |          ^
+/opt/homebrew/include/nlohmann/json.hpp:3726:14: note: because 'std::is_scalar_v<std::string>' evaluated to false
+ 3726 |     requires std::is_scalar_v<ScalarType>
+      |              ^
+/Users/ben/work/lichtfeld-masked-cli-staging/new/tests/mac_masked_cli_test.cpp:217:28: error: deduced conflicting types ('const char *' vs 'std::string' (aka 'basic_string<char>')) for initializer list element type
+  217 |     for (std::string sha : {"", std::string(63,'0'),std::string(64,'A'),std::string(64,'g')})
+      |                            ^~~  ~~~~~~~~~~~~~~~~~~~
+In file included from /Users/ben/work/lichtfeld-masked-cli-staging/new/tests/mac_masked_cli_test.cpp:2:
+In file included from /Users/ben/work/lichtfeld-masked-cli-staging/new/src/training/vulkan/masked_cli.hpp:4:
+In file included from /opt/homebrew/include/nlohmann/json.hpp:34:
+In file included from /opt/homebrew/include/nlohmann/adl_serializer.hpp:14:
+In file included from /opt/homebrew/include/nlohmann/detail/conversions/from_json.hpp:26:
+In file included from /opt/homebrew/include/nlohmann/detail/exceptions.hpp:25:
+/opt/homebrew/include/nlohmann/detail/meta/type_traits.hpp:191:22: error: implicit instantiation of undefined template 'std::char_traits<std::byte>'
+  191 | struct char_traits : std::char_traits<T>
+      |                      ^
+/opt/homebrew/include/nlohmann/detail/input/input_adapters.hpp:167:14: note: in instantiation of template class 'nlohmann::detail::char_traits<std::byte>' requested here
+  167 |     typename char_traits<char_type>::int_type get_character()
+      |              ^
+/opt/homebrew/include/nlohmann/json.hpp:4064:16: note: in instantiation of template class 'nlohmann::detail::iterator_input_adapter<std::__wrap_iter<const std::byte *>>' requested here
+ 4064 |         parser(detail::input_adapter(std::move(first), std::move(last)), std::move(cb), allow_exceptions, ignore_comments).parse(true, result); // cppcheck-suppress[accessMoved]
+      |                ^
+/Users/ben/work/lichtfeld-masked-cli-staging/new/tests/mac_masked_cli_test.cpp:62:18: note: in instantiation of function template specialization 'nlohmann::basic_json<>::parse<std::__wrap_iter<const std::byte *>>' requested here
+   62 |     return Json::parse(bytes.begin(), bytes.end());
+      |                  ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__string/char_traits.h:46:8: note: template is declared here
+   46 | struct char_traits;
+      |        ^
+In file included from /Users/ben/work/lichtfeld-masked-cli-staging/new/tests/mac_masked_cli_test.cpp:2:
+In file included from /Users/ben/work/lichtfeld-masked-cli-staging/new/src/training/vulkan/masked_cli.hpp:4:
+In file included from /opt/homebrew/include/nlohmann/json.hpp:40:
+In file included from /opt/homebrew/include/nlohmann/detail/input/binary_reader.hpp:29:
+In file included from /opt/homebrew/include/nlohmann/detail/input/json_sax.hpp:18:
+/opt/homebrew/include/nlohmann/detail/input/lexer.hpp:119:60: error: no type named 'int_type' in 'nlohmann::detail::char_traits<std::byte>'
+  119 |     using char_int_type = typename char_traits<char_type>::int_type;
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/opt/homebrew/include/nlohmann/detail/input/parser.hpp:67:33: note: in instantiation of template class 'nlohmann::detail::lexer<nlohmann::basic_json<>, nlohmann::detail::iterator_input_adapter<std::__wrap_iter<const std::byte *>>>' requested here
+   67 |     using token_type = typename lexer_t::token_type;
+      |                                 ^
+/opt/homebrew/include/nlohmann/json.hpp:4064:9: note: in instantiation of template class 'nlohmann::detail::parser<nlohmann::basic_json<>, nlohmann::detail::iterator_input_adapter<std::__wrap_iter<const std::byte *>>>' requested here
+ 4064 |         parser(detail::input_adapter(std::move(first), std::move(last)), std::move(cb), allow_exceptions, ignore_comments).parse(true, result); // cppcheck-suppress[accessMoved]
+      |         ^
+/Users/ben/work/lichtfeld-masked-cli-staging/new/tests/mac_masked_cli_test.cpp:62:18: note: in instantiation of function template specialization 'nlohmann::basic_json<>::parse<std::__wrap_iter<const std::byte *>>' requested here
+   62 |     return Json::parse(bytes.begin(), bytes.end());
+      |                  ^
+4 errors generated.

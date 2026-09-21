@@ -1,0 +1,1554 @@
+{
+  "GPU-REQUEST.json": {
+    "bytes": 7515,
+    "sha256": "59d1055634c5954d24616f96de68c037e8b0bae0b66169e951f84aad197f0f1f"
+  },
+  "HANDOFF.md": {
+    "bytes": 10447,
+    "sha256": "517b19194ea02bb86a651fce86e68fc84247f17a835e696747cfe3e7696d355c"
+  },
+  "SCOPE.md": {
+    "bytes": 1210,
+    "sha256": "10e0ae61e30d74c077ea38c8482b5f82b671ce15e72705bfff8d0b3ba1c0d338"
+  },
+  "SOURCE-TRACE.json": {
+    "bytes": 1187,
+    "sha256": "00a1993573e9df55eb18c7fe37eefa517253a3bb2d52903deb845c7f252fa5bc"
+  },
+  "artifact_checks.py": {
+    "bytes": 12243,
+    "sha256": "2128ba742b98543c31b7e5016b5c61301df6d5c8449492940702bb381c258785"
+  },
+  "harness.py": {
+    "bytes": 36974,
+    "sha256": "6b136837909199eb204121c0b53c92a7f129497884b38b94a526d46039372217"
+  },
+  "offline-tests/results-final-4.log": {
+    "bytes": 2111,
+    "sha256": "ae53d9014ebf8f2fc09763e067f15bc1fed51b6848cad26d2a8fdcff88934d42"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alias/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alias/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alias/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alias/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alias/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alias/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alias/dataset.json": {
+    "bytes": 1432,
+    "sha256": "18dba1a92148b81685e19b4a807bc964eaf58bd1bfaf24c80d82e22fb4108e92"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alpha-no-roi/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alpha-no-roi/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alpha-no-roi/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alpha-no-roi/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alpha-no-roi/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alpha-no-roi/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-alpha-no-roi/dataset.json": {
+    "bytes": 1106,
+    "sha256": "1d28a26c863b71462a878a47db4057be3f8adc428c59d2313a420f3069c3e5ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-background/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-background/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-background/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-background/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-background/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-background/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-background/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-case-alias/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-case-alias/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-case-alias/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-case-alias/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-case-alias/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-case-alias/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-case-alias/dataset.json": {
+    "bytes": 1432,
+    "sha256": "7e866bf46b4e31df9291fb069373bfb46fc254327c5d3ab971f9965c1f62766f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-corrupt-mask/0.mask": {
+    "bytes": 1020,
+    "sha256": "549b7cf6926e2616a746394a200aaa7b09d8635c03272368824183065f9c8d52"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-corrupt-mask/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-corrupt-mask/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-corrupt-mask/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-corrupt-mask/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-corrupt-mask/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-corrupt-mask/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-depth/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-depth/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-depth/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-depth/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-depth/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-depth/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-depth/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-duplicate-flag/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-duplicate-flag/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-duplicate-flag/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-duplicate-flag/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-duplicate-flag/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-duplicate-flag/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-duplicate-flag/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/0.link": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-hardlink/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-alpha/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-alpha/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-alpha/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-alpha/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-alpha/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-alpha/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-alpha/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-opacity/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-opacity/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-opacity/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-opacity/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-opacity/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-opacity/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-ignored-opacity/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-flags/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-flags/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-flags/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-flags/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-flags/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-flags/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-flags/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-kind/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-kind/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-kind/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-kind/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-kind/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-kind/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-inspection-kind/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-l2/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-l2/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-l2/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-l2/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-l2/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-l2/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-l2/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-file/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-file/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-file/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-file/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-file/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-file/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-mask/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-mask/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-mask/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-mask/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-mask/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-mask/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-missing-mask/dataset.json": {
+    "bytes": 1257,
+    "sha256": "8a8563eccea2edbe94ffc7f46e5bd44a941d3bf084e7406d12d817cdbcc0b63e"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-no-opt-in/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-no-opt-in/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-no-opt-in/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-no-opt-in/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-no-opt-in/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-no-opt-in/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-no-opt-in/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-none-no-roi/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-none-no-roi/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-none-no-roi/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-none-no-roi/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-none-no-roi/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-none-no-roi/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-none-no-roi/dataset.json": {
+    "bytes": 759,
+    "sha256": "a8b353af8e85059fa2d7e12e8637ac5bf4f2772be4acb104116b94d236ab03ed"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-nonfinite-mask/0.mask": {
+    "bytes": 1020,
+    "sha256": "22208f05537a87c11a2549d90fea821b91d901f272ea04f187cda61589fd36de"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-nonfinite-mask/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-nonfinite-mask/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-nonfinite-mask/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-nonfinite-mask/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-nonfinite-mask/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-nonfinite-mask/dataset.json": {
+    "bytes": 1431,
+    "sha256": "afc341f263fed74d814e6fd984ef4a20118e40ad95c352eced88ddbfa3f1ef8f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-orphan-option/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-orphan-option/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-orphan-option/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-orphan-option/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-orphan-option/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-orphan-option/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-orphan-option/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-oversized-mask/0.mask": {
+    "bytes": 1021,
+    "sha256": "07a3fa4e3ff57c7f9430dddb43a17b5ffab65dde561f422edf179d42ff68b680"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-oversized-mask/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-oversized-mask/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-oversized-mask/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-oversized-mask/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-oversized-mask/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-oversized-mask/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-refine/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-refine/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-refine/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-refine/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-refine/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-refine/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-refine/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-regularizer/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-regularizer/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-regularizer/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-regularizer/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-regularizer/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-regularizer/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-regularizer/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-resume/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-resume/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-resume/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-resume/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-resume/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-resume/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-resume/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-roi-dtype/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-roi-dtype/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-roi-dtype/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-roi-dtype/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-roi-dtype/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-roi-dtype/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-roi-dtype/dataset.json": {
+    "bytes": 1426,
+    "sha256": "49d1878b612d6b0c91b853b47edfcf0a01936209b39fe3fbc871c22f223c8476"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-shape/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-shape/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-shape/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-shape/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-shape/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-shape/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-shape/dataset.json": {
+    "bytes": 1431,
+    "sha256": "0143942e529e381fcd4de0f13d41c385d6044c9fd895a5c6aece9a71e26d733f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-symlink/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-symlink/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-symlink/0.saved": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-symlink/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-symlink/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-symlink/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-symlink/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-threshold/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-threshold/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-threshold/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-threshold/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-threshold/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-threshold/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-threshold/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-truncated-mask/0.mask": {
+    "bytes": 1019,
+    "sha256": "8f4a3f44f02f27f52ccb3a083127a68849849955dc756c8cb0b2a4d5ef3fd644"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-truncated-mask/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-truncated-mask/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-truncated-mask/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-truncated-mask/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-truncated-mask/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-truncated-mask/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-field/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-field/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-field/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-field/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-field/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-field/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-field/dataset.json": {
+    "bytes": 1445,
+    "sha256": "4f02cf3fc85fc9b1bd0b6db52abca3e95b6b7e209683b595524215a06f281ceb"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-mode/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-mode/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-mode/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-mode/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-mode/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-mode/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-unknown-mode/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e8b21ec23cc0ad4da610eccfd160164d144b526304d7b5581ebc8685b86fc001"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-hash/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-hash/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-hash/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-hash/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-hash/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-hash/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-hash/dataset.json": {
+    "bytes": 1431,
+    "sha256": "2b6a0efdef2ee8dfde2dd3d934c37896d6c96701654dc7c8611548e7a66bd28d"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-kind/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-kind/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-kind/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-kind/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-kind/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-kind/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/cpu-wrong-kind/dataset.json": {
+    "bytes": 1424,
+    "sha256": "9ef08335574ab037b88ad054bf1019bd9117a2a4a167aee66d24e2c9664f46c3"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-float32/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-float32/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-float32/0.roi": {
+    "bytes": 1020,
+    "sha256": "d588dc6131a6b27340c697694a5c6d09f01429888556d4eca5665c630bfe4edf"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-float32/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-float32/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-float32/1.roi": {
+    "bytes": 988,
+    "sha256": "1af4cd2f6b3b2f74f8d4698ca3efb96244226889e4265cd7d3a56fd8051d9e93"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-float32/dataset.json": {
+    "bytes": 1431,
+    "sha256": "7280202aa099c44fac8b920c82771636bc3b49e04dd4736930c4b09d772fa99d"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/0.mask": {
+    "bytes": 255,
+    "sha256": "faedeeb66b6caac147ed4025ab9b3b64d447ef5ec80818949bb907c371c67334"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/0.rgb8": {
+    "bytes": 765,
+    "sha256": "811e39331a39f99d22c589bc686ec6f60f5b11b434ad15085633ef7367ce7d9f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/0.roi": {
+    "bytes": 1020,
+    "sha256": "d588dc6131a6b27340c697694a5c6d09f01429888556d4eca5665c630bfe4edf"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/1.mask": {
+    "bytes": 247,
+    "sha256": "542fe36190611133bf323e82f2254ec55ff4c7ae54832b4ac45de4d901b5e3d5"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/1.rgb8": {
+    "bytes": 741,
+    "sha256": "d74cdc9d82753926c3e0ec494b6cc4c3866186f782491cbf0b477f04253a61ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/1.roi": {
+    "bytes": 988,
+    "sha256": "1af4cd2f6b3b2f74f8d4698ca3efb96244226889e4265cd7d3a56fd8051d9e93"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-alpha-consistent-uint8/dataset.json": {
+    "bytes": 1614,
+    "sha256": "977ff6da9580777d62b3eeed6a4a3120d1aed6c822fba4668c4464b387f2eb7f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-float32/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-float32/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-float32/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-float32/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-float32/dataset.json": {
+    "bytes": 1106,
+    "sha256": "1d28a26c863b71462a878a47db4057be3f8adc428c59d2313a420f3069c3e5ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/0.mask": {
+    "bytes": 255,
+    "sha256": "faedeeb66b6caac147ed4025ab9b3b64d447ef5ec80818949bb907c371c67334"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/0.rgb8": {
+    "bytes": 765,
+    "sha256": "811e39331a39f99d22c589bc686ec6f60f5b11b434ad15085633ef7367ce7d9f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/0.roi": {
+    "bytes": 1020,
+    "sha256": "d588dc6131a6b27340c697694a5c6d09f01429888556d4eca5665c630bfe4edf"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/1.mask": {
+    "bytes": 247,
+    "sha256": "542fe36190611133bf323e82f2254ec55ff4c7ae54832b4ac45de4d901b5e3d5"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/1.rgb8": {
+    "bytes": 741,
+    "sha256": "d74cdc9d82753926c3e0ec494b6cc4c3866186f782491cbf0b477f04253a61ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/1.roi": {
+    "bytes": 988,
+    "sha256": "1af4cd2f6b3b2f74f8d4698ca3efb96244226889e4265cd7d3a56fd8051d9e93"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-ignore-uint8/dataset.json": {
+    "bytes": 1614,
+    "sha256": "977ff6da9580777d62b3eeed6a4a3120d1aed6c822fba4668c4464b387f2eb7f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-float32/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-float32/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-float32/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-float32/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-float32/dataset.json": {
+    "bytes": 1084,
+    "sha256": "dc620b53f50b8e9ac12000bfef5d7b8ea2387da04248b5f5870f8adcd4d6b4d5"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-uint8/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-uint8/0.rgb8": {
+    "bytes": 765,
+    "sha256": "811e39331a39f99d22c589bc686ec6f60f5b11b434ad15085633ef7367ce7d9f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-uint8/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-uint8/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-uint8/1.rgb8": {
+    "bytes": 741,
+    "sha256": "d74cdc9d82753926c3e0ec494b6cc4c3866186f782491cbf0b477f04253a61ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-uint8/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-none-uint8/dataset.json": {
+    "bytes": 1278,
+    "sha256": "ee62431a83ccb9ec09abf5635919233bf0ffd520540ebd2c234704f306c4e770"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-float32/0.mask": {
+    "bytes": 1020,
+    "sha256": "1798c100616d380899740aec8e24bcb85f0bcf91b08b58df5de7d7750533c97f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-float32/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-float32/1.mask": {
+    "bytes": 988,
+    "sha256": "3424df6a8891d523bc8183a805065fa0a098b05bbc314269eb24271b9bea9984"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-float32/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-float32/dataset.json": {
+    "bytes": 1106,
+    "sha256": "6543c5962b1c50c1ebf471bc53ddb384a6af040e9c0a13ac0f32d06a58e4afcb"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/0.mask": {
+    "bytes": 255,
+    "sha256": "3a956065aa6c0f87a36aba50a5537aefb90e6e487b2e7195357bdf90be444482"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/0.rgb8": {
+    "bytes": 765,
+    "sha256": "811e39331a39f99d22c589bc686ec6f60f5b11b434ad15085633ef7367ce7d9f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/0.roi": {
+    "bytes": 1020,
+    "sha256": "d588dc6131a6b27340c697694a5c6d09f01429888556d4eca5665c630bfe4edf"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/1.mask": {
+    "bytes": 247,
+    "sha256": "58b420c13030781b4cdc2f6f686c8739da5f9608c999c647a3b7ec6c10f7e862"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/1.rgb8": {
+    "bytes": 741,
+    "sha256": "d74cdc9d82753926c3e0ec494b6cc4c3866186f782491cbf0b477f04253a61ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/1.roi": {
+    "bytes": 988,
+    "sha256": "1af4cd2f6b3b2f74f8d4698ca3efb96244226889e4265cd7d3a56fd8051d9e93"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-and-ignore-uint8/dataset.json": {
+    "bytes": 1614,
+    "sha256": "91c02fc679aff115080b3d5e75dff425e5dc5dc5319b1e06fe3478379768c045"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-float32/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-float32/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-float32/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-float32/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-float32/dataset.json": {
+    "bytes": 1106,
+    "sha256": "1d28a26c863b71462a878a47db4057be3f8adc428c59d2313a420f3069c3e5ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/0.mask": {
+    "bytes": 255,
+    "sha256": "faedeeb66b6caac147ed4025ab9b3b64d447ef5ec80818949bb907c371c67334"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/0.rgb8": {
+    "bytes": 765,
+    "sha256": "811e39331a39f99d22c589bc686ec6f60f5b11b434ad15085633ef7367ce7d9f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/0.roi": {
+    "bytes": 1020,
+    "sha256": "d588dc6131a6b27340c697694a5c6d09f01429888556d4eca5665c630bfe4edf"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/1.mask": {
+    "bytes": 247,
+    "sha256": "542fe36190611133bf323e82f2254ec55ff4c7ae54832b4ac45de4d901b5e3d5"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/1.rgb8": {
+    "bytes": 741,
+    "sha256": "d74cdc9d82753926c3e0ec494b6cc4c3866186f782491cbf0b477f04253a61ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/1.roi": {
+    "bytes": 988,
+    "sha256": "1af4cd2f6b3b2f74f8d4698ca3efb96244226889e4265cd7d3a56fd8051d9e93"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-segment-uint8/dataset.json": {
+    "bytes": 1614,
+    "sha256": "977ff6da9580777d62b3eeed6a4a3120d1aed6c822fba4668c4464b387f2eb7f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1-ssim/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1-ssim/0.rgb8": {
+    "bytes": 765,
+    "sha256": "811e39331a39f99d22c589bc686ec6f60f5b11b434ad15085633ef7367ce7d9f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1-ssim/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1-ssim/1.rgb8": {
+    "bytes": 741,
+    "sha256": "d74cdc9d82753926c3e0ec494b6cc4c3866186f782491cbf0b477f04253a61ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1-ssim/dataset.json": {
+    "bytes": 832,
+    "sha256": "9074910661d1728c48b290f3a8e3eb5d656a177960169e519d395564aa2ba0b0"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1/0.rgb8": {
+    "bytes": 765,
+    "sha256": "811e39331a39f99d22c589bc686ec6f60f5b11b434ad15085633ef7367ce7d9f"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1/1.rgb8": {
+    "bytes": 741,
+    "sha256": "d74cdc9d82753926c3e0ec494b6cc4c3866186f782491cbf0b477f04253a61ac"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l1/dataset.json": {
+    "bytes": 832,
+    "sha256": "9074910661d1728c48b290f3a8e3eb5d656a177960169e519d395564aa2ba0b0"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l2/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l2/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-unmasked-l2/dataset.json": {
+    "bytes": 638,
+    "sha256": "ff3b2ef8a3bb40b2b13a822b1077ea2564157342fcef4db443b8be340e6ba5d3"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-alpha/0.mask": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-alpha/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-alpha/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-alpha/1.mask": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-alpha/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-alpha/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-alpha/dataset.json": {
+    "bytes": 1431,
+    "sha256": "d47b473ad900233f9ca7ad840bea434c78bc0b3b2297ba65e892169659cd5bee"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-opacity/0.mask": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-opacity/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-opacity/0.roi": {
+    "bytes": 1020,
+    "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-opacity/1.mask": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-opacity/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-opacity/1.roi": {
+    "bytes": 988,
+    "sha256": "c6b2d77fed1df3491c07a660029776f8bc893a455c34e1c9f2af5ea3bb789adc"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-opacity/dataset.json": {
+    "bytes": 1431,
+    "sha256": "d47b473ad900233f9ca7ad840bea434c78bc0b3b2297ba65e892169659cd5bee"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-a/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-a/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-a/0.roi": {
+    "bytes": 1020,
+    "sha256": "1cfc9251644a358213d808b8088517b87a9f024bdf46198a3ed692b98b7373a7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-a/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-a/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "269f6895e74ba89656bdc3cf1748e23b8fe770a210fe24b425d6c3ddcd89c5b7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-a/1.roi": {
+    "bytes": 988,
+    "sha256": "ed02a689d8616afce681709a192fbb432e3c246c001759a89e60196b8f8bdeea"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-a/dataset.json": {
+    "bytes": 1431,
+    "sha256": "c867b734b429d1e4296ad246c92bf6faec72b654e7fb3d8515564e5a894fae7e"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-b/0.mask": {
+    "bytes": 1020,
+    "sha256": "5d789bd871fdce1dfcbc0461cfef306af6b18b790b59675d7e41ecddff8a9420"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-b/0.rgb32": {
+    "bytes": 3060,
+    "sha256": "ea78fad32437558477b29477816594142ffcb0fa552fabe51dbab34134f2ff9b"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-b/0.roi": {
+    "bytes": 1020,
+    "sha256": "1cfc9251644a358213d808b8088517b87a9f024bdf46198a3ed692b98b7373a7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-b/1.mask": {
+    "bytes": 988,
+    "sha256": "276ac2057100e5c9406b39ee79efa59386b90febced9515b09f739526eda1eec"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-b/1.rgb32": {
+    "bytes": 2964,
+    "sha256": "8fe2323578b9a3e7a9002220965be8a61a9a7fbe8cb7b249130204994f1f9ac4"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-b/1.roi": {
+    "bytes": 988,
+    "sha256": "ed02a689d8616afce681709a192fbb432e3c246c001759a89e60196b8f8bdeea"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/gpu-zero-roi-b/dataset.json": {
+    "bytes": 1431,
+    "sha256": "e123b505cdab7167ae3d33f730e9af93d58059bd739ccff0e82ad246e35d19c9"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/inspection-placeholder.bin": {
+    "bytes": 87,
+    "sha256": "f4b1a134b2b7d1a139b98ef86db373e5d9c7780a6e73bf06951a29969830899d"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/inputs/seed.ply": {
+    "bytes": 413,
+    "sha256": "225fd84aa816b65f01a33a68621603cbcc88b8100ad4efab7754a8108cdc99c4"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/request.json": {
+    "bytes": 174274,
+    "sha256": "e20d0af001906dec967673f95a1336cdc8a2b881e7c3485dc359c11502a53481"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/request.sha256": {
+    "bytes": 65,
+    "sha256": "f29d497979fe3bd5117f6efe2474f9530bd590437dc7a4e7c1fa2e7e057652e7"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/source/artifact_checks.py": {
+    "bytes": 12243,
+    "sha256": "2128ba742b98543c31b7e5016b5c61301df6d5c8449492940702bb381c258785"
+  },
+  "prepared/20260921T054313720706Z-73e1c75f/source/harness.py": {
+    "bytes": 36974,
+    "sha256": "6b136837909199eb204121c0b53c92a7f129497884b38b94a526d46039372217"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/RELEASE.json": {
+    "bytes": 160,
+    "sha256": "cd5fc8b33089d9fe186dd58369d7e9b5d7e4203225f340a63d3fc493ea7b4927"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/alias.process.json": {
+    "bytes": 1084,
+    "sha256": "3603ff54718330e6dc134396dc6ec38207beb28af962aa20e083381cca1ffb18"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/alpha-no-roi.process.json": {
+    "bytes": 1109,
+    "sha256": "381d42bf8209918e20f868ab5461b5d4bb29be9da11f6e66c77a47f6a06bc880"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/background.process.json": {
+    "bytes": 1079,
+    "sha256": "685af68a54436028bb32f7590f5a7a964b523223e9fd672a7693380bd03a7d1e"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/capabilities.process.json": {
+    "bytes": 1506,
+    "sha256": "796ea606bbb90aae86728705253e29e66bbd5cade849f946831274e3bbabdafb"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/case-alias.process.json": {
+    "bytes": 1094,
+    "sha256": "ac5ac34a3f833cbd9724bd33b630efb4eea6de3eaf1b9618485c8aadf4ab051b"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/corrupt-mask.process.json": {
+    "bytes": 1084,
+    "sha256": "9a8be927eaa63ffabc03cd65e050ec4147e44b3a4e63e8c4a59e58f23a5ab129"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/depth.process.json": {
+    "bytes": 1139,
+    "sha256": "eb2e2589c60b7ffe50d6a038d8d7cf49eb6f345404f7654a1a311cdf7674d9fe"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/duplicate-flag.process.json": {
+    "bytes": 1119,
+    "sha256": "7ec2b37fa4dea311775f96e8a627ce2252645b4cd0f28451e52cb81985cdb40c"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/hardlink.process.json": {
+    "bytes": 1087,
+    "sha256": "db92669d4c9ceb0b7c363654a7975a2421113aec6800264037a70d894dedf268"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/ignored-alpha.process.json": {
+    "bytes": 1127,
+    "sha256": "7edc6b89e6f9bd1544aefa6edc10def23165cb872196c73df048df650acc3400"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/ignored-opacity.process.json": {
+    "bytes": 1119,
+    "sha256": "efba7400fbbf3e32e41e8a118c585376e26eddb2324f3b78de241f3ad23c5970"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/inspection-flags.process.json": {
+    "bytes": 540,
+    "sha256": "09b487c3ab23488bc1e891f1fed6615feb6a3af5576895fd7ba0c742f1371275"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/inspection-flags.request.json": {
+    "bytes": 1711,
+    "sha256": "8e29bfcee3ba8f642a34303c7599b7c046e6748651b2a96205548b380d2ae998"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/inspection-kind.process.json": {
+    "bytes": 525,
+    "sha256": "1b197c814afdd9206ee71b42c7f2f5bbacbdb2fbe05f6834c7f3e52d18195f0d"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/inspection-kind.request.json": {
+    "bytes": 1683,
+    "sha256": "0203b99d44b21f54f0011ce3c10fb44ca65283d7425dacc72879ea0d1e47f38f"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/l2.process.json": {
+    "bytes": 1082,
+    "sha256": "f5f3445789a58bb99b1b54eaa33730100b6482f153d5c0c12df4c45951e1732b"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/missing-file.process.json": {
+    "bytes": 1117,
+    "sha256": "b1520fed04c9690e02e632a5d2fa2ebb4cde1709046d9f09885b71b1664a39da"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/missing-mask.process.json": {
+    "bytes": 1099,
+    "sha256": "4482d40e0d67cef1412ba0d6fe422ab2a3df7f271e83e95e53edce8abc2beb7c"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/no-opt-in.process.json": {
+    "bytes": 982,
+    "sha256": "358c76729208bc662d6aaeb3edc1bef4d0c73afe29c310c9abe9d9deabada366"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/none-no-roi.process.json": {
+    "bytes": 1066,
+    "sha256": "f61fbaea5deeac5ee0111e9e456e0164eaaa7d90efdaf460f305d12049deb3e5"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/nonfinite-mask.process.json": {
+    "bytes": 1097,
+    "sha256": "0231658b3824aee04c04eb8644be7835488a8c8092e5e88a62bc209172db2949"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/orphan-option.process.json": {
+    "bytes": 1080,
+    "sha256": "aa936c069f877c3afe43536882d06f64360cfe36eaa5fca3ec65f8399756f1ef"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/oversized-mask.process.json": {
+    "bytes": 1116,
+    "sha256": "e1c30eb8186e7514b89139c0565ef6697594c19d85bb2e5aaa3fe24e0d12a9ff"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/refine.process.json": {
+    "bytes": 1144,
+    "sha256": "788f9b5c85046b3b1805b64346ff9e1bca6602c65eb2e8027a96e1bc0b8e69a1"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/regularizer.process.json": {
+    "bytes": 1151,
+    "sha256": "fadd24e3c684a7664438cea7e7a95455d8de97429a7cc74db0d17df4bec5d238"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/resume.process.json": {
+    "bytes": 1166,
+    "sha256": "21762a3688df09b7a7a26c32089988c57a5da12616791c09328d66478bcce099"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/roi-dtype.process.json": {
+    "bytes": 1078,
+    "sha256": "90f7a41b63e76ebf8b83b05ee69075e4a8192831fb7083505c46d534131e7327"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/runtime-evidence.json": {
+    "bytes": 109221,
+    "sha256": "4d5a33a7fd8cfd163c0eb349c0d9f5ee51f4f4b99bef55d61a6ec9ab6f958109"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/runtime-files.process.json": {
+    "bytes": 93198,
+    "sha256": "afd6c79fd20d584ab5471734a61e0e8f75eb59fd51ebb4a86dd5bfbe92731da6"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/shape.process.json": {
+    "bytes": 1094,
+    "sha256": "b86917d9ee9f4ee3a65d746dc14a23809e74a5304ef9e6954ca1df7818b5cee9"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/summary.json": {
+    "bytes": 5664,
+    "sha256": "ea224dec12e62e96cf6a2518a4c867e11e4d346ffc535fc2a9fb943b61d37453"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/symlink.process.json": {
+    "bytes": 1107,
+    "sha256": "75293fcf6eb94bc8ec3fb44910c91ec7e96c8f90313e06fba0b7ad4223524c8d"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/threshold.process.json": {
+    "bytes": 1112,
+    "sha256": "51557863794ef263146aa8b3ea2818e06016ecbbab99cc5cd13e929a8ded181d"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/truncated-mask.process.json": {
+    "bytes": 1101,
+    "sha256": "8d1c0bc051098bf819e0f7f6d9542cc64536557e68b727792f63448af7087546"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/unknown-field.process.json": {
+    "bytes": 1097,
+    "sha256": "020174aebdc84b4764ed2bde95d1244bd5874082ba6905efffeda7bee1fbe3da"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/unknown-mode.process.json": {
+    "bytes": 1082,
+    "sha256": "8b6197959684be4fae822b849cb464c866e93ddc04f6b3dfa7b26219aa058d21"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/wrong-hash.process.json": {
+    "bytes": 1080,
+    "sha256": "140f629125a2da2bd1a5a36b751b06dc3e13ae0cb01edc56f8efd19d0a64cad2"
+  },
+  "runs/cpu-ea1ec433bd404c7f85f1a489a6166180/wrong-kind.process.json": {
+    "bytes": 1091,
+    "sha256": "436ee2a7a66f0a746ef374668c79eb26a9a2b21487318c47aa62a990d22fafeb"
+  },
+  "test_harness.py": {
+    "bytes": 13853,
+    "sha256": "fb1443e9cfd14257e92a2ae762d9e3732996daaadfc5bfd85fa1637d465212ef"
+  }
+}

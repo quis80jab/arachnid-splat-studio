@@ -1,0 +1,1 @@
+{"reason":"Audit function-name substring also counted Foundation-local launch lambda; corrected symbol selection excludes lambda. No binary, shader or numeric change."}

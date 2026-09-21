@@ -1,0 +1,25 @@
+#graph-plane .head { cursor: grab; touch-action: none; user-select: none; }
+#graph-plane .card.selected { outline: 2px solid #7bbfce; outline-offset: 2px; }
+#graph-plane .graph-port { position:absolute; z-index:4; width:24px; height:24px; min-width:24px; border:2px solid #a2d3db; border-radius:50%; background:#15323c; color:#e5faff; padding:0; cursor:crosshair; touch-action:none; top:50%; transform:translateY(-50%); }
+#graph-plane .graph-port-out { right:-13px; left:auto; }
+#graph-plane .graph-port-in { left:-13px; right:auto; }
+#graph-plane .graph-port.port-pending { background:#7bbfce; box-shadow:0 0 0 5px #7bbfce44; }
+#graph-plane .graph-port:disabled { opacity:.35; cursor:not-allowed; }
+.graph-marquee { position:absolute; border:1px solid #7bbfce; background:#7bbfce22; pointer-events:none; z-index:10000; }
+.graph-drag-preview { position:absolute; inset:0; pointer-events:none; z-index:10001; overflow:visible; }
+.graph-drag-preview path { fill:none; stroke:#a2d3db; stroke-width:2; stroke-dasharray:6 4; }
+#edges .graph-edge { pointer-events:stroke; cursor:pointer; stroke-width:3; }
+#edges .graph-edge:focus,#edges .graph-edge:hover { stroke:#e5faff; stroke-width:5; outline:none; }
+.graph-edge-remove { position:absolute; z-index:15; border-radius:50%; width:20px; height:20px; padding:0; border:1px solid #668e9b; background:#172c35; color:#d2e8ed; cursor:pointer; font:14px sans-serif; }
+.graph-edge-remove:hover,.graph-edge-remove:focus-visible { background:#823e47; }
+#graph-plane .topic-model { font-size:10px; }
+.slam-preview .body { display:grid; gap:10px; }
+#weave-sources .weave-topic { display:flex; gap:8px; align-items:center; }
+#weave-sources .weave-topic span { flex:1; overflow-wrap:anywhere; }
+#graph-plane .mcap-node { overflow:visible; }
+#graph-plane .compact-topic .head>button[aria-label="Close panel"] { display:block; flex:none; }
+#graph-plane .compact-topic.depth-topic { height:auto!important; }
+#graph-plane .compact-topic.depth-topic>.body { display:flex; padding:4px 10px 8px; }
+#graph-plane .compact-topic.depth-topic>.body .btn { font-size:11px; padding:4px 6px; }
+#edges .model-depth-reference-edge { stroke:#c4ab76; stroke-dasharray:5 4; }
+#graph-plane [data-graph-input="depth-reference"] { border-color:#c4ab76; }

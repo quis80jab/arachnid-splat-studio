@@ -1,0 +1,38 @@
+✔ real exclusive reservation is private, job-bound and released only once (27.287291ms)
+✔ another real Node process cannot acquire a held reservation (82.864208ms)
+✔ process exit leaves a visible stale reservation and never authorizes lock stealing (42.636125ms)
+▶ lease file mutation or replacement permanently invalidates ownership without deleting foreign files
+  ✔ edit (10.114958ms)
+  ✔ same-byte-rewrite (9.539875ms)
+  ✔ replace (6.38325ms)
+  ✔ delete (9.068833ms)
+  ✔ link (10.700291ms)
+  ✔ permission (10.7265ms)
+✔ lease file mutation or replacement permanently invalidates ownership without deleting foreign files (57.349833ms)
+✔ changed root or ancestors revoke the reservation without following replacement trees (8.169708ms)
+▶ unsafe roots, symlinks, permissions and caller options refuse before reservation
+  ✔ missing (1.038583ms)
+  ✔ relative (0.526584ms)
+  ✔ traversal (0.503083ms)
+  ✔ root (0.512625ms)
+  ✔ symlink (1.102417ms)
+  ✔ writable (0.910709ms)
+  ✔ id (0.50625ms)
+  ✔ purpose (0.464292ms)
+  ✔ extra (0.856ms)
+  ✔ null (0.62825ms)
+✔ unsafe roots, symlinks, permissions and caller options refuse before reservation (7.663875ms)
+▶ pre-existing files, directories and symlinks at the reservation are never adopted or changed
+  ✔ file (0.940917ms)
+  ✔ directory (0.749875ms)
+  ✔ symlink (0.936875ms)
+✔ pre-existing files, directories and symlinks at the reservation are never adopted or changed (2.892959ms)
+✔ unrelated job files may change while ownership remains held (9.713667ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 287.318625

@@ -1,0 +1,237 @@
+{
+  "capturedAt": "2026-09-20T21:34:55.248664+00:00",
+  "script": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/integrity-source.py",
+  "scriptSha256": "11c005b86d15c8e768738da3da323394e096bf31a18a4004d05e36ac06980dba",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 95,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": {
+    "files": [
+      {
+        "pe": {
+          "path": "C:/Windows/Microsoft.NET/Framework64/v4.0.30319/mscoreei.dll",
+          "bytes": 609192,
+          "sha256": "791e1a6f0c1024b2ac8142f0d85b25a7510b57606ef2d903289be76970ade9dd",
+          "machine": "0x8664",
+          "imports": [
+            "KERNEL32.dll"
+          ]
+        },
+        "sections": [
+          {
+            "name": ".text",
+            "size": 401920,
+            "zeroFraction": 0.1052
+          },
+          {
+            "name": ".rdata",
+            "size": 164352,
+            "zeroFraction": 0.3786
+          },
+          {
+            "name": ".data",
+            "size": 3584,
+            "zeroFraction": 0.6794
+          },
+          {
+            "name": ".pdata",
+            "size": 19968,
+            "zeroFraction": 0.2952
+          },
+          {
+            "name": ".didat",
+            "size": 512,
+            "zeroFraction": 0.6777
+          },
+          {
+            "name": "_RDATA",
+            "size": 512,
+            "zeroFraction": 0.6504
+          },
+          {
+            "name": ".rsrc",
+            "size": 2048,
+            "zeroFraction": 0.6079
+          },
+          {
+            "name": ".reloc",
+            "size": 5120,
+            "zeroFraction": 0.0514
+          }
+        ],
+        "hardlinks": {
+          "command": [
+            "fsutil",
+            "hardlink",
+            "list",
+            "C:/Windows/Microsoft.NET/Framework64/v4.0.30319/mscoreei.dll"
+          ],
+          "exit": 0,
+          "stdout": "\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll\r\n\\Windows\\WinSxS\\amd64_netfx4-mscoreei_dll_b03f5f7f11d50a3a_4.0.15840.107_none_2c1917a4ae7d7cc6\\mscoreei.dll\r\n",
+          "stderr": ""
+        },
+        "verify": {
+          "command": [
+            "sfc",
+            "/verifyfile=C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll"
+          ],
+          "exit": 0,
+          "stdout": "\r\n\r\r\nWindows Resource Protection did not find any integrity violations.\r\r\n",
+          "stderr": ""
+        }
+      },
+      {
+        "pe": {
+          "path": "C:/Windows/Microsoft.NET/Framework/v4.0.30319/clr.dll",
+          "bytes": 8086064,
+          "sha256": "970ad3a8c5f2282b3ee7b2bef128756763791944f7cb47aa3a1bded9fdae585e",
+          "machine": "0x14c",
+          "imports": []
+        },
+        "sections": [
+          {
+            "name": ".text",
+            "size": 7610880,
+            "zeroFraction": 0.3666
+          },
+          {
+            "name": ".data",
+            "size": 55296,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".idata",
+            "size": 13312,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".didat",
+            "size": 1024,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".rsrc",
+            "size": 2560,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".reloc",
+            "size": 391680,
+            "zeroFraction": 1.0
+          }
+        ],
+        "hardlinks": {
+          "command": [
+            "fsutil",
+            "hardlink",
+            "list",
+            "C:/Windows/Microsoft.NET/Framework/v4.0.30319/clr.dll"
+          ],
+          "exit": 0,
+          "stdout": "\\Windows\\WinSxS\\x86_netfx4-clr_dll_b03f5f7f11d50a3a_4.0.15840.239_none_7dd4997f3276150a\\clr.dll\r\n\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\clr.dll\r\n",
+          "stderr": ""
+        },
+        "verify": {
+          "command": [
+            "sfc",
+            "/verifyfile=C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\clr.dll"
+          ],
+          "exit": 0,
+          "stdout": "\r\n \r\r\nWindows Resource Protection found integrity violations.\r\r\nFor online repairs, details are included in the CBS log file located at\r\r\nwindir\\Logs\\CBS\\CBS.log. For example C:\\Windows\\Logs\\CBS\\CBS.log. For offline\r\r\nrepairs, details are included in the log file provided by the /OFFLOGFILE flag.\r\r\n",
+          "stderr": ""
+        }
+      },
+      {
+        "pe": {
+          "path": "C:/Windows/System32/ucrtbase_clr0400.dll",
+          "bytes": 826792,
+          "sha256": "ef55c1396309ad4fa544a4051ee3196d1c63ee11ba4a17f1d82811c8a7d4eb1e",
+          "machine": "0x8664",
+          "imports": []
+        },
+        "sections": [
+          {
+            "name": ".text",
+            "size": 622592,
+            "zeroFraction": 0.9954
+          },
+          {
+            "name": ".rdata",
+            "size": 159744,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".data",
+            "size": 3584,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".pdata",
+            "size": 25088,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": "_RDATA",
+            "size": 512,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".rsrc",
+            "size": 1024,
+            "zeroFraction": 1.0
+          },
+          {
+            "name": ".reloc",
+            "size": 3072,
+            "zeroFraction": 1.0
+          }
+        ],
+        "hardlinks": {
+          "command": [
+            "fsutil",
+            "hardlink",
+            "list",
+            "C:/Windows/System32/ucrtbase_clr0400.dll"
+          ],
+          "exit": 0,
+          "stdout": "\\Windows\\WinSxS\\amd64_netfx4-ucrtbase_clr_dll_b03f5f7f11d50a3a_4.0.15840.3_none_eda88972b9bee181\\ucrtbase_clr0400.dll\r\n\\Windows\\System32\\ucrtbase_clr0400.dll\r\n",
+          "stderr": ""
+        },
+        "verify": {
+          "command": [
+            "sfc",
+            "/verifyfile=C:\\Windows\\System32\\ucrtbase_clr0400.dll"
+          ],
+          "exit": 0,
+          "stdout": "\r\n \r\r\nWindows Resource Protection found integrity violations.\r\r\nFor online repairs, details are included in the CBS log file located at\r\r\nwindir\\Logs\\CBS\\CBS.log. For example C:\\Windows\\Logs\\CBS\\CBS.log. For offline\r\r\nrepairs, details are included in the log file provided by the /OFFLOGFILE flag.\r\r\n",
+          "stderr": ""
+        }
+      }
+    ]
+  }
+}

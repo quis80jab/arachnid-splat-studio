@@ -1,0 +1,67 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 26: mac_training_sh_value_cuda_exact
+1/1 Test #26: mac_training_sh_value_cuda_exact ...***Failed    0.84 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+boundary_n0_k0: PASS mismatches=0
+boundary_n0_k3: PASS mismatches=0
+boundary_n0_k8: PASS mismatches=0
+boundary_n0_k15: PASS mismatches=0
+boundary_n1_k0: PASS mismatches=0
+boundary_n1_k3: PASS mismatches=0
+boundary_n1_k8: PASS mismatches=0
+boundary_n1_k15: PASS mismatches=0
+boundary_n31_k0: PASS mismatches=0
+boundary_n31_k3: PASS mismatches=0
+boundary_n31_k8: PASS mismatches=0
+boundary_n31_k15: PASS mismatches=0
+boundary_n32_k0: PASS mismatches=0
+boundary_n32_k3: PASS mismatches=0
+boundary_n32_k8: PASS mismatches=0
+boundary_n32_k15: PASS mismatches=0
+boundary_n33_k0: PASS mismatches=0
+boundary_n33_k3: PASS mismatches=0
+boundary_n33_k8: PASS mismatches=0
+boundary_n33_k15: PASS mismatches=0
+boundary_n255_k0: PASS mismatches=0
+boundary_n255_k3: PASS mismatches=0
+boundary_n255_k8: PASS mismatches=0
+boundary_n255_k15: PASS mismatches=0
+boundary_n256_k0: PASS mismatches=0
+boundary_n256_k3: PASS mismatches=0
+boundary_n256_k8: PASS mismatches=0
+boundary_n256_k15: PASS mismatches=0
+boundary_n257_k0: PASS mismatches=0
+boundary_n257_k3: PASS mismatches=0
+boundary_n257_k8: encode codes word=3216 actual=2774171648 cuda=2774171647
+boundary_n257_k8: FAIL mismatches=1
+boundary_n257_k15: PASS mismatches=0
+zero_n33_k15: PASS mismatches=0
+constant_n33_k15: PASS mismatches=0
+sentinel_pos_n33_k15: PASS mismatches=0
+sentinel_neg_n33_k15: PASS mismatches=0
+epsilon_n33_k15: PASS mismatches=0
+ties_n33_k15: PASS mismatches=0
+numerator_overflow_n33_k15: PASS mismatches=0
+range_overflow_n33_k15: PASS mismatches=0
+padding_poison_n33_k15: PASS mismatches=0
+nan_active_n33_k15: PASS mismatches=0
+inf_active_n33_k15: PASS mismatches=0
+initialized_zero_n33_k15: PASS mismatches=0
+gather_i32_n257_k15: PASS mismatches=0
+gather_i64_n257_k15: PASS mismatches=0
+zero_i32_n257_k15: PASS mismatches=0
+zero_i64_n257_k15: PASS mismatches=0
+Actual CUDA SH comparison: 48 cases, 793413 checks, 1 mismatches in 1 cases
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+cuda-reference    =   0.84 sec*proc (1 test)
+qualification     =   0.84 sec*proc (1 test)
+
+Total Test time (real) =   0.84 sec
+
+The following tests FAILED:
+	 26 - mac_training_sh_value_cuda_exact (Failed)         cuda-reference qualification
+Errors while running CTest

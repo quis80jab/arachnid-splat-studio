@@ -1,0 +1,14 @@
+✔ SIGTERM aborts depth and waits for cleanup, imports and collector tasks without cancelling them (12.998625ms)
+✔ repeated shutdown signals share a single bounded cleanup and exit (0.236708ms)
+✔ hung depth cleanup has a deadline and an unsuccessful exit status (26.921458ms)
+✔ HTTP import already in flight drains its response after depth abort (28.108041ms)
+✔ actual SIGTERM waits for stubborn depth process-group termination (2174.770167ms)
+✔ depth grandchild cannot escape cleanup by closing inherited output pipes (2154.316875ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4466.7965

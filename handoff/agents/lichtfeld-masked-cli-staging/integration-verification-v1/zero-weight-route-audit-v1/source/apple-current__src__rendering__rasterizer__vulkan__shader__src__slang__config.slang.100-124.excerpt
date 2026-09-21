@@ -1,0 +1,25 @@
+
+#ifndef USE_EMULATED_F32_ATOMIC
+#define USE_EMULATED_F32_ATOMIC 0
+#endif
+
+#if USE_EMULATED_F32_ATOMIC
+void AtomicAddFloat(RWByteAddressBuffer buffer, uint byteAddress, float valueToAdd) {
+    // Atomic read: other pixels may already be updating this address.
+    uint oldInt;
+    buffer.InterlockedOr(byteAddress, 0u, oldInt);
+    uint newInt;
+    uint assumed;
+
+    do {
+        assumed = oldInt;
+        float fAssumed = asfloat(assumed);
+        float fNew = fAssumed + valueToAdd;
+        newInt = asuint(fNew);
+
+        uint resultInt;
+        buffer.InterlockedCompareExchange(byteAddress, assumed, newInt, resultInt);
+        oldInt = resultInt;
+    } while (assumed != oldInt);
+}
+#endif

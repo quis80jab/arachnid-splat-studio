@@ -1,0 +1,230 @@
+{
+  "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "entries": [
+    {
+      "origin": "pinned",
+      "path": "src/training/trainer.cpp",
+      "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+      "bytes": 423111,
+      "sha256": "f01fde826f74e2eab173e02c77fffab3bcbb7cfc20dee27f4b45d1c18948511d",
+      "saved": "zero-weight-route-audit-v1/source/pinned__src__training__trainer.cpp",
+      "excerpts": [
+        {
+          "first": 1735,
+          "last": 1865,
+          "saved": "zero-weight-route-audit-v1/source/pinned__src__training__trainer.cpp.1735-1865.excerpt",
+          "sha256": "a655495ef15df4faed66a9621841ea015e3c0b13747ed0bd9de575a76e16db3d"
+        }
+      ]
+    },
+    {
+      "origin": "pinned",
+      "path": "src/training/kernels/mask_preprocess.cu",
+      "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+      "bytes": 12565,
+      "sha256": "5148ffbc223b9147226434fec77a422928d50df1f0865ef2cb930ca47c23c899",
+      "saved": "zero-weight-route-audit-v1/source/pinned__src__training__kernels__mask_preprocess.cu",
+      "excerpts": [
+        {
+          "first": 38,
+          "last": 66,
+          "saved": "zero-weight-route-audit-v1/source/pinned__src__training__kernels__mask_preprocess.cu.38-66.excerpt",
+          "sha256": "8eabd647478a9af34dfbe01ecbc8143a306b898e3d445fc29126d90cba0eed4e"
+        },
+        {
+          "first": 103,
+          "last": 174,
+          "saved": "zero-weight-route-audit-v1/source/pinned__src__training__kernels__mask_preprocess.cu.103-174.excerpt",
+          "sha256": "5ec983fd89ae0ab92f7317171de875c7730c1e94c077d32f43d672c274d0224c"
+        },
+        {
+          "first": 195,
+          "last": 254,
+          "saved": "zero-weight-route-audit-v1/source/pinned__src__training__kernels__mask_preprocess.cu.195-254.excerpt",
+          "sha256": "c6fe643f38de1cfc34b85d216e982eff1adc9db9947f1dfab9fe765f073bc270"
+        }
+      ]
+    },
+    {
+      "origin": "pinned",
+      "path": "src/training/losses/mask_loss.cpp",
+      "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+      "bytes": 9325,
+      "sha256": "0d9f43fa86e85815c9329d8c57655ae826a5ee41a306959b6ce68508ba951a6a",
+      "saved": "zero-weight-route-audit-v1/source/pinned__src__training__losses__mask_loss.cpp",
+      "excerpts": [
+        {
+          "first": 52,
+          "last": 113,
+          "saved": "zero-weight-route-audit-v1/source/pinned__src__training__losses__mask_loss.cpp.52-113.excerpt",
+          "sha256": "62c21b98ad09f4bd33b778fb7b5e56b0945d016017416703be5faa7f2dd22f4c"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/training/vulkan/train_main.cpp",
+      "pin": null,
+      "bytes": 46337,
+      "sha256": "075dc05e6b70d931a5eaf3bca1c1ab80fc95322999e1fdc537e4e25b84e7810e",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__train_main.cpp",
+      "excerpts": [
+        {
+          "first": 530,
+          "last": 552,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__train_main.cpp.530-552.excerpt",
+          "sha256": "32615b0114c6b0b61b94a6b2ca03547f34e524c580ea180b4d7be8f164cdbf19"
+        },
+        {
+          "first": 586,
+          "last": 614,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__train_main.cpp.586-614.excerpt",
+          "sha256": "ac14a974f079e71b92a67c253e7b11c8f23cfec5af08bec0ceaa3ed35af72c9c"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/training/vulkan/masked_loss.cpp",
+      "pin": null,
+      "bytes": 7400,
+      "sha256": "2bea065015bcfdc4e309474a38d1f36d5af8d8dea9b2bf825bf8d1e3c753276f",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__masked_loss.cpp",
+      "excerpts": [
+        {
+          "first": 104,
+          "last": 140,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__masked_loss.cpp.104-140.excerpt",
+          "sha256": "01c28c11bf9007ed6b0be62e504e7443471f0a9720cbec917f237ef4270ab820"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/training/vulkan/shaders/mask.slang",
+      "pin": null,
+      "bytes": 7195,
+      "sha256": "8580a6edff23e63ca50283792e2d29e0f5ee18b78e22d4e1155b9f965421751f",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__shaders__mask.slang",
+      "excerpts": [
+        {
+          "first": 81,
+          "last": 123,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__shaders__mask.slang.81-123.excerpt",
+          "sha256": "2e6d14a656c8d48ea233c4ed7d97334e2b6f3c567cc94557cb3441eeb8c2ef82"
+        },
+        {
+          "first": 133,
+          "last": 154,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__shaders__mask.slang.133-154.excerpt",
+          "sha256": "d2515d5e7f438cbd5764f48aba91baaa316d09725c7405d1b620f99bf7b922a6"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/training/vulkan/shaders/masked_image_bridge.slang",
+      "pin": null,
+      "bytes": 4149,
+      "sha256": "bf0b489aae2bb4c1442c0de2e7c88ff9eb2f681748008a4854daad87a0528f76",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__shaders__masked_image_bridge.slang",
+      "excerpts": [
+        {
+          "first": 75,
+          "last": 88,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__shaders__masked_image_bridge.slang.75-88.excerpt",
+          "sha256": "5ff85093104cc8fd1b3c98aaee3e5892240e2b7c550c0c96b02cf61fb3ba8f78"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/training/vulkan/operations.cpp",
+      "pin": null,
+      "bytes": 14378,
+      "sha256": "0798a3385f119862277ade1c778e0e493fe0d7fe8e82fe847858819b878a5292",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__operations.cpp",
+      "excerpts": [
+        {
+          "first": 177,
+          "last": 215,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__operations.cpp.177-215.excerpt",
+          "sha256": "a07b02cd18ef7a930f347c1f01001f8834b448c91eda040865b2af0b2f96c2a8"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/training/vulkan/shaders/adam.slang",
+      "pin": null,
+      "bytes": 2116,
+      "sha256": "f90afd9e1ae1f0119d74a17223aec495a1ea413ca6231c54252a0ac748e2ca4a",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__shaders__adam.slang",
+      "excerpts": [
+        {
+          "first": 25,
+          "last": 47,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__training__vulkan__shaders__adam.slang.25-47.excerpt",
+          "sha256": "a8c7bea2628fea8e4e7b21481ab5652f0b8335be3fb2d9b3adbdbbcfb00766f4"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/rendering/rasterizer/vulkan/shader/src/slang/alphablend_shader_bwd_per_pixel.slang",
+      "pin": null,
+      "bytes": 7168,
+      "sha256": "03bf7635b5b7c2f578f9af32ab6670b48b112d5201683698f6d3fbe87957a656",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__rendering__rasterizer__vulkan__shader__src__slang__alphablend_shader_bwd_per_pixel.slang",
+      "excerpts": [
+        {
+          "first": 1,
+          "last": 6,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__rendering__rasterizer__vulkan__shader__src__slang__alphablend_shader_bwd_per_pixel.slang.1-6.excerpt",
+          "sha256": "493dd1ed75129ea4ba27aaa70eb6be923a75f3495c7947c67bd77bf39db18061"
+        },
+        {
+          "first": 126,
+          "last": 175,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__rendering__rasterizer__vulkan__shader__src__slang__alphablend_shader_bwd_per_pixel.slang.126-175.excerpt",
+          "sha256": "82801093500db456edfebccb1a62ce0129747b52abc834b786b832551cab0838"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/rendering/rasterizer/vulkan/shader/src/slang/config.slang",
+      "pin": null,
+      "bytes": 4344,
+      "sha256": "40d17e22ff7211639b41e440deeebe5a91387cc5fce0e6cb2b219ba0219bdf91",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__rendering__rasterizer__vulkan__shader__src__slang__config.slang",
+      "excerpts": [
+        {
+          "first": 100,
+          "last": 124,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__rendering__rasterizer__vulkan__shader__src__slang__config.slang.100-124.excerpt",
+          "sha256": "cd9d75ee952f9a61242c9b49546a8c6e881a20e719f7ebf22c228d7fee051d01"
+        }
+      ]
+    },
+    {
+      "origin": "apple-current",
+      "path": "src/rendering/rasterizer/vulkan/CMakeLists.txt",
+      "pin": null,
+      "bytes": 14708,
+      "sha256": "2939109c80e790734c81669b6e18af6ffb63571c20c837dd4a0a8a1439c857f4",
+      "saved": "zero-weight-route-audit-v1/source/apple-current__src__rendering__rasterizer__vulkan__CMakeLists.txt",
+      "excerpts": [
+        {
+          "first": 182,
+          "last": 192,
+          "saved": "zero-weight-route-audit-v1/source/apple-current__src__rendering__rasterizer__vulkan__CMakeLists.txt.182-192.excerpt",
+          "sha256": "6e85f9e3b3475c6ac7b1f23f504bea7c06f89fee4a6ab0f1d404837bff2bd8b0"
+        }
+      ]
+    }
+  ],
+  "cudaExecuted": false,
+  "appleExecutedForThisAudit": false,
+  "centralSourcesModified": false
+}

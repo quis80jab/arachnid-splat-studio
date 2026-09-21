@@ -1,0 +1,15 @@
+Processing ./repaired
+Building wheels for collected packages: cudam-isolated-experiment
+  Building wheel for cudam-isolated-experiment (setup.py): started
+  Building wheel for cudam-isolated-experiment (setup.py): finished with status 'done'
+  Created wheel for cudam-isolated-experiment: filename=cudam_isolated_experiment-0.0.0+8ca0c3b-py3-none-any.whl size=83983 sha256=1210d38dafa2492b559f271d679c3d9b9dc797ca9118797024e9993f168741ac
+  Stored in directory: /Users/ben/work/splat-glass-mockup/research/experiments/cudam/tmp/pip-ephem-wheel-cache-uq79y4yb/wheels/d6/41/41/da9935d61fb40575cfc6f8861026aaaf7e3beb5c4aa75721e1
+Successfully built cudam-isolated-experiment
+Installing collected packages: cudam-isolated-experiment
+  Attempting uninstall: cudam-isolated-experiment
+    Found existing installation: cudam-isolated-experiment 0.0.0+8ca0c3b
+    Uninstalling cudam-isolated-experiment-0.0.0+8ca0c3b:
+      Successfully uninstalled cudam-isolated-experiment-0.0.0+8ca0c3b
+Successfully installed cudam-isolated-experiment-0.0.0+8ca0c3b
+  DEPRECATION: A future pip version will change local packages to be built in-place without first copying to a temporary directory. We recommend you use --use-feature=in-tree-build to test your packages with this new behavior before it becomes the default.
+   pip 21.3 will remove support for this functionality. You can find discussion regarding this at https://github.com/pypa/pip/issues/7555.

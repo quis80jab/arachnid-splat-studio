@@ -1,0 +1,60 @@
+--- a/core/translator/kernel_translator.py
++++ b/core/translator/kernel_translator.py
+@@ -793,13 +793,13 @@
+             "atomicXor": "atomic_fetch_xor_explicit",
+             "atomicCAS": "atomic_compare_exchange_weak_explicit",
+ 
+-            "__ballot": "simd_ballot",
+-            "__all": "simd_all",
+-            "__any": "simd_any",
+-            "__shfl": "simd_shuffle",
+-            "__shfl_up": "simd_shuffle_up",
+-            "__shfl_down": "simd_shuffle_down",
+-            "__shfl_xor": "simd_shuffle_xor",
++            "__ballot": "::simd_ballot",
++            "__all": "::simd_all",
++            "__any": "::simd_any",
++            "__shfl": "::simd_shuffle",
++            "__shfl_up": "::simd_shuffle_up",
++            "__shfl_down": "::simd_shuffle_down",
++            "__shfl_xor": "::simd_shuffle_xor",
+ 
+             "__popc": "popcount",
+             "__clz": "clz",
+@@ -983,35 +983,7 @@
+ }"""
+ 
+     def _generate_simd_utilities(self) -> str:
+-        return """// SIMD utility stubs for warp-level operations
+-inline uint simd_ballot(bool predicate) {
+-    // Implementation placeholder
+-    return predicate ? 0xFFFFFFFF : 0;
+-}
+-inline bool simd_all(bool predicate) {
+-    // Implementation placeholder
+-    return predicate;
+-}
+-inline bool simd_any(bool predicate) {
+-    // Implementation placeholder
+-    return predicate;
+-}
+-inline uint simd_shuffle(uint value, uint lane) {
+-    // Implementation placeholder
+-    return value;
+-}
+-inline uint simd_shuffle_up(uint value, uint delta) {
+-    // Implementation placeholder
+-    return value;
+-}
+-inline uint simd_shuffle_down(uint value, uint delta) {
+-    // Implementation placeholder
+-    return value;
+-}
+-inline uint simd_shuffle_xor(uint value, uint mask) {
+-    // Implementation placeholder
+-    return value;
+-}"""
++        return '// EXPERIMENTAL authored repair: full active 32-lane SIMD group only.\ninline uint simd_ballot(bool p) { return uint(static_cast<metal::simd_vote::vote_t>(metal::simd_ballot(p))); }\ninline bool simd_all(bool p) { return metal::simd_all(p); }\ninline bool simd_any(bool p) { return metal::simd_any(p); }\ninline uint simd_shuffle(uint v, uint lane) { return metal::simd_shuffle(v, lane); }\ninline uint simd_shuffle_up(uint v, uint d) { return metal::simd_shuffle_up(v, d); }\ninline uint simd_shuffle_down(uint v, uint d) { return metal::simd_shuffle_down(v, d); }\ninline uint simd_shuffle_xor(uint v, uint mask) { return metal::simd_shuffle_xor(v, mask); }\n'
+ 
+     def _generate_shared_memory_utilities(self) -> str:
+         return """// Shared memory utility stubs

@@ -1,0 +1,108 @@
+{
+  "commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "files": [
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernel_utils.cuh",
+      "staged": "src__training__rasterization__fastgs__rasterization__include__kernel_utils.cuh",
+      "sha256": "3b5d0aed4b09b8280433562f55215f893122305f3ddb11ecdab59e543ee7a75a",
+      "git_blob": "b97a4aaec101fcfe3825f714283e7896d26f7a39"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_forward.cuh",
+      "staged": "src__training__rasterization__fastgs__rasterization__include__kernels_forward.cuh",
+      "sha256": "721d84d468def4bee5300d215e3720b574d3fa0303ea7aa439abc079a5386f6b",
+      "git_blob": "cdb6c214b68bbfd1116372bcb0f16f8f96b2744e"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh",
+      "staged": "src__training__rasterization__fastgs__rasterization__include__kernels_backward.cuh",
+      "sha256": "bf44df97dee497fbca475f084adc206d0ac2a5cfb9b55f886d629a686d1382b3",
+      "git_blob": "0831cd290992175c67fb319d46e3c3e6da29e102"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/fused_adam_types.h",
+      "staged": "src__training__rasterization__fastgs__rasterization__include__fused_adam_types.h",
+      "sha256": "6da28dc7c1a67a6491bf3eed0e23244323ee8397a5000ae8df9a3e97f18bbb20",
+      "git_blob": "1fb36bb5fb61e5ec54f54cff96511f6f486d6509"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/rasterization_config.h",
+      "staged": "src__training__rasterization__fastgs__rasterization__include__rasterization_config.h",
+      "sha256": "d1eb0301e71d0d689bf1284626da595c20bc9294393670371b49a9859393a3dc",
+      "git_blob": "8fc63a8c2ea2c6b5638e7c2adb350416061552a2"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/src/rasterization_api.cu",
+      "staged": "src__training__rasterization__fastgs__rasterization__src__rasterization_api.cu",
+      "sha256": "d3cc6b9624a8ea00f10f55af772a99429802547d22afa37f241d096084554606",
+      "git_blob": "fab650371576652708f167e2b5bbeb58e7ee7833"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/CMakeLists.txt",
+      "staged": "src__training__rasterization__fastgs__CMakeLists.txt",
+      "sha256": "f19dde7bf5bdc83072c5f83972ace2417c0daad543391e0f9a472e471194b598",
+      "git_blob": "3d0d9f9dc556b050fd91995a47159ff7af34d84a"
+    },
+    {
+      "path": "src/training/rasterization/fast_rasterizer.cpp",
+      "staged": "src__training__rasterization__fast_rasterizer.cpp",
+      "sha256": "5eb9bdf52ccfd2da2b51f7a304289d51367e7231db3c35d6cdbc08af961592c5",
+      "git_blob": "63117deff5c19d8b78d96eefda17c596497d1c33"
+    },
+    {
+      "path": "src/training/rasterization/fast_rasterizer.hpp",
+      "staged": "src__training__rasterization__fast_rasterizer.hpp",
+      "sha256": "1e02bd7aa5f9db69470c9f2291ac2e9c3e9e8c0092793615033bba7e1b5f4fa6",
+      "git_blob": "19cd0f4e7764d0bfab7270e1d0fb908510402aed"
+    },
+    {
+      "path": "src/training/optimizer/adam_optimizer.cpp",
+      "staged": "src__training__optimizer__adam_optimizer.cpp",
+      "sha256": "80df5369aec7a6c911038e9721401629755a44b0c36d937a061cd38fc092cbba",
+      "git_blob": "1bb0f95ad7acfb85405e818530087052888dae18"
+    },
+    {
+      "path": "src/training/optimizer/adam_optimizer.hpp",
+      "staged": "src__training__optimizer__adam_optimizer.hpp",
+      "sha256": "29522e5306d2860f6aeae6545347eed40f44a5f7541c414d23168e95654cbc69",
+      "git_blob": "fb1e78606c832957fc671526638d276748683c6b"
+    },
+    {
+      "path": "src/training/trainer.cpp",
+      "staged": "src__training__trainer.cpp",
+      "sha256": "f01fde826f74e2eab173e02c77fffab3bcbb7cfc20dee27f4b45d1c18948511d",
+      "git_blob": "3aca665412a8d09a0a45edcdc61887a23f9cd3ec"
+    },
+    {
+      "path": "src/core/include/core/parameters.hpp",
+      "staged": "src__core__include__core__parameters.hpp",
+      "sha256": "afa7de407c8afb8694ca8f5a15e99a917152f529f1aa21536969b48e2b5afad1",
+      "git_blob": "7882cd79c533a5c28ccf523e8026b14368042b06"
+    },
+    {
+      "path": "src/core/include/core/splat_data.hpp",
+      "staged": "src__core__include__core__splat_data.hpp",
+      "sha256": "656824363e67f4350b5b996be20fa1313b757ec7fc4245ae3183a62972384886",
+      "git_blob": "eba3fe85b567681df5f3b7723c6e4e5357937579"
+    },
+    {
+      "path": "src/core/splat_data.cpp",
+      "staged": "src__core__splat_data.cpp",
+      "sha256": "1469c4c9413b44b31d75a2aabb5a4ef408a497fb8e2f8f08f827a771199ea750",
+      "git_blob": "c5250ab40d80e68db8b36ca4c329bc0158f310cb"
+    },
+    {
+      "path": "src/core/optimization_properties.cpp",
+      "staged": "src__core__optimization_properties.cpp",
+      "sha256": "cb4e328664e824078686ad3cdb0a05c34601bb3ee4c587a1e63b6b6d5d429153",
+      "git_blob": "be06c6e357520200b55a9c891dba4b55b9ffc64b"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/src/backward.cu",
+      "staged": "src__training__rasterization__fastgs__rasterization__src__backward.cu",
+      "sha256": "6f153e5f58015912a1f3163b19edfc26169d5a6291c45a817a883b93bc18ff55",
+      "git_blob": "d41be973b8e5f1ef5802063d66b7f0281157135f"
+    }
+  ],
+  "reused_helpers": []
+}

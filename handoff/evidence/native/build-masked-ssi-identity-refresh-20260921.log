@@ -1,0 +1,64 @@
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/4] Re-checking globbed directories...
+[1/38] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/operations.cpp.o
+[2/38] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/refinement.cpp.o
+[3/38] Linking CXX static library liblfs_vulkan_training.a
+[4/38] Building CXX object CMakeFiles/lichtfeld_mac_training_gpu_numerics.dir/tests/mac_training_gpu_numerics.cpp.o
+[5/38] Building CXX object CMakeFiles/lichtfeld_mac_training_gradient_test.dir/tests/mac_training_gradient_test.cpp.o
+[6/38] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[7/38] Building CXX object CMakeFiles/lichtfeld_mac_training_composite_test.dir/tests/mac_training_composite_test.cpp.o
+[8/38] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_gpu_test.dir/tests/mac_joint_adam_gpu_test.cpp.o
+[9/38] Building CXX object CMakeFiles/lichtfeld_mac_ssim_gpu_test.dir/tests/mac_ssim_gpu_test.cpp.o
+[10/38] Building CXX object CMakeFiles/lichtfeld_mac_refinement_test.dir/tests/mac_refinement_test.cpp.o
+[11/38] Building CXX object CMakeFiles/lichtfeld_mac_training_depth_test.dir/tests/mac_training_depth_test.cpp.o
+[12/38] Building CXX object CMakeFiles/lichtfeld_mac_training_regularization_test.dir/tests/mac_training_regularization_test.cpp.o
+[13/38] Building CXX object CMakeFiles/lichtfeld_mac_masked_image_bridge_test.dir/tests/mac_masked_image_bridge_test.cpp.o
+[14/38] Building CXX object CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o
+[15/38] Linking CXX executable lichtfeld_mac_training_runtime_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[16/38] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[17/38] Linking CXX executable lichtfeld_mac_training_gradient_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[18/38] Linking CXX executable lichtfeld_mac_train
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[19/38] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[20/38] Linking CXX executable lichtfeld_mac_training_composite_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[21/38] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[22/38] Linking CXX executable lichtfeld_mac_ssim_gpu_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[23/38] Linking CXX executable lichtfeld_mac_refinement_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[24/38] Linking CXX executable lichtfeld_mac_training_depth_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[25/38] Linking CXX executable lichtfeld_mac_training_regularization_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[26/38] Linking CXX executable lichtfeld_mac_sh_value_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[27/38] Linking CXX executable lichtfeld_mac_sh_value_cuda_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[28/38] Linking CXX executable lichtfeld_mac_sh_rounding_cuda_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[29/38] Linking CXX executable lichtfeld_mac_training_mask_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[30/38] Linking CXX executable lichtfeld_mac_mask_cuda_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[31/38] Linking CXX executable lichtfeld_mac_masked_photometric_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[32/38] Linking CXX executable lichtfeld_mac_masked_photometric_cuda_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[33/38] Linking CXX executable lichtfeld_mac_masked_image_bridge_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[34/38] Linking CXX executable lichtfeld_mac_masked_loss_operation_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[35/38] Linking CXX executable lichtfeld_mac_ssi_depth_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release

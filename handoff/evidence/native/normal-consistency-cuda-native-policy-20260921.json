@@ -1,0 +1,32 @@
+{
+  "recordedAt": "2026-09-21T01:52:41.105403+00:00",
+  "state": "Before first native CUDA-comparison run",
+  "testSha256": "f3659a6b0b899bcae953bc5b9e30f62c35367919a2283ca90a59ed6310650a23",
+  "loss": [
+    3e-06,
+    0.0001
+  ],
+  "normal": [
+    3e-07,
+    6e-05
+  ],
+  "depth": [
+    5e-07,
+    0.0001
+  ],
+  "alpha": [
+    1e-06,
+    0.0001
+  ],
+  "diagnostics": [
+    4e-06,
+    1e-05
+  ],
+  "bothActualCudaRepeats": true,
+  "finiteOnly": true,
+  "tinyDepthWaiver": false,
+  "atomicOrderWaiver": false,
+  "productionTraining": false,
+  "fullTrainingParity": false,
+  "cudaCheckpointTransfer": false
+}

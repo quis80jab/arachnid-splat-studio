@@ -1,0 +1,62 @@
+    lfs::core::Tensor fuse_photometric_mask_weight(
+        MaskPreprocessWorkspace& ws,
+        const lfs::core::Tensor& user_mask,
+        const lfs::core::Tensor& roi_weight,
+        const bool segment_and_ignore) {
+        if (!user_mask.is_valid() || user_mask.numel() == 0) {
+            return roi_weight;
+        }
+
+        LFS_ASSERT_MSG(user_mask.ndim() == 2, "photometric mask must be 2D");
+        LFS_ASSERT_MSG(
+            user_mask.device() == lfs::core::Device::CUDA,
+            "photometric mask must be CUDA");
+        LFS_ASSERT_MSG(
+            user_mask.dtype() == lfs::core::DataType::Float32 ||
+                user_mask.dtype() == lfs::core::DataType::UInt8 ||
+                user_mask.dtype() == lfs::core::DataType::Bool,
+            "photometric mask dtype must be Float32, UInt8, or Bool");
+
+        const auto [H, W] = hw2(user_mask);
+        if (roi_weight.is_valid()) {
+            LFS_ASSERT_MSG(
+                roi_weight.ndim() == 2 &&
+                    roi_weight.shape()[0] == H &&
+                    roi_weight.shape()[1] == W,
+                "ROI weight shape must match mask");
+            LFS_ASSERT_MSG(
+                roi_weight.dtype() == lfs::core::DataType::Float32,
+                "ROI weight must be Float32");
+        }
+
+        // No user remap + no ROI: return original (UInt8 ok for masked SSIM).
+        if (!segment_and_ignore && !roi_weight.is_valid()) {
+            return user_mask;
+        }
+
+        ws.ensure_size(H, W);
+        const auto mode = segment_and_ignore
+                              ? lfs::training::kernels::MaskPhotoMode::SegmentAndIgnore
+                              : lfs::training::kernels::MaskPhotoMode::BinaryGt0;
+        const float* roi = roi_ptr_or_null(roi_weight);
+
+        if (user_mask.dtype() == lfs::core::DataType::Float32) {
+            lfs::training::kernels::launch_fuse_photometric_mask_weight_f32(
+                user_mask.ptr<float>(),
+                roi,
+                ws.photometric_weight.ptr<float>(),
+                static_cast<int>(H),
+                static_cast<int>(W),
+                mode);
+        } else {
+            // Bool is stored as uint8 in this codebase for dense masks.
+            lfs::training::kernels::launch_fuse_photometric_mask_weight_u8(
+                user_mask.ptr<uint8_t>(),
+                roi,
+                ws.photometric_weight.ptr<float>(),
+                static_cast<int>(H),
+                static_cast<int>(W),
+                mode);
+        }
+        return ws.photometric_weight;
+    }

@@ -1,0 +1,53 @@
+{
+  "gpu_executed": false,
+  "cpu_mechanism_only": true,
+  "source_sha256": "866e3647fff022efc6e347781d54d650e42b09e8b009116ceb2c5391c2c70b25",
+  "records": [
+    {
+      "name": "source-operations",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/test_source_operations.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/cpu-validation-v1/source-operations"
+      ],
+      "compile_exit": 0,
+      "cpu_run_exit": 0,
+      "output": "CPU-only source operations: 22 checks; no GPU/CUDA execution\n",
+      "binary_sha256": "8f155589e6ee462846f261621c320b97c772dccac60758151031513c1b8e3889"
+    },
+    {
+      "name": "source-operations-sanitized",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/test_source_operations.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/cpu-validation-v1/source-operations-sanitized"
+      ],
+      "compile_exit": 0,
+      "cpu_run_exit": 0,
+      "output": "CPU-only source operations: 22 checks; no GPU/CUDA execution\n",
+      "binary_sha256": "ad5da84b9eaf594e7137d4eac0b3a3c5aa0688c4146134bf14c96936b323cae6"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+--- executed-source-ops-v2/normal_consistency.cpp
++++ inline-atomic-v3/normal_consistency.cpp
+@@ -58,7 +58,7 @@
+ Foundation::Foundation(Session& session,const std::filesystem::path& dir):s(session){
+     idle(s);
+     for(const auto& [name,count]:{std::pair{"normal_consistency_stats",6},{"normal_consistency_finalize",3},
+-         {"normal_consistency_gradient",11},{"normal_consistency_loss",4},{"normal_consistency_gather",7}})
++         {"normal_consistency_gradient",13},{"normal_consistency_loss",4},{"normal_consistency_gather",7}})
+         s.pipeline.kernel(name,dir/(std::string(name)+".spv"),count);
+ }
+ void Foundation::evaluate(Inputs in,Options opt,Outputs out){
+@@ -94,7 +94,7 @@
+         launch("normal_consistency_stats",z.groups,{rd(in.normal.data),rd(in.depth.data),rd(in.alpha.data),rd(roi),wr(partials),rw(status)});
+         launch("normal_consistency_finalize",1,{rd(partials),wr(finals),rw(status)});
+         launch("normal_consistency_gradient",z.groups,{rd(in.normal.data),rd(in.depth.data),rd(in.alpha.data),rd(roi),rd(finals),
+-               rd(out.normal),wr(normal),wr(contributions),wr(active),wr(partials),rw(status)});
++               rd(out.normal),wr(normal),wr(contributions),wr(active),wr(partials),rw(status),rw(depth),rw(alpha)});
+         launch("normal_consistency_loss",1,{rd(partials),rd(finals),wr(scalar),rw(status)});
+         launch("normal_consistency_gather",z.groups,{rd(contributions),rd(active),rd(out.depth),rd(out.alpha),rw(depth),rw(alpha),rw(status)});
+     }
+--- executed-source-ops-v2/normal_consistency.slang
++++ inline-atomic-v3/normal_consistency.slang
+@@ -22,6 +22,8 @@
+ [[vk::binding(8,0)]] RWStructuredBuffer<uint> active;
+ [[vk::binding(9,0)]] RWStructuredBuffer<uint64_t> partials;
+ [[vk::binding(10,0)]] RWByteAddressBuffer invalid;
++[[vk::binding(11,0)]] RWStructuredBuffer<uint> depth_out;
++[[vk::binding(12,0)]] RWStructuredBuffer<uint> alpha_out;
+ #endif
+ #elif NORMAL_CONSISTENCY_PASS == 1
+ [[vk::binding(0,0)]] StructuredBuffer<uint64_t> partials;
+@@ -161,6 +163,29 @@
+     }
+ }
+ #elif NORMAL_CONSISTENCY_PASS == 2
++// Pinned normal_consistency_loss.cu:387-414 calls neighbor atomic adds in the
++// SAME source-center gradient loop, before block reduction. Separate-pass CAS
++// was an experiment, not a CUDA schedule replica. Co-location restores this
++// ordering without claiming NVIDIA/Apple inter-thread scheduling equivalence.
++// CAS helpers below are byte-identical to the executed source-ops-v2 candidate.
++void source_atomic_depth_add(uint receiver,float term){
++    uint expected;InterlockedAdd(depth_out[receiver],0u,expected);
++    for(;;){
++        uint next=asuint(add(asfloat(expected),term));
++        uint observed;InterlockedCompareExchange(depth_out[receiver],expected,next,observed);
++        if(observed==expected)break;
++        expected=observed;
++    }
++}
++void source_atomic_alpha_add(uint receiver,float term){
++    uint expected;InterlockedAdd(alpha_out[receiver],0u,expected);
++    for(;;){
++        uint next=asuint(add(asfloat(expected),term));
++        uint observed;InterlockedCompareExchange(alpha_out[receiver],expected,next,observed);
++        if(observed==expected)break;
++        expected=observed;
++    }
++}
+ [shader("compute")][numthreads(256,1,1)]
+ void normal_consistency_gradient_main(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID){
+     uint64_t sum=0;float inv=ftz(finals[4]);
+@@ -180,9 +205,14 @@
+             float3 gx=cross3(s.ty,gr),gy=cross3(gr,s.tx);
+             int x=int(p%pc.width),y=int(p/pc.width);
+             float ge[4]={dot3(gx,ray(x+1,y)),-dot3(gx,ray(x-1,y)),dot3(gy,ray(x,y+1)),-dot3(gy,ray(x,y-1))};
++            uint receivers[4]={p+1,p-1,p+pc.width,p-pc.width};
+             for(uint j=0;j<4;++j){float ia=divv(1,s.a[j]);
+-                contributions[(2*j)*pc.pixels+p]=mul(ge[j],ia);
+-                contributions[(2*j+1)*pc.pixels+p]=mul(mul(-ge[j],s.e[j]),ia);
++                float gd=mul(ge[j],ia);
++                contributions[(2*j)*pc.pixels+p]=gd;
++                source_atomic_depth_add(receivers[j],gd);
++                float ga=mul(mul(-ge[j],s.e[j]),ia);
++                contributions[(2*j+1)*pc.pixels+p]=ga;
++                source_atomic_alpha_add(receivers[j],ga);
+             }
+         }
+     }
+@@ -195,41 +225,13 @@
+     sum=reduce(sum,tid.x);if(tid.x==0)loss[0]=mul(finals[4],from_double(sum));
+ }
+ #elif NORMAL_CONSISTENCY_PASS == 4
+-// Pinned accumulate_depth_normal_backward uses float atomicAdd per center,
+-// in +x,-x,+y,-y order. CAS provides a linearizable FP32/FTZ add using only
+-// core32-bit storage atomics. Its inter-thread scheduling is NOT CUDA scheduling.
+-// Host seeds the private outputs by GPU copy before this pass. No caller buffer
+-// is published until the existing global finite-status check succeeds.
+-void source_atomic_depth_add(uint receiver,float term){
+-    uint expected;InterlockedAdd(depth_out[receiver],0u,expected);
+-    for(;;){
+-        uint next=asuint(add(asfloat(expected),term));
+-        uint observed;InterlockedCompareExchange(depth_out[receiver],expected,next,observed);
+-        if(observed==expected)break;
+-        expected=observed;
+-    }
+-}
+-void source_atomic_alpha_add(uint receiver,float term){
+-    uint expected;InterlockedAdd(alpha_out[receiver],0u,expected);
+-    for(;;){
+-        uint next=asuint(add(asfloat(expected),term));
+-        uint observed;InterlockedCompareExchange(alpha_out[receiver],expected,next,observed);
+-        if(observed==expected)break;
+-        expected=observed;
+-    }
+-}
++// ABI entry retained as a finite-seed validation pass. Depth/alpha accumulation
++// now occurs in gradient_main, alongside its source-center arithmetic.
+ [shader("compute")][numthreads(256,1,1)]
+ void normal_consistency_gather_main(uint3 id:SV_DispatchThreadID){
+     for(uint p=id.x;p<pc.pixels;p+=pc.groups*256){
+         checked(asfloat(depth_seed[p]));checked(asfloat(alpha_seed[p]));
+-        if(active[p]==0)continue;
+-        // Active sampler centers are interior and have all four valid neighbors.
+-        uint receivers[4]={p+1,p-1,p+pc.width,p-pc.width};
+-        for(uint j=0;j<4;++j){
+-            source_atomic_depth_add(receivers[j],contributions[(2*j)*pc.pixels+p]);
+-            source_atomic_alpha_add(receivers[j],contributions[(2*j+1)*pc.pixels+p]);
+-        }
+-    }
+-}
+-#endif
+-#endif
++    }
++}
++#endif
++#endif

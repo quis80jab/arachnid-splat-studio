@@ -1,0 +1,25 @@
+{
+  "scope": "Real tank CPU-only native process adapter inspection. Does not authorize or launch a Studio resume.",
+  "seconds": 2.14164425,
+  "inspectionOnly": true,
+  "resumeAuthorized": false,
+  "nativeInspection": {
+    "complete": true,
+    "gpuInitialized": false,
+    "checks": {
+      "allAdamMoments": true,
+      "cameraOrder": true,
+      "crc32": true,
+      "datasetPayloads": true,
+      "finitePayload": true,
+      "recipeMatch": true,
+      "rngRoundTrip": true,
+      "strategyState": true
+    }
+  },
+  "preparedPayloads": 16,
+  "checkpointBytes": 372008226,
+  "requestSha256": "904dfba7b21417e6c074bb2c95f5b0a7a16280ecfffb10ae2074b544e549e75d",
+  "stderr": "",
+  "scratchEntries": []
+}

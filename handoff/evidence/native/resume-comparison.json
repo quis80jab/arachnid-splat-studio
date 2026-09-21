@@ -1,0 +1,7 @@
+{
+  "floatComponents": 31000000,
+  "maxAbsoluteDelta": 0.008185386657714844,
+  "meanAbsoluteDelta": 1.8372463550520024e-09,
+  "p99AbsoluteDelta": 3.725290298461914e-09,
+  "allFinite": true
+}

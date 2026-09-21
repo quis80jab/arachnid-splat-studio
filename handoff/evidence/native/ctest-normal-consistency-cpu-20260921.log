@@ -1,0 +1,7 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+    Start 43: mac_normal_consistency_cpu
+1/1 Test #43: mac_normal_consistency_cpu .......   Passed    0.39 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.40 sec

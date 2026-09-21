@@ -1,0 +1,25 @@
+test_authored_parser (test_harness.Artifacts.test_authored_parser) ... ok
+test_every_truncation_and_crc (test_harness.Artifacts.test_every_truncation_and_crc) ... ok
+test_false_capability_claims (test_harness.Artifacts.test_false_capability_claims) ... ok
+test_nonfinite_and_negative_variance (test_harness.Artifacts.test_nonfinite_and_negative_variance) ... ok
+test_ply_schema_and_bits (test_harness.Artifacts.test_ply_schema_and_bits) ... ok
+test_schema_order_shapes (test_harness.Artifacts.test_schema_order_shapes) ... ok
+test_strict_header_lengths (test_harness.Artifacts.test_strict_header_lengths) ... ok
+test_strict_json (test_harness.Artifacts.test_strict_json) ... ok
+test_closed_workload (test_harness.Fixtures.test_closed_workload) ... ok
+test_prepared_float_byte_agreement (test_harness.Fixtures.test_prepared_float_byte_agreement) ... ok
+test_refusal_fixtures (test_harness.Fixtures.test_refusal_fixtures) ... ok
+test_runtime_native_512_observation_bound (test_harness.Fixtures.test_runtime_native_512_observation_bound) ... ok
+test_stable_file_refuses_links_growth (test_harness.Fixtures.test_stable_file_refuses_links_growth) ... ok
+test_unbound_no_execute (test_harness.Fixtures.test_unbound_no_execute) ... ok
+test_driver_failure_not_semantic_pass (test_harness.Processes.test_driver_failure_not_semantic_pass) ... ok
+test_output_limit_cleanup (test_harness.Processes.test_output_limit_cleanup) ... ok
+test_owned_child_group_cleanup (test_harness.Processes.test_owned_child_group_cleanup) ... ok
+test_real_small_cpu_process (test_harness.Processes.test_real_small_cpu_process) ... ok
+test_specific_refusal (test_harness.Processes.test_specific_refusal) ... ok
+test_timeout_cleanup (test_harness.Processes.test_timeout_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.527s
+
+OK

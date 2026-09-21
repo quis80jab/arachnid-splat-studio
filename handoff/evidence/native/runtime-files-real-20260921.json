@@ -1,0 +1,2123 @@
+{
+  "schema": "apple-training-runtime-v1",
+  "runId": "runtime-files-real-20260921",
+  "capturedAt": "2026-09-21T04:18:23.387Z",
+  "declaration": {
+    "buildIdentity": "efe39f2cb03ede87f622c6b9fa86b96498a58868fd0147ac30a46c7df35fe3f6",
+    "files": [
+      {
+        "bytes": 1751488,
+        "kind": "executable",
+        "relative": "lichtfeld_mac_train",
+        "root": "executable"
+      },
+      {
+        "bytes": 2316,
+        "kind": "shader",
+        "relative": "generated/apply_depth_ordering.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 2688,
+        "kind": "shader",
+        "relative": "generated/compact_visible_primitives.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 40128,
+        "kind": "shader",
+        "relative": "generated/compose_tile_batches.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 15244,
+        "kind": "shader",
+        "relative": "generated/compose_tile_batches_plain.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 4180,
+        "kind": "shader",
+        "relative": "generated/compute_tile_ranges.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 5148,
+        "kind": "shader",
+        "relative": "generated/compute_tile_ranges_and_batch_counts.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 1936,
+        "kind": "shader",
+        "relative": "generated/cumsum_add_block_offsets.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 6512,
+        "kind": "shader",
+        "relative": "generated/cumsum_block_scan.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 5980,
+        "kind": "shader",
+        "relative": "generated/cumsum_scan_block_sums.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 3804,
+        "kind": "shader",
+        "relative": "generated/cumsum_single_pass.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 1712,
+        "kind": "shader",
+        "relative": "generated/expected_depth_finalize.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 13536,
+        "kind": "shader",
+        "relative": "generated/generate_keys_wave.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 2320,
+        "kind": "shader",
+        "relative": "generated/lod_map_indices.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 34216,
+        "kind": "shader",
+        "relative": "generated/lod_select_threshold.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 2124,
+        "kind": "shader",
+        "relative": "generated/prepare_tile_sort.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 2416,
+        "kind": "shader",
+        "relative": "generated/prepare_visible_sort.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 75496,
+        "kind": "shader",
+        "relative": "generated/projection_forward.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 76660,
+        "kind": "shader",
+        "relative": "generated/projection_forward_3dgut.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 2080,
+        "kind": "shader",
+        "relative": "generated/radix_histogram_clear.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 16224,
+        "kind": "shader",
+        "relative": "radix_sort/downsweep_indirect.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 6324,
+        "kind": "shader",
+        "relative": "radix_sort/spine_indirect.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 4552,
+        "kind": "shader",
+        "relative": "radix_sort/upsweep_indirect.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 32068,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 46600,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward_3dgut.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 31556,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward_3dgut_plain.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 25536,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward_batches.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 11136,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward_batches_plain.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 32352,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward_light.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 17484,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward_light_plain.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 17200,
+        "kind": "shader",
+        "relative": "generated/rasterize_forward_plain.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 101568,
+        "kind": "shader",
+        "relative": "generated/selection_mask.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 5420,
+        "kind": "shader",
+        "relative": "generated/selection_polygon_rasterize.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 5144,
+        "kind": "shader",
+        "relative": "generated/tile_batch_descriptors.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 1828,
+        "kind": "shader",
+        "relative": "generated/visible_flags.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 14924,
+        "kind": "shader",
+        "relative": "generated/wave_partition.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 21836,
+        "kind": "shader",
+        "relative": "generated/rasterize_backward.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 190256,
+        "kind": "shader",
+        "relative": "generated/projection_backward.spv",
+        "root": "renderer"
+      },
+      {
+        "bytes": 7840,
+        "kind": "shader",
+        "relative": "loss.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2936,
+        "kind": "shader",
+        "relative": "reduce.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 3928,
+        "kind": "shader",
+        "relative": "adam.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 1516,
+        "kind": "shader",
+        "relative": "zero_grad.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 1784,
+        "kind": "shader",
+        "relative": "validate.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 8612,
+        "kind": "shader",
+        "relative": "depth_forward.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 5360,
+        "kind": "shader",
+        "relative": "depth_loss.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 3332,
+        "kind": "shader",
+        "relative": "depth_reduce.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2628,
+        "kind": "shader",
+        "relative": "depth_finalize.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 12412,
+        "kind": "shader",
+        "relative": "depth_backward.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2484,
+        "kind": "shader",
+        "relative": "depth_project.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 9320,
+        "kind": "shader",
+        "relative": "regularization_prepare.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2968,
+        "kind": "shader",
+        "relative": "regularization_reduce.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 3444,
+        "kind": "shader",
+        "relative": "regularization_finalize.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2820,
+        "kind": "shader",
+        "relative": "regularization_commit.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 8956,
+        "kind": "shader",
+        "relative": "topology.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 3092,
+        "kind": "shader",
+        "relative": "refine_accumulate.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 4364,
+        "kind": "shader",
+        "relative": "refine_classify.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 1520,
+        "kind": "shader",
+        "relative": "refine_counts.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2496,
+        "kind": "shader",
+        "relative": "refine_histogram.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2424,
+        "kind": "shader",
+        "relative": "refine_threshold.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2140,
+        "kind": "shader",
+        "relative": "refine_ties.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2604,
+        "kind": "shader",
+        "relative": "refine_select.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2696,
+        "kind": "shader",
+        "relative": "refine_map.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 11692,
+        "kind": "shader",
+        "relative": "joint_update.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 7556,
+        "kind": "shader",
+        "relative": "joint_encode.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 4832,
+        "kind": "shader",
+        "relative": "joint_decode.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 10904,
+        "kind": "shader",
+        "relative": "ssim_horizontal.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 17504,
+        "kind": "shader",
+        "relative": "ssim_forward.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 8124,
+        "kind": "shader",
+        "relative": "ssim_backward_horizontal.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 16196,
+        "kind": "shader",
+        "relative": "ssim_backward.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 10532,
+        "kind": "shader",
+        "relative": "sh_value_transform.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 3112,
+        "kind": "shader",
+        "relative": "sh_value_mark.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 4864,
+        "kind": "shader",
+        "relative": "sh_value_bounds.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 5712,
+        "kind": "shader",
+        "relative": "sh_value_encode.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 9988,
+        "kind": "shader",
+        "relative": "mask_prepare.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 13384,
+        "kind": "shader",
+        "relative": "mask_evaluate.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 5980,
+        "kind": "shader",
+        "relative": "mask_reduce.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 4952,
+        "kind": "shader",
+        "relative": "mask_background.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 15412,
+        "kind": "shader",
+        "relative": "masked_photometric_horizontal.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 16464,
+        "kind": "shader",
+        "relative": "masked_photometric_statistics.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 11148,
+        "kind": "shader",
+        "relative": "masked_photometric_sum.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 4996,
+        "kind": "shader",
+        "relative": "masked_photometric_normalize.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 12696,
+        "kind": "shader",
+        "relative": "masked_photometric_backward_horizontal.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 12760,
+        "kind": "shader",
+        "relative": "masked_photometric_backward.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 4964,
+        "kind": "shader",
+        "relative": "masked_image_bridge_compose.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 5280,
+        "kind": "shader",
+        "relative": "masked_image_bridge_transpose.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 7012,
+        "kind": "shader",
+        "relative": "masked_image_bridge_adjoint.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 2156,
+        "kind": "shader",
+        "relative": "masked_loss_sum.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 12136,
+        "kind": "shader",
+        "relative": "normal_flatten_add.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 11808,
+        "kind": "shader",
+        "relative": "ssi_anchor_collect.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 83964,
+        "kind": "shader",
+        "relative": "primitive_normal_forward.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 162320,
+        "kind": "shader",
+        "relative": "primitive_normal_backward.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 49656,
+        "kind": "shader",
+        "relative": "ssi_depth_primary.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 46012,
+        "kind": "shader",
+        "relative": "ssi_depth_primary_reduce.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 50352,
+        "kind": "shader",
+        "relative": "ssi_depth_inverse.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 57512,
+        "kind": "shader",
+        "relative": "ssi_depth_alignment.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 69512,
+        "kind": "shader",
+        "relative": "ssi_depth_gradient.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 43916,
+        "kind": "shader",
+        "relative": "ssi_depth_loss_reduce.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 75424,
+        "kind": "shader",
+        "relative": "normal_loss_stats.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 59660,
+        "kind": "shader",
+        "relative": "normal_loss_finalize.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 66156,
+        "kind": "shader",
+        "relative": "normal_loss_gradient.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 19000,
+        "kind": "shader",
+        "relative": "normal_loss_loss.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 19168,
+        "kind": "shader",
+        "relative": "normal_loss_probe.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 154976,
+        "kind": "shader",
+        "relative": "normal_consistency_stats.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 60168,
+        "kind": "shader",
+        "relative": "normal_consistency_finalize.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 239364,
+        "kind": "shader",
+        "relative": "normal_consistency_gradient.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 19300,
+        "kind": "shader",
+        "relative": "normal_consistency_loss.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 8448,
+        "kind": "shader",
+        "relative": "normal_consistency_gather.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 19244,
+        "kind": "shader",
+        "relative": "normal_consistency_probe.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 154956,
+        "kind": "shader",
+        "relative": "normal_prior_depth_stats.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 58204,
+        "kind": "shader",
+        "relative": "normal_prior_depth_finalize.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 225364,
+        "kind": "shader",
+        "relative": "normal_prior_depth_gradient.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 19300,
+        "kind": "shader",
+        "relative": "normal_prior_depth_loss.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 8448,
+        "kind": "shader",
+        "relative": "normal_prior_depth_gather.spv",
+        "root": "training"
+      },
+      {
+        "bytes": 19244,
+        "kind": "shader",
+        "relative": "normal_prior_depth_probe.spv",
+        "root": "training"
+      }
+    ],
+    "gpuInitialized": false,
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "resumeAuthorized": false,
+    "roots": {
+      "executable": "/Users/ben/work/lichtfeld-local-build/training",
+      "renderer": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader",
+      "training": "/Users/ben/work/lichtfeld-local-build/training/training-shaders"
+    },
+    "runtimeAttested": false,
+    "schema": "apple-runtime-files-v1",
+    "scope": "executable-and-declared-shaders",
+    "unobserved": [
+      "dynamic-libraries",
+      "Vulkan-driver-and-OS",
+      "exclusive-writer-lease"
+    ]
+  },
+  "identity": "0b9aef7d2c1229044a3caf6985e537f404e9ed71440bd902338d9e4861ec803b",
+  "bytes": 4775500,
+  "inventories": [
+    {
+      "key": "executable",
+      "root": "/Users/ben/work/lichtfeld-local-build/training",
+      "files": [
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374471703",
+          "stamp": "posix-stat-v1:16777233:374471703:33261:501:20:1:1751488:1789964015519447426:1789964015519447426",
+          "bytes": 1751488,
+          "sha256": "cd18e36d4bd5a15f9af6ecb29e75fc391b1681521cabede35359033e504223f3"
+        }
+      ],
+      "bytes": 1751488,
+      "identity": "b51c31f27bf52ceff4670de2febe9bec9a61c6dae8bccc36fb0ba8a13e85302f",
+      "completeTree": false
+    },
+    {
+      "key": "renderer",
+      "root": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader",
+      "files": [
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/apply_depth_ordering.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/apply_depth_ordering.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302186",
+          "stamp": "posix-stat-v1:16777233:373302186:33188:501:20:1:2316:1789864054129324048:1789864054129324048",
+          "bytes": 2316,
+          "sha256": "e977c81e211c13e6935a73ebaa4c508d137760f794ff32820827abc1f216653f"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compact_visible_primitives.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compact_visible_primitives.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302187",
+          "stamp": "posix-stat-v1:16777233:373302187:33188:501:20:1:2688:1789864054131716209:1789864054131716209",
+          "bytes": 2688,
+          "sha256": "67b5f0572b5206d82335a699a88cd784b2b07111aae3a565e6b4e48de32ce948"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compose_tile_batches.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compose_tile_batches.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302188",
+          "stamp": "posix-stat-v1:16777233:373302188:33188:501:20:1:40128:1789864054349246518:1789864054349246518",
+          "bytes": 40128,
+          "sha256": "988a8ea77b06f714c3005ca5b7db4de300464ac1397cefe0637d44909a5ab867"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compose_tile_batches_plain.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compose_tile_batches_plain.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302190",
+          "stamp": "posix-stat-v1:16777233:373302190:33188:501:20:1:15244:1789864054316736055:1789864054316736055",
+          "bytes": 15244,
+          "sha256": "1bc801433504e95b4989e78e6af505c81ca85cbb6c6ba8aefdf754dd82c8fb64"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compute_tile_ranges.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compute_tile_ranges.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302193",
+          "stamp": "posix-stat-v1:16777233:373302193:33188:501:20:1:4180:1789864054517905778:1789864054517905778",
+          "bytes": 4180,
+          "sha256": "8c67d6f7b37691c7c7e65ffc9fbb30373849780237d7fdbbc0dd13a4f0ac7c4d"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compute_tile_ranges_and_batch_counts.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/compute_tile_ranges_and_batch_counts.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302196",
+          "stamp": "posix-stat-v1:16777233:373302196:33188:501:20:1:5148:1789864054660840017:1789864054660840017",
+          "bytes": 5148,
+          "sha256": "5a4c226ee7e723d0e68ac4253c218f121c5d38d19cfbb58ea192073892399c0a"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_add_block_offsets.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_add_block_offsets.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302201",
+          "stamp": "posix-stat-v1:16777233:373302201:33188:501:20:1:1936:1789864054898780526:1789864054898780526",
+          "bytes": 1936,
+          "sha256": "523db8f83a6bf2320569780a172b5d26360e8229c35a342ab8a2ab8dfff6dfa4"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_block_scan.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_block_scan.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302204",
+          "stamp": "posix-stat-v1:16777233:373302204:33188:501:20:1:6512:1789864055057769726:1789864055057769726",
+          "bytes": 6512,
+          "sha256": "7b4717d29808d65e68bb4a17d2600fac6e38d516a582c0e03071ae50397af433"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_scan_block_sums.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_scan_block_sums.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302207",
+          "stamp": "posix-stat-v1:16777233:373302207:33188:501:20:1:5980:1789864055158673399:1789864055158673399",
+          "bytes": 5980,
+          "sha256": "42b954f6fc687cc8a26d65f25d940d3240b852fa3124725c58a3bb461e385597"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_single_pass.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/cumsum_single_pass.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302210",
+          "stamp": "posix-stat-v1:16777233:373302210:33188:501:20:1:3804:1789864055257661620:1789864055257661620",
+          "bytes": 3804,
+          "sha256": "c34caa05459d7c127aaa8545a5ec26aa1c0f127f97c5278ae6af1e31c482aaba"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/expected_depth_finalize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/expected_depth_finalize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302209",
+          "stamp": "posix-stat-v1:16777233:373302209:33188:501:20:1:1712:1789864055259589865:1789864055259589865",
+          "bytes": 1712,
+          "sha256": "b7e94cbfddf6c2fe7e5fb6215028739aed7fc79c86965bb9b337574cb2e6bd5a"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/generate_keys_wave.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/generate_keys_wave.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302211",
+          "stamp": "posix-stat-v1:16777233:373302211:33188:501:20:1:13536:1789864055438174434:1789864055438174434",
+          "bytes": 13536,
+          "sha256": "aba3161c7b0c989688aa019b25093408fd391ca20810e4db1e7c343953cf9de2"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/lod_map_indices.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/lod_map_indices.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302215",
+          "stamp": "posix-stat-v1:16777233:373302215:33188:501:20:1:2320:1789864055513899585:1789864055513899585",
+          "bytes": 2320,
+          "sha256": "1b9801b9ac029f31434c4591a8c2d340bcab34aa36bd39759b6a37517f6423cf"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/lod_select_threshold.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/lod_select_threshold.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302216",
+          "stamp": "posix-stat-v1:16777233:373302216:33188:501:20:1:34216:1789864055627024396:1789864055627024396",
+          "bytes": 34216,
+          "sha256": "7a3f393ce23c6dac8c1941052cee0f1115ef584704f813c33aeb5b2a146a28e6"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/prepare_tile_sort.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/prepare_tile_sort.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302228",
+          "stamp": "posix-stat-v1:16777233:373302228:33188:501:20:1:2124:1789864056475976432:1789864056475976432",
+          "bytes": 2124,
+          "sha256": "321b794b3f0fd1b8c9e7f838465dffe169dbb34e2070e3942333558476afad3c"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/prepare_visible_sort.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/prepare_visible_sort.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302231",
+          "stamp": "posix-stat-v1:16777233:373302231:33188:501:20:1:2416:1789864056610596316:1789864056610596316",
+          "bytes": 2416,
+          "sha256": "4d7fdc3ff4f44ab6cee270f83b44d8e14d931684d28a144efb5001706ae02ac1"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/projection_backward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/projection_backward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302234",
+          "stamp": "posix-stat-v1:16777233:373302234:33188:501:20:1:190256:1789864057198955522:1789864057198955522",
+          "bytes": 190256,
+          "sha256": "edb90ba9f95a7f715dc490899cb942738b3d3d17d005c699d101be9c0c51c4c6"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/projection_forward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/projection_forward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302233",
+          "stamp": "posix-stat-v1:16777233:373302233:33188:501:20:1:75496:1789864056994930306:1789864056994930306",
+          "bytes": 75496,
+          "sha256": "8ba798f2381f1842ecb7aaf4bcf7113c0095dfa84de93023f2a9fb0d93a798db"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/projection_forward_3dgut.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/projection_forward_3dgut.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302235",
+          "stamp": "posix-stat-v1:16777233:373302235:33188:501:20:1:76660:1789864057363349543:1789864057363349543",
+          "bytes": 76660,
+          "sha256": "b1ee519cfcc0a4359f52573d5b91a5065b82023f6e984d15dc14118a04d5e5ad"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/radix_histogram_clear.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/radix_histogram_clear.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302252",
+          "stamp": "posix-stat-v1:16777233:373302252:33188:501:20:1:2080:1789864059215080912:1789864059215080912",
+          "bytes": 2080,
+          "sha256": "fe7bfec72a5406e150f3ed0046b200c375b2793329dd2bd945c66a95a3023afb"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_backward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_backward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302255",
+          "stamp": "posix-stat-v1:16777233:373302255:33188:501:20:1:21836:1789864059421280331:1789864059421280331",
+          "bytes": 21836,
+          "sha256": "8fcb3d59a639d56b5ca53f23d1a62202811d95c72c60749fde49fe2cb2a40d3a"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302259",
+          "stamp": "posix-stat-v1:16777233:373302259:33188:501:20:1:32068:1789864059493123700:1789864059493123700",
+          "bytes": 32068,
+          "sha256": "f6e15d9559b6baa74d58a3057d359bb20420d09dd948861e7fa1d27f214659d1"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_3dgut.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_3dgut.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302263",
+          "stamp": "posix-stat-v1:16777233:373302263:33188:501:20:1:46600:1789864059698743371:1789864059698743371",
+          "bytes": 46600,
+          "sha256": "713011c44eff74af5dafc48645b337d6d0f06e968627e14cf41b733f2b96ab64"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_3dgut_plain.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_3dgut_plain.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302265",
+          "stamp": "posix-stat-v1:16777233:373302265:33188:501:20:1:31556:1789864059753800571:1789864059753800571",
+          "bytes": 31556,
+          "sha256": "cdec4e12c8edc94419ae1c2d476064280a22b85bbb38efb43d2c97f21191fb4d"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_batches.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_batches.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302268",
+          "stamp": "posix-stat-v1:16777233:373302268:33188:501:20:1:25536:1789864059910403943:1789864059910403943",
+          "bytes": 25536,
+          "sha256": "5c452197a8cc66dc4ce6133d3036edfeb32de965b211ccf54711c65a691af20c"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_batches_plain.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_batches_plain.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302269",
+          "stamp": "posix-stat-v1:16777233:373302269:33188:501:20:1:11136:1789864059942111367:1789864059942111367",
+          "bytes": 11136,
+          "sha256": "b31570a96319fc70e5173cf036781da7e27669fc57a9463041f56fceade4ea15"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_light.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_light.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302270",
+          "stamp": "posix-stat-v1:16777233:373302270:33188:501:20:1:32352:1789864060138249644:1789864060138249644",
+          "bytes": 32352,
+          "sha256": "a103c0ca1ee97822c6d05992b5b30a67c4f37ecb78c3127f154d20b3f9f9ec4c"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_light_plain.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_light_plain.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302274",
+          "stamp": "posix-stat-v1:16777233:373302274:33188:501:20:1:17484:1789864060144874586:1789864060144874586",
+          "bytes": 17484,
+          "sha256": "646b5d866df5dbf8cd4d4b66efa4a6b9cc9cc11666744fcb3d196698caf8b7e3"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_plain.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/rasterize_forward_plain.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302276",
+          "stamp": "posix-stat-v1:16777233:373302276:33188:501:20:1:17200:1789864060338270121:1789864060338270121",
+          "bytes": 17200,
+          "sha256": "c059622ee5217473044e79e9a7d444ed020846c114e8ebb4e2cafa6eeb4d9a75"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/selection_mask.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/selection_mask.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302278",
+          "stamp": "posix-stat-v1:16777233:373302278:33188:501:20:1:101568:1789864060480856402:1789864060480856402",
+          "bytes": 101568,
+          "sha256": "828b720a4221297472a3d78e8e378234ee97a1fcf709791c4671f2efb70631a0"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/selection_polygon_rasterize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/selection_polygon_rasterize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302277",
+          "stamp": "posix-stat-v1:16777233:373302277:33188:501:20:1:5420:1789864060430132649:1789864060430132649",
+          "bytes": 5420,
+          "sha256": "fcee865c8952aca531f71d62d3dad3db4e89a4ef853b57356b171baf457dff2a"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/tile_batch_descriptors.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/tile_batch_descriptors.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302281",
+          "stamp": "posix-stat-v1:16777233:373302281:33188:501:20:1:5144:1789864060602176776:1789864060602176776",
+          "bytes": 5144,
+          "sha256": "b1895ee1cc7caead8c74a043bbc1336c0b5ddd0caaa9bc5fcd810a3004943f42"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/visible_flags.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/visible_flags.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302280",
+          "stamp": "posix-stat-v1:16777233:373302280:33188:501:20:1:1828:1789864060547545283:1789864060547545283",
+          "bytes": 1828,
+          "sha256": "b4060a72d1deca45751b2e68953192a6aa1d573c58bf498b36c5d6d31e63257c"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/wave_partition.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/generated/wave_partition.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302292",
+          "stamp": "posix-stat-v1:16777233:373302292:33188:501:20:1:14924:1789864060735430246:1789864060735430246",
+          "bytes": 14924,
+          "sha256": "e184a6de71b2258bd26041ecceae05bb0b880d7c42132225e675263f5f63ef08"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/radix_sort/downsweep_indirect.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/radix_sort/downsweep_indirect.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302322",
+          "stamp": "posix-stat-v1:16777233:373302322:33188:501:20:1:16224:1789863570054918633:1789863570054918633",
+          "bytes": 16224,
+          "sha256": "9296ad712ab322b9280a5de3411d0cb08dc20626ee46b22ddd40d7a61196ee8b"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/radix_sort/spine_indirect.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/radix_sort/spine_indirect.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302323",
+          "stamp": "posix-stat-v1:16777233:373302323:33188:501:20:1:6324:1789863570057081170:1789863570057081170",
+          "bytes": 6324,
+          "sha256": "0acf4413cf823a2b9394349b4f3c1586597fe9b4cde6534f19086b675f374660"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/radix_sort/upsweep_indirect.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/radix_sort/upsweep_indirect.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373302330",
+          "stamp": "posix-stat-v1:16777233:373302330:33188:501:20:1:4552:1789863570139727387:1789863570139727387",
+          "bytes": 4552,
+          "sha256": "ec95a48b3fa53f41f621c4110c54369529102651cb917784e3df77ab95d0493e"
+        }
+      ],
+      "bytes": 880504,
+      "identity": "bc53932993acfa151fdc3df6211b94e05a2f0475f67c1f54bef5354b93b0e79a",
+      "completeTree": false
+    },
+    {
+      "key": "training",
+      "root": "/Users/ben/work/lichtfeld-local-build/training/training-shaders",
+      "files": [
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/adam.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/adam.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373315006",
+          "stamp": "posix-stat-v1:16777233:373315006:33188:501:20:1:3928:1789863820087138815:1789863820087138815",
+          "bytes": 3928,
+          "sha256": "df14d366cdbb82fc7fd5ebfd1a21875bfefe895425626f5ab3690a66d08bdede"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_backward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_backward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373801579",
+          "stamp": "posix-stat-v1:16777233:373801579:33188:501:20:1:12412:1789934987020266083:1789934987020266083",
+          "bytes": 12412,
+          "sha256": "418680008c0a32416d01cac509190e537bbc92776096a8ea9b9f20dc8bbadda8"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_finalize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_finalize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373801553",
+          "stamp": "posix-stat-v1:16777233:373801553:33188:501:20:1:2628:1789934986989537582:1789934986989537582",
+          "bytes": 2628,
+          "sha256": "4bbe8e02855b065fdb54e2e36d8c7ec6642f19b76b49092d9d0a99707031bb0a"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_forward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_forward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373801655",
+          "stamp": "posix-stat-v1:16777233:373801655:33188:501:20:1:8612:1789934987098144789:1789934987098144789",
+          "bytes": 8612,
+          "sha256": "29f4aeb1b6f0aa36a36a8ddbd2c052cc7cbd66d467fba2e507502d5fbd7d340a"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_loss.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_loss.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373801657",
+          "stamp": "posix-stat-v1:16777233:373801657:33188:501:20:1:5360:1789934987108944135:1789934987108944135",
+          "bytes": 5360,
+          "sha256": "57c7eb6e2fc6581cddb193bf5e8ddb0881de1d0562c3436e3591426fb5f597d1"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_project.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_project.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373801727",
+          "stamp": "posix-stat-v1:16777233:373801727:33188:501:20:1:2484:1789934987175417372:1789934987175417372",
+          "bytes": 2484,
+          "sha256": "46483031f9a773a0e5f262f7e226c614f93c3360309a69ab7cbd646e029a1449"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_reduce.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/depth_reduce.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373801735",
+          "stamp": "posix-stat-v1:16777233:373801735:33188:501:20:1:3332:1789934987187802339:1789934987187802339",
+          "bytes": 3332,
+          "sha256": "7f953bb97e9c4df7b24a5b6e2c1d67386e18423de8a71af7649c14af98d34257"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/joint_decode.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/joint_decode.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373319860",
+          "stamp": "posix-stat-v1:16777233:373319860:33188:501:20:1:4832:1789864824204579692:1789864824204579692",
+          "bytes": 4832,
+          "sha256": "b462a0a070b04175abf6a20fc91552e8fd6fc56af90b45f9567b32151eaf2de3"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/joint_encode.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/joint_encode.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373319861",
+          "stamp": "posix-stat-v1:16777233:373319861:33188:501:20:1:7556:1789864824204703025:1789864824204703025",
+          "bytes": 7556,
+          "sha256": "e91f3484fb87568befea78d93a2f1d17eed71b71d5f3b2a324f44e51e64444cc"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/joint_update.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/joint_update.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373319863",
+          "stamp": "posix-stat-v1:16777233:373319863:33188:501:20:1:11692:1789864824325131732:1789864824325131732",
+          "bytes": 11692,
+          "sha256": "d800c1037a135ef962e6d9dfea8c915cac9b0c16fdb3c2a0def66a54a7e1e2d9"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/loss.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/loss.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373315007",
+          "stamp": "posix-stat-v1:16777233:373315007:33188:501:20:1:7840:1789934987274173106:1789934987274173106",
+          "bytes": 7840,
+          "sha256": "c43c6bf0c50de0997a97dbf2ebb3b170a7260559d91644c9cec24d72b1040d1f"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_background.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_background.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374147563",
+          "stamp": "posix-stat-v1:16777233:374147563:33188:501:20:1:4952:1789944092066264535:1789944092066264535",
+          "bytes": 4952,
+          "sha256": "3429322d67f7ca469a16c1c17426aa48eb68b1bfe5dc5267a46d332144e7fdba"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_evaluate.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_evaluate.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374147568",
+          "stamp": "posix-stat-v1:16777233:374147568:33188:501:20:1:13384:1789944092184595165:1789944092184595165",
+          "bytes": 13384,
+          "sha256": "9e5ba0f9c2228d989ca190f98cbc1081376f7d147506849e3dce029733d6695f"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_prepare.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_prepare.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374147572",
+          "stamp": "posix-stat-v1:16777233:374147572:33188:501:20:1:9988:1789944092297466044:1789944092297466044",
+          "bytes": 9988,
+          "sha256": "6bed96397dc333c3857983a51dcafd44c18b6a713d5a273c1d32b356f3f3d003"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_reduce.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/mask_reduce.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374147576",
+          "stamp": "posix-stat-v1:16777233:374147576:33188:501:20:1:5980:1789944092390426840:1789944092390426840",
+          "bytes": 5980,
+          "sha256": "8f0cebded78473bc423b2aa79202dd561a2dc9a3758d839eb57a548f7fe8d43d"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_image_bridge_adjoint.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_image_bridge_adjoint.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374219202",
+          "stamp": "posix-stat-v1:16777233:374219202:33188:501:20:1:7012:1789949572772964745:1789949572772964745",
+          "bytes": 7012,
+          "sha256": "d93526c5474ba8de24820706942ea986b0cff892a4a0f26835e6afbc4a6cd925"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_image_bridge_compose.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_image_bridge_compose.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374219203",
+          "stamp": "posix-stat-v1:16777233:374219203:33188:501:20:1:4964:1789949572864902427:1789949572864902427",
+          "bytes": 4964,
+          "sha256": "07f1a27163eed7d5a823b8cb3d0c1c33b308bfc6ab12a04e22e685a05680f5be"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_image_bridge_transpose.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_image_bridge_transpose.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374219204",
+          "stamp": "posix-stat-v1:16777233:374219204:33188:501:20:1:5280:1789949572953861150:1789949572953861150",
+          "bytes": 5280,
+          "sha256": "24132e410e6ab8dd906c3ed10231b03da7f54a002c52f829cb6eb6c9527499c4"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_loss_sum.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_loss_sum.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374239561",
+          "stamp": "posix-stat-v1:16777233:374239561:33188:501:20:1:2156:1789950582626394719:1789950582626394719",
+          "bytes": 2156,
+          "sha256": "df74fb0836729358bb39dc9d1a7c94d245f5df02974886d7e3bc7a7a9dd6b44e"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_backward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_backward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374183881",
+          "stamp": "posix-stat-v1:16777233:374183881:33188:501:20:1:12760:1789946884881025186:1789946884881025186",
+          "bytes": 12760,
+          "sha256": "07650c9e5b6731eb64088bee11c6c11cda58525d79d8651f669953b33c514af1"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_backward_horizontal.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_backward_horizontal.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374183883",
+          "stamp": "posix-stat-v1:16777233:374183883:33188:501:20:1:12696:1789946884988748528:1789946884988748528",
+          "bytes": 12696,
+          "sha256": "558bc7565a8a756bd40575854ab5f432d3b3b083859af3c81ac6358f41c77ce6"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_horizontal.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_horizontal.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374183885",
+          "stamp": "posix-stat-v1:16777233:374183885:33188:501:20:1:15412:1789946885094995911:1789946885094995911",
+          "bytes": 15412,
+          "sha256": "d56e4a3ea7f9ad22b6488a78fb70337c6800dcad28829976167b7de4ad353c07"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_normalize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_normalize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374183887",
+          "stamp": "posix-stat-v1:16777233:374183887:33188:501:20:1:4996:1789946885187841085:1789946885187841085",
+          "bytes": 4996,
+          "sha256": "8a3073167ca2bbbbf62b201b276f50e06ab3d65a0c3cb89be4225f16fc30d88f"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_statistics.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_statistics.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374183890",
+          "stamp": "posix-stat-v1:16777233:374183890:33188:501:20:1:16464:1789946885307866720:1789946885307866720",
+          "bytes": 16464,
+          "sha256": "02c9190030e610a777e95e026c16660d15102c8cc73c8932897368c62c150252"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_sum.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/masked_photometric_sum.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374183892",
+          "stamp": "posix-stat-v1:16777233:374183892:33188:501:20:1:11148:1789946885419543895:1789946885419543895",
+          "bytes": 11148,
+          "sha256": "3543bd02db76bf2fc66aca58ec26c201845b0bba26b975b6916cc25c77156e4b"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_finalize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_finalize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374256017",
+          "stamp": "posix-stat-v1:16777233:374256017:33188:501:20:1:60168:1789952756973307814:1789952756973307814",
+          "bytes": 60168,
+          "sha256": "577dae7d459d599f68f79a001ef25c70438095965aab321e1c3e8cce1a87e0f4"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_gather.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_gather.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374256022",
+          "stamp": "posix-stat-v1:16777233:374256022:33188:501:20:1:8448:1789952757099550082:1789952757099550082",
+          "bytes": 8448,
+          "sha256": "ccbecfbf0b5fe1be022d88cc6b48b87e26fad0b6ac15a86be3b39454781285d7"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_gradient.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_gradient.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374256031",
+          "stamp": "posix-stat-v1:16777233:374256031:33188:501:20:1:239364:1789952757324632289:1789952757324632289",
+          "bytes": 239364,
+          "sha256": "5635847deece3cb1db37346e8aa21fd2487c42e8ad8eccebbcda23490b243d9e"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_loss.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_loss.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374256037",
+          "stamp": "posix-stat-v1:16777233:374256037:33188:501:20:1:19300:1789952757452496389:1789952757452496389",
+          "bytes": 19300,
+          "sha256": "75645c09a3c39f775de4b12d7c0d05a76c07282d51e6863fa9387f470c1d972b"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_probe.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_probe.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374256041",
+          "stamp": "posix-stat-v1:16777233:374256041:33188:501:20:1:19244:1789952757571094200:1789952757571094200",
+          "bytes": 19244,
+          "sha256": "909a8f1ce299257b702c96e755ed86981e0186176cb1e6d10ab4c5ef9c814ad6"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_stats.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_consistency_stats.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374256051",
+          "stamp": "posix-stat-v1:16777233:374256051:33188:501:20:1:154976:1789952757759474039:1789952757759474039",
+          "bytes": 154976,
+          "sha256": "d0df4d1928a3b95b5939d4caedd9b9676dae9cf0992a80cc99cc772f578e0270"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_flatten_add.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_flatten_add.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374304435",
+          "stamp": "posix-stat-v1:16777233:374304435:33188:501:20:1:12136:1789955969781107851:1789955969781107851",
+          "bytes": 12136,
+          "sha256": "173f87e2edcc4f8d042d5d9321fb0aec32ca6a149254a24da10a7e98e65e57d3"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_finalize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_finalize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374246057",
+          "stamp": "posix-stat-v1:16777233:374246057:33188:501:20:1:59660:1789951224352616956:1789951224352616956",
+          "bytes": 59660,
+          "sha256": "78c6ce782cf7871e69640e43ae4ff1b3acf7ed835376cafe3e1a0385c3054e0e"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_gradient.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_gradient.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374246058",
+          "stamp": "posix-stat-v1:16777233:374246058:33188:501:20:1:66156:1789951224505095418:1789951224505095418",
+          "bytes": 66156,
+          "sha256": "f0fe21c892f14a49994c262dd260e671d0cb97bd45d656913edf7edf41cf2df0"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_loss.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_loss.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374246061",
+          "stamp": "posix-stat-v1:16777233:374246061:33188:501:20:1:19000:1789951224626498879:1789951224626498879",
+          "bytes": 19000,
+          "sha256": "2ab263a71bfaf9a617f1abbf2a22615e01ca9d00044373c13b53577731dfd348"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_probe.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_probe.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374246062",
+          "stamp": "posix-stat-v1:16777233:374246062:33188:501:20:1:19168:1789951224745500298:1789951224745500298",
+          "bytes": 19168,
+          "sha256": "c7f2e17140730bb994afe22d373635e60bae78503a6efb56b2f18f95aa6b4443"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_stats.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_stats.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374246063",
+          "stamp": "posix-stat-v1:16777233:374246063:33188:501:20:1:75424:1789951224896999510:1789951224896999510",
+          "bytes": 75424,
+          "sha256": "2d25243c2a9de95a8918f064ba51111e37376b6afad0991b6bb1952fd6af6867"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_finalize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_finalize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374284282",
+          "stamp": "posix-stat-v1:16777233:374284282:33188:501:20:1:58204:1789954008891923936:1789954008891923936",
+          "bytes": 58204,
+          "sha256": "283805aed5da133c8497c6717e45d0513bbe0785c737070a75fa73b887f3fe3f"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_gather.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_gather.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374284285",
+          "stamp": "posix-stat-v1:16777233:374284285:33188:501:20:1:8448:1789954009022542528:1789954009022542528",
+          "bytes": 8448,
+          "sha256": "7ff3a8e477fb569d5314108fbff14d14df203a42500410d5dd976351b636c63f"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_gradient.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_gradient.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374284286",
+          "stamp": "posix-stat-v1:16777233:374284286:33188:501:20:1:225364:1789954009238772615:1789954009238772615",
+          "bytes": 225364,
+          "sha256": "56588ab9ff6503ce6164dbf8f0cc75a629b79e659a4861c08af42986202b6ec8"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_loss.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_loss.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374284289",
+          "stamp": "posix-stat-v1:16777233:374284289:33188:501:20:1:19300:1789954009370224332:1789954009370224332",
+          "bytes": 19300,
+          "sha256": "c28f7d73f3bea02b30ef14a7efcae1e941e56dcdf3e0140a1998ca5adb6b7f49"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_probe.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_probe.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374284292",
+          "stamp": "posix-stat-v1:16777233:374284292:33188:501:20:1:19244:1789954009491140764:1789954009491140764",
+          "bytes": 19244,
+          "sha256": "95526c73df381121a1ce71d67f8376de628e74403af20f7e2694f85359f8fa31"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_stats.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_prior_depth_stats.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374284293",
+          "stamp": "posix-stat-v1:16777233:374284293:33188:501:20:1:154956:1789954009685983196:1789954009685983196",
+          "bytes": 154956,
+          "sha256": "ce3e9ac4bd907fd854ec3f03c885a26d31694e9039e3ecb42016abf06daeca1e"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/primitive_normal_backward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/primitive_normal_backward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374342866",
+          "stamp": "posix-stat-v1:16777233:374342866:33188:501:20:1:162320:1789958582215177632:1789958582215177632",
+          "bytes": 162320,
+          "sha256": "92e37d09a2a2879ce5c30d60183bacfeca0cfba7245d799e1a6fa2c66e211fbe"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/primitive_normal_forward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/primitive_normal_forward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374342870",
+          "stamp": "posix-stat-v1:16777233:374342870:33188:501:20:1:83964:1789958582418705675:1789958582418705675",
+          "bytes": 83964,
+          "sha256": "b08f2df0e3e47c694ab063e5fdeafdda89a806ee7451a914c014090454c910ff"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/reduce.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/reduce.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373315008",
+          "stamp": "posix-stat-v1:16777233:373315008:33188:501:20:1:2936:1789934987286238656:1789934987286238656",
+          "bytes": 2936,
+          "sha256": "3737199054a2935bd85e4b0a2aac71fd88993cb1be20fecd742f75889f0d059b"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_accumulate.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_accumulate.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404546",
+          "stamp": "posix-stat-v1:16777233:373404546:33188:501:20:1:3092:1789872719113036024:1789872719113036024",
+          "bytes": 3092,
+          "sha256": "f7d03db8836401b927dda25af9d70fd40a015767ac0bacbccd7ace1375fca6aa"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_classify.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_classify.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404545",
+          "stamp": "posix-stat-v1:16777233:373404545:33188:501:20:1:4364:1789872719113044899:1789872719113044899",
+          "bytes": 4364,
+          "sha256": "bbb75e2f0580847768475f1df5a6baf7b75e577e7ef8e388db0616338fb3c997"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_counts.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_counts.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404548",
+          "stamp": "posix-stat-v1:16777233:373404548:33188:501:20:1:1520:1789872719211271278:1789872719211271278",
+          "bytes": 1520,
+          "sha256": "eae96d03da063507e74de083f7965cda3d602ab541be0d496411f4e31c1cc506"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_histogram.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_histogram.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404549",
+          "stamp": "posix-stat-v1:16777233:373404549:33188:501:20:1:2496:1789872719213648276:1789872719213648276",
+          "bytes": 2496,
+          "sha256": "8d6568dee562207d87abe2625e0cf7b071fb259216e9508f6763f9d8587137ea"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_map.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_map.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404551",
+          "stamp": "posix-stat-v1:16777233:373404551:33188:501:20:1:2696:1789872719308285158:1789872719308285158",
+          "bytes": 2696,
+          "sha256": "30382b93a40e9cb80b169175184e82d930246efb057b73c24a6875b652332819"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_select.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_select.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404550",
+          "stamp": "posix-stat-v1:16777233:373404550:33188:501:20:1:2604:1789872719312638738:1789872719312638738",
+          "bytes": 2604,
+          "sha256": "3f5edc3559e236885121414386ec5c49b3da71f53e2656a14f075b4d60e766d4"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_threshold.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_threshold.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404554",
+          "stamp": "posix-stat-v1:16777233:373404554:33188:501:20:1:2424:1789872719406506203:1789872719406506203",
+          "bytes": 2424,
+          "sha256": "1b029e0a1411c5c041be4521261435f40ef0336b3cfae5043e981a7459700492"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_ties.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/refine_ties.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404555",
+          "stamp": "posix-stat-v1:16777233:373404555:33188:501:20:1:2140:1789872719412249949:1789872719412249949",
+          "bytes": 2140,
+          "sha256": "defac66b981d01b082ace27afa61b063d8144b77e3b1284ed24d1f752f7bbbd3"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_commit.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_commit.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373998084",
+          "stamp": "posix-stat-v1:16777233:373998084:33188:501:20:1:2820:1789936835295028768:1789936835295028768",
+          "bytes": 2820,
+          "sha256": "e94fd80a23193a91b8e1298acd3eabe1a653d8af82ae112709ab15eceebd61e3"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_finalize.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_finalize.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373998087",
+          "stamp": "posix-stat-v1:16777233:373998087:33188:501:20:1:3444:1789936835294837768:1789936835294837768",
+          "bytes": 3444,
+          "sha256": "ab70e4d3e8c27b0cbe2a263cf26f27fdf51db46a60ba283129ccfc2fed7961a2"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_prepare.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_prepare.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373998407",
+          "stamp": "posix-stat-v1:16777233:373998407:33188:501:20:1:9320:1789936835426231149:1789936835426231149",
+          "bytes": 9320,
+          "sha256": "7e266a496e01d7bf8fb6f481bb6b38062100ace1595c50828393923a0206b43e"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_reduce.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/regularization_reduce.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373998307",
+          "stamp": "posix-stat-v1:16777233:373998307:33188:501:20:1:2968:1789936835396847578:1789936835396847578",
+          "bytes": 2968,
+          "sha256": "2077566e8f0f41c2fd0841d0395e58bf731481a6dc152b1a13da4a9ac0490712"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_bounds.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_bounds.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374091844",
+          "stamp": "posix-stat-v1:16777233:374091844:33188:501:20:1:4864:1789939947583445951:1789939947583445951",
+          "bytes": 4864,
+          "sha256": "696b2769c48c4efb5c2b1e67a68ab5af45c00616ebb6f7b3e131f428e36d5a45"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_encode.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_encode.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374091872",
+          "stamp": "posix-stat-v1:16777233:374091872:33188:501:20:1:5712:1789939947693382242:1789939947693382242",
+          "bytes": 5712,
+          "sha256": "80082a87c277c947c1ab9ab108c51ed1e1178fadb1434c4e3513bd5fb1408eda"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_mark.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_mark.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374091888",
+          "stamp": "posix-stat-v1:16777233:374091888:33188:501:20:1:3112:1789939947776330095:1789939947776330095",
+          "bytes": 3112,
+          "sha256": "d1ada46726830080e4777077ccc87ebb90b9bd5867c95c2f223b0fa8db0786f4"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_transform.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/sh_value_transform.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374091908",
+          "stamp": "posix-stat-v1:16777233:374091908:33188:501:20:1:10532:1789939947888969759:1789939947888969759",
+          "bytes": 10532,
+          "sha256": "9a4fe263383658a6fb7c38164b5032392011335a654b06e39cc49cc852da047b"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_anchor_collect.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_anchor_collect.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374330729",
+          "stamp": "posix-stat-v1:16777233:374330729:33188:501:20:1:11808:1789957942147181082:1789957942147181082",
+          "bytes": 11808,
+          "sha256": "4f6f1fe1054229526fe5310f624a8420f2eae0c7730a02f6d47e5ec6ed7566df"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_alignment.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_alignment.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374241063",
+          "stamp": "posix-stat-v1:16777233:374241063:33188:501:20:1:57512:1789950714552920784:1789950714552920784",
+          "bytes": 57512,
+          "sha256": "5ddbeb6e6c1bada5c433759bac1ae0dad574446e84c3c8ba6d6d9a5df2ff2673"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_gradient.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_gradient.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374241066",
+          "stamp": "posix-stat-v1:16777233:374241066:33188:501:20:1:69512:1789950714720885992:1789950714720885992",
+          "bytes": 69512,
+          "sha256": "8d0b0fc99b4f532c459ae348cb284464c3cda515d74b777361a041db6aaa1365"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_inverse.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_inverse.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374241068",
+          "stamp": "posix-stat-v1:16777233:374241068:33188:501:20:1:50352:1789950714868920700:1789950714868920700",
+          "bytes": 50352,
+          "sha256": "bffa463cafa97a10fe8101a9c97f3b8e6a6a416a7a73c827ad9c8205df0acc48"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_loss_reduce.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_loss_reduce.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374241071",
+          "stamp": "posix-stat-v1:16777233:374241071:33188:501:20:1:43916:1789950715012983866:1789950715012983866",
+          "bytes": 43916,
+          "sha256": "aeed341568472b7bbd378d0edd47a59e683700567c319c1ef06c159b3be0bade"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_primary.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_primary.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374241072",
+          "stamp": "posix-stat-v1:16777233:374241072:33188:501:20:1:49656:1789950715159198909:1789950715159198909",
+          "bytes": 49656,
+          "sha256": "68fe6e5de23fb696dddde0e65c265dcd8f385660ff16b7debdeb875f743bbbf1"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_primary_reduce.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssi_depth_primary_reduce.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "374241075",
+          "stamp": "posix-stat-v1:16777233:374241075:33188:501:20:1:46012:1789950715300514659:1789950715300514659",
+          "bytes": 46012,
+          "sha256": "183bc938799eade0848117709b0ccea08fa87b8cec57247984ab77429e08298c"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_backward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_backward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373330878",
+          "stamp": "posix-stat-v1:16777233:373330878:33188:501:20:1:16196:1789934987401081264:1789934987401081264",
+          "bytes": 16196,
+          "sha256": "99a7a4914284c69bd282e736c9e7f7437b08fd82b37ab47c32d9c8e7cd6acfef"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_backward_horizontal.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_backward_horizontal.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373330877",
+          "stamp": "posix-stat-v1:16777233:373330877:33188:501:20:1:8124:1789934987401839304:1789934987401839304",
+          "bytes": 8124,
+          "sha256": "59e7a8db4bcbeca50767bca7adfadbcaaf3ddbf941ebb8af2758e420277026a2"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_forward.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_forward.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373330883",
+          "stamp": "posix-stat-v1:16777233:373330883:33188:501:20:1:17504:1789934987532026035:1789934987532026035",
+          "bytes": 17504,
+          "sha256": "cbf30b769553081e90eaac390f8ef5c618cf1a4b5aeae943365de86b3878fb9d"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_horizontal.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/ssim_horizontal.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373330882",
+          "stamp": "posix-stat-v1:16777233:373330882:33188:501:20:1:10904:1789934987528884336:1789934987528884336",
+          "bytes": 10904,
+          "sha256": "a0bd173b5680b13f8c046a3dd64e9d977d19a4e099a9704acffa832e6e409133"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/topology.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/topology.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373404557",
+          "stamp": "posix-stat-v1:16777233:373404557:33188:501:20:1:8956:1789871690983195767:1789871690983195767",
+          "bytes": 8956,
+          "sha256": "a36e41b31296f6413109e2823caf25d05442b1d8e85d91e48a8eed4c9d5a5507"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/validate.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/validate.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373318026",
+          "stamp": "posix-stat-v1:16777233:373318026:33188:501:20:1:1784:1789864431176797995:1789864431176797995",
+          "bytes": 1784,
+          "sha256": "eb7eb60d30a335d09a4dd798da31f93b8f6af002b61ecd9997809c0700b65244"
+        },
+        {
+          "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/zero_grad.spv",
+          "canonicalPath": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/zero_grad.spv",
+          "kind": "file",
+          "links": 1,
+          "stable": true,
+          "device": "16777233",
+          "inode": "373315010",
+          "stamp": "posix-stat-v1:16777233:373315010:33188:501:20:1:1516:1789863820347182855:1789863820347182855",
+          "bytes": 1516,
+          "sha256": "706d46bcb09efef2ca31b6014962579731cd072c9ff6aa1b36a42e72fbb59e07"
+        }
+      ],
+      "bytes": 2143508,
+      "identity": "0962d409db8c30bbb003b547cf07ed8b1b80b43eca7482aca7ecac04b02cbfcf",
+      "completeTree": false
+    }
+  ],
+  "scope": "executable-and-declared-shaders",
+  "runtimeAttested": false,
+  "resumeAuthorized": false,
+  "unobserved": [
+    "dynamic-libraries",
+    "Vulkan-driver-and-OS",
+    "exclusive-writer-lease"
+  ],
+  "verification": {
+    "captureAndRevalidateMs": 1270.468917,
+    "gpuLaunches": 0,
+    "readOnly": true,
+    "icdDisabled": true
+  }
+}

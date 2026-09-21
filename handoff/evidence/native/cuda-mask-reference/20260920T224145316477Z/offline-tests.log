@@ -1,0 +1,16 @@
+test_actual_cuda_objective_finite_differences_and_hwc_variants (test_cuda_mask_fixture.CudaMaskFixtureTests.test_actual_cuda_objective_finite_differences_and_hwc_variants) ... ok
+test_actual_device_compiler_cache_and_scope (test_cuda_mask_fixture.CudaMaskFixtureTests.test_actual_device_compiler_cache_and_scope) ... ok
+test_all_independent_audits_and_open_discrepancies (test_cuda_mask_fixture.CudaMaskFixtureTests.test_all_independent_audits_and_open_discrepancies) ... ok
+test_binary_header_and_independent_schema_parser (test_cuda_mask_fixture.CudaMaskFixtureTests.test_binary_header_and_independent_schema_parser) ... ok
+test_compiled_artifacts_dll_and_driver_hashes (test_cuda_mask_fixture.CudaMaskFixtureTests.test_compiled_artifacts_dll_and_driver_hashes) ... ok
+test_corruption_is_detected_after_rehashing (test_cuda_mask_fixture.CudaMaskFixtureTests.test_corruption_is_detected_after_rehashing) ... ok
+test_coverage_and_authority_separate_wrapper_from_kernel (test_cuda_mask_fixture.CudaMaskFixtureTests.test_coverage_and_authority_separate_wrapper_from_kernel) ... ok
+test_explicit_band_edges_soft_values_and_equality (test_cuda_mask_fixture.CudaMaskFixtureTests.test_explicit_band_edges_soft_values_and_equality) ... ok
+test_scaffold_transport_and_protected_files (test_cuda_mask_fixture.CudaMaskFixtureTests.test_scaffold_transport_and_protected_files) ... ok
+test_source_excerpts_are_exact_pinned_bytes (test_cuda_mask_fixture.CudaMaskFixtureTests.test_source_excerpts_are_exact_pinned_bytes) ... ok
+test_two_runs_hashes_inputs_and_exact_canaries (test_cuda_mask_fixture.CudaMaskFixtureTests.test_two_runs_hashes_inputs_and_exact_canaries) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.340s
+
+OK

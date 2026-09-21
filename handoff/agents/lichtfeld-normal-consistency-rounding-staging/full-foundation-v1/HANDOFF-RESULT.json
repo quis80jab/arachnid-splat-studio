@@ -1,0 +1,16 @@
+{
+  "status": "actual full Foundation completed; primary CUDA criterion still fails",
+  "release": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/full-foundation-v1/prepared/attempt/gpu-slot-release.json",
+  "gpu_slot_held": false,
+  "live_owned_child_processes": [],
+  "checks_each": 162022,
+  "failures_each": 1668,
+  "raw_repeat_differences": 0,
+  "failure_topology": "results-v1/failure-topology.json",
+  "original_bounds_preserved": true,
+  "next_scope": "CPU/static source-operation diagnosis in new source-ops-v2 subdirectory; no GPU grant",
+  "test_count_logs": {
+    "cpu-static-tests.log": 8,
+    "cpu-static-tests-v2.log": 10
+  }
+}

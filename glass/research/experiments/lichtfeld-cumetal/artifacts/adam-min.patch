@@ -1,0 +1,11 @@
+--- original/adam_kernels.cuh
++++ isolated-port/adam_kernels.cuh
+@@ -70,7 +70,7 @@
+         float us_s[kMaxAttr];
+         float local_u_min = kInf, local_u_max = -kInf;
+         float local_s_min = kInf, local_s_max = -kInf;
+-        const int row = in_range ? min(n_attr, kMaxAttr) : 0;
++        const int row = in_range ? (n_attr < kMaxAttr ? n_attr : kMaxAttr) : 0;
+         const float step_size = row_lr * bias_correction1_rcp;
+         const float beta1_comp = 1.0f - beta1;
+         const float beta2_comp = 1.0f - beta2;

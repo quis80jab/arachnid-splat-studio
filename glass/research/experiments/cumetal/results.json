@@ -1,0 +1,838 @@
+{
+  "schema": "arachnid.cumetal.experiment/v1",
+  "status": "pass",
+  "quick_rerun": false,
+  "upstream_commit": "a67d5d31f517e6d41558baf09a5ca23ff593eeb3",
+  "vf64_submodule_commit": "729021777455da72db8809d9ef1269c677d88b3f",
+  "vector_add": {
+    "elements_checked": 16384,
+    "gpu_provenance": "CUMETAL_PROVENANCE event=kernel_launch kernel=\"_Z10vector_addPKfS0_Pfi\" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name=\"Apple M1 Pro\" math_mode=precompiled compile_cache_hit=false launch_success=true duration_ns=15583 grid=(64,1,1) block=(256,1,1) unsupported_reason=\"\"",
+    "log": "logs/vector-run.log"
+  },
+  "real_tank": {
+    "cumetal": [
+      {
+        "backend": "cumetal",
+        "case": 6,
+        "width": 256,
+        "height": 192,
+        "stride": 256,
+        "block": 160,
+        "elements": 49152,
+        "checked_float_components": 196608,
+        "invalid_pixels": 14194,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 9.53674316e-07,
+        "warm_dispatch_sync_median_ms": 0.2015,
+        "cpu_scalar_median_ms": 0.120208,
+        "copy_roundtrip_with_launch_ms": 1.860542,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.027124,
+        "gpu_duration_ms_all_10": [
+          0.031083,
+          0.027083,
+          0.027458,
+          0.027041,
+          0.027041,
+          0.027041,
+          0.02725,
+          0.027125,
+          0.027124,
+          0.027333
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/tank-cumetal-run.log"
+      }
+    ],
+    "direct_metal": [
+      {
+        "backend": "direct_metal",
+        "case": 6,
+        "width": 256,
+        "height": 192,
+        "stride": 256,
+        "block": 160,
+        "elements": 49152,
+        "checked_float_components": 196608,
+        "invalid_pixels": 14194,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 9.53674316e-07,
+        "warm_dispatch_sync_median_ms": 0.254,
+        "cpu_scalar_median_ms": 0.122833,
+        "copy_roundtrip_with_launch_ms": 0.220291,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.027083,
+        "gpu_duration_ms_all_10": [
+          0.030625,
+          0.02675,
+          0.026792,
+          0.027083,
+          0.027625,
+          0.036333,
+          0.027,
+          0.026958,
+          0.115917,
+          0.027
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/tank-direct-run.log"
+      }
+    ],
+    "fixture_metadata": {
+      "schema": "arachnid.cumetal.real-depth-fixture/v1",
+      "source": "/Users/ben/work/splat-glass-mockup/workspace/tank-test/ipad-may27-256-split/tank-real.mcap",
+      "source_sha256": "2985c79805552a69c2aaa0207569ee69325e0f0833a59bb62f91bb2d5ee6c8e9",
+      "source_bytes": 75642747,
+      "source_unchanged": true,
+      "source_topic": "/d455/depth",
+      "message_encoding": "cdr",
+      "schema_name": "arachnid.sensor.DepthImage",
+      "sequence": 0,
+      "log_time_ns": "1779909273577651739",
+      "publish_time_ns": "1779909273577651739",
+      "payload_sha256": "4ac7cc84711578e66d5fd545b5c65468cf92f559c38b058de276c8484ecdfd79",
+      "raw_depth_sha256": "dbcec307464a54387ffdfd7dcb8496ce6ff44878e18e9ded87d448a151642383",
+      "float_depth_sha256": "19a003b4d779f60cd95532f43831bb2f2d7e0c3ee8462c24f0b6fb29a388b6f8",
+      "params_sha256": "3492ff3cf13364710346d36773303405f5609cca02a322274da1e888cc7f32e3",
+      "width": 256,
+      "height": 192,
+      "depth_scale_m": 0.0010000000474974513,
+      "calibration": {
+        "timestamp_ns": 1779909273577651700,
+        "frame_id": "arkit_color_optical",
+        "width": 256,
+        "height": 192,
+        "fx": 213.5940399169922,
+        "fy": 213.5940399169922,
+        "cx": 127.72672271728516,
+        "cy": 95.6592788696289,
+        "K": [
+          213.5940399169922,
+          0,
+          127.72672271728516,
+          0,
+          213.5940399169922,
+          95.6592788696289,
+          0,
+          0,
+          1
+        ],
+        "D": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "distortion_model": "none",
+        "calibration_source": "recorded CameraInfo; ARKit color resampled to sceneDepth grid"
+      },
+      "zeros": 14194,
+      "sentinels": 0,
+      "valid": 34958,
+      "min_raw": 2666,
+      "max_raw": 24359,
+      "preparation_report_sha256": "1528ea6992fdb91d5c8b0d91995d9c259c0ca3ad76fec183f632984f34d98858",
+      "source_frame_report": {
+        "name": "0001.png",
+        "split": "heldout",
+        "timestamp": "1779909273577651739",
+        "timestamp_ns": "1779909273577651739",
+        "sourceOrdinal": 0,
+        "colorLogTimeNs": "5380917",
+        "depthLogTimeNs": "209",
+        "poseLogTimeNs": "5408334",
+        "pose_source": "arkit",
+        "sourceImageSha256": "acb5c7bc9daae43241ea2bdc9522532e011e4d83aa7f9c7a849f4d29af694ad5",
+        "sourceColorPayloadSha256": "142e98fbd8d9718479c8cdd9f73d8502f7d468e73e915de4c3c01ef78db8c539",
+        "sourceDepthPayloadSha256": "dbcec307464a54387ffdfd7dcb8496ce6ff44878e18e9ded87d448a151642383",
+        "sourcePosePayloadSha256": "ac052a4058e0e9c2abb77438db3905f95f638917bc9dbcf5f38b1f0494883cf3",
+        "sourceDepthUnitsM": 0.0010000000474974513,
+        "seedCount": 0,
+        "validDepthPixels": 34958,
+        "saturatedDepthPixels": 0,
+        "model": {
+          "R": [
+            0.9979238614175452,
+            0.013790814539682329,
+            -0.06291089132915001,
+            0.018747435800720542,
+            -0.996706937371613,
+            0.07889115695816266,
+            -0.06161574850956447,
+            -0.07990678587974666,
+            -0.9948961780537577
+          ],
+          "t": [
+            2.2487580420147997,
+            1.208570675909393,
+            -6.58831110454952
+          ],
+          "qvec": [
+            -0.039751559693219904,
+            0.9986900140738011,
+            0.008145232725336524,
+            -0.03117249549005509
+          ],
+          "opticalC2W": [
+            0.9979238614175452,
+            0.018747435800720542,
+            -0.06161574850956447,
+            0.013790814539682329,
+            -0.996706937371613,
+            -0.07990678587974666,
+            -0.06291089132915001,
+            0.07889115695816266,
+            -0.9948961780537577
+          ],
+          "cameraCenter": [
+            -2.6726906299591064,
+            0.6471278071403503,
+            -6.508559703826904
+          ]
+        }
+      },
+      "scope": "One recorded frame, camera-coordinate depth deprojection, no pose/registration or scene-quality qualification. Raw uint16 values exactly converted to float32; recorded scale and intrinsics cast to float32. Affine bias zero, max z 65.535m.",
+      "reader_files": [
+        {
+          "path": "weave.mjs",
+          "sha256": "63f3d7cbfddcd4bb70bb20b328a556d7cf681b8ee7dac2458235394952b24449"
+        },
+        {
+          "path": "reader/scan-viewer.js",
+          "sha256": "94e9edaebed7f0b875e815e4d065d79e04fcdd67e2f070997f218f88c8be1516"
+        },
+        {
+          "path": "reader/vendor/fzstd.js",
+          "sha256": "130091b3474147ac059b418d5137f033252d3e0f4f31ed3392d918461a91453a"
+        }
+      ]
+    }
+  },
+  "synthetic_deprojection": {
+    "cumetal": [
+      {
+        "backend": "cumetal",
+        "case": 0,
+        "width": 1,
+        "height": 1,
+        "stride": 4,
+        "block": 32,
+        "elements": 1,
+        "checked_float_components": 4,
+        "invalid_pixels": 1,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.167541,
+        "cpu_scalar_median_ms": 4.1e-05,
+        "copy_roundtrip_with_launch_ms": 0.168208,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.011458,
+        "gpu_duration_ms_all_10": [
+          0.015458,
+          0.011583,
+          0.011458,
+          0.0115,
+          0.0115,
+          0.011374,
+          0.011374,
+          0.011416,
+          0.0115,
+          0.0115
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/deproject-run.log",
+        "observed_gpu_time_ratio_to_direct": 1.0184888888888888
+      },
+      {
+        "backend": "cumetal",
+        "case": 1,
+        "width": 37,
+        "height": 1,
+        "stride": 48,
+        "block": 96,
+        "elements": 37,
+        "checked_float_components": 148,
+        "invalid_pixels": 18,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.163167,
+        "cpu_scalar_median_ms": 8.4e-05,
+        "copy_roundtrip_with_launch_ms": 0.182625,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.011166,
+        "gpu_duration_ms_all_10": [
+          0.0115,
+          0.011249,
+          0.011124,
+          0.011166,
+          0.011208,
+          0.011124,
+          0.011124,
+          0.011249,
+          0.011249,
+          0.011333
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/deproject-run.log",
+        "observed_gpu_time_ratio_to_direct": 1.011229849664916
+      },
+      {
+        "backend": "cumetal",
+        "case": 2,
+        "width": 1031,
+        "height": 1,
+        "stride": 1044,
+        "block": 160,
+        "elements": 1031,
+        "checked_float_components": 4124,
+        "invalid_pixels": 360,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.166291,
+        "cpu_scalar_median_ms": 0.002333,
+        "copy_roundtrip_with_launch_ms": 0.202791,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.011625,
+        "gpu_duration_ms_all_10": [
+          0.01225,
+          0.01175,
+          0.01175,
+          0.011625,
+          0.011625,
+          0.011541,
+          0.011708,
+          0.011666,
+          0.011541,
+          0.01175
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/deproject-run.log",
+        "observed_gpu_time_ratio_to_direct": 1.0257654636901086
+      },
+      {
+        "backend": "cumetal",
+        "case": 3,
+        "width": 640,
+        "height": 480,
+        "stride": 653,
+        "block": 256,
+        "elements": 307200,
+        "checked_float_components": 1228800,
+        "invalid_pixels": 95340,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 4.76837158e-07,
+        "warm_dispatch_sync_median_ms": 0.26125,
+        "cpu_scalar_median_ms": 0.694375,
+        "copy_roundtrip_with_launch_ms": 11.971709,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.073708,
+        "gpu_duration_ms_all_10": [
+          0.077374,
+          0.073083,
+          0.073374,
+          0.077541,
+          0.073499,
+          0.073874,
+          0.073708,
+          0.073499,
+          0.0775,
+          0.080124
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/deproject-run.log",
+        "observed_gpu_time_ratio_to_direct": 1.0178273057431266
+      },
+      {
+        "backend": "cumetal",
+        "case": 4,
+        "width": 641,
+        "height": 479,
+        "stride": 654,
+        "block": 192,
+        "elements": 307039,
+        "checked_float_components": 1228156,
+        "invalid_pixels": 105880,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.29575,
+        "cpu_scalar_median_ms": 0.664792,
+        "copy_roundtrip_with_launch_ms": 11.138125,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.073791,
+        "gpu_duration_ms_all_10": [
+          0.076874,
+          0.072916,
+          0.073125,
+          0.076999,
+          0.073791,
+          0.072958,
+          0.072875,
+          0.149125,
+          0.079833,
+          0.076291
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/deproject-run.log",
+        "observed_gpu_time_ratio_to_direct": 1.0242775047888732
+      },
+      {
+        "backend": "cumetal",
+        "case": 5,
+        "width": 1920,
+        "height": 1080,
+        "stride": 1933,
+        "block": 256,
+        "elements": 2073600,
+        "checked_float_components": 8294400,
+        "invalid_pixels": 643536,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 9.53674316e-07,
+        "warm_dispatch_sync_median_ms": 0.582333,
+        "cpu_scalar_median_ms": 4.557041,
+        "copy_roundtrip_with_launch_ms": 74.299166,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.38225,
+        "gpu_duration_ms_all_10": [
+          0.386291,
+          0.378875,
+          0.378875,
+          0.38225,
+          0.383124,
+          0.3785,
+          0.3985,
+          0.382916,
+          0.379166,
+          0.382625
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/deproject-run.log",
+        "observed_gpu_time_ratio_to_direct": 1.0219440597579952
+      }
+    ],
+    "direct_metal": [
+      {
+        "backend": "direct_metal",
+        "case": 0,
+        "width": 1,
+        "height": 1,
+        "stride": 4,
+        "block": 32,
+        "elements": 1,
+        "checked_float_components": 4,
+        "invalid_pixels": 1,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.153375,
+        "cpu_scalar_median_ms": 0,
+        "copy_roundtrip_with_launch_ms": 0.153625,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.01125,
+        "gpu_duration_ms_all_10": [
+          0.015,
+          0.011542,
+          0.011083,
+          0.01125,
+          0.01125,
+          0.011292,
+          0.011083,
+          0.01125,
+          0.011125,
+          0.011292
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/direct-run.log"
+      },
+      {
+        "backend": "direct_metal",
+        "case": 1,
+        "width": 37,
+        "height": 1,
+        "stride": 48,
+        "block": 96,
+        "elements": 37,
+        "checked_float_components": 148,
+        "invalid_pixels": 18,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.146583,
+        "cpu_scalar_median_ms": 0.000125,
+        "copy_roundtrip_with_launch_ms": 0.1615,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.011042,
+        "gpu_duration_ms_all_10": [
+          0.011167,
+          0.010917,
+          0.011042,
+          0.010958,
+          0.011,
+          0.011167,
+          0.011042,
+          0.011042,
+          0.011,
+          0.011125
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/direct-run.log"
+      },
+      {
+        "backend": "direct_metal",
+        "case": 2,
+        "width": 1031,
+        "height": 1,
+        "stride": 1044,
+        "block": 160,
+        "elements": 1031,
+        "checked_float_components": 4124,
+        "invalid_pixels": 360,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.143167,
+        "cpu_scalar_median_ms": 0.002208,
+        "copy_roundtrip_with_launch_ms": 0.158708,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.011333,
+        "gpu_duration_ms_all_10": [
+          0.01525,
+          0.011375,
+          0.01125,
+          0.011375,
+          0.011333,
+          0.011208,
+          0.011333,
+          0.011375,
+          0.011167,
+          0.01125
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/direct-run.log"
+      },
+      {
+        "backend": "direct_metal",
+        "case": 3,
+        "width": 640,
+        "height": 480,
+        "stride": 653,
+        "block": 256,
+        "elements": 307200,
+        "checked_float_components": 1228800,
+        "invalid_pixels": 95340,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 4.76837158e-07,
+        "warm_dispatch_sync_median_ms": 0.209959,
+        "cpu_scalar_median_ms": 0.714667,
+        "copy_roundtrip_with_launch_ms": 0.826708,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.072417,
+        "gpu_duration_ms_all_10": [
+          0.076083,
+          0.07225,
+          0.072417,
+          0.072375,
+          0.072458,
+          0.072,
+          0.072417,
+          0.07225,
+          0.072958,
+          0.072
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/direct-run.log"
+      },
+      {
+        "backend": "direct_metal",
+        "case": 4,
+        "width": 641,
+        "height": 479,
+        "stride": 654,
+        "block": 192,
+        "elements": 307039,
+        "checked_float_components": 1228156,
+        "invalid_pixels": 105880,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 0,
+        "warm_dispatch_sync_median_ms": 0.220583,
+        "cpu_scalar_median_ms": 0.701042,
+        "copy_roundtrip_with_launch_ms": 0.696417,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.072042,
+        "gpu_duration_ms_all_10": [
+          0.076,
+          0.072042,
+          0.072042,
+          0.072708,
+          0.072,
+          0.072042,
+          0.072,
+          0.072625,
+          0.072375,
+          0.072333
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/direct-run.log"
+      },
+      {
+        "backend": "direct_metal",
+        "case": 5,
+        "width": 1920,
+        "height": 1080,
+        "stride": 1933,
+        "block": 256,
+        "elements": 2073600,
+        "checked_float_components": 8294400,
+        "invalid_pixels": 643536,
+        "failures": 0,
+        "guard_failures": 0,
+        "max_abs_error": 9.53674316e-07,
+        "warm_dispatch_sync_median_ms": 0.545208,
+        "cpu_scalar_median_ms": 4.758584,
+        "copy_roundtrip_with_launch_ms": 5.057333,
+        "warm_samples": 7,
+        "gpu_median_ms": 0.374042,
+        "gpu_duration_ms_all_10": [
+          0.38075,
+          0.3735,
+          0.384875,
+          0.37375,
+          0.374042,
+          0.393375,
+          0.374,
+          0.373583,
+          0.379042,
+          0.373875
+        ],
+        "gpu_launch_successes": 10,
+        "log": "logs/direct-run.log"
+      }
+    ]
+  },
+  "row_sum": {
+    "cases": [
+      {
+        "case": 0,
+        "rows": 17,
+        "cols": 0,
+        "stride": 13,
+        "failures": 0,
+        "comparison": "exact dyadic sums",
+        "shared_bytes": 1024,
+        "threads": 256
+      },
+      {
+        "case": 1,
+        "rows": 19,
+        "cols": 37,
+        "stride": 50,
+        "failures": 0,
+        "comparison": "exact dyadic sums",
+        "shared_bytes": 1024,
+        "threads": 256
+      },
+      {
+        "case": 2,
+        "rows": 131,
+        "cols": 257,
+        "stride": 270,
+        "failures": 0,
+        "comparison": "exact dyadic sums",
+        "shared_bytes": 1024,
+        "threads": 256
+      },
+      {
+        "case": 3,
+        "rows": 65,
+        "cols": 1031,
+        "stride": 1044,
+        "failures": 0,
+        "comparison": "exact dyadic sums",
+        "shared_bytes": 1024,
+        "threads": 256
+      },
+      {
+        "case": 4,
+        "rows": 1025,
+        "cols": 769,
+        "stride": 782,
+        "failures": 0,
+        "comparison": "exact dyadic sums",
+        "shared_bytes": 1024,
+        "threads": 256
+      }
+    ],
+    "provenance": [
+      "CUMETAL_PROVENANCE event=kernel_launch kernel=\"_Z16arachnid_row_sumPKfPfiii\" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name=\"Apple M1 Pro\" math_mode=precompiled compile_cache_hit=false launch_success=true duration_ns=19125 grid=(20,1,1) block=(256,1,1) unsupported_reason=\"\"",
+      "CUMETAL_PROVENANCE event=kernel_launch kernel=\"_Z16arachnid_row_sumPKfPfiii\" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name=\"Apple M1 Pro\" math_mode=precompiled compile_cache_hit=true launch_success=true duration_ns=15416 grid=(22,1,1) block=(256,1,1) unsupported_reason=\"\"",
+      "CUMETAL_PROVENANCE event=kernel_launch kernel=\"_Z16arachnid_row_sumPKfPfiii\" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name=\"Apple M1 Pro\" math_mode=precompiled compile_cache_hit=true launch_success=true duration_ns=16916 grid=(134,1,1) block=(256,1,1) unsupported_reason=\"\"",
+      "CUMETAL_PROVENANCE event=kernel_launch kernel=\"_Z16arachnid_row_sumPKfPfiii\" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name=\"Apple M1 Pro\" math_mode=precompiled compile_cache_hit=true launch_success=true duration_ns=18458 grid=(68,1,1) block=(256,1,1) unsupported_reason=\"\"",
+      "CUMETAL_PROVENANCE event=kernel_launch kernel=\"_Z16arachnid_row_sumPKfPfiii\" source=generic_nvvm provenance=generic_nvvm_lowering semantic_quality=exact device=apple_gpu device_name=\"Apple M1 Pro\" math_mode=precompiled compile_cache_hit=true launch_success=true duration_ns=63208 grid=(1028,1,1) block=(256,1,1) unsupported_reason=\"\""
+    ],
+    "scope": "Bounded original row sum only; dyadic finite inputs, padded stride, partial lanes, shared memory and barriers. No NN/model/trainer claim."
+  },
+  "correctness_contract": {
+    "oracle": "Independent scalar host algorithm, double camera arithmetic rounded to float32; loop vectorization disabled. GPU FMA contraction disabled.",
+    "valid_coordinates_tolerance": "abs(error) <= 2e-5 + 2e-6*abs(expected)",
+    "mask_invalid_output_and_tail_guards": "exact",
+    "synthetic_raw_inputs": "zero, negative, NaN, +/-infinity, 65535 sentinel, positive depths; affine-out-of-range values",
+    "raw_input_stride": "padded rows with poisoned padding",
+    "gpu_no_cpu_fallback": true
+  },
+  "timing_caveats": [
+    "Concurrent parent UI/engineering work on the same M1 Pro; load was not controlled. No saturation test or throughput claim.",
+    "Two warmups then seven resident dispatch/sync samples. GPU command-buffer timestamps taken from real completion logs.",
+    "Trace overhead is included in CuMetal wall timings; direct trace is written after its wall timer.",
+    "Copy roundtrip includes upload, launch/synchronize, and output copy; allocation, fixture generation and oracle are excluded. This is one sample per case.",
+    "Scalar CPU oracle is double precision and deliberately unvectorized, not an optimized production baseline.",
+    "No production speedup established; frame parsing, model inference, render, transport, camera registration, training and UI are excluded."
+  ],
+  "environment": {
+    "captured_utc": "2026-09-12T00:55:40.664731+00:00",
+    "started_utc": "2026-09-12T00:43:11Z",
+    "source_url": "https://github.com/Lulzx/cuda-metal",
+    "scope": "Only research/experiments/cumetal; no production app/LichtFeld edit, no global installs/settings changes, no data uploads, no model weights",
+    "toolchain": {
+      "macos": {
+        "command": [
+          "sw_vers"
+        ],
+        "exit_code": 0,
+        "output": "ProductName:\t\tmacOS\nProductVersion:\t\t26.2\nBuildVersion:\t\t25C56\n"
+      },
+      "model": {
+        "command": [
+          "sysctl",
+          "-n",
+          "hw.model"
+        ],
+        "exit_code": 0,
+        "output": "MacBookPro18,1\n"
+      },
+      "memory": {
+        "command": [
+          "sysctl",
+          "-n",
+          "hw.memsize"
+        ],
+        "exit_code": 0,
+        "output": "34359738368\n"
+      },
+      "apple_clang": {
+        "command": [
+          "/usr/bin/clang++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "output": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\n"
+      },
+      "llvm": {
+        "command": [
+          "/opt/homebrew/opt/llvm/bin/clang++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "output": "Homebrew clang version 22.1.8\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm/22.1.8/bin\nConfiguration file: /opt/homebrew/Cellar/llvm/22.1.8/etc/clang/arm64-apple-darwin25.cfg\n"
+      },
+      "llvm_config": {
+        "command": [
+          "/opt/homebrew/opt/llvm/bin/llvm-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "output": "22.1.8\n"
+      },
+      "metal": {
+        "command": [
+          "xcrun",
+          "metal",
+          "--version"
+        ],
+        "exit_code": 0,
+        "output": "Apple metal version 32023.883 (metalfe-32023.883)\nTarget: air64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.ApNsv4/Metal.xctoolchain/usr/metal/current/bin\n"
+      },
+      "xcode": {
+        "command": [
+          "xcodebuild",
+          "-version"
+        ],
+        "exit_code": 0,
+        "output": "Xcode 26.6\nBuild version 17F113\n"
+      },
+      "cmake": {
+        "command": [
+          "cmake",
+          "--version"
+        ],
+        "exit_code": 0,
+        "output": "cmake version 4.3.4\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n"
+      },
+      "cpu_load": {
+        "command": [
+          "sysctl",
+          "-n",
+          "vm.loadavg"
+        ],
+        "exit_code": 0,
+        "output": "{ 5.91 7.63 12.62 }\n"
+      },
+      "commit": {
+        "command": [
+          "git",
+          "-C",
+          "source",
+          "show",
+          "-s",
+          "--format=%H%n%cI%n%s",
+          "HEAD"
+        ],
+        "exit_code": 0,
+        "output": "a67d5d31f517e6d41558baf09a5ca23ff593eeb3\n2026-09-08T13:26:56+05:30\nphysx: run PBD cloth, inflatable, and frog recreations on the Apple GPU\n"
+      },
+      "submodule": {
+        "command": [
+          "git",
+          "-C",
+          "source",
+          "submodule",
+          "status"
+        ],
+        "exit_code": 0,
+        "output": " 729021777455da72db8809d9ef1269c677d88b3f third_party/VF64-metal (heads/main)\n"
+      },
+      "source_status": {
+        "command": [
+          "git",
+          "-C",
+          "source",
+          "status",
+          "--short"
+        ],
+        "exit_code": 0,
+        "output": ""
+      }
+    }
+  },
+  "local_source_patch_bytes": 0,
+  "author_ctest_results_used_as_local_evidence": false,
+  "integration_recommendation": "Bounded CUDA-source deprojection and row sum merit further isolated evaluation. No production speedup established; existing synchronous copy path is a measured integration concern.",
+  "final_reproduction": {
+    "result_file": "logs/repro-20260912T005539Z/results.json",
+    "commands_file": "logs/repro-20260912T005539Z/commands.jsonl",
+    "status": "pass",
+    "note": "Full rebuild/rerun of final retained sources passed. Initial timing measurements above are preserved."
+  },
+  "finished_utc": "2026-09-12T00:57:14.858367+00:00",
+  "source_diff_empty": true,
+  "artifact_manifest": "artifacts/manifest.json"
+}

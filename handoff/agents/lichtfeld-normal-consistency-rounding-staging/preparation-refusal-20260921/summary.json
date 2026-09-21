@@ -1,0 +1,10 @@
+{
+  "time": "2026-09-21T04:15:37.941173+00:00",
+  "expected_build": "653cf81764cdaf13985c754cb71576de3dde13ae132cfc0d83e303f5019135e1",
+  "observed_build": "efe39f2cb03ede87f622c6b9fa86b96498a58868fd0147ac30a46c7df35fe3f6",
+  "reason": "build identity changed during offline work; default admission refused before linking",
+  "gpu_executed": false,
+  "link_executed": false,
+  "gpu_slot_held": false,
+  "live_owned_child_processes": []
+}

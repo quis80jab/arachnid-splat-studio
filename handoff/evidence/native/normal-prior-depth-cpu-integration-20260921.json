@@ -1,0 +1,112 @@
+{
+  "schema": "normal-prior-depth-cpu-integration-v1",
+  "recordedAt": "2026-09-21T01:27:47.054753+00:00",
+  "capabilities": {
+    "backend": "apple-vulkan-experimental",
+    "bufferBudgetBytes": 25769803776,
+    "buildIdentity": "3ab10b61fa69d8cdf528a8a69d6466aea9e629dadf11f84c76c96cea65126e07",
+    "checkpointFormat": "apple-fp32-v1",
+    "checkpointInspection": "apple-resume-inspection-v1",
+    "cudaCheckpointTransfer": false,
+    "cudaRuntimeRequired": false,
+    "experimentalTraining": true,
+    "fullTrainingParity": false,
+    "label": "This Mac \u00b7 Apple GPU (experimental)",
+    "losses": [
+      "l1",
+      "l2",
+      "l1-ssim"
+    ],
+    "maxRefinementGaussians": 2000000,
+    "metricDepthLoss": "expected-camera-z-l1-experimental",
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "precision": "fp32; Metal fast math disabled",
+    "productionTraining": false,
+    "rasterizers": [
+      "vulkan-pinhole"
+    ],
+    "refinementCheckpointFormat": "apple-fp32-v2",
+    "regularization": [
+      "scale-activated-mean",
+      "opacity-activated-mean"
+    ],
+    "schemaVersion": 1,
+    "strategies": [
+      "fixed-count",
+      "gradient-refine"
+    ],
+    "unsupported": [
+      "fastgs-parity",
+      "gsplat-3dgut-parity",
+      "edge-parity",
+      "mrnf",
+      "mcmc",
+      "igs+",
+      "masks",
+      "depth-loss-cuda-parity",
+      "normal-loss",
+      "bilateral-grid",
+      "ppisp",
+      "sparsity",
+      "multi-depth-wave",
+      "CUDA-resume"
+    ]
+  },
+  "cpuChecks": 2086,
+  "gpuExecuted": false,
+  "cudaCompared": false,
+  "currentCTests": 47,
+  "fullSuiteOnThisBuild": false,
+  "deferredReason": "Serialized GPU slot granted to normal DepthConsistency actual-CUDA capture",
+  "deliveryHashRecordsVerified": 65,
+  "pinnedBlobsVerified": 10,
+  "sourceManifest": {
+    "path": "/Users/ben/work/lichtfeld-normal-prior-depth-staging/source-evidence/manifest.json",
+    "bytes": 5835,
+    "sha256": "1147091d462be19b733d0632c2c644b823eabb046317c4f1218f359838867dff"
+  },
+  "sources": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_prior_depth.hpp",
+      "bytes": 4316,
+      "sha256": "a2762f1a2445905ad505b2674ce756200c2d60197485da7a37a9ffd9d1b2ddd4"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_prior_depth.cpp",
+      "bytes": 7033,
+      "sha256": "a36a27af9828c972f9563e807490f66b1f204f440ebac14eafcc457dde600e51"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/normal_prior_depth.slang",
+      "bytes": 10747,
+      "sha256": "a4633a22408a5771a77c14009808e9c62a04a123dc01c7757d79ea7c4f7d5c5d"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_prior_depth_test.cpp",
+      "bytes": 33298,
+      "sha256": "63f9a5ace9dea9a5dd4c3476df8c1907867bc8b5e72908c031c2a720dae9958c"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+      "bytes": 21680,
+      "sha256": "396e753e96cd70f3e5520dbe4b3e34223d20647ddfa837bd64ae961f58648c2b"
+    }
+  ],
+  "logs": [
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/build-normal-prior-depth-20260921.log",
+      "bytes": 4692,
+      "sha256": "c92d0a598b7bc2edc40f7a080869612db908761b820de6c6c19cb8fe68958252"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-normal-prior-depth-cpu-20260921.log",
+      "bytes": 252,
+      "sha256": "91bad2db937389bc52b0cdc360a294d74db10c9e8e56616e02689d33fd683545"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-prior-depth-cpu-LastTest-20260921.log",
+      "bytes": 860,
+      "sha256": "a0660256e2b0044ad0ecaacb0567d24669b0ad8519aefff30b008cd9525c3559"
+    }
+  ]
+}

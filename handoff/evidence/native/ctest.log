@@ -1,0 +1,39 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+      Start  1: mac_preview_gpu
+ 1/17 Test  #1: mac_preview_gpu .....................   Passed    0.38 sec
+      Start  2: mac_preview_camera
+ 2/17 Test  #2: mac_preview_camera ..................   Passed    0.01 sec
+      Start  3: mac_preview_camera_gpu
+ 3/17 Test  #3: mac_preview_camera_gpu ..............   Passed    0.43 sec
+      Start  4: mac_preview_ply
+ 4/17 Test  #4: mac_preview_ply .....................   Passed    0.01 sec
+      Start  5: mac_preview_cli
+ 5/17 Test  #5: mac_preview_cli .....................   Passed    0.62 sec
+      Start  6: mac_training_runtime
+ 6/17 Test  #6: mac_training_runtime ................   Passed    0.49 sec
+      Start  7: mac_training_diagnostics
+ 7/17 Test  #7: mac_training_diagnostics ............   Passed    0.00 sec
+      Start  8: mac_training_optimizer_reference
+ 8/17 Test  #8: mac_training_optimizer_reference ....   Passed    0.01 sec
+      Start  9: mac_training_gpu_numerics
+ 9/17 Test  #9: mac_training_gpu_numerics ...........   Passed    0.61 sec
+      Start 10: mac_training_gradients
+10/17 Test #10: mac_training_gradients ..............   Passed    0.86 sec
+      Start 11: mac_training_checkpoint
+11/17 Test #11: mac_training_checkpoint .............   Passed    0.39 sec
+      Start 12: mac_training_cli
+12/17 Test #12: mac_training_cli ....................   Passed    5.12 sec
+      Start 13: mac_training_composite
+13/17 Test #13: mac_training_composite ..............   Passed   10.45 sec
+      Start 14: mac_training_joint_adam
+14/17 Test #14: mac_training_joint_adam .............   Passed    0.41 sec
+      Start 15: mac_training_joint_adam_reference
+15/17 Test #15: mac_training_joint_adam_reference ...   Passed    0.02 sec
+      Start 16: mac_training_ssim
+16/17 Test #16: mac_training_ssim ...................   Passed    0.59 sec
+      Start 17: mac_training_ssim_reference
+17/17 Test #17: mac_training_ssim_reference .........   Passed    1.73 sec
+
+100% tests passed, 0 tests failed out of 17
+
+Total Test time (real) =  22.14 sec

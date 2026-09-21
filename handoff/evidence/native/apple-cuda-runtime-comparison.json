@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "case": "l1_float32",
+      "gradientMismatches": 0,
+      "lossAbsError": 1.4901161193847656e-08,
+      "maxGradientError": 0.0,
+      "status": "pass"
+    },
+    {
+      "case": "l1_uint8",
+      "gradientMismatches": 83,
+      "lossAbsError": 0.0,
+      "maxGradientError": 0.001949317753314972,
+      "status": "known-uint8-fma-parity-gap"
+    },
+    {
+      "case": "joint_adam_16",
+      "status": "parameter-and-bound-tolerances-pass",
+      "steps": [
+        {
+          "maxBoundError": 1.9073486328125e-06,
+          "maxParameterError": 0.0,
+          "packedByteDifferences": 0,
+          "step": 1
+        },
+        {
+          "maxBoundError": 1.9073486328125e-06,
+          "maxParameterError": 2.3283064365386963e-10,
+          "packedByteDifferences": 0,
+          "step": 2
+        },
+        {
+          "maxBoundError": 3.814697265625e-06,
+          "maxParameterError": 4.656612873077393e-10,
+          "packedByteDifferences": 0,
+          "step": 3
+        }
+      ]
+    },
+    {
+      "case": "joint_adam_8",
+      "status": "parameter-and-bound-tolerances-pass",
+      "steps": [
+        {
+          "maxBoundError": 1.9073486328125e-06,
+          "maxParameterError": 0.0,
+          "packedByteDifferences": 0,
+          "step": 1
+        },
+        {
+          "maxBoundError": 1.9073486328125e-06,
+          "maxParameterError": 2.3283064365386963e-10,
+          "packedByteDifferences": 0,
+          "step": 2
+        },
+        {
+          "maxBoundError": 3.814697265625e-06,
+          "maxParameterError": 4.656612873077393e-10,
+          "packedByteDifferences": 0,
+          "step": 3
+        }
+      ]
+    }
+  ],
+  "device": "Apple M1 Pro",
+  "fullParity": false,
+  "reference": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/evidence/cuda-runtime-fixtures.json",
+  "scope": "Pinned extracted CUDA kernels versus Apple GPU; no full trainer/checkpoint equivalence"
+}

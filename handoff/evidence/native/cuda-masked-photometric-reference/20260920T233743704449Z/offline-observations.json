@@ -1,0 +1,40 @@
+{
+  "kind": "post-capture offline diagnostics; immutable CUDA observations unchanged",
+  "rounded_bit_difference_counts": {
+    "ssim_map_bits": 9509,
+    "gradient_bits": 21318,
+    "loss_bits": 59,
+    "denominator_bits": 1
+  },
+  "outside_policy_counts": {
+    "ssim_map_bits": 305,
+    "gradient_bits": 828,
+    "loss_bits": 9,
+    "denominator_bits": 3
+  },
+  "ordinary_finite_max_absolute_errors_excluding_subnormal": {
+    "ssim_map_bits": 1.1892590719708718e-06,
+    "gradient_bits": 1.8023711186206104e-06,
+    "loss_bits": 4.861005138412366e-07,
+    "denominator_bits": 1.0000007932831068e-08
+  },
+  "actual_cuda_objective_fd": {
+    "fd": 0.009469668747857962,
+    "gradient": 0.009471100755035877,
+    "absolute_difference": 1.432007177915376e-06,
+    "index": 17,
+    "case_names": [
+      "fd_-1",
+      "fd_0",
+      "fd_1"
+    ]
+  },
+  "offline_tests": {
+    "command": "python3 -B -m unittest discover -s tests -p test_cuda_masked_photometric_fixture.py -v",
+    "exit_code": 0,
+    "tests": 13,
+    "seconds": 3.857,
+    "cpu_only": true
+  },
+  "source_fixture_sha256": "40777e6c4456eeaadc38875d9c06f3042c068bcf8eb35b7db6f177984f265709"
+}

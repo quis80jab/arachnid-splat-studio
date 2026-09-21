@@ -1,0 +1,22 @@
+{
+  "status": "READY_NEW_UI_IDENTITY_ADMISSION_NO_EXECUTION_YET",
+  "prepared": "/Users/ben/work/lichtfeld-ssi-cuda-staging/prepared/20260921T010248872588Z",
+  "request_sha256": "3018eeb2f3aeb723d6d640c67b22f380c7dc88226fa5caa1f9a410f3771d6bfe",
+  "source_sha256": "6bac756fdd297095b9f187425afc2f88695918e8b3762de3bcd59dd71624fbe4",
+  "numeric_policy_sha256": "2bdc804901f735b23d3f8174acd9ebb8d0adcb99ec90103ef0775bf888eb8af8",
+  "admission_policy_sha256": "20f80641771df261fb50466f461cc0b86da20b3c47cce69975c885c9a0910cd0",
+  "admission_revision": "windows-ui-exact-image-v2",
+  "admission_code_sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7",
+  "worker_sha256": "e5ff15b5453b3c63ee99c00e86d77db926823feae4fe53ac21e49fab73bf7c8b",
+  "cases": 128,
+  "launches_per_repeat": 730,
+  "repeats": 2,
+  "owned_device_payload_bound_bytes": 160000,
+  "preflight_seconds": 12,
+  "worker_seconds": 90,
+  "capture_ssh_seconds": 105,
+  "downloads": false,
+  "source_changed": false,
+  "numeric_policy_changed": false,
+  "original_delivery_preserved_files": 57
+}

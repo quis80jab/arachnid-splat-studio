@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/opt/homebrew/opt/llvm/bin/clang++",
+    "-std=c++23",
+    "-arch",
+    "arm64",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-g",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-fno-omit-frame-pointer",
+    "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+    "offline-correction-v2/rng_probe.cpp",
+    "-o",
+    "offline-correction-v2/rng_probe_sanitized"
+  ],
+  "returncode": 0,
+  "stdout": "",
+  "stderr": ""
+}

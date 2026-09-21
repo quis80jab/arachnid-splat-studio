@@ -1,0 +1,23 @@
+{
+  "tools": {
+    "python": "C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python.EXE",
+    "git": null,
+    "cmake": null,
+    "ninja": null,
+    "nvcc": null,
+    "cl": null,
+    "wsl": "C:\\Windows\\system32\\wsl.EXE",
+    "docker": null,
+    "winget": "C:\\Users\\VFL\\AppData\\Local\\Microsoft\\WindowsApps\\winget.EXE",
+    "curl": "C:\\Windows\\system32\\curl.EXE"
+  },
+  "freeGiB": 152.06,
+  "wsl": {
+    "exit": 1,
+    "output": "\r\r\nCopyright (c) Microsoft Corporation. All rights reserved.\r\r\n\r\r\nUsage: wsl.exe [Argument]\r\r\n\r\r\nArguments:\r\r\n\r\r\n    --install <Options>\r\r\n        Install Windows Subsystem for Linux features. If no options are specified,\r\r\n        the recommended features will be installed along with the default distribution.\r\r\n\r\r\n        To view the default distribution as well as a list of other valid distributions,\r\r\n        use 'wsl --list --online'.\r\r\n\r\r\n        Options:\r\r\n            --distribution, -d [Argument]\r\r\n                Specifies the distribution to be downloaded and installed by name.\r\r\n\r\r\n                Arguments:\r\r\n                    A valid distribution name (not case sensitive).\r\r\n\r\r\n                Examples:\r\r\n                    wsl --install -d Ubuntu\r\r\n                    wsl --install --distribution Debian\r\r\n\r\r\n            --inbox\r\r\n                Install the optional Windows feature instead of the version available via the Microsoft Store.\r\r\n\r\r\n            --no-distribution\r\r\n                Do not install a distribution (cannot be used with --distribution).\r\r\n\r\r\n            --no-launch, -n\r\r\n                Do not launch the distribution after install.\r\r\n\r\r\n            --web-download\r\r\n                Download the most recent version of WSL from the internet instead of the Microsoft Store.\r\r\n\r\r\n    --list, -l [Options]\r\r\n        Lists distributions.\r\r\n\r\r\n        Options:\r\r\n            --online, -o\r\r\n                Displays a list of available distributions for install with 'wsl --install'.\r\r\n\r\r\n    --status\r\r\n        Show the status of Windows Subsystem for Linux.\r\r\n\r\r\n    --help\r\r\n        Display usage information.\r\r\n"
+  },
+  "gpu": {
+    "exit": 0,
+    "output": "NVIDIA GeForce RTX 2080, 7969 MiB, 0 %\r\n"
+  }
+}

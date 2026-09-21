@@ -1,0 +1,411 @@
+{
+  "pinned_revision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "gpu_executed": false,
+  "cuda_executed": false,
+  "central_build_executed": false,
+  "commands": [
+    {
+      "name": "normal_consistency.cpp.syntax",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-consistency-staging",
+        "-fsyntax-only",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_consistency.cpp"
+      ]
+    },
+    {
+      "name": "mac_normal_consistency_test.cpp.syntax",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-consistency-staging",
+        "-fsyntax-only",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/mac_normal_consistency_test.cpp"
+      ]
+    },
+    {
+      "name": "consistency-cpu-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-consistency-staging",
+        "-ffp-contract=off",
+        "-DNORMAL_CONSISTENCY_CPU_ONLY",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/mac_normal_consistency_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/consistency-cpu-test"
+      ]
+    },
+    {
+      "name": "consistency-cpu-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/consistency-cpu-test"
+      ]
+    },
+    {
+      "name": "soft64-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ffp-contract=off",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_loss_soft64_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/soft64-test"
+      ]
+    },
+    {
+      "name": "soft64-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/soft64-test"
+      ]
+    },
+    {
+      "name": "consistency-cpu-sanitized-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-consistency-staging",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-DNORMAL_CONSISTENCY_CPU_ONLY",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/mac_normal_consistency_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/consistency-cpu-sanitized-test"
+      ]
+    },
+    {
+      "name": "consistency-cpu-sanitized-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/consistency-cpu-sanitized-test"
+      ]
+    },
+    {
+      "name": "soft64-sanitized-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_loss_soft64_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/soft64-sanitized-test"
+      ]
+    },
+    {
+      "name": "soft64-sanitized-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/soft64-sanitized-test"
+      ]
+    },
+    {
+      "name": "cpu-linkage",
+      "exit": 0,
+      "command": [
+        "/usr/bin/otool",
+        "-L",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/consistency-cpu-test"
+      ]
+    },
+    {
+      "name": "stats.slang",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_consistency.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "normal_consistency_stats_main",
+        "-DNORMAL_CONSISTENCY_PASS=0",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_stats.spv"
+      ]
+    },
+    {
+      "name": "stats.spirv-val",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_stats.spv"
+      ]
+    },
+    {
+      "name": "finalize.slang",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_consistency.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "normal_consistency_finalize_main",
+        "-DNORMAL_CONSISTENCY_PASS=1",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_finalize.spv"
+      ]
+    },
+    {
+      "name": "finalize.spirv-val",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_finalize.spv"
+      ]
+    },
+    {
+      "name": "gradient.slang",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_consistency.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "normal_consistency_gradient_main",
+        "-DNORMAL_CONSISTENCY_PASS=2",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_gradient.spv"
+      ]
+    },
+    {
+      "name": "gradient.spirv-val",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_gradient.spv"
+      ]
+    },
+    {
+      "name": "loss.slang",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_consistency.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "normal_consistency_loss_main",
+        "-DNORMAL_CONSISTENCY_PASS=3",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_loss.spv"
+      ]
+    },
+    {
+      "name": "loss.spirv-val",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_loss.spv"
+      ]
+    },
+    {
+      "name": "gather.slang",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_consistency.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "normal_consistency_gather_main",
+        "-DNORMAL_CONSISTENCY_PASS=4",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_gather.spv"
+      ]
+    },
+    {
+      "name": "gather.spirv-val",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_gather.spv"
+      ]
+    },
+    {
+      "name": "probe.slang",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/normal_consistency.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "normal_consistency_probe_main",
+        "-DNORMAL_CONSISTENCY_PASS=5",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_probe.spv"
+      ]
+    },
+    {
+      "name": "probe.spirv-val",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-consistency-staging/verification/normal_consistency_probe.spv"
+      ]
+    }
+  ]
+}

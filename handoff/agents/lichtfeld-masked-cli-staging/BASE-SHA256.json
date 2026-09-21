@@ -1,0 +1,17 @@
+{
+  "src/training/vulkan/train_main.cpp": "2fe76f513b2d19cde6a9c35e283d51432fc8e6237c312f0ffca20212d7f99a8d",
+  "src/training/vulkan/masked_loss.hpp": "eee38b8fc1e73de121e07e49cee8f8b650e514c97ddebb258413911920392ee2",
+  "src/training/vulkan/masked_loss.cpp": "2bea065015bcfdc4e309474a38d1f36d5af8d8dea9b2bf825bf8d1e3c753276f",
+  "src/training/vulkan/mask.hpp": "f6d7a6dda22e7df2a404a1ccc0113d975498c648f1bc3c5eb2c525b640f19ec3",
+  "src/training/vulkan/masked_photometric.hpp": "f3041c80271ec69f985e90e5714d2f21794eeee36cc20a468cbb2868e5d63f9c",
+  "src/training/vulkan/masked_image_bridge.hpp": "2e343ef8d03c12b070d6326021853e491f1234ac130cbb15c757d4489df1fc49",
+  "src/training/vulkan/checkpoint.hpp": "6dddfaf036ea1588470db4e2388436650bea37cce0c2c7180c974985cab6e855",
+  "src/training/vulkan/checkpoint.cpp": "d555656278ea9920be7213af51820811c44c4b175d5375ddadb431d0688177a8",
+  "src/training/vulkan/resume_inspection.hpp": "8b340c23ac2f9aa5517898c807dfb49b8de7101d0ac928376c24700a613bd23f",
+  "src/training/vulkan/resume_inspection.cpp": "6ee767f66373356f9cd75befe12e97e01fd2ba515d20d6b50a736c74f79d833e",
+  "tools/mac_training/prepare_dataset.py": "514c6543ec626b720992e9da4172fe0919f04ffe84b603aafca98b1f7ad3aad8",
+  "docs/MAC-MASKED-OPERATIONS.md": "8fa119a648b6740eeec1d478737aa341ae46608c8a441e0dfc149d6f5bca28e5",
+  "docs/MAC-MASKED-IMAGE-BRIDGE.md": "5810a95d371626db7a313eedb1f5d3401f1ee539af41376dcd50e455603dc904",
+  "docs/MAC-MASKED-PHOTOMETRIC-ABI.md": "573636d786cab5db498f8b1a33d0073c7b354a7599ff5f4ba2fb308d398e7a6f",
+  "docs/MAC-MASK-ABI.md": "9260e2d7dd10ad545ad21a262605f479d2da6704c41a0eb764faf5a08531f296"
+}

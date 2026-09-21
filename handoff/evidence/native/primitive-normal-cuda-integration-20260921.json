@@ -1,0 +1,74 @@
+{
+  "schema": "primitive-normal-cuda-integration-v1",
+  "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "buildIdentity": "e19d9063848acccfb2aab6239b4afb3224911703a89df35bdd96c7c31f29f8a3",
+  "device": "Apple M1 Pro",
+  "cudaCasesPerRepeat": 108,
+  "cudaRepeats": 2,
+  "actualAppleChecks": 113104,
+  "failedChecks": 0,
+  "rawDifferencesWithinBounds": 17164,
+  "ctestTargetsPassed": 6,
+  "ctestSeconds": 7.06,
+  "fullSuiteRerun": false,
+  "fullTrainingParity": false,
+  "cudaCheckpointTransfer": false,
+  "files": {
+    "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake": {
+      "bytes": 29199,
+      "sha256": "0c8b4150a755c842f6d4e4b302cac9eb127d0d48162b13052864531c5564ac0d"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/mac_primitive_normal_cuda_test.cpp": {
+      "bytes": 6976,
+      "sha256": "15836beb34f22139f9fd3bc330edcace651c788821dd0abd2ec2ac70fed93026"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/mac_primitive_normal_cuda_fixture.hpp": {
+      "bytes": 8036,
+      "sha256": "650ba1f05bc2ecfcccc6e95561f23ad8f2a03538a6e2029e0d1e8870367822b2"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/mac_primitive_normal_cuda_binding.hpp.in": {
+      "bytes": 1385,
+      "sha256": "2e1f6b035c4997b28a63a44d578d79132f94d9c537aa255b99feb578c252d477"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/primitive_normal_compare.hpp": {
+      "bytes": 1229,
+      "sha256": "13dd51ddf731e76df90e49b6d5af75ff3b2563a0bf058ec0b70d1498bcaed0e9"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/primitive_normal_sha256.hpp": {
+      "bytes": 2841,
+      "sha256": "8196979d5aa3d3e4f98d2b2d51bd2df391cd12a29cfc8fc8acac3e2a18f61c2a"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/primitive_normal_fixture_test.cpp": {
+      "bytes": 5542,
+      "sha256": "c853409fb81ffd59d15ab32cfc0bdee5e8d23bc2ea64c07cdd87bf75b4bb8318"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/run_mac_comparison.py": {
+      "bytes": 5423,
+      "sha256": "1d78cf2a3a1b9ac8a5ace3ca0de301fba6360ecf1d38f63af607b455ce9fc884"
+    },
+    "/Users/ben/dev/arachnid-lichtfeld/tests/test_run_mac_comparison.py": {
+      "bytes": 5988,
+      "sha256": "c4da84c6e63bafd138afa64b0958b9ceff142ade63d3750c0205434c5b97de9c"
+    },
+    "/Users/ben/work/lichtfeld-local-build/training/comparison-reports/primitive-normal-cuda-85gfkvp2/comparison.jsonl": {
+      "bytes": 2862547,
+      "sha256": "878b740accae56ae7fdc06b30cf351c7e3f8a3a905917290420bec106fcac92e"
+    },
+    "/Users/ben/work/lichtfeld-local-build/training/comparison-reports/primitive-normal-cuda-85gfkvp2/attempt.json": {
+      "bytes": 591,
+      "sha256": "e67faf2b20492c1778d65cc5a27e6e1bd7f9b315c4e4f3e1b1c9f65b4d49ec1b"
+    },
+    "/Users/ben/work/lichtfeld-local-build/training-evidence/primitive-normal-cuda-integration-tests.log": {
+      "bytes": 944,
+      "sha256": "5fb13b449c946bbe07365e3b152201e188d950b6ef87acba44977e676101be19"
+    },
+    "/Users/ben/work/lichtfeld-local-build/training-evidence/primitive-normal-cuda-integration-build.log": {
+      "bytes": 2290,
+      "sha256": "502b14a85980e9a2442c22261549d6373948e40c46fc1c718dec4be507c5bb6b"
+    },
+    "/Users/ben/work/lichtfeld-local-build/training-evidence/primitive-normal-cuda-integration-build-2.log": {
+      "bytes": 1080,
+      "sha256": "f8b4dc238e75afb296abeb77742f638156b79f6ca014a941a6b665cc1d873ee9"
+    }
+  }
+}

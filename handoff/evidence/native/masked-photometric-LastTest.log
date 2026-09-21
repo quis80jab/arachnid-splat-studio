@@ -1,0 +1,38 @@
+Start testing: Sep 20 19:29 EDT
+----------------------------------------------------------
+32/33 Testing: mac_masked_photometric_cpu
+32/33 Test: mac_masked_photometric_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_photometric_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_photometric_cpu" start time: Sep 20 19:29 EDT
+Output:
+----------------------------------------------------------
+PASS independent CPU masked objective/AD/finite differences: 1346 checks; max FP16-adjoint departure from exact derivative=3.9061e-05
+<end of output>
+Test time =   0.36 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_photometric_cpu" end time: Sep 20 19:29 EDT
+"mac_masked_photometric_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+33/33 Testing: mac_masked_photometric
+33/33 Test: mac_masked_photometric
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_masked_photometric_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_masked_photometric" start time: Sep 20 19:29 EDT
+Output:
+----------------------------------------------------------
+PASS independent CPU masked objective/AD/finite differences: 1346 checks; max FP16-adjoint departure from exact derivative=3.9061e-05
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS masked photometric native foundation: 29591 checks on Apple M1 Pro
+NOT VERIFIED: actual CUDA fixture comparison, decoupled appearance and trainer integration
+<end of output>
+Test time =   0.81 sec
+----------------------------------------------------------
+Test Passed.
+"mac_masked_photometric" end time: Sep 20 19:29 EDT
+"mac_masked_photometric" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Sep 20 19:29 EDT

@@ -1,0 +1,348 @@
+{
+  "pinned_revision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "gpu_executed": false,
+  "cuda_executed": false,
+  "central_build_executed": false,
+  "commands": [
+    {
+      "name": "toolchain-linker",
+      "exit": 0,
+      "command": [
+        "/usr/bin/xcrun",
+        "--find",
+        "ld"
+      ]
+    },
+    {
+      "name": "toolchain-sdk",
+      "exit": 0,
+      "command": [
+        "/usr/bin/xcrun",
+        "--show-sdk-path"
+      ]
+    },
+    {
+      "name": "normal_flatten.cpp.syntax",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging",
+        "-fsyntax-only",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/normal_flatten.cpp"
+      ]
+    },
+    {
+      "name": "mac_normal_flatten_test.cpp.syntax",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging",
+        "-fsyntax-only",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/mac_normal_flatten_test.cpp"
+      ]
+    },
+    {
+      "name": "cpu-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-ffp-contract=off",
+        "-DNORMAL_FLATTEN_CPU_ONLY",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/mac_normal_flatten_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/flatten-cpu-test"
+      ]
+    },
+    {
+      "name": "cpu-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/flatten-cpu-test",
+        "--cpu-only"
+      ]
+    },
+    {
+      "name": "pinned-host-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-ffp-contract=off",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging/verification",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/pinned_flatten_host_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/pinned-host-test"
+      ]
+    },
+    {
+      "name": "pinned-host-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/pinned-host-test"
+      ]
+    },
+    {
+      "name": "cpu-sanitized-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-DNORMAL_FLATTEN_CPU_ONLY",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/mac_normal_flatten_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/flatten-cpu-sanitized-test"
+      ]
+    },
+    {
+      "name": "cpu-sanitized-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/flatten-cpu-sanitized-test",
+        "--cpu-only"
+      ]
+    },
+    {
+      "name": "pinned-host-sanitized-compile",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-DFMT_SHARED",
+        "-DLFS_DIAGNOSTICS_NO_CUDA=1",
+        "-DLFS_TRAINING_SHADER_ROOT=\"/Users/ben/work/lichtfeld-local-build/training/training-shaders\"",
+        "-DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build/training/src/rendering/rasterizer/vulkan/shader/\"",
+        "-DSPDLOG_COMPILED_LIB",
+        "-DSPDLOG_FMT_EXTERNAL",
+        "-DSPDLOG_SHARED_LIB",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan/src",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/rendering/rasterizer/vulkan",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/core/include",
+        "-I/Users/ben/dev/arachnid-lichtfeld/src/diagnostics/include",
+        "-isystem",
+        "/opt/homebrew/include",
+        "-isystem",
+        "/Users/ben/work/lichtfeld-local-build/deps/vma",
+        "-O3",
+        "-DNDEBUG",
+        "-std=gnu++23",
+        "-arch",
+        "arm64",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wno-missing-field-initializers",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/Users/ben/work/lichtfeld-normal-flatten-staging/verification",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/pinned_flatten_host_test.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/pinned-host-sanitized-test"
+      ]
+    },
+    {
+      "name": "pinned-host-sanitized-test",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/pinned-host-sanitized-test"
+      ]
+    },
+    {
+      "name": "cpu-linkage",
+      "exit": 0,
+      "command": [
+        "/usr/bin/otool",
+        "-L",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/flatten-cpu-test"
+      ]
+    },
+    {
+      "name": "add.slang",
+      "exit": 0,
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/normal_flatten.slang",
+        "-stage",
+        "compute",
+        "-target",
+        "spirv",
+        "-emit-spirv-via-glsl",
+        "-O",
+        "-fp-mode",
+        "precise",
+        "-line-directive-mode",
+        "none",
+        "-entry",
+        "normal_flatten_add_main",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/normal_flatten_add.spv"
+      ]
+    },
+    {
+      "name": "add.spirv-val",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/normal_flatten_add.spv"
+      ]
+    },
+    {
+      "name": "add.spirv-dis",
+      "exit": 0,
+      "command": [
+        "/opt/homebrew/bin/spirv-dis",
+        "/Users/ben/work/lichtfeld-normal-flatten-staging/verification/normal_flatten_add.spv"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "scope": "Matched real tank same-build recovery and repeated uninterrupted control; two steps only, not a CUDA/Studio/long-run gate.",
+  "metadataIdenticalAcrossAllThree": true,
+  "byteIdentical": false,
+  "arrays": [
+    {
+      "name": "scene.xyz",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 84,
+        "maxAbs": 5.960464477539063e-08,
+        "rms": 6.822221727504754e-11
+      },
+      "repeatContinuous": {
+        "different": 59,
+        "maxAbs": 5.960464477539063e-08,
+        "rms": 6.786349263796708e-11
+      }
+    },
+    {
+      "name": "m.xyz",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 180041,
+        "maxAbs": 5.529727786779404e-10,
+        "rms": 1.5517201483195748e-12
+      },
+      "repeatContinuous": {
+        "different": 182230,
+        "maxAbs": 9.263203537557274e-10,
+        "rms": 1.8216460326036317e-12
+      }
+    },
+    {
+      "name": "v.xyz",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 199907,
+        "maxAbs": 1.9984014443252818e-14,
+        "rms": 3.0948506950986916e-17
+      },
+      "repeatContinuous": {
+        "different": 202534,
+        "maxAbs": 1.6431300764452317e-14,
+        "rms": 2.950740907341913e-17
+      }
+    },
+    {
+      "name": "scene.sh0",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 2837,
+        "maxAbs": 3.814697265625e-06,
+        "rms": 4.665269797112651e-09
+      },
+      "repeatContinuous": {
+        "different": 2939,
+        "maxAbs": 3.814697265625e-06,
+        "rms": 4.781793637430039e-09
+      }
+    },
+    {
+      "name": "m.sh0",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 129294,
+        "maxAbs": 3.8198777474462986e-11,
+        "rms": 1.4456022890668767e-13
+      },
+      "repeatContinuous": {
+        "different": 132319,
+        "maxAbs": 5.638867150992155e-11,
+        "rms": 1.691523306427861e-13
+      }
+    },
+    {
+      "name": "v.sh0",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 150817,
+        "maxAbs": 6.765421556309548e-17,
+        "rms": 9.766155524626272e-20
+      },
+      "repeatContinuous": {
+        "different": 154432,
+        "maxAbs": 8.239936510889834e-17,
+        "rms": 1.3248433321884872e-19
+      }
+    },
+    {
+      "name": "scene.shN",
+      "count": 24000000,
+      "resumedVsContinuous": {
+        "different": 130944,
+        "maxAbs": 1.8998980522155762e-07,
+        "rms": 2.0202593853538846e-10
+      },
+      "repeatContinuous": {
+        "different": 131929,
+        "maxAbs": 1.8812716007232666e-07,
+        "rms": 2.1237994814365534e-10
+      }
+    },
+    {
+      "name": "m.shN",
+      "count": 24000000,
+      "resumedVsContinuous": {
+        "different": 1945944,
+        "maxAbs": 9.822542779147625e-11,
+        "rms": 1.3964351000734293e-13
+      },
+      "repeatContinuous": {
+        "different": 1989934,
+        "maxAbs": 1.4551915228366852e-10,
+        "rms": 1.6351447864431724e-13
+      }
+    },
+    {
+      "name": "v.shN",
+      "count": 24000000,
+      "resumedVsContinuous": {
+        "different": 2253275,
+        "maxAbs": 4.649058915617843e-16,
+        "rms": 1.8270499520272967e-19
+      },
+      "repeatContinuous": {
+        "different": 2307489,
+        "maxAbs": 5.689893001203927e-16,
+        "rms": 2.445709545061648e-19
+      }
+    },
+    {
+      "name": "scene.scaling",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 1721,
+        "maxAbs": 3.457069396972656e-05,
+        "rms": 3.468735970054346e-08
+      },
+      "repeatContinuous": {
+        "different": 1575,
+        "maxAbs": 1.0013580322265625e-05,
+        "rms": 1.7767268846764635e-08
+      }
+    },
+    {
+      "name": "m.scaling",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 198060,
+        "maxAbs": 9.713403414934874e-10,
+        "rms": 9.121738936203348e-13
+      },
+      "repeatContinuous": {
+        "different": 199709,
+        "maxAbs": 1.4724719221703708e-09,
+        "rms": 1.2598635273553403e-12
+      }
+    },
+    {
+      "name": "v.scaling",
+      "count": 1500000,
+      "resumedVsContinuous": {
+        "different": 212708,
+        "maxAbs": 1.4198711650870166e-15,
+        "rms": 1.7436957714443043e-18
+      },
+      "repeatContinuous": {
+        "different": 214663,
+        "maxAbs": 3.3861802251067274e-15,
+        "rms": 3.75226861445019e-18
+      }
+    },
+    {
+      "name": "scene.rotation",
+      "count": 2000000,
+      "resumedVsContinuous": {
+        "different": 11336,
+        "maxAbs": 1.430511474609375e-06,
+        "rms": 2.5282656613506462e-09
+      },
+      "repeatContinuous": {
+        "different": 11039,
+        "maxAbs": 1.773238182067871e-06,
+        "rms": 2.9078211887175455e-09
+      }
+    },
+    {
+      "name": "m.rotation",
+      "count": 2000000,
+      "resumedVsContinuous": {
+        "different": 271555,
+        "maxAbs": 3.183231456205249e-09,
+        "rms": 3.1411235854321465e-12
+      },
+      "repeatContinuous": {
+        "different": 274689,
+        "maxAbs": 5.067704478278756e-09,
+        "rms": 4.433095587398535e-12
+      }
+    },
+    {
+      "name": "v.rotation",
+      "count": 2000000,
+      "resumedVsContinuous": {
+        "different": 288980,
+        "maxAbs": 1.2254086634300165e-14,
+        "rms": 1.4320129354334022e-17
+      },
+      "repeatContinuous": {
+        "different": 292426,
+        "maxAbs": 2.2301605007157832e-14,
+        "rms": 2.0787078800734366e-17
+      }
+    },
+    {
+      "name": "scene.opacity",
+      "count": 500000,
+      "resumedVsContinuous": {
+        "different": 6149,
+        "maxAbs": 1.8358230590820312e-05,
+        "rms": 4.205450650752335e-08
+      },
+      "repeatContinuous": {
+        "different": 5908,
+        "maxAbs": 1.8358230590820312e-05,
+        "rms": 3.7870563173663544e-08
+      }
+    },
+    {
+      "name": "m.opacity",
+      "count": 500000,
+      "resumedVsContinuous": {
+        "different": 58026,
+        "maxAbs": 1.3460521586239338e-10,
+        "rms": 3.000270760264052e-13
+      },
+      "repeatContinuous": {
+        "different": 58519,
+        "maxAbs": 1.2732925824820995e-10,
+        "rms": 2.5310282743008323e-13
+      }
+    },
+    {
+      "name": "v.opacity",
+      "count": 500000,
+      "resumedVsContinuous": {
+        "different": 64661,
+        "maxAbs": 5.134781488891349e-16,
+        "rms": 1.0524868312850074e-18
+      },
+      "repeatContinuous": {
+        "different": 65381,
+        "maxAbs": 4.3368086899420177e-16,
+        "rms": 8.82986480279045e-19
+      }
+    }
+  ],
+  "heldoutDifferences": [
+    {
+      "frame": "0001.png",
+      "resumedVsContinuous": {
+        "psnr_db": 4.6382717044934907e-07,
+        "ssim": 5.960464477539063e-08
+      },
+      "repeatContinuous": {
+        "psnr_db": 0.0,
+        "ssim": 1.1920928955078125e-07
+      }
+    },
+    {
+      "frame": "0009.png",
+      "resumedVsContinuous": {
+        "psnr_db": 0.0,
+        "ssim": 0.0
+      },
+      "repeatContinuous": {
+        "psnr_db": 0.0,
+        "ssim": 5.960464477539063e-08
+      }
+    }
+  ]
+}

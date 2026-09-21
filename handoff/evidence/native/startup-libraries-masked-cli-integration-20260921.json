@@ -1,0 +1,66 @@
+{
+  "at": "2026-09-21T05:31:17.546Z",
+  "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+  "fullParity": false,
+  "productionTraining": false,
+  "cudaCheckpointTransfer": false,
+  "nativeTests": {
+    "passed": 54,
+    "total": 59,
+    "failed": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact",
+      "mac_normal_consistency",
+      "mac_normal_prior_depth",
+      "mac_normal_consistency_cuda"
+    ],
+    "newFailures": 0,
+    "seconds": 55.95
+  },
+  "studioTests": {
+    "passed": 1435,
+    "failed": 0,
+    "skipped": 1,
+    "seconds": 30.95
+  },
+  "focusedStudioTests": 294,
+  "maskedCliCpuChecks": 446,
+  "maskedCliGPUQualified": false,
+  "runtimeAttested": false,
+  "resumeAuthorized": false,
+  "savedWorkspacesUnchanged": 8,
+  "files": {
+    "startup-libraries-masked-cli-build.log": {
+      "bytes": 986,
+      "sha256": "d64adceba0b2f20c8a65d00712c08fd6feec70d34c7c4e8bfdefd0aaa356c9c9"
+    },
+    "startup-libraries-masked-cli-cpu.log": {
+      "bytes": 359,
+      "sha256": "640090b726d2c58f6a7f4f0d6da11dc7cda623dd37b3f9c4622ed26e7add33be"
+    },
+    "startup-libraries-masked-cli-full.log": {
+      "bytes": 28957,
+      "sha256": "4e0d8802b8df4fc863fe40811c8cfb8f1f96e53ae6990ee38db03823e5b49510"
+    },
+    "startup-libraries-real-20260921.json": {
+      "bytes": 206015,
+      "sha256": "45196f0f46aad03fee8cb87c68067ee7dae396e5f79f6f352cddacdfbf087933"
+    },
+    "normal-source-ops-parent-audit.log": {
+      "bytes": 1473,
+      "sha256": "167508190836239a85966d1c3522ee4d9c93a52b6eff5f0ab3eca3e17733b7bf"
+    },
+    "startup-libraries-masked-cli-freeze.log": {
+      "bytes": 201,
+      "sha256": "434e6a89771488dce5d2510e9c0b9d757c3d619ee20da58e65695d8c85880238"
+    },
+    "startup-libraries-masked-cli-freeze-check.log": {
+      "bytes": 201,
+      "sha256": "434e6a89771488dce5d2510e9c0b9d757c3d619ee20da58e65695d8c85880238"
+    },
+    "startup-libraries-masked-cli-manifest-tests.log": {
+      "bytes": 114,
+      "sha256": "60bb7fa9f3b0c1ae73529c3e52b65691d2a27fd0f20d3b91d0983061861148c1"
+    }
+  }
+}

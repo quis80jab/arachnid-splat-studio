@@ -1,0 +1,79 @@
+diff --git a/src/metal/host.rs b/src/metal/host.rs
+index 476fbf3..8094140 100644
+--- a/src/metal/host.rs
++++ b/src/metal/host.rs
+@@ -933,6 +933,11 @@ impl MetalHostGenerator {
+                         ));
+                     }
+                 }
++                Type::Float => {
++                    inputs.push(format!(
++                        "(data: {}[0], type: Float.self)", unique_name
++                    ));
++                }
+                 _ => {}
+             }
+         }
+diff --git a/src/metal/templates/main.swift b/src/metal/templates/main.swift
+index 74cd5d8..ab19ba2 100644
+--- a/src/metal/templates/main.swift
++++ b/src/metal/templates/main.swift
+@@ -22,4 +22,5 @@ do {
+     }
+ } catch {
+     print("\n[ERROR] \(error)")
++    exit(EXIT_FAILURE)
+ }
+diff --git a/src/metal/templates/metal_runner.swift b/src/metal/templates/metal_runner.swift
+index dec4d51..d32cdb1 100644
+--- a/src/metal/templates/metal_runner.swift
++++ b/src/metal/templates/metal_runner.swift
+@@ -79,7 +79,7 @@ class MetalKernelRunner {
+             } else {
+                 let ptr = buffer.contents().assumingMemoryBound(to: Float.self)
+                 print("Buffer \(index) first 5 elements:")
+-                for i in 0..<5 {
++                for i in 0..<min(5, buffer.length / MemoryLayout<Float>.stride) {
+                     print("  [\(i)]: \(ptr[i])")
+                 }
+             }
+@@ -138,7 +138,7 @@ class MetalKernelRunner {
+             } else {
+                 let ptr = buffer.contents().assumingMemoryBound(to: Float.self)
+                 print("Buffer \(index) first 5 elements:")
+-                for i in 0..<5 {
++                for i in 0..<min(5, buffer.length / MemoryLayout<Float>.stride) {
+                     print("  [\(i)]: \(ptr[i])")
+                 }
+             }
+@@ -184,6 +184,23 @@ class MetalKernelRunner {
+                     throw MetalError.bufferAllocationFailed
+                 }
+                 buffers.append(buffer)
++            } else if let scalar = input.data as? Int32 {
++                guard let buffer = device.makeBuffer(bytes: [scalar],
++                                                   length: MemoryLayout<Int32>.size,
++                                                   options: .storageModeShared) else {
++                    throw MetalError.bufferAllocationFailed
++                }
++                buffers.append(buffer)
++            } else if let scalar = input.data as? Float {
++                guard let buffer = device.makeBuffer(bytes: [scalar],
++                                                   length: MemoryLayout<Float>.size,
++                                                   options: .storageModeShared) else {
++                    throw MetalError.bufferAllocationFailed
++                }
++                buffers.append(buffer)
++            } else {
++                // Never silently shift or omit a shader's buffer binding.
++                throw MetalError.invalidInput
+             }
+         }
+         
+@@ -250,4 +267,4 @@ struct KernelConfig {
+             return KernelConfig(gridSize: gridSize, threadGroupSize: threadGroupSize)
+         }
+     }
+-}
+\ No newline at end of file
++}

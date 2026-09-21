@@ -1,0 +1,7 @@
+Warning: No available formula with the name "shader-slang". Did you mean shaderc?
+==> Searching for similarly named formulae and casks...
+==> Formulae
+shaderc
+
+To install shaderc, run:
+  brew install shaderc

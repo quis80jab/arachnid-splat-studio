@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARACHNID Studio</title>
+<script>if(location.protocol==='file:')location.replace('http://127.0.0.1:8798/');</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three-addons/"}}</script>
+<link rel="stylesheet" href="./review.css"><link rel="stylesheet" href="./pro-theme.css"><link rel="stylesheet" href="./pane-controls.css"><link rel="stylesheet" href="./readability.css"><link rel="stylesheet" href="./viewer-rail.css"><link rel="stylesheet" href="./import-progress.css">
+<script type="module" src="./appearance.js"></script>
+</head><body>
+<header class="studio-header"><div class="brand"><span class="brand-mark">A</span><b>ARACHNID <span>STUDIO</span></b></div><button class="btn" id="workspace-file">File</button><span id="workspace-title">Untitled workspace</span><span id="workspace-save-state" class="save-state">Not saved</span><div class="grow"></div><button class="btn" id="reset" title="New workspace">New</button><button class="btn" id="layout">Window</button><button class="btn primary" id="add">＋ Add</button></header>
+<main id="space" aria-label="Node workspace"><div id="graph-plane"></div><div class="eyebrow">NODE WORKSPACE</div><div class="empty" id="empty"><div class="empty-symbol">◈</div><h1>Start with a recording.</h1><p>Import an MCAP or ROS bag to create a workspace.</p></div><div class="hint">Drag nodes · Connect topics · Right-click for options</div><div class="zoom"><button id="minus" aria-label="Zoom out">−</button><span id="zoom">100%</span><button id="plus" aria-label="Zoom in">+</button><button id="fit-graph" aria-label="Fit all nodes">Fit</button></div></main>
+<input type="file" multiple hidden id="input"><button id="files" hidden>Import files</button>
+<dialog id="modal"><div class="dialog-heading"><div><small>WORKSPACE</small><h2>Add to workspace</h2></div><button class="small-btn" id="close" aria-label="Close Add menu">×</button></div><button class="btn" id="import">Import recordings / videos</button><button class="btn" data-panel="Notes">Notes</button></dialog>
+<aside id="sheet" hidden></aside><footer id="studio-statusbar"><span>LOCAL WORKSPACE</span><span id="workspace-status-detail">Ready</span><span class="grow"></span><span>Original capture clocks preserved</span></footer>
+<div class="toast" hidden id="toast" role="status"></div>
+<script src="./studio-shell.js"></script><script type="module" src="./mcap.js"></script><script type="module" src="./viewer-rail.js"></script>
+</body></html>

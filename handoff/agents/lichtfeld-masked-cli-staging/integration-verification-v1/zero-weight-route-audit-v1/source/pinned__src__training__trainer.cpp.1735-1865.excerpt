@@ -1,0 +1,131 @@
+    std::expected<Trainer::MaskLossResult, std::string> Trainer::compute_photometric_loss_with_mask(
+        const lfs::core::Tensor& corrected,
+        const lfs::core::Tensor& gt_image,
+        const lfs::core::Tensor& mask,
+        const lfs::core::Tensor& roi_weight,
+        const lfs::core::Tensor& alpha,
+        const lfs::core::param::OptimizationParameters& opt_params,
+        const lfs::core::Tensor& raw_rendered) {
+
+        using namespace lfs::core;
+        constexpr float ALPHA_CONSISTENCY_WEIGHT = 10.0f;
+
+        const auto mode = opt_params.mask_mode;
+        const bool has_user_mask = mask.is_valid() && mask.numel() > 0;
+        const bool has_roi_weight = roi_weight.is_valid() && roi_weight.numel() > 0;
+        const Tensor mask_2d =
+            has_user_mask && mask.ndim() == 3 ? mask.squeeze(0) : mask;
+
+        if (has_roi_weight) {
+            LFS_ASSERT_MSG(
+                roi_weight.dtype() == DataType::Float32 && roi_weight.ndim() == 2,
+                "crop box ROI weight must be a 2D Float32 tensor");
+        }
+
+        const bool user_masks_photometric =
+            has_user_mask &&
+            (mode == param::MaskMode::Segment ||
+             mode == param::MaskMode::Ignore ||
+             mode == param::MaskMode::SegmentAndIgnore);
+
+        // Fused mask preprocess: SegmentAndIgnore band remap + optional ROI → one kernel.
+        // Steady state is allocation-free via mask_preprocess_workspace_ (grow-only).
+        const Tensor photometric_weight = losses::fuse_photometric_mask_weight(
+            mask_preprocess_workspace_,
+            user_masks_photometric ? mask_2d : Tensor{},
+            roi_weight,
+            mode == param::MaskMode::SegmentAndIgnore);
+
+        Tensor loss, grad_corrected, grad_raw, grad_alpha;
+        const bool use_decoupled_appearance_loss =
+            raw_rendered.is_valid() &&
+            raw_rendered.numel() > 0 &&
+            opt_params.lambda_dssim > 0.0f;
+
+        if (photometric_weight.is_valid()) {
+            if (use_decoupled_appearance_loss) {
+                auto& masked_decoupled_ws = photometric_loss_.arena().masked_decoupled();
+                auto [loss_tensor, ctx] = lfs::training::kernels::masked_decoupled_fused_l1_ssim_forward(
+                    corrected, raw_rendered, gt_image, photometric_weight, opt_params.lambda_dssim,
+                    masked_decoupled_ws);
+                auto grads = lfs::training::kernels::masked_decoupled_fused_l1_ssim_backward(
+                    ctx, masked_decoupled_ws);
+
+                grad_corrected = grads.grad_corrected;
+                grad_raw = grads.grad_raw;
+                loss = loss_tensor;
+
+                if (grad_corrected.ndim() == 4 && corrected.ndim() == 3) {
+                    grad_corrected = grad_corrected.squeeze(0);
+                }
+                if (grad_raw.ndim() == 4 && corrected.ndim() == 3) {
+                    grad_raw = grad_raw.squeeze(0);
+                }
+            } else {
+                auto& masked_ws = photometric_loss_.arena().masked_fused();
+                auto [loss_tensor, ctx] = lfs::training::kernels::masked_fused_l1_ssim_forward(
+                    corrected, gt_image, photometric_weight, opt_params.lambda_dssim, masked_ws);
+
+                grad_corrected = lfs::training::kernels::masked_fused_l1_ssim_backward(ctx, masked_ws);
+                loss = loss_tensor;
+
+                if (grad_corrected.ndim() == 4 && corrected.ndim() == 3) {
+                    grad_corrected = grad_corrected.squeeze(0);
+                }
+            }
+
+            if (has_user_mask &&
+                (mode == param::MaskMode::Segment || mode == param::MaskMode::SegmentAndIgnore) &&
+                alpha.is_valid()) {
+                const Tensor alpha_2d = alpha.ndim() == 3 ? alpha.squeeze(0) : alpha;
+                // Fused: band remap + (1-mask)^power + mean/grad (single kernel).
+                const auto penalty = losses::fuse_mask_opacity_penalty(
+                    mask_preprocess_workspace_,
+                    alpha_2d,
+                    mask_2d,
+                    roi_weight,
+                    opt_params.mask_opacity_penalty_power,
+                    opt_params.mask_opacity_penalty_weight,
+                    mode == param::MaskMode::SegmentAndIgnore);
+                grad_alpha = penalty.grad_alpha;
+                loss = loss + penalty.loss;
+            }
+        } else {
+            auto fallback = compute_photometric_loss_with_gradient(corrected, gt_image, opt_params, raw_rendered);
+            if (!fallback) {
+                return std::unexpected(fallback.error());
+            }
+            if (has_user_mask && mode == param::MaskMode::AlphaConsistent) {
+                loss = fallback->loss;
+                grad_corrected = fallback->grad_corrected;
+                grad_raw = fallback->grad_raw;
+            } else {
+                return MaskLossResult{
+                    .loss = fallback->loss,
+                    .grad_corrected = fallback->grad_corrected,
+                    .grad_raw = fallback->grad_raw,
+                    .grad_alpha = {}};
+            }
+        }
+
+        if (has_user_mask && mode == param::MaskMode::AlphaConsistent && alpha.is_valid()) {
+            const Tensor alpha_2d = alpha.ndim() == 3 ? alpha.squeeze(0) : alpha;
+            // Fused: abs/sign + optional ROI + mean/grad (single kernel).
+            const auto alpha_term = losses::fuse_alpha_consistent(
+                mask_preprocess_workspace_,
+                alpha_2d,
+                mask_2d,
+                roi_weight,
+                ALPHA_CONSISTENCY_WEIGHT);
+            loss = loss + alpha_term.loss;
+            grad_alpha = alpha_term.grad_alpha;
+        }
+
+        return MaskLossResult{
+            .loss = loss,
+            .grad_corrected = grad_corrected,
+            .grad_raw = grad_raw,
+            .grad_alpha = grad_alpha};
+    }
+
+    // Returns GPU tensor for loss - NO SYNC!

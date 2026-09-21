@@ -1,0 +1,115 @@
+{
+  "status": "findings_reproduced",
+  "cudam_end_to_end_translation_pass": false,
+  "run_id": "repro_20260911_205839",
+  "records": [
+    {
+      "name": "stock_install",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "log": "logs/repro_20260911_205839_stock_install.log"
+    },
+    {
+      "name": "stock_cli",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "log": "logs/repro_20260911_205839_stock_cli.log"
+    },
+    {
+      "name": "stock_example",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "log": "logs/repro_20260911_205839_stock_example.log"
+    },
+    {
+      "name": "repair_import_limit",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "log": "logs/repro_20260911_205839_repair_import_limit.log"
+    },
+    {
+      "name": "repaired_install",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_repaired_install.log"
+    },
+    {
+      "name": "installed_cli_limit",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "log": "logs/repro_20260911_205839_installed_cli_limit.log"
+    },
+    {
+      "name": "clang_control",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_clang_control.log"
+    },
+    {
+      "name": "extract",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_extract.log"
+    },
+    {
+      "name": "build",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_build.log"
+    },
+    {
+      "name": "upstream_gpu",
+      "exit_code": 10,
+      "expected_exit_code": 10,
+      "log": "logs/repro_20260911_205839_upstream_gpu.log"
+    },
+    {
+      "name": "unqualified_gpu",
+      "exit_code": 5,
+      "expected_exit_code": 5,
+      "log": "logs/repro_20260911_205839_unqualified_gpu.log"
+    },
+    {
+      "name": "candidate_gpu",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_candidate_gpu.log"
+    },
+    {
+      "name": "vector_control",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_vector_control.log"
+    },
+    {
+      "name": "semantic_patches",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_semantic_patches.log"
+    },
+    {
+      "name": "patch_check_import-repair.patch",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_patch_check_import-repair.patch.log"
+    },
+    {
+      "name": "patch_check_packaging-only.patch",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_patch_check_packaging-only.patch.log"
+    },
+    {
+      "name": "patch_check_reject-unsafe-warp.patch",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_patch_check_reject-unsafe-warp.patch.log"
+    },
+    {
+      "name": "patch_check_restricted-helpers-candidate.patch",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "log": "logs/repro_20260911_205839_patch_check_restricted-helpers-candidate.patch.log"
+    }
+  ]
+}

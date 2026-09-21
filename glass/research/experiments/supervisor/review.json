@@ -1,0 +1,26 @@
+{
+  "cuMetal": {
+    "replayed": true,
+    "quick_scope": "vectorAdd and retained real tank frame on CuMetal plus direct Metal",
+    "evidence": "cumetal/logs/repro-20260912T005839Z/results.json"
+  },
+  "cudApple": {
+    "replayed": true,
+    "cases": 108,
+    "mismatches": 0,
+    "evidence": "supervisor/cudapple-native.json"
+  },
+  "ui": {
+    "tests": 445,
+    "passed": 444,
+    "failed": 0,
+    "skipped": 1,
+    "browser": "../../workspace/readability/verification.json"
+  },
+  "cudAM": {
+    "findingsReplayed": true,
+    "endToEndTranslatorPass": false,
+    "evidence": "cudam/reproduction.json",
+    "checkedCommands": 18
+  }
+}

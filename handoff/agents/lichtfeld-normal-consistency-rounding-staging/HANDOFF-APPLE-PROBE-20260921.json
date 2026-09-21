@@ -1,0 +1,41 @@
+{
+  "time": "2026-09-21T04:31:05.931885+00:00",
+  "status": "one authorized Apple diagnostic completed; slot released; offline packaging complete",
+  "gpu_slot_held": false,
+  "live_owned_child_processes": [],
+  "attempts": 1,
+  "remote_operations": false,
+  "release_path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/prepared-apple-v3/attempt/gpu-slot-release.json",
+  "raw_report_sha256": "ed7524a125e239fa064395bf94d3974cb1cc28088367988ae395bd375b6dd488",
+  "measured": {
+    "device": "Apple M1 Pro",
+    "dispatches": 12,
+    "peakSessionBytes": 141700,
+    "raw_words": 101376,
+    "repeat_raw_differences": 0,
+    "variant_raw_differences": 9248,
+    "cpu_active_trace_words_compared": 50032,
+    "cpu_active_trace_raw_differences": 0,
+    "isolated_actual_cuda_comparison": {
+      "baseline": {
+        "compared": 96,
+        "exact": 32
+      },
+      "candidate": {
+        "compared": 96,
+        "exact": 96
+      }
+    }
+  },
+  "unresolved": {
+    "candidate_tiny_cpu_reconstructed_outside_cuda_policy": 92,
+    "interval_gap": 3.0317807920277745e-05,
+    "full_gpu_foundation_gate_executed": false,
+    "threshold_changes": false,
+    "candidate_integrated": false
+  },
+  "validation": {
+    "post_capture_tests_passed": 7
+  },
+  "next_scope": "Authorized staged masked CLI integration in /Users/ben/work/lichtfeld-masked-cli-staging; no next GPU grant"
+}

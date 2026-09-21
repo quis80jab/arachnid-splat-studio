@@ -1,0 +1,14 @@
+test_all_potential_geometric_contributors_included (__main__.Prepared.test_all_potential_geometric_contributors_included) ... ok
+test_bad_hash_refuses_offline (__main__.Prepared.test_bad_hash_refuses_offline) ... ok
+test_complete_read_only_admission (__main__.Prepared.test_complete_read_only_admission) ... ok
+test_no_grant_no_remote_or_attempt (__main__.Prepared.test_no_grant_no_remote_or_attempt) ... ok
+test_partial_real_observation_not_reported_as_no_cuda (__main__.Prepared.test_partial_real_observation_not_reported_as_no_cuda) ... ok
+test_reviewed_source_and_worker_byte_identical (__main__.Prepared.test_reviewed_source_and_worker_byte_identical) ... ok
+test_structural_checker_accepts_real_old_case_detects_guard (__main__.Prepared.test_structural_checker_accepts_real_old_case_detects_guard) ... ok
+test_uncertain_started_child_stays_unknown (__main__.Prepared.test_uncertain_started_child_stays_unknown) ... ok
+test_unknown_process_refused_without_policy_relaxation (__main__.Prepared.test_unknown_process_refused_without_policy_relaxation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.482s
+
+OK

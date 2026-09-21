@@ -1,0 +1,7 @@
+// From audited actual capture; hashes identify trusted local evidence, not untrusted claims.
+#pragma once
+#include "mac_primitive_normal_cuda_fixture.hpp"
+namespace primitive_normal_capture {
+inline auto load_run_1() {return mac_primitive_normal_cuda_fixture::load("/Users/ben/work/lichtfeld-primitive-normal-cuda-staging/evidence/20260921T045124229209Z/fixtures-run-1.bin",{mac_primitive_normal_cuda_fixture::digest_hex("40b23bec60a56989aece43a1acc05b38e2701aebbe0b05cc4042b7c1c47d2a85"),mac_primitive_normal_cuda_fixture::digest_hex("9a3e380c559511054d99b188c184457eef62728ded1eebc3b820dd114ac61f5b"),mac_primitive_normal_cuda_fixture::digest_hex("00928a1968d4506567ba0b12e6f6c07b333b63004546517300e743a90f136cd1"),mac_primitive_normal_cuda_fixture::digest_hex("d68ba25d92e9244b5bac2f5c0a227399e36930dd76549ccde2d2c00a060c620e"),1,false});}
+inline auto load_run_2() {return mac_primitive_normal_cuda_fixture::load("/Users/ben/work/lichtfeld-primitive-normal-cuda-staging/evidence/20260921T045124229209Z/fixtures-run-2.bin",{mac_primitive_normal_cuda_fixture::digest_hex("e0415f14cc1738897074eb03a3a5df68444c828f6db296a87f76e844076ced01"),mac_primitive_normal_cuda_fixture::digest_hex("9a3e380c559511054d99b188c184457eef62728ded1eebc3b820dd114ac61f5b"),mac_primitive_normal_cuda_fixture::digest_hex("00928a1968d4506567ba0b12e6f6c07b333b63004546517300e743a90f136cd1"),mac_primitive_normal_cuda_fixture::digest_hex("d68ba25d92e9244b5bac2f5c0a227399e36930dd76549ccde2d2c00a060c620e"),2,false});}
+}

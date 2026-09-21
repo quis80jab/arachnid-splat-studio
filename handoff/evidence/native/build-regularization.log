@@ -1,0 +1,14 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.5s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/20] Generating training-shaders/regularization_commit.spv
+[2/20] Generating training-shaders/regularization_finalize.spv
+[3/20] Generating training-shaders/regularization_reduce.spv
+[4/20] Generating training-shaders/regularization_prepare.spv
+[5/20] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/regularization.cpp.o
+[6/20] Linking CXX static library liblfs_vulkan_training.a
+[7/20] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[8/20] Building CXX object CMakeFiles/lichtfeld_mac_training_regularization_test.dir/tests/mac_training_regularization_test.cpp.o

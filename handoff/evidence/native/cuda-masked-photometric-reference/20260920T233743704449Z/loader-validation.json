@@ -1,0 +1,27 @@
+{
+  "utc": "2026-09-20T23:42:42.728205+00:00",
+  "compiler_command": [
+    "/opt/homebrew/opt/llvm/bin/clang++",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pedantic",
+    "-I/Users/ben/dev/arachnid-lichtfeld/tests",
+    "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-masked-photometric-reference/20260920T233743704449Z/loader-probe.cpp",
+    "-o",
+    "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-masked-photometric-reference/20260920T233743704449Z/loader-probe"
+  ],
+  "compiler_returncode": 0,
+  "loader_returncode": 0,
+  "mutations_rejected": [
+    "truncated",
+    "appended",
+    "magic",
+    "tiny",
+    "payload"
+  ],
+  "no_gpu": true,
+  "source_sha256": "e091fa40ddb231441bc28c55e05d9217bb4944eaf470baa0db3788a8b26383a0",
+  "executable_sha256": "9de2bcb07e5a0ac13e2b0e690dffc038eac4b3ef27ce2a9b281eb029bfbc0ef0"
+}

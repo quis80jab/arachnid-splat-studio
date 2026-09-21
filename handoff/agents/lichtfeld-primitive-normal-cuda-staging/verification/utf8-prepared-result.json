@@ -1,0 +1,21 @@
+{
+  "status": "READY_FOR_CUDA_CAPTURE_NO_EXECUTION_YET",
+  "prepared": "/Users/ben/work/lichtfeld-primitive-normal-cuda-staging/prepared/20260921T043510210571Z",
+  "request_sha256": "c51671d35759b69035800eb013a8fa75033a453a18bc240cc69c05af39acb0ff",
+  "source_sha256": "00928a1968d4506567ba0b12e6f6c07b333b63004546517300e743a90f136cd1",
+  "numeric_policy_sha256": "d68ba25d92e9244b5bac2f5c0a227399e36930dd76549ccde2d2c00a060c620e",
+  "worker_sha256": "710490a93c7bafabbc66b2b63b53f7bc053c90c15e64b6278a58b7196c1a7dae",
+  "admission_policy_sha256": "20f80641771df261fb50466f461cc0b86da20b3c47cce69975c885c9a0910cd0",
+  "cases": 108,
+  "actual_kernel_cases_planned": 108,
+  "launches_per_repeat": 328,
+  "designed_repeats": 2,
+  "maximum_owned_device_bytes": 1048576,
+  "preflight_seconds": 12,
+  "worker_seconds": 90,
+  "capture_ssh_seconds": 105,
+  "total_remote_bound_seconds": 117,
+  "downloads": false,
+  "grant_required": true,
+  "repeat_equality_required": false
+}

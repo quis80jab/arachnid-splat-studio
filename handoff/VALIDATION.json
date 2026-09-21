@@ -1,0 +1,104 @@
+{
+  "date": "2026-09-21",
+  "kind": "handoff verification, not full CUDA parity acceptance",
+  "archive": {
+    "files": 4271,
+    "bytes": 86809145,
+    "hash_verification": "passed",
+    "manifest": "handoff/MANIFEST.json"
+  },
+  "studio": {
+    "live_last_full": {
+      "passed": 1470,
+      "failed": 0,
+      "skipped": 1,
+      "log": "handoff/evidence/studio/apple-launch-lease-final-tests.log"
+    },
+    "archived_source_rerun": {
+      "passed": 1465,
+      "failed": 0,
+      "skipped": [
+        "real saved job tensors/checkpoint",
+        "real saved legacy Mac checkpoint",
+        "missing July 15 3.98 GB Orin bag",
+        "orin-jun13 preparation",
+        "ipad-tank-may27 preparation",
+        "ipad-tank-may27-256 preparation"
+      ],
+      "seconds": 35.778588083,
+      "log": "handoff/evidence/archive-studio-tests-verified.log",
+      "fixture": "Private 64567884-byte scan-mobile.bag copied as regular file to ignored glass/workspace/inputs; no guard or assertion weakened"
+    }
+  },
+  "native": {
+    "manifest_tests": {
+      "passed": 16,
+      "failed": 0,
+      "log": "handoff/evidence/handoff-native-manifest-tests.log"
+    },
+    "strict_freeze": "passed before and after native handoff commit; pin unchanged",
+    "full_ctest_last_run": {
+      "passed": 54,
+      "total": 59,
+      "rerun_for_handoff": false,
+      "failures": [
+        "mac_training_sh_value_cuda_exact",
+        "mac_training_sh_rounding_cuda_exact",
+        "mac_normal_consistency",
+        "mac_normal_prior_depth",
+        "mac_normal_consistency_cuda"
+      ]
+    },
+    "cuda_reference": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "build_id": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+    "executable_sha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+    "fullTrainingParity": false,
+    "cudaCheckpointTransfer": false
+  },
+  "parked_electron_sources": {
+    "passed": 5,
+    "failed": 0,
+    "command": "node --test test/sources.test.mjs"
+  },
+  "worker_mesh_tools": {
+    "passed": 47,
+    "failed": 0,
+    "command": "python3 -m unittest tests.test_m7_tools"
+  },
+  "secret_pattern_scan": {
+    "native_candidate_files": 311,
+    "studio_candidate_files": 4278,
+    "development_changed_files": 111,
+    "unresolved_findings": 0,
+    "limitations": "Targeted pattern scan of proposed/current changed bytes; not a full history or security audit",
+    "false_positives": [
+      "AWS-shaped text inside base64-encoded ELF CUDA oracle artifact; verified JSON field build.artifacts.cubin.base64",
+      "API-token-shaped suffix in mask-inspection-sh-rounding-LastTest.log file path"
+    ]
+  },
+  "workers": "closed; children reaped; no outstanding GPU grant",
+  "heartbeat": {
+    "id": "finish-cuda-mac-training-parity",
+    "status": "PAUSED"
+  },
+  "live_server": "left running from /Users/ben/work/splat-glass-mockup; no browser reload performed for handoff",
+  "index_byte_checks": [
+    {
+      "repo": "arachnid-lichtfeld",
+      "files": 312,
+      "mismatches": 0,
+      "largest_bytes": 11366401
+    },
+    {
+      "repo": "arachnid-splat-studio",
+      "files": 4285,
+      "mismatches": 0,
+      "largest_bytes": 9491769
+    },
+    {
+      "repo": "Development",
+      "files": 4,
+      "mismatches": 0
+    }
+  ]
+}

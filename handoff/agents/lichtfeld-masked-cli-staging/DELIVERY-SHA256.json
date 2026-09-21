@@ -1,0 +1,130 @@
+{
+  "BASE-SHA256.json": {
+    "bytes": 1631,
+    "sha256": "3656ae3ae204e03f0b080b9032cbceb90b28c5977b1fb2ee21b42047b2a605af"
+  },
+  "HANDOFF.md": {
+    "bytes": 15328,
+    "sha256": "98b9375d5b232994a929f6426f6567f335b220a9c8420c72e6e5ddeb4090dc60"
+  },
+  "READY.md": {
+    "bytes": 468,
+    "sha256": "0c2557adfe1948013febd0a455a1673214a3822d836d7acecc0f66ceae54eaa8"
+  },
+  "SCOPE.md": {
+    "bytes": 2517,
+    "sha256": "a2e96aa4b328843926092f46bcc4e87c870ad5fa290c00374a9ae0cd99b3424a"
+  },
+  "base/train_main.cpp": {
+    "bytes": 41363,
+    "sha256": "2fe76f513b2d19cde6a9c35e283d51432fc8e6237c312f0ffca20212d7f99a8d"
+  },
+  "candidate/src/training/vulkan/train_main.cpp": {
+    "bytes": 46337,
+    "sha256": "075dc05e6b70d931a5eaf3bca1c1ab80fc95322999e1fdc537e4e25b84e7810e"
+  },
+  "make_patch.py": {
+    "bytes": 8506,
+    "sha256": "435c5a50388b5dc9f55cf7b9d617e660ba0b3b3d9e63bc2ae87bc45819e1d703"
+  },
+  "new/src/training/vulkan/masked_cli.cpp": {
+    "bytes": 14692,
+    "sha256": "a233a7ba0d6dc5876e8d9f45bd0d5774d94edd40e51aa073da50aecf7c637377"
+  },
+  "new/src/training/vulkan/masked_cli.hpp": {
+    "bytes": 2746,
+    "sha256": "46b3747af6ed715e6111cf45d422cf6ed95c8a8dd0d332f9d948ef9d07a5452f"
+  },
+  "new/tests/fixtures/mac_masked_cli/README.md": {
+    "bytes": 484,
+    "sha256": "7f33fb47e0727fc68e0f3c26151f15f072c2d8e01085188e09acf04d8624abc6"
+  },
+  "new/tests/fixtures/mac_masked_cli/SHA256.json": {
+    "bytes": 491,
+    "sha256": "c56cd74b9a4c3e467104747d1d994d8e87b007a6a51a1e677f25abd9ffff59c8"
+  },
+  "new/tests/fixtures/mac_masked_cli/dataset.json": {
+    "bytes": 1514,
+    "sha256": "b1e9f376ca5af91551b915541808499c51a13bbc3c6e7315b1d7b678693b7b26"
+  },
+  "new/tests/fixtures/mac_masked_cli/mask.bool": {
+    "bytes": 6,
+    "sha256": "6b806951ed9e680a5672164b81f905db3a659f9c8effc6f7028b9b46f2f70c41"
+  },
+  "new/tests/fixtures/mac_masked_cli/mask.f32": {
+    "bytes": 24,
+    "sha256": "799352cbe10e294633e4f3ab2ef5e4becbea9e8c0fa7a488d880a415b6a1dfb5"
+  },
+  "new/tests/fixtures/mac_masked_cli/mask.u8": {
+    "bytes": 6,
+    "sha256": "f0891c7435194405259ce7db62677e07eb344779d5457cb7312c810d0734ed93"
+  },
+  "new/tests/fixtures/mac_masked_cli/rgb.f32": {
+    "bytes": 72,
+    "sha256": "dc00513d32af9073d978424f778c0a62209d5974d367fb47b64f8616b7695012"
+  },
+  "new/tests/fixtures/mac_masked_cli/rgb.u8": {
+    "bytes": 18,
+    "sha256": "dbff0f4ad3ca8bfffbe7ccb1a87b1d122964d77fc623597e463443b01b9efc57"
+  },
+  "new/tests/fixtures/mac_masked_cli/roi.f32": {
+    "bytes": 24,
+    "sha256": "04aeccd1d1b14d267b05f8e48679d704e566f1d7e77c2c6d78ca89a8bc0d255e"
+  },
+  "new/tests/mac_masked_cli_test.cpp": {
+    "bytes": 20203,
+    "sha256": "6373a3bc1d8b655cb69fd32fc01832d310bf273632dd594aa5bb0d525f2033a5"
+  },
+  "patches/masked-cli.patch": {
+    "bytes": 64033,
+    "sha256": "2870821efcc0edcbe25282f35846528c8b183d83ceff9fed5617b130504ab913"
+  },
+  "test_patch_contract.py": {
+    "bytes": 5870,
+    "sha256": "9a64f13d104b85f085fbb775628008d5a57cc4d9a68e1a414156bf932d5c6995"
+  },
+  "verification/20260921T051547809034Z/base-recheck.json": {
+    "bytes": 31,
+    "sha256": "38e1d1ccc62708349f03ceebac49e647f2e84f5bca1f309bc320d3229b94efc4"
+  },
+  "verification/20260921T051547809034Z/compile-sanitized.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verification/20260921T051547809034Z/compile-strict.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verification/20260921T051547809034Z/generate-patch.log": {
+    "bytes": 63,
+    "sha256": "363aa733357ff1ec4dd917ca05ffa6331daf9a1c84d1790057a7747eeaf29f1f"
+  },
+  "verification/20260921T051547809034Z/patch-check.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verification/20260921T051547809034Z/results.json": {
+    "bytes": 4988,
+    "sha256": "dd2e0becf342ecb939204c48a28dad3d674c04b366a5215fdb96e83cfe8e52af"
+  },
+  "verification/20260921T051547809034Z/test-sanitized.log": {
+    "bytes": 66,
+    "sha256": "c12097e33982f32bac5dd78e0decd7b904ecfd319228de1953de553f660ba6d0"
+  },
+  "verification/20260921T051547809034Z/test-strict.log": {
+    "bytes": 66,
+    "sha256": "c12097e33982f32bac5dd78e0decd7b904ecfd319228de1953de553f660ba6d0"
+  },
+  "verification/20260921T051547809034Z/trainer-strict-syntax.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verification/patch-contract.log": {
+    "bytes": 643,
+    "sha256": "1b36d241f8f691b8611dd0f74e4d704f7387b0a55db2369aaf195d9fa40d7609"
+  },
+  "verify.py": {
+    "bytes": 3454,
+    "sha256": "5843750683c6b343290814c29a44f2e35363b581ee4301c11fafb5ed4fdb41b9"
+  }
+}

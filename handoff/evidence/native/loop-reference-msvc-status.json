@@ -1,0 +1,40 @@
+{
+  "workerPid": 4212,
+  "startedAt": "2026-09-20T21:11:20.798481+00:00",
+  "source": "https://aka.ms/vs/17/release/vs_BuildTools.exe",
+  "components": [
+    "Microsoft.VisualStudio.Component.VC.14.39.17.9.x86.x64",
+    "Microsoft.VisualStudio.Component.Windows11SDK.22621",
+    "Microsoft.VisualStudio.Component.VC.CMake.Project"
+  ],
+  "installRoot": "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\vs2022",
+  "status": "failed",
+  "bootstrapperBytes": 4478032,
+  "finalUrl": "https://download.visualstudio.microsoft.com/download/pr/bc92e2cb-33de-4a0c-995d-efa817f16b16/985969f472caad75d993a5cb4c35a6a4271460cc12b343e2433b994d173aa990/vs_BuildTools.exe",
+  "bootstrapperSha256": "985969f472caad75d993a5cb4c35a6a4271460cc12b343e2433b994d173aa990",
+  "command": [
+    "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\vs_BuildTools.exe",
+    "--quiet",
+    "--wait",
+    "--norestart",
+    "--nocache",
+    "--installPath",
+    "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\vs2022",
+    "--addProductLang",
+    "en-US",
+    "--add",
+    "Microsoft.VisualStudio.Component.VC.14.39.17.9.x86.x64",
+    "--add",
+    "Microsoft.VisualStudio.Component.Windows11SDK.22621",
+    "--add",
+    "Microsoft.VisualStudio.Component.VC.CMake.Project"
+  ],
+  "installerPid": 6968,
+  "exitCode": 2147943514,
+  "compilers": [],
+  "vcvars": false,
+  "detail": "Installer exit/artifact verification failed",
+  "decodedError": "ERROR_DLL_INIT_FAILED (1114)",
+  "cudaDriverChanged": false,
+  "rebootPerformed": false
+}

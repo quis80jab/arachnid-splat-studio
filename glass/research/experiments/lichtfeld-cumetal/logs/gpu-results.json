@@ -1,0 +1,82 @@
+{
+  "status": "PASS_BOUNDED_PRODUCTION_PRUNING_KERNELS",
+  "full_lichtfeld_app_or_trainer_qualified": false,
+  "adam_qualified": false,
+  "executions": {
+    "cumetal_cuda_runtime": {
+      "verified": true,
+      "device": "Apple M1 Pro",
+      "dispatches": 16,
+      "mask_outputs": 134748,
+      "cases": [
+        0,
+        1,
+        37,
+        255,
+        256,
+        257,
+        1031,
+        65537
+      ],
+      "guard_bytes_checked": 2048,
+      "input_bytes_unchanged": true,
+      "gpu_duration_ns": [
+        11333,
+        621291,
+        8874,
+        8458,
+        9208,
+        8458,
+        9499,
+        8583,
+        9708,
+        9166,
+        43749,
+        8541,
+        9625,
+        8750,
+        28124,
+        16999
+      ],
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/exact-pruning-cuda-run.log"
+    },
+    "stock_translation_unit_metallib": {
+      "verified": true,
+      "device": "Apple M1 Pro",
+      "dispatches": 16,
+      "mask_outputs": 134748,
+      "cases": [
+        0,
+        1,
+        37,
+        255,
+        256,
+        257,
+        1031,
+        65537
+      ],
+      "guard_bytes_checked": 2048,
+      "input_bytes_unchanged": true,
+      "gpu_duration_ns": [
+        11500,
+        8375,
+        9500,
+        8833,
+        9750,
+        9125,
+        11083,
+        9208,
+        10083,
+        9125,
+        10500,
+        9375,
+        10542,
+        9292,
+        25042,
+        17333
+      ],
+      "log": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/stock-metallib-run.log"
+    }
+  },
+  "commands": "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/logs/commands.jsonl"
+}

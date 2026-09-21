@@ -1,0 +1,1341 @@
+[
+  {
+    "dot_mode": 0,
+    "compared_active_words": 568,
+    "raw_differences": 116,
+    "differences": [
+      {
+        "case": "small_single_depth_65_64__isolated_66",
+        "field": "depth",
+        "index": 54,
+        "cpu_bits": 1010197596,
+        "cuda_bits": 1010197595
+      },
+      {
+        "case": "small_single_depth_65_64__isolated_66",
+        "field": "alpha",
+        "index": 54,
+        "cpu_bits": 2990489725,
+        "cuda_bits": 2990489724
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_13",
+        "field": "depth",
+        "index": 14,
+        "cpu_bits": 3128705893,
+        "cuda_bits": 3128705891
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_13",
+        "field": "depth",
+        "index": 12,
+        "cpu_bits": 982751288,
+        "cuda_bits": 982751286
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_13",
+        "field": "depth",
+        "index": 1,
+        "cpu_bits": 3129830544,
+        "cuda_bits": 3129830543
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_13",
+        "field": "alpha",
+        "index": 14,
+        "cpu_bits": 989676983,
+        "cuda_bits": 989676981
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_13",
+        "field": "alpha",
+        "index": 12,
+        "cpu_bits": 3138633217,
+        "cuda_bits": 3138633215
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_13",
+        "field": "alpha",
+        "index": 1,
+        "cpu_bits": 990749406,
+        "cuda_bits": 990749405
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "depth",
+        "index": 23,
+        "cpu_bits": 3124564168,
+        "cuda_bits": 3124564170
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "depth",
+        "index": 21,
+        "cpu_bits": 979029045,
+        "cuda_bits": 979029047
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "alpha",
+        "index": 23,
+        "cpu_bits": 985685966,
+        "cuda_bits": 985685967
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "alpha",
+        "index": 21,
+        "cpu_bits": 3135109218,
+        "cuda_bits": 3135109220
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "alpha",
+        "index": 34,
+        "cpu_bits": 3138580636,
+        "cuda_bits": 3138580637
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "depth",
+        "index": 26,
+        "cpu_bits": 3127000830,
+        "cuda_bits": 3127000831
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "depth",
+        "index": 24,
+        "cpu_bits": 981753660,
+        "cuda_bits": 981753661
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "depth",
+        "index": 37,
+        "cpu_bits": 983362013,
+        "cuda_bits": 983362014
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "depth",
+        "index": 13,
+        "cpu_bits": 3130866176,
+        "cuda_bits": 3130866177
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "alpha",
+        "index": 26,
+        "cpu_bits": 987979926,
+        "cuda_bits": 987979927
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "alpha",
+        "index": 24,
+        "cpu_bits": 3137643266,
+        "cuda_bits": 3137643267
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "alpha",
+        "index": 37,
+        "cpu_bits": 3139280545,
+        "cuda_bits": 3139280546
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_25",
+        "field": "alpha",
+        "index": 13,
+        "cpu_bits": 991796897,
+        "cuda_bits": 991796898
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_33",
+        "field": "depth",
+        "index": 34,
+        "cpu_bits": 3127540909,
+        "cuda_bits": 3127540907
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_33",
+        "field": "depth",
+        "index": 45,
+        "cpu_bits": 982115583,
+        "cuda_bits": 982115584
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_33",
+        "field": "depth",
+        "index": 21,
+        "cpu_bits": 3129617047,
+        "cuda_bits": 3129617048
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_33",
+        "field": "alpha",
+        "index": 34,
+        "cpu_bits": 988707113,
+        "cuda_bits": 988707111
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_33",
+        "field": "alpha",
+        "index": 45,
+        "cpu_bits": 3138136950,
+        "cuda_bits": 3138136952
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_33",
+        "field": "alpha",
+        "index": 21,
+        "cpu_bits": 990653303,
+        "cuda_bits": 990653304
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 50,
+        "cpu_bits": 3124022412,
+        "cuda_bits": 3124022414
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 48,
+        "cpu_bits": 978554877,
+        "cuda_bits": 978554881
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 61,
+        "cpu_bits": 982115806,
+        "cuda_bits": 982115808
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 37,
+        "cpu_bits": 3129617447,
+        "cuda_bits": 3129617449
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 50,
+        "cpu_bits": 985010313,
+        "cuda_bits": 985010316
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 48,
+        "cpu_bits": 3134482592,
+        "cuda_bits": 3134482596
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 61,
+        "cpu_bits": 3138046804,
+        "cuda_bits": 3138046807
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 37,
+        "cpu_bits": 990563156,
+        "cuda_bits": 990563159
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "depth",
+        "index": 16,
+        "cpu_bits": 3124832655,
+        "cuda_bits": 3124832657
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "depth",
+        "index": 14,
+        "cpu_bits": 975572988,
+        "cuda_bits": 975572989
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "depth",
+        "index": 27,
+        "cpu_bits": 980278294,
+        "cuda_bits": 980278296
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "depth",
+        "index": 3,
+        "cpu_bits": 3127792976,
+        "cuda_bits": 3127792979
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "alpha",
+        "index": 16,
+        "cpu_bits": 985826230,
+        "cuda_bits": 985826232
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "alpha",
+        "index": 14,
+        "cpu_bits": 3131488777,
+        "cuda_bits": 3131488778
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "alpha",
+        "index": 27,
+        "cpu_bits": 3136251874,
+        "cuda_bits": 3136251876
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "alpha",
+        "index": 3,
+        "cpu_bits": 988768226,
+        "cuda_bits": 988768228
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 28,
+        "cpu_bits": 3128771293,
+        "cuda_bits": 3128771289
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 26,
+        "cpu_bits": 978959009,
+        "cuda_bits": 978959003
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 39,
+        "cpu_bits": 979025458,
+        "cuda_bits": 979025455
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 15,
+        "cpu_bits": 3126537619,
+        "cuda_bits": 3126537618
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 28,
+        "cpu_bits": 989809034,
+        "cuda_bits": 989809031
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 26,
+        "cpu_bits": 3134902611,
+        "cuda_bits": 3134902605
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 39,
+        "cpu_bits": 3135005231,
+        "cuda_bits": 3135005228
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 15,
+        "cpu_bits": 987521583,
+        "cuda_bits": 987521582
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "depth",
+        "index": 29,
+        "cpu_bits": 3123928790,
+        "cuda_bits": 3123928792
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "depth",
+        "index": 40,
+        "cpu_bits": 982454267,
+        "cuda_bits": 982454269
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "depth",
+        "index": 16,
+        "cpu_bits": 3129956535,
+        "cuda_bits": 3129956537
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 29,
+        "cpu_bits": 984945425,
+        "cuda_bits": 984945427
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 27,
+        "cpu_bits": 3130846822,
+        "cuda_bits": 3130846823
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 40,
+        "cpu_bits": 3138410905,
+        "cuda_bits": 3138410907
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 16,
+        "cpu_bits": 990927257,
+        "cuda_bits": 990927259
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_40",
+        "field": "depth",
+        "index": 52,
+        "cpu_bits": 983269464,
+        "cuda_bits": 983269465
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_40",
+        "field": "alpha",
+        "index": 28,
+        "cpu_bits": 991759981,
+        "cuda_bits": 991759982
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "depth",
+        "index": 52,
+        "cpu_bits": 3125594734,
+        "cuda_bits": 3125594735
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "depth",
+        "index": 50,
+        "cpu_bits": 976228049,
+        "cuda_bits": 976228050
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "depth",
+        "index": 63,
+        "cpu_bits": 979649915,
+        "cuda_bits": 979649919
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "depth",
+        "index": 39,
+        "cpu_bits": 3127163260,
+        "cuda_bits": 3127163263
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "alpha",
+        "index": 52,
+        "cpu_bits": 986633906,
+        "cuda_bits": 986633907
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "alpha",
+        "index": 50,
+        "cpu_bits": 3132181071,
+        "cuda_bits": 3132181072
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "alpha",
+        "index": 63,
+        "cpu_bits": 3135664291,
+        "cuda_bits": 3135664295
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "alpha",
+        "index": 39,
+        "cpu_bits": 988180644,
+        "cuda_bits": 988180647
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "depth",
+        "index": 46,
+        "cpu_bits": 3097591100,
+        "cuda_bits": 3097591098
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "depth",
+        "index": 44,
+        "cpu_bits": 951907749,
+        "cuda_bits": 951907747
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "depth",
+        "index": 78,
+        "cpu_bits": 953885678,
+        "cuda_bits": 953885677
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "depth",
+        "index": 12,
+        "cpu_bits": 3103790401,
+        "cuda_bits": 3103790400
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "alpha",
+        "index": 46,
+        "cpu_bits": 958713019,
+        "cuda_bits": 958713018
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "alpha",
+        "index": 44,
+        "cpu_bits": 3107996719,
+        "cuda_bits": 3107996718
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "alpha",
+        "index": 78,
+        "cpu_bits": 3110045165,
+        "cuda_bits": 3110045164
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_45",
+        "field": "alpha",
+        "index": 12,
+        "cpu_bits": 964846454,
+        "cuda_bits": 964846453
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "depth",
+        "index": 64,
+        "cpu_bits": 3098513584,
+        "cuda_bits": 3098513585
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "depth",
+        "index": 62,
+        "cpu_bits": 949414570,
+        "cuda_bits": 949414572
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "alpha",
+        "index": 64,
+        "cpu_bits": 959965071,
+        "cuda_bits": 959965073
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "alpha",
+        "index": 62,
+        "cpu_bits": 3105726953,
+        "cuda_bits": 3105726954
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "depth",
+        "index": 96,
+        "cpu_bits": 3101311709,
+        "cuda_bits": 3101311710
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "depth",
+        "index": 94,
+        "cpu_bits": 951819867,
+        "cuda_bits": 951819868
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "depth",
+        "index": 128,
+        "cpu_bits": 957054751,
+        "cuda_bits": 957054752
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "depth",
+        "index": 62,
+        "cpu_bits": 3102709833,
+        "cuda_bits": 3102709834
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "alpha",
+        "index": 96,
+        "cpu_bits": 962888954,
+        "cuda_bits": 962888955
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "alpha",
+        "index": 94,
+        "cpu_bits": 3108233137,
+        "cuda_bits": 3108233138
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "alpha",
+        "index": 128,
+        "cpu_bits": 3113352112,
+        "cuda_bits": 3113352113
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_95",
+        "field": "alpha",
+        "index": 62,
+        "cpu_bits": 964313536,
+        "cuda_bits": 964313537
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "depth",
+        "index": 98,
+        "cpu_bits": 3098655139,
+        "cuda_bits": 3098655138
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "depth",
+        "index": 96,
+        "cpu_bits": 953151660,
+        "cuda_bits": 953151658
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "alpha",
+        "index": 98,
+        "cpu_bits": 960142468,
+        "cuda_bits": 960142466
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "alpha",
+        "index": 96,
+        "cpu_bits": 3109664410,
+        "cuda_bits": 3109664408
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "depth",
+        "index": 127,
+        "cpu_bits": 3095598581,
+        "cuda_bits": 3095598582
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "depth",
+        "index": 125,
+        "cpu_bits": 949465138,
+        "cuda_bits": 949465139
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "alpha",
+        "index": 127,
+        "cpu_bits": 956890129,
+        "cuda_bits": 956890130
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "alpha",
+        "index": 125,
+        "cpu_bits": 3105754919,
+        "cuda_bits": 3105754920
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 130,
+        "cpu_bits": 3097151679,
+        "cuda_bits": 3097151678
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 128,
+        "cpu_bits": 951392614,
+        "cuda_bits": 951392613
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 162,
+        "cpu_bits": 951340245,
+        "cuda_bits": 951340244
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 96,
+        "cpu_bits": 3100819585,
+        "cuda_bits": 3100819583
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 130,
+        "cpu_bits": 958558764,
+        "cuda_bits": 958558763
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 128,
+        "cpu_bits": 3107816756,
+        "cuda_bits": 3107816755
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 162,
+        "cpu_bits": 3107791491,
+        "cuda_bits": 3107791490
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 96,
+        "cpu_bits": 962373700,
+        "cuda_bits": 962373699
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 159,
+        "cpu_bits": 3097814660,
+        "cuda_bits": 3097814650
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 157,
+        "cpu_bits": 952029532,
+        "cuda_bits": 952029521
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 191,
+        "cpu_bits": 951930548,
+        "cuda_bits": 951930551
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 125,
+        "cpu_bits": 3101350357,
+        "cuda_bits": 3101350359
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 159,
+        "cpu_bits": 959200530,
+        "cuda_bits": 959200518
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 157,
+        "cpu_bits": 3108420764,
+        "cuda_bits": 3108420753
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 191,
+        "cpu_bits": 3108348688,
+        "cuda_bits": 3108348691
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 125,
+        "cpu_bits": 962857708,
+        "cuda_bits": 962857709
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_160",
+        "field": "depth",
+        "index": 159,
+        "cpu_bits": 949593406,
+        "cuda_bits": 949593407
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_160",
+        "field": "alpha",
+        "index": 161,
+        "cpu_bits": 960048159,
+        "cuda_bits": 960048160
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_192",
+        "field": "depth",
+        "index": 193,
+        "cpu_bits": 3097099471,
+        "cuda_bits": 3097099472
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_192",
+        "field": "depth",
+        "index": 191,
+        "cpu_bits": 948295392,
+        "cuda_bits": 948295393
+      }
+    ],
+    "authority": "CPU operation hypothesis against actual CUDA. No production patch; not a device observation of intermediate registers."
+  },
+  {
+    "dot_mode": 1,
+    "compared_active_words": 568,
+    "raw_differences": 73,
+    "differences": [
+      {
+        "case": "small_single_depth_65_64__isolated_66",
+        "field": "depth",
+        "index": 54,
+        "cpu_bits": 1010197596,
+        "cuda_bits": 1010197595
+      },
+      {
+        "case": "small_single_depth_65_64__isolated_66",
+        "field": "alpha",
+        "index": 54,
+        "cpu_bits": 2990489725,
+        "cuda_bits": 2990489724
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "depth",
+        "index": 23,
+        "cpu_bits": 3124564168,
+        "cuda_bits": 3124564170
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "depth",
+        "index": 21,
+        "cpu_bits": 979029045,
+        "cuda_bits": 979029047
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "alpha",
+        "index": 23,
+        "cpu_bits": 985685966,
+        "cuda_bits": 985685967
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "alpha",
+        "index": 21,
+        "cpu_bits": 3135109218,
+        "cuda_bits": 3135109220
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_22",
+        "field": "alpha",
+        "index": 34,
+        "cpu_bits": 3138580636,
+        "cuda_bits": 3138580637
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 50,
+        "cpu_bits": 3124022412,
+        "cuda_bits": 3124022414
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 48,
+        "cpu_bits": 978554878,
+        "cuda_bits": 978554881
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 61,
+        "cpu_bits": 982115806,
+        "cuda_bits": 982115808
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "depth",
+        "index": 37,
+        "cpu_bits": 3129617448,
+        "cuda_bits": 3129617449
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 50,
+        "cpu_bits": 985010314,
+        "cuda_bits": 985010316
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 48,
+        "cpu_bits": 3134482593,
+        "cuda_bits": 3134482596
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 61,
+        "cpu_bits": 3138046804,
+        "cuda_bits": 3138046807
+      },
+      {
+        "case": "ordinary_w0_11x12__isolated_49",
+        "field": "alpha",
+        "index": 37,
+        "cpu_bits": 990563157,
+        "cuda_bits": 990563159
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "depth",
+        "index": 14,
+        "cpu_bits": 975572990,
+        "cuda_bits": 975572989
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_15",
+        "field": "alpha",
+        "index": 14,
+        "cpu_bits": 3131488779,
+        "cuda_bits": 3131488778
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 28,
+        "cpu_bits": 3128771293,
+        "cuda_bits": 3128771289
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 26,
+        "cpu_bits": 978959009,
+        "cuda_bits": 978959003
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 39,
+        "cpu_bits": 979025458,
+        "cuda_bits": 979025455
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "depth",
+        "index": 15,
+        "cpu_bits": 3126537619,
+        "cuda_bits": 3126537618
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 28,
+        "cpu_bits": 989809034,
+        "cuda_bits": 989809031
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 26,
+        "cpu_bits": 3134902611,
+        "cuda_bits": 3134902605
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 39,
+        "cpu_bits": 3135005231,
+        "cuda_bits": 3135005228
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_27",
+        "field": "alpha",
+        "index": 15,
+        "cpu_bits": 987521583,
+        "cuda_bits": 987521582
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "depth",
+        "index": 29,
+        "cpu_bits": 3123928790,
+        "cuda_bits": 3123928792
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "depth",
+        "index": 40,
+        "cpu_bits": 982454267,
+        "cuda_bits": 982454269
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "depth",
+        "index": 16,
+        "cpu_bits": 3129956535,
+        "cuda_bits": 3129956537
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 29,
+        "cpu_bits": 984945425,
+        "cuda_bits": 984945427
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 27,
+        "cpu_bits": 3130846822,
+        "cuda_bits": 3130846823
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 40,
+        "cpu_bits": 3138410905,
+        "cuda_bits": 3138410907
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_28",
+        "field": "alpha",
+        "index": 16,
+        "cpu_bits": 990927257,
+        "cuda_bits": 990927259
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_40",
+        "field": "depth",
+        "index": 52,
+        "cpu_bits": 983269464,
+        "cuda_bits": 983269465
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_40",
+        "field": "alpha",
+        "index": 28,
+        "cpu_bits": 991759981,
+        "cuda_bits": 991759982
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "depth",
+        "index": 50,
+        "cpu_bits": 976228049,
+        "cuda_bits": 976228050
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "depth",
+        "index": 39,
+        "cpu_bits": 3127163264,
+        "cuda_bits": 3127163263
+      },
+      {
+        "case": "ordinary_w1_11x12__isolated_51",
+        "field": "alpha",
+        "index": 39,
+        "cpu_bits": 988180648,
+        "cuda_bits": 988180647
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "depth",
+        "index": 64,
+        "cpu_bits": 3098513584,
+        "cuda_bits": 3098513585
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "depth",
+        "index": 62,
+        "cpu_bits": 949414570,
+        "cuda_bits": 949414572
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "alpha",
+        "index": 64,
+        "cpu_bits": 959965071,
+        "cuda_bits": 959965073
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_63",
+        "field": "alpha",
+        "index": 62,
+        "cpu_bits": 3105726953,
+        "cuda_bits": 3105726954
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "depth",
+        "index": 98,
+        "cpu_bits": 3098655139,
+        "cuda_bits": 3098655138
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "depth",
+        "index": 96,
+        "cpu_bits": 953151660,
+        "cuda_bits": 953151658
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "alpha",
+        "index": 98,
+        "cpu_bits": 960142468,
+        "cuda_bits": 960142466
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_97",
+        "field": "alpha",
+        "index": 96,
+        "cpu_bits": 3109664410,
+        "cuda_bits": 3109664408
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "depth",
+        "index": 127,
+        "cpu_bits": 3095598580,
+        "cuda_bits": 3095598582
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "depth",
+        "index": 125,
+        "cpu_bits": 949465138,
+        "cuda_bits": 949465139
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "depth",
+        "index": 159,
+        "cpu_bits": 952953700,
+        "cuda_bits": 952953702
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "depth",
+        "index": 93,
+        "cpu_bits": 3102533169,
+        "cuda_bits": 3102533171
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "alpha",
+        "index": 127,
+        "cpu_bits": 956890128,
+        "cuda_bits": 956890130
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "alpha",
+        "index": 125,
+        "cpu_bits": 3105754918,
+        "cuda_bits": 3105754920
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "alpha",
+        "index": 159,
+        "cpu_bits": 3109423575,
+        "cuda_bits": 3109423576
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_126",
+        "field": "alpha",
+        "index": 93,
+        "cpu_bits": 964097960,
+        "cuda_bits": 964097961
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 130,
+        "cpu_bits": 3097151679,
+        "cuda_bits": 3097151678
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 128,
+        "cpu_bits": 951392614,
+        "cuda_bits": 951392613
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 162,
+        "cpu_bits": 951340245,
+        "cuda_bits": 951340244
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "depth",
+        "index": 96,
+        "cpu_bits": 3100819585,
+        "cuda_bits": 3100819583
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 130,
+        "cpu_bits": 958558764,
+        "cuda_bits": 958558763
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 128,
+        "cpu_bits": 3107816756,
+        "cuda_bits": 3107816755
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 162,
+        "cpu_bits": 3107791491,
+        "cuda_bits": 3107791490
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_129",
+        "field": "alpha",
+        "index": 96,
+        "cpu_bits": 962373700,
+        "cuda_bits": 962373699
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 159,
+        "cpu_bits": 3097814660,
+        "cuda_bits": 3097814650
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 157,
+        "cpu_bits": 952029532,
+        "cuda_bits": 952029521
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 191,
+        "cpu_bits": 951930548,
+        "cuda_bits": 951930551
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "depth",
+        "index": 125,
+        "cpu_bits": 3101350357,
+        "cuda_bits": 3101350359
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 159,
+        "cpu_bits": 959200530,
+        "cuda_bits": 959200518
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 157,
+        "cpu_bits": 3108420764,
+        "cuda_bits": 3108420753
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 191,
+        "cpu_bits": 3108348688,
+        "cuda_bits": 3108348691
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_158",
+        "field": "alpha",
+        "index": 125,
+        "cpu_bits": 962857708,
+        "cuda_bits": 962857709
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_160",
+        "field": "depth",
+        "index": 159,
+        "cpu_bits": 949593406,
+        "cuda_bits": 949593407
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_160",
+        "field": "alpha",
+        "index": 161,
+        "cpu_bits": 960048159,
+        "cuda_bits": 960048160
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_192",
+        "field": "depth",
+        "index": 193,
+        "cpu_bits": 3097099471,
+        "cuda_bits": 3097099472
+      },
+      {
+        "case": "ordinary_w0_32x33__isolated_192",
+        "field": "depth",
+        "index": 191,
+        "cpu_bits": 948295392,
+        "cuda_bits": 948295393
+      }
+    ],
+    "authority": "CPU operation hypothesis against actual CUDA. No production patch; not a device observation of intermediate registers."
+  }
+]

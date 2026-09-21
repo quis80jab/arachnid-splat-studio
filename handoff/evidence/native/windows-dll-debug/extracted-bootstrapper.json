@@ -1,0 +1,48 @@
+{
+  "capturedAt": "2026-09-20T21:39:00.142917+00:00",
+  "script": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/extracted-bootstrapper-source.py",
+  "scriptSha256": "bf3d9fd5a1a2bd1cece5d4e0f980d018922d8687e3552ebacd1bd7c8fbc7f2f0",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 20,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": [
+    {
+      "path": "C:\\Users\\VFL\\AppData\\Local\\Temp\\1a41243bb3148579e5ad14\\vs_bootstrapper_d15\\vs_setup_bootstrapper.exe",
+      "mtime": 1785865008.0,
+      "pe": {
+        "path": "C:\\Users\\VFL\\AppData\\Local\\Temp\\1a41243bb3148579e5ad14\\vs_bootstrapper_d15\\vs_setup_bootstrapper.exe",
+        "bytes": 415136,
+        "sha256": "40e0dc5b6407a5a5f03dd5927de5078848130541e37d7a2d179f76267cb4292f",
+        "machine": "0x14c",
+        "imports": [
+          "mscoree.dll"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/7] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[2/7] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/masked_cli.cpp.o
+[3/7] Building CXX object CMakeFiles/lichtfeld_mac_masked_cli_cpu_test.dir/tests/mac_masked_cli_test.cpp.o
+[4/7] Building CXX object CMakeFiles/lichtfeld_mac_masked_cli_cpu_test.dir/src/training/vulkan/masked_cli.cpp.o
+[5/7] Linking CXX executable lichtfeld_mac_train
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[6/7] Linking CXX executable lichtfeld_mac_masked_cli_cpu_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release

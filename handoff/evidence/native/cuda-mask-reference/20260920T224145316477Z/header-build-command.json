@@ -1,0 +1,11 @@
+[
+  "/opt/homebrew/opt/llvm/bin/clang++",
+  "-std=c++20",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "-I/Users/ben/dev/arachnid-lichtfeld/tests",
+  "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-mask-reference/20260920T224145316477Z/header-smoke.cpp",
+  "-o",
+  "/Users/ben/work/lichtfeld-local-build/training-evidence/cuda-mask-reference/20260920T224145316477Z/header-smoke"
+]

@@ -1,0 +1,88 @@
+{
+  "at": "2026-09-21T06:08:03.241Z",
+  "pid": 88483,
+  "active": [],
+  "children": [],
+  "workspaces": [
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "913b836c-f326-4fc0-ae1d-f61b56d8c7f3",
+      "name": "Native bag — SLAM verification",
+      "revision": 3,
+      "createdAt": "2026-09-21T03:53:05.033Z",
+      "updatedAt": "2026-09-21T03:57:49.223Z",
+      "sha256": "a35cf71bce9bc981bccd0e7b4778c3ac2fb8208e9baa8bf17e7ecd041a239c85"
+    },
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "d0226bbd-cba3-4915-9d7a-2e6d5c312c15",
+      "name": "Tank — node workflow upgrade",
+      "revision": 6,
+      "createdAt": "2026-09-21T03:35:19.544Z",
+      "updatedAt": "2026-09-21T03:50:20.582Z",
+      "sha256": "131cd0364cff5d0df6c6ceca3363338e8642f4f41e025061d86bf4689e771bd5"
+    },
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "b0bf3f3e-3d17-45db-9acf-2e7ceebc6685",
+      "name": "Node workflow verification — Sep 20",
+      "revision": 5,
+      "createdAt": "2026-09-21T03:16:40.112Z",
+      "updatedAt": "2026-09-21T03:31:34.094Z",
+      "sha256": "7b0a990a0a667ca4b3f7f075978df44c1b8f9703ae23709ffbd257cff230e21b"
+    },
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "f3800a47-6463-4d00-acdb-be6d7d903649",
+      "name": "Tank — local LichtFeld",
+      "revision": 2,
+      "createdAt": "2026-09-19T20:05:08.431Z",
+      "updatedAt": "2026-09-20T20:28:28.702Z",
+      "sha256": "ed71053b153fc2dc91fe75dd7bc1f716beba38b4daea5323817595b1354a49aa"
+    },
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "fc597731-e179-4644-94ed-b5fc684374bd",
+      "name": "Tank bag · depth review",
+      "revision": 2,
+      "createdAt": "2026-09-20T20:02:09.581Z",
+      "updatedAt": "2026-09-20T20:18:30.740Z",
+      "sha256": "1505c1d00540942c467040fad4b7b87d0bd7def81bf514119475d359f602f60a"
+    },
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "19afe13e-8e86-4026-9c2e-60231fc330fa",
+      "name": "Tank — model review",
+      "revision": 11,
+      "createdAt": "2026-09-11T06:34:17.156Z",
+      "updatedAt": "2026-09-12T00:52:23.841Z",
+      "sha256": "274ea958ef50f8f74182750024bc8c51f37fe624f3385f48c13af5f6a7aab269"
+    },
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "d3b5930b-03b4-470e-8782-b958249ea768",
+      "name": "Tank — shared import check",
+      "revision": 2,
+      "createdAt": "2026-09-11T06:38:31.482Z",
+      "updatedAt": "2026-09-11T06:50:15.029Z",
+      "sha256": "f2139fec5189d3e5e1817aaf088570d0e96e1f956b108a56f443d218eef7e3b6"
+    },
+    {
+      "schema": "arachnid.workspace",
+      "version": 1,
+      "id": "a3931edd-883a-4f22-b94f-b232a3218f0f",
+      "name": "Tank — review handoff",
+      "revision": 1,
+      "createdAt": "2026-09-11T06:47:25.329Z",
+      "updatedAt": "2026-09-11T06:47:25.329Z",
+      "sha256": "9b15e093603de22117afb4570a5ea556f06f90ff6c9d2698229d26b1bc39c016"
+    }
+  ]
+}

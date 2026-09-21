@@ -1,0 +1,32 @@
+[
+  {
+    "case": "missing",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "Both frozen CUDA repeats and shader directory required\n"
+  },
+  {
+    "case": "firstSha",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "CUDA fixture SHA256 mismatch\n"
+  },
+  {
+    "case": "firstFnv",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "consistency fixture checksum\n"
+  },
+  {
+    "case": "secondSha",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "CUDA fixture SHA256 mismatch\n"
+  },
+  {
+    "case": "secondFnv",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "consistency fixture checksum\n"
+  }
+]

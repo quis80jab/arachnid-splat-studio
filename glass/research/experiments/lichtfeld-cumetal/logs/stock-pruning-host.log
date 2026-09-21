@@ -1,0 +1,113 @@
+In file included from /Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/src/pruning_stock_host.cu:3:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu:5:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_error.hpp:5:
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:19:9: error: unknown type name 'consteval'; did you mean 'constexpr'?
+   19 |         consteval CudaSafeFormatString(const char (&format)[N])
+      |         ^~~~~~~~~
+      |         constexpr
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:50:9: error: unknown type name 'requires'
+   50 |         requires std::is_unsigned_v<T>
+      |         ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:50:23: error: 'is_unsigned_v' cannot be specialized: Users are not allowed to specialize this standard library entity [-Winvalid-specialization]
+   50 |         requires std::is_unsigned_v<T>
+      |                       ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__type_traits/is_unsigned.h:29:1: note: marked '_Clang::no_specializations' here
+   29 | _LIBCPP_NO_SPECIALIZATIONS inline constexpr bool is_unsigned_v = __is_unsigned(_Tp);
+      | ^
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__config:964:9: note: expanded from macro '_LIBCPP_NO_SPECIALIZATIONS'
+  964 |       [[_Clang::__no_specializations__("Users are not allowed to specialize this standard library entity")]]
+      |         ^
+In file included from /Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/src/pruning_stock_host.cu:3:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu:5:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_error.hpp:5:
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:50:23: error: variable template partial specialization does not specialize any template argument; to define the primary template, remove the template argument list
+   50 |         requires std::is_unsigned_v<T>
+      |                       ^            ~~~
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:50:39: error: expected ';' after top level declarator
+   50 |         requires std::is_unsigned_v<T>
+      |                                       ^
+      |                                       ;
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:52:36: error: unknown type name 'T'
+   52 |                                    T value,
+      |                                    ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:53:42: error: unknown type name 'T'
+   53 |                                    const T base = 10) {
+      |                                          ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:55:32: error: use of undeclared identifier 'T'
+   55 |         char buffer[3 * sizeof(T) + 1];
+      |                                ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:96:42: error: no template named 'remove_cvref_t' in namespace 'std'; did you mean '__remove_cvref_t'?
+   96 |         requires(std::is_integral_v<std::remove_cvref_t<T>> &&
+      |                                     ~~~~~^~~~~~~~~~~~~~
+      |                                          __remove_cvref_t
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__type_traits/remove_cvref.h:30:1: note: '__remove_cvref_t' declared here
+   30 | using __remove_cvref_t _LIBCPP_NODEBUG = __remove_cvref(_Tp);
+      | ^
+In file included from /Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/src/pruning_stock_host.cu:3:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu:5:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_error.hpp:5:
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:96:9: error: a type specifier is required for all declarations
+   96 |         requires(std::is_integral_v<std::remove_cvref_t<T>> &&
+      |         ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:97:39: error: no template named 'remove_cvref_t' in namespace 'std'; did you mean '__remove_cvref_t'?
+   97 |                  !std::is_same_v<std::remove_cvref_t<T>, bool>)
+      |                                  ~~~~~^~~~~~~~~~~~~~
+      |                                       __remove_cvref_t
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__type_traits/remove_cvref.h:30:1: note: '__remove_cvref_t' declared here
+   30 | using __remove_cvref_t _LIBCPP_NODEBUG = __remove_cvref(_Tp);
+      | ^
+In file included from /Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/src/pruning_stock_host.cu:3:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu:5:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_error.hpp:5:
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:97:64: error: expected ';' after top level declarator
+   97 |                  !std::is_same_v<std::remove_cvref_t<T>, bool>)
+      |                                                                ^
+      |                                                                ;
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:98:63: error: unknown type name 'T'
+   98 |     void append_cuda_safe_argument(std::string& output, const T value) {
+      |                                                               ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:99:28: error: no template named 'remove_cvref_t' in namespace 'std'; did you mean '__remove_cvref_t'?
+   99 |         using Value = std::remove_cvref_t<T>;
+      |                       ~~~~~^~~~~~~~~~~~~~
+      |                            __remove_cvref_t
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__type_traits/remove_cvref.h:30:1: note: '__remove_cvref_t' declared here
+   30 | using __remove_cvref_t _LIBCPP_NODEBUG = __remove_cvref(_Tp);
+      | ^
+In file included from /Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/src/pruning_stock_host.cu:3:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu:5:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_error.hpp:5:
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:99:43: error: use of undeclared identifier 'T'
+   99 |         using Value = std::remove_cvref_t<T>;
+      |                                           ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:100:47: error: use of undeclared identifier 'Value'; did you mean 'value'?
+  100 |         using Unsigned = std::make_unsigned_t<Value>;
+      |                                               ^~~~~
+      |                                               value
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:98:65: note: 'value' declared here
+   98 |     void append_cuda_safe_argument(std::string& output, const T value) {
+      |                                                                 ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:100:47: error: template argument for template type parameter must be a type
+  100 |         using Unsigned = std::make_unsigned_t<Value>;
+      |                                               ^~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__type_traits/make_unsigned.h:80:17: note: template parameter is declared here
+   80 | template <class _Tp>
+      |                 ^
+In file included from /Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/src/pruning_stock_host.cu:3:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/training/kernels/pruning_kernels.cu:5:
+In file included from /Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_error.hpp:5:
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:101:38: error: use of undeclared identifier 'Value'; did you mean 'value'?
+  101 |         if constexpr (std::is_same_v<Value, char>) {
+      |                                      ^~~~~
+      |                                      value
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:98:65: note: 'value' declared here
+   98 |     void append_cuda_safe_argument(std::string& output, const T value) {
+      |                                                                 ^
+/Users/ben/dev/arachnid-lichtfeld/src/core/include/core/cuda_safe_format.hpp:101:38: error: template argument for template type parameter must be a type
+  101 |         if constexpr (std::is_same_v<Value, char>) {
+      |                                      ^~~~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__type_traits/is_same.h:25:17: note: template parameter is declared here
+   25 | template <class _Tp, class _Up>
+      |                 ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for host.
+cumetalc failed: CUDA compilation of "/Users/ben/work/splat-glass-mockup/research/experiments/lichtfeld-cumetal/src/pruning_stock_host.cu" failed

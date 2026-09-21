@@ -1,0 +1,14 @@
+[shader("compute")][numthreads(256,1,1)]
+void masked_image_bridge_adjoint_main(uint3 id:SV_DispatchThreadID){
+    for(uint p=id.x;p<pc.pixels;p+=pc.groups*256){
+        uint r=rgb_gradient[p],g=rgb_gradient[pc.pixels+p],b=rgb_gradient[2*pc.pixels+p];
+        precise float x=input_float(r)*bg(0,p);checked(x);
+        precise float y=input_float(g)*bg(1,p);checked(y);
+        precise float z=input_float(b)*bg(2,p);checked(z);
+        precise float xy=x+y;checked(xy);
+        precise float dt=xy+z;checked(dt);
+        if(pc.has_alpha!=0){dt=dt-input_float(auxiliary_alpha[p]);checked(dt);}
+        image_gradient[4*p]=r;image_gradient[4*p+1]=g;image_gradient[4*p+2]=b;
+        image_gradient[4*p+3]=asuint(dt);
+    }
+}

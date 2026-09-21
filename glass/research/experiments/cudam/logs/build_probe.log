@@ -1,0 +1,20 @@
+harness/metal_probe.mm:23:9: warning: 'fastMathEnabled' is deprecated: first deprecated in macOS 15.0 - Use mathMode instead [-Wdeprecated-declarations]
+   23 |     opt.fastMathEnabled = NO;
+      |         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Metal.framework/Headers/MTLLibrary.h:308:39: note: 'fastMathEnabled' has been explicitly marked deprecated here
+  308 | @property (readwrite, nonatomic) BOOL fastMathEnabled API_DEPRECATED("Use mathMode instead", macos(10.11, 15.0), ios(8.0, 18.0));
+      |                                       ^
+harness/metal_probe.mm:40:31: error: cannot deduce type of initializer list because std::initializer_list was not found; include <initializer_list>
+   40 |         for (uint32_t count : {32u, 64u, 96u}) for (uint32_t mode = 0; mode < 3; ++mode) {
+      |                               ^
+harness/metal_probe.mm:79:31: error: cannot deduce type of initializer list because std::initializer_list was not found; include <initializer_list>
+   79 |         for (uint32_t count : {1u, 31u, 32u, 33u, 127u, 257u, 1025u}) {
+      |                               ^
+harness/metal_probe.mm:93:144: error: no member named 'max' in namespace 'std'; did you mean 'fmax'?
+   93 |             for (uint32_t i = 0; i < count; ++i) { float expected = pa[i] * 0.25f + pb[i]; float e = std::abs(pc[i] - expected); maxErr = std::max(maxErr,e); bad += !std::isfinite(pc[i]) || e != 0; }
+      |                                                                                                                                                ^~~
+      |                                                                                                                                                fmax
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/cmath:448:9: note: 'fmax' declared here
+  448 | using ::fmax _LIBCPP_USING_IF_EXISTS;
+      |         ^
+1 warning and 3 errors generated.

@@ -1,0 +1,41 @@
+Start testing: Sep 20 20:32 EDT
+----------------------------------------------------------
+38/39 Testing: mac_ssi_depth_cpu
+38/39 Test: mac_ssi_depth_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ssi_depth_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_ssi_depth_cpu" start time: Sep 20 20:32 EDT
+Output:
+----------------------------------------------------------
+PASS software binary64 versus native IEEE operations: 102465 checks
+PASS independent source objectives/finite differences/metadata: 216 checks
+PASS CPU-only total: 102681 checks
+<end of output>
+Test time =   0.35 sec
+----------------------------------------------------------
+Test Passed.
+"mac_ssi_depth_cpu" end time: Sep 20 20:32 EDT
+"mac_ssi_depth_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+39/39 Testing: mac_ssi_depth
+39/39 Test: mac_ssi_depth
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_ssi_depth_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_ssi_depth" start time: Sep 20 20:32 EDT
+Output:
+----------------------------------------------------------
+PASS software binary64 versus native IEEE operations: 102465 checks
+PASS independent source objectives/finite differences/metadata: 216 checks
+PASS CPU-only total: 102681 checks
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS CPU plus GPU: 163780 checks on Apple M1 Pro
+<end of output>
+Test time =   1.34 sec
+----------------------------------------------------------
+Test Passed.
+"mac_ssi_depth" end time: Sep 20 20:32 EDT
+"mac_ssi_depth" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Sep 20 20:32 EDT

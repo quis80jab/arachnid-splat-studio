@@ -1,0 +1,54 @@
+{"stage": "depth", "status": "running", "completed": 0, "total": 32, "message": "Source images validated"}
+{"stage": "model", "status": "running", "message": "Loading pinned DA3 small checkpoint", "model": "da3-small", "device": "mps"}
+/Users/ben/.venvs/depth-anything/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[97m[INFO ] using MLP layer as FFN[0m
+{"stage": "inference", "status": "running", "completed": 0, "total": 32, "window": 0, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 1, "total": 32, "name": "0001.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 2, "total": 32, "name": "0002.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 3, "total": 32, "name": "0003.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 4, "total": 32, "name": "0004.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 4, "total": 32, "window": 1, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 5, "total": 32, "name": "0005.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 6, "total": 32, "name": "0006.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 7, "total": 32, "name": "0007.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 8, "total": 32, "name": "0008.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 8, "total": 32, "window": 2, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 9, "total": 32, "name": "0009.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 10, "total": 32, "name": "0010.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 11, "total": 32, "name": "0011.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 12, "total": 32, "name": "0012.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 12, "total": 32, "window": 3, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 13, "total": 32, "name": "0013.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 14, "total": 32, "name": "0014.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 15, "total": 32, "name": "0015.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 16, "total": 32, "name": "0016.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 16, "total": 32, "window": 4, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 17, "total": 32, "name": "0017.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 18, "total": 32, "name": "0018.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 19, "total": 32, "name": "0019.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 20, "total": 32, "name": "0020.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 20, "total": 32, "window": 5, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 21, "total": 32, "name": "0021.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 22, "total": 32, "name": "0022.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 23, "total": 32, "name": "0023.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 24, "total": 32, "name": "0024.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 24, "total": 32, "window": 6, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 25, "total": 32, "name": "0025.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 26, "total": 32, "name": "0026.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 27, "total": 32, "name": "0027.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 28, "total": 32, "name": "0028.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "inference", "status": "running", "completed": 28, "total": 32, "window": 7, "message": "Predicting 4 RGB frames"}
+[97m[INFO ] Selecting reference view using strategy: middle[0m
+{"stage": "export", "status": "running", "completed": 29, "total": 32, "name": "0029.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 30, "total": 32, "name": "0030.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 31, "total": 32, "name": "0031.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "export", "status": "running", "completed": 32, "total": 32, "name": "0032.jpg", "validFraction": 1.0, "message": "Depth verified from disk"}
+{"stage": "depth", "status": "complete", "completed": 32, "total": 32, "report": "/Users/ben/work/splat-glass-mockup/workspace/depth-anything-test/orin32/report.json", "elapsedSeconds": 19.041822999999567, "message": "Relative depth exported and verified; metric/reconstruction gates pending"}

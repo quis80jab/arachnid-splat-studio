@@ -1,0 +1,74 @@
+{
+  "src/deproject.cu": {
+    "bytes": 3397,
+    "sha256": "6158be39698813083c2e76f882460d407387e54ad9e743149a3098330886612b"
+  },
+  "src/deproject.metal": {
+    "bytes": 755,
+    "sha256": "62057463cae923f84b3c90f5185256df9209fa6a61cdb6d2a5c9ff7c32dac004"
+  },
+  "src/direct_metal.mm": {
+    "bytes": 4157,
+    "sha256": "48a039d4115212c9dce09ce2cfc080d31f6f7bc4c5a6617691a5ffc0efbc4c55"
+  },
+  "src/export_tank.mjs": {
+    "bytes": 4432,
+    "sha256": "b70f37b7ba1e78455796414b38c26c7739da47926454828f2556ab885dd4995e"
+  },
+  "src/fixture.hpp": {
+    "bytes": 5145,
+    "sha256": "5077912b69bfdcb7addf0da75126cfe4edf3853c76d014830c72d9386dcb61c1"
+  },
+  "src/row_sum.cu": {
+    "bytes": 2490,
+    "sha256": "470ef31db37db8326a9482dfcde21c77a257d9c680c3314a4ab885678828b9de"
+  },
+  "artifacts/tank/depth.cdr": {
+    "bytes": 98353,
+    "sha256": "4ac7cc84711578e66d5fd545b5c65468cf92f559c38b058de276c8484ecdfd79"
+  },
+  "artifacts/tank/depth.f32": {
+    "bytes": 196608,
+    "sha256": "19a003b4d779f60cd95532f43831bb2f2d7e0c3ee8462c24f0b6fb29a388b6f8"
+  },
+  "artifacts/tank/depth.params": {
+    "bytes": 40,
+    "sha256": "3492ff3cf13364710346d36773303405f5609cca02a322274da1e888cc7f32e3"
+  },
+  "artifacts/tank/depth.u16le": {
+    "bytes": 98304,
+    "sha256": "dbcec307464a54387ffdfd7dcb8496ce6ff44878e18e9ded87d448a151642383"
+  },
+  "artifacts/tank/metadata.json": {
+    "bytes": 4207,
+    "sha256": "0e7c8b150810741d1c36353038e194cf5ee0f9017017f49c0f3a2ad029a4e77f"
+  },
+  "reproduce.py": {
+    "bytes": 5096,
+    "sha256": "bd407a36e24e94e7fecbbaf4480660ac02715ee4af6bed1adc581dc4558a0f7a"
+  },
+  "collect_results.py": {
+    "bytes": 4871,
+    "sha256": "7ec4a568bf50091209ab4fba7faccc010cbf69144d9917a34db329dd3fc83c1b"
+  },
+  "RESULT.md": {
+    "bytes": 7426,
+    "sha256": "d9d7ae9414ae296be9a196b49148f50ad20c26996cca332570b030d5c34b544b"
+  },
+  "artifacts/vectorAdd": {
+    "bytes": 34712,
+    "sha256": "3b3ab2ff0857014412ac41ac344751acd4117ec93fddfa8d5a7ebfa25d953da9"
+  },
+  "artifacts/deproject": {
+    "bytes": 54280,
+    "sha256": "febf1f0d771e1d621c915a4dd378ac6a92c3b4f7cedc6274b8b6eea2a9ce16b7"
+  },
+  "artifacts/direct_metal": {
+    "bytes": 54656,
+    "sha256": "01312087dcfd69379edeee1c375e0ed63eff60389220e9e0faa86b18a1ba92ef"
+  },
+  "artifacts/row_sum": {
+    "bytes": 35912,
+    "sha256": "1f127840a1457990c5fcafa4d6469ba6bc861ae42776875cbb23cd430f0181b8"
+  }
+}

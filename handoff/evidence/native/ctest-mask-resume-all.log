@@ -1,0 +1,123 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+      Start  1: mac_preview_gpu
+ 1/29 Test  #1: mac_preview_gpu .....................   Passed    0.19 sec
+      Start  2: mac_preview_camera
+ 2/29 Test  #2: mac_preview_camera ..................   Passed    0.02 sec
+      Start  3: mac_preview_camera_gpu
+ 3/29 Test  #3: mac_preview_camera_gpu ..............   Passed    0.20 sec
+      Start  4: mac_preview_ply
+ 4/29 Test  #4: mac_preview_ply .....................   Passed    0.01 sec
+      Start  5: mac_preview_cli
+ 5/29 Test  #5: mac_preview_cli .....................   Passed    0.64 sec
+      Start  6: mac_training_runtime
+ 6/29 Test  #6: mac_training_runtime ................   Passed    0.38 sec
+      Start  7: mac_training_diagnostics
+ 7/29 Test  #7: mac_training_diagnostics ............   Passed    0.01 sec
+      Start  8: mac_training_optimizer_reference
+ 8/29 Test  #8: mac_training_optimizer_reference ....   Passed    0.01 sec
+      Start  9: mac_training_gpu_numerics
+ 9/29 Test  #9: mac_training_gpu_numerics ...........   Passed    0.51 sec
+      Start 10: mac_training_gradients
+10/29 Test #10: mac_training_gradients ..............   Passed    0.93 sec
+      Start 11: mac_training_checkpoint
+11/29 Test #11: mac_training_checkpoint .............   Passed    0.18 sec
+      Start 12: mac_training_cli
+12/29 Test #12: mac_training_cli ....................   Passed    9.57 sec
+      Start 13: mac_training_resume_inspection
+13/29 Test #13: mac_training_resume_inspection ......   Passed    1.91 sec
+      Start 14: mac_training_composite
+14/29 Test #14: mac_training_composite ..............   Passed   12.99 sec
+      Start 15: mac_training_joint_adam
+15/29 Test #15: mac_training_joint_adam .............   Passed    0.44 sec
+      Start 16: mac_training_joint_adam_reference
+16/29 Test #16: mac_training_joint_adam_reference ...   Passed    0.03 sec
+      Start 17: mac_training_ssim
+17/29 Test #17: mac_training_ssim ...................   Passed    0.71 sec
+      Start 18: mac_training_ssim_reference
+18/29 Test #18: mac_training_ssim_reference .........   Passed    1.80 sec
+      Start 19: mac_training_topology_reference
+19/29 Test #19: mac_training_topology_reference .....   Passed    0.02 sec
+      Start 20: mac_training_schedule
+20/29 Test #20: mac_training_schedule ...............   Passed    0.01 sec
+      Start 21: mac_training_refinement
+21/29 Test #21: mac_training_refinement .............   Passed    0.93 sec
+      Start 22: mac_training_depth
+22/29 Test #22: mac_training_depth ..................   Passed    2.84 sec
+      Start 23: mac_training_uint8_loss_reference
+23/29 Test #23: mac_training_uint8_loss_reference ...   Passed    0.02 sec
+      Start 24: mac_training_regularization
+24/29 Test #24: mac_training_regularization .........   Passed    0.79 sec
+      Start 25: mac_training_sh_value_cpu
+25/29 Test #25: mac_training_sh_value_cpu ...........   Passed    0.26 sec
+      Start 26: mac_training_sh_value
+26/29 Test #26: mac_training_sh_value ...............   Passed    1.13 sec
+      Start 27: mac_training_sh_value_cuda_exact
+27/29 Test #27: mac_training_sh_value_cuda_exact ....***Failed    0.98 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+boundary_n0_k0: PASS mismatches=0
+boundary_n0_k3: PASS mismatches=0
+boundary_n0_k8: PASS mismatches=0
+boundary_n0_k15: PASS mismatches=0
+boundary_n1_k0: PASS mismatches=0
+boundary_n1_k3: PASS mismatches=0
+boundary_n1_k8: PASS mismatches=0
+boundary_n1_k15: PASS mismatches=0
+boundary_n31_k0: PASS mismatches=0
+boundary_n31_k3: PASS mismatches=0
+boundary_n31_k8: PASS mismatches=0
+boundary_n31_k15: PASS mismatches=0
+boundary_n32_k0: PASS mismatches=0
+boundary_n32_k3: PASS mismatches=0
+boundary_n32_k8: PASS mismatches=0
+boundary_n32_k15: PASS mismatches=0
+boundary_n33_k0: PASS mismatches=0
+boundary_n33_k3: PASS mismatches=0
+boundary_n33_k8: PASS mismatches=0
+boundary_n33_k15: PASS mismatches=0
+boundary_n255_k0: PASS mismatches=0
+boundary_n255_k3: PASS mismatches=0
+boundary_n255_k8: PASS mismatches=0
+boundary_n255_k15: PASS mismatches=0
+boundary_n256_k0: PASS mismatches=0
+boundary_n256_k3: PASS mismatches=0
+boundary_n256_k8: PASS mismatches=0
+boundary_n256_k15: PASS mismatches=0
+boundary_n257_k0: PASS mismatches=0
+boundary_n257_k3: PASS mismatches=0
+boundary_n257_k8: encode codes word=3216 actual=2774171648 cuda=2774171647
+boundary_n257_k8: FAIL mismatches=1
+boundary_n257_k15: PASS mismatches=0
+zero_n33_k15: PASS mismatches=0
+constant_n33_k15: PASS mismatches=0
+sentinel_pos_n33_k15: PASS mismatches=0
+sentinel_neg_n33_k15: PASS mismatches=0
+epsilon_n33_k15: PASS mismatches=0
+ties_n33_k15: PASS mismatches=0
+numerator_overflow_n33_k15: PASS mismatches=0
+range_overflow_n33_k15: PASS mismatches=0
+padding_poison_n33_k15: PASS mismatches=0
+nan_active_n33_k15: PASS mismatches=0
+inf_active_n33_k15: PASS mismatches=0
+initialized_zero_n33_k15: PASS mismatches=0
+gather_i32_n257_k15: PASS mismatches=0
+gather_i64_n257_k15: PASS mismatches=0
+zero_i32_n257_k15: PASS mismatches=0
+zero_i64_n257_k15: PASS mismatches=0
+Actual CUDA SH comparison: 48 cases, 793413 checks, 1 mismatches in 1 cases
+
+      Start 28: mac_training_mask_cpu
+28/29 Test #28: mac_training_mask_cpu ...............   Passed    0.24 sec
+      Start 29: mac_training_mask
+29/29 Test #29: mac_training_mask ...................   Passed    1.35 sec
+
+97% tests passed, 1 tests failed out of 29
+
+Label Time Summary:
+cuda-reference    =   0.98 sec*proc (1 test)
+qualification     =   0.98 sec*proc (1 test)
+
+Total Test time (real) =  39.09 sec
+
+The following tests FAILED:
+	 27 - mac_training_sh_value_cuda_exact (Failed)         cuda-reference qualification
+Errors while running CTest

@@ -1,0 +1,144 @@
+{
+  "authority": "CPU rounding-operation witnesses, not actual CUDA scalar instruction trace",
+  "cases": [
+    {
+      "case": "small_depth_exact_seeded",
+      "examples": [
+        {
+          "site": "depth_adjoint_scale",
+          "a_bits": 974234292,
+          "b_bits": 747420874,
+          "rn_division_bits": 1292137582,
+          "rn_reciprocal_multiply_bits": 1292137581
+        }
+      ]
+    },
+    {
+      "case": "small_depth_all_ulp_64",
+      "examples": [
+        {
+          "site": "depth_adjoint_scale",
+          "a_bits": 974234292,
+          "b_bits": 747421010,
+          "rn_division_bits": 1292137454,
+          "rn_reciprocal_multiply_bits": 1292137453
+        }
+      ]
+    },
+    {
+      "case": "small_fx_bits_1065353215",
+      "examples": [
+        {
+          "site": "ray",
+          "a_bits": 1069547520,
+          "b_bits": 1065353215,
+          "rn_division_bits": 1069547521,
+          "rn_reciprocal_multiply_bits": 1069547522
+        },
+        {
+          "site": "ray",
+          "a_bits": 1080033280,
+          "b_bits": 1065353215,
+          "rn_division_bits": 1080033281,
+          "rn_reciprocal_multiply_bits": 1080033282
+        },
+        {
+          "site": "ray",
+          "a_bits": 1087373312,
+          "b_bits": 1065353215,
+          "rn_division_bits": 1087373313,
+          "rn_reciprocal_multiply_bits": 1087373314
+        },
+        {
+          "site": "ray",
+          "a_bits": 1089470464,
+          "b_bits": 1065353215,
+          "rn_division_bits": 1089470465,
+          "rn_reciprocal_multiply_bits": 1089470466
+        }
+      ]
+    },
+    {
+      "case": "ordinary_w0_11x12",
+      "examples": [
+        {
+          "site": "ray",
+          "a_bits": 3230243226,
+          "b_bits": 1101004800,
+          "rn_division_bits": 3193710838,
+          "rn_reciprocal_multiply_bits": 3193710839
+        },
+        {
+          "site": "expected_depth",
+          "a_bits": 1069604144,
+          "b_bits": 1061158912,
+          "rn_division_bits": 1073779573,
+          "rn_reciprocal_multiply_bits": 1073779574
+        },
+        {
+          "site": "ray",
+          "a_bits": 1060320048,
+          "b_bits": 1101004800,
+          "rn_division_bits": 1024416806,
+          "rn_reciprocal_multiply_bits": 1024416807
+        },
+        {
+          "site": "expected_depth",
+          "a_bits": 1069692224,
+          "b_bits": 1061158912,
+          "rn_division_bits": 1073838293,
+          "rn_reciprocal_multiply_bits": 1073838294
+        },
+        {
+          "site": "expected_depth",
+          "a_bits": 1069704806,
+          "b_bits": 1061158912,
+          "rn_division_bits": 1073846681,
+          "rn_reciprocal_multiply_bits": 1073846682
+        },
+        {
+          "site": "ray",
+          "a_bits": 1083598438,
+          "b_bits": 1101004800,
+          "rn_division_bits": 1047569366,
+          "rn_reciprocal_multiply_bits": 1047569367
+        },
+        {
+          "site": "expected_depth",
+          "a_bits": 1069767722,
+          "b_bits": 1061158912,
+          "rn_division_bits": 1073888625,
+          "rn_reciprocal_multiply_bits": 1073888626
+        },
+        {
+          "site": "ray",
+          "a_bits": 1087792742,
+          "b_bits": 1101004800,
+          "rn_division_bits": 1051428126,
+          "rn_reciprocal_multiply_bits": 1051428127
+        },
+        {
+          "site": "expected_depth",
+          "a_bits": 1069780304,
+          "b_bits": 1061158912,
+          "rn_division_bits": 1073897013,
+          "rn_reciprocal_multiply_bits": 1073897014
+        },
+        {
+          "site": "expected_depth",
+          "a_bits": 1069679642,
+          "b_bits": 1061158912,
+          "rn_division_bits": 1073829905,
+          "rn_reciprocal_multiply_bits": 1073829906
+        },
+        {
+          "site": "ray",
+          "a_bits": 1079194420,
+          "b_bits": 1099956224,
+          "rn_division_bits": 1044102076,
+          "rn_reciprocal_multiply_bits": 1044102077
+        }
+      ]
+    }
+  ]
+}

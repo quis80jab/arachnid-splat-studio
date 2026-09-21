@@ -1,0 +1,356 @@
+{
+  "schema": "masked-cli-gpu-grant-plan-v1",
+  "prepared": "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/prepared/20260921T054313720706Z-73e1c75f",
+  "requestSHA256": "e20d0af001906dec967673f95a1336cdc8a2b881e7c3485dc359c11502a53481",
+  "binary": {
+    "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+    "bytes": 1814176,
+    "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+    "sha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d"
+  },
+  "nativeTrainingCases": 17,
+  "trainingIterations": 34,
+  "seedGaussians": 1,
+  "trainShape": [
+    15,
+    17
+  ],
+  "holdoutShape": [
+    19,
+    13
+  ],
+  "capabilitiesCalls": 1,
+  "runtimeInventoryCalls": 1,
+  "postGPUCPUChecks": [
+    "masked-flags-refusal",
+    "masked-kind-refusal",
+    "unmasked-real-inspection",
+    "unmasked-recipe-mismatch"
+  ],
+  "maxNativeProcesses": 23,
+  "gpuProcessDeadlineSeconds": 120,
+  "perChildSeconds": 12,
+  "gpuBudgetMiB": 256,
+  "runtimeFilesBound": 119,
+  "executionAuthorized": false,
+  "gpuExecuted": false,
+  "cases": [
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "float32-le",
+      "mode": "none",
+      "name": "none-float32",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "ones",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.2,
+      "loss": "l1-ssim",
+      "mask_type": "bool8",
+      "mode": "none",
+      "name": "none-uint8",
+      "opacity_scale": 1.0,
+      "rgb": "uint8",
+      "roi": "ones",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 1.0,
+      "loss": "l1-ssim",
+      "mask_type": "float32-le",
+      "mode": "segment",
+      "name": "segment-float32",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "absent",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "bool8",
+      "mode": "segment",
+      "name": "segment-uint8",
+      "opacity_scale": 1.0,
+      "rgb": "uint8",
+      "roi": "pattern",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.2,
+      "loss": "l1-ssim",
+      "mask_type": "float32-le",
+      "mode": "ignore",
+      "name": "ignore-float32",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "absent",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 1.0,
+      "loss": "l1-ssim",
+      "mask_type": "bool8",
+      "mode": "ignore",
+      "name": "ignore-uint8",
+      "opacity_scale": 1.0,
+      "rgb": "uint8",
+      "roi": "pattern",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "float32-le",
+      "mode": "segment-and-ignore",
+      "name": "segment-and-ignore-float32",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "absent",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.2,
+      "loss": "l1-ssim",
+      "mask_type": "uint8",
+      "mode": "segment-and-ignore",
+      "name": "segment-and-ignore-uint8",
+      "opacity_scale": 1.0,
+      "rgb": "uint8",
+      "roi": "pattern",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 1.0,
+      "loss": "l1-ssim",
+      "mask_type": "float32-le",
+      "mode": "alpha-consistent",
+      "name": "alpha-consistent-float32",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "pattern",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "bool8",
+      "mode": "alpha-consistent",
+      "name": "alpha-consistent-uint8",
+      "opacity_scale": 1.0,
+      "rgb": "uint8",
+      "roi": "pattern",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "float32-le",
+      "mode": "ignore",
+      "name": "zero-roi-a",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "zero",
+      "target": "a",
+      "zero": true
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "float32-le",
+      "mode": "ignore",
+      "name": "zero-roi-b",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "zero",
+      "target": "b",
+      "zero": true
+    },
+    {
+      "alpha_weight": 0.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "ones",
+      "mode": "alpha-consistent",
+      "name": "zero-alpha",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "ones",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.03,
+        0.07,
+        0.11
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "ones",
+      "mode": "segment",
+      "name": "zero-opacity",
+      "opacity_scale": 0.0,
+      "rgb": "float32",
+      "roi": "ones",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lambda": 0.0,
+      "loss": "l1",
+      "mask_type": "none",
+      "mode": null,
+      "name": "unmasked-l1",
+      "opacity_scale": 1.0,
+      "rgb": "uint8",
+      "roi": "absent",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lambda": 0.0,
+      "loss": "l2",
+      "mask_type": "none",
+      "mode": null,
+      "name": "unmasked-l2",
+      "opacity_scale": 1.0,
+      "rgb": "float32",
+      "roi": "absent",
+      "target": "a",
+      "zero": false
+    },
+    {
+      "alpha_weight": 10.0,
+      "background": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lambda": 0.2,
+      "loss": "l1-ssim",
+      "mask_type": "none",
+      "mode": null,
+      "name": "unmasked-l1-ssim",
+      "opacity_scale": 1.0,
+      "rgb": "uint8",
+      "roi": "absent",
+      "target": "a",
+      "zero": false
+    }
+  ],
+  "runtimeUnobserved": [
+    "loaded-image-versus-file equality",
+    "late-loaded libraries",
+    "Vulkan driver and OS",
+    "exclusive writer lease"
+  ],
+  "claims": {
+    "fullParity": false,
+    "cudaCheckpointTransfer": false,
+    "maskedContinuationSupported": false
+  }
+}

@@ -1,0 +1,26 @@
+Vulkan device: Apple M1 Pro, subgroup=32
+xyz[0] analytic=-0.000574013975 numeric=-0.000574159204 abs=1.452287e-07
+xyz[1] analytic=-0.00017125775 numeric=-0.000178347912 abs=7.09016113e-06
+xyz[2] analytic=-0.000898814527 numeric=-0.000898558581 abs=2.55946607e-07
+scaling[0] analytic=0.00144070433 numeric=0.0014410933 abs=3.88968406e-07
+scaling[1] analytic=0.00143934996 numeric=0.00143247794 abs=6.87201399e-06
+scaling[2] analytic=4.90185266e-05 numeric=4.91308268e-05 abs=1.12300152e-07
+rotation[0] analytic=0.000259634457 numeric=0.000259594037 abs=4.04197633e-08
+rotation[1] analytic=-0.000479985145 numeric=-0.000480095814 abs=1.10669352e-07
+rotation[2] analytic=0.00108086551 numeric=0.00108081376 abs=5.17431931e-08
+rotation[3] analytic=2.64085793e-05 numeric=2.63098094e-05 abs=9.87698733e-08
+opacity[0] analytic=0.000676863536 numeric=0.000676654894 abs=2.08641877e-07
+sh0[0] analytic=0.00130121235 numeric=0.00130130722 abs=9.48684952e-08
+sh0[1] analytic=0.00043172529 numeric=0.000431699303 abs=2.59870975e-08
+sh0[2] analytic=0.000193891479 numeric=0.000193729137 abs=1.62342422e-07
+shN[0] analytic=4.22257508e-05 numeric=4.21423445e-05 abs=8.34063038e-08
+shN[1] analytic=1.40099537e-05 numeric=1.3969838e-05 abs=4.01157463e-08
+shN[2] analytic=6.29198894e-06 numeric=6.51925771e-06 abs=2.27268774e-07
+shN[3] analytic=0.0022520402 numeric=0.00225219981 abs=1.5961417e-07
+shN[128] analytic=0.00074719754 numeric=0.000747386331 abs=1.88790153e-07
+shN[129] analytic=0.000335572753 numeric=0.00033504328 abs=5.29472797e-07
+shN[130] analytic=-7.7413868e-05 numeric=-7.729977e-05 abs=1.14097963e-07
+shN[131] analytic=-2.56849144e-05 numeric=-2.56113696e-05 abs=7.3544777e-08
+shN[256] analytic=-1.15353123e-05 numeric=-1.1408701e-05 abs=1.26611299e-07
+PASS 23 finite-difference components; worst_relative=0.039754663; resident GPU loop loss 0.00332220457 -> 0.00255555939
+PASS invisible Gaussian / empty tile backward produces zeros

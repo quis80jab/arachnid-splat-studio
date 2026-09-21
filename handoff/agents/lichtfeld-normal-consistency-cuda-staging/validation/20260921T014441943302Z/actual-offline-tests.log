@@ -1,0 +1,21 @@
+test_actual_differences_and_cpu_models_preserved_not_waived (test_cuda_normal_consistency_fixture.ActualCaptureTests.test_actual_differences_and_cpu_models_preserved_not_waived) ... ok
+test_immutable_evidence_manifest (test_cuda_normal_consistency_fixture.ActualCaptureTests.test_immutable_evidence_manifest) ... ok
+test_preflight_raw_identities_and_released_slot (test_cuda_normal_consistency_fixture.ActualCaptureTests.test_preflight_raw_identities_and_released_slot) ... ok
+test_raw_mutations_canaries_authorities_hashes_and_binary (test_cuda_normal_consistency_fixture.ActualCaptureTests.test_raw_mutations_canaries_authorities_hashes_and_binary) ... ok
+test_source_request_flags_artifact_identity (test_cuda_normal_consistency_fixture.ActualCaptureTests.test_source_request_flags_artifact_identity) ... ok
+test_additivity_and_order_enumeration_are_not_forced_equality (test_cuda_normal_consistency_fixture.PreparationTests.test_additivity_and_order_enumeration_are_not_forced_equality) ... ok
+test_cached_worker_and_bounded_supervisor (test_cuda_normal_consistency_fixture.PreparationTests.test_cached_worker_and_bounded_supervisor) ... ok
+test_cpp_bounded_loader_parser_only (test_cuda_normal_consistency_fixture.PreparationTests.test_cpp_bounded_loader_parser_only) ... ok
+test_exact_identity_admission_and_uncertainty_refusals (test_cuda_normal_consistency_fixture.PreparationTests.test_exact_identity_admission_and_uncertainty_refusals) ... ok
+test_independent_decimal_objective_finite_differences (test_cuda_normal_consistency_fixture.PreparationTests.test_independent_decimal_objective_finite_differences) ... ok
+test_independent_fp32_matches_eight_parent_cpu_rows (test_cuda_normal_consistency_fixture.PreparationTests.test_independent_fp32_matches_eight_parent_cpu_rows) ... ok
+test_input_identity_and_exact_coordinator_case (test_cuda_normal_consistency_fixture.PreparationTests.test_input_identity_and_exact_coordinator_case) ... ok
+test_invalid_neighbors_roi_and_preserved_inactive_seeds (test_cuda_normal_consistency_fixture.PreparationTests.test_invalid_neighbors_roi_and_preserved_inactive_seeds) ... ok
+test_no_capture_without_explicit_slot_grant (test_cuda_normal_consistency_fixture.PreparationTests.test_no_capture_without_explicit_slot_grant) ... ok
+test_source_pin_blobs_exact_excerpts_and_host_authority (test_cuda_normal_consistency_fixture.PreparationTests.test_source_pin_blobs_exact_excerpts_and_host_authority) ... ok
+test_validity_threshold_before_float_diagnostic_rounding (test_cuda_normal_consistency_fixture.PreparationTests.test_validity_threshold_before_float_diagnostic_rounding) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 22.062s
+
+OK

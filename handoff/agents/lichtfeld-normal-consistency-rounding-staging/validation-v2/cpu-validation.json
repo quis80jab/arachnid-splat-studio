@@ -1,0 +1,85 @@
+{
+  "gpu_executed": false,
+  "commands": [
+    {
+      "name": "rounding-cpu-compile",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "test_rounding_cpu.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation-v2/rounding-cpu"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "rounding-cpu-repeat-1",
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation-v2/rounding-cpu",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "17612836410702631837"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "rounding-cpu-repeat-2",
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation-v2/rounding-cpu",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "6568609268283255781"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "rounding-cpu-sanitized-compile",
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "--ld-path=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "test_rounding_cpu.cpp",
+        "-o",
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation-v2/rounding-cpu-sanitized"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "rounding-cpu-sanitized-repeat-1",
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation-v2/rounding-cpu-sanitized",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-1.bin",
+        "17612836410702631837"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "rounding-cpu-sanitized-repeat-2",
+      "command": [
+        "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/validation-v2/rounding-cpu-sanitized",
+        "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/fixtures-run-2.bin",
+        "6568609268283255781"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binary_sha256": {
+    "rounding-cpu": "2f0b24096b8a4b085755b15b88e27aee59358aaaee6f952abd13d14f9ff30a47",
+    "rounding-cpu-sanitized": "84b39aefc757c98d2ddbd7aaea8c78f38485bdea0ef115a30e4d1de01abf47f3"
+  }
+}

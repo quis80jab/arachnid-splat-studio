@@ -1,0 +1,186 @@
+{
+  "scope": "Explicit current delivery text only; not production approval or a portable standalone bundle",
+  "files": [
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/capture_controller_v4.py",
+      "relative_path": "cuda-contributions-v4/capture_controller_v4.py",
+      "bytes": 6686,
+      "sha256": "5840e5d2ebbd6ab761680061ea21efbd1f654dae329fd989b55206b8953be780"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/audit_capture_v2.py",
+      "relative_path": "cuda-contributions-v4/audit_capture_v2.py",
+      "bytes": 8285,
+      "sha256": "ed34774870cf0c6295d754977d9b01525cccdcfd028ff5a201400db110faad1e"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepare_offline_v3.py",
+      "relative_path": "cuda-contributions-v4/prepare_offline_v3.py",
+      "bytes": 9188,
+      "sha256": "00a84b656a3b9430a839061139f3f7b36d3613cf325037219ae145362c05f29d"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepare_capture_v4.py",
+      "relative_path": "cuda-contributions-v4/prepare_capture_v4.py",
+      "bytes": 4355,
+      "sha256": "727e0cc880b9ea53acbf08d1a6c0db29cd4dfebfbeaa7c10d8926dcd048ad7ab"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/test_prepared_capture.py",
+      "relative_path": "cuda-contributions-v4/test_prepared_capture.py",
+      "bytes": 4334,
+      "sha256": "690a58ba4269fb28eea1e53f0e3e03680db1b95dca6d9ae47139b87e2dd53ad2"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analyze_capture.py",
+      "relative_path": "cuda-contributions-v4/analyze_capture.py",
+      "bytes": 17177,
+      "sha256": "cfd01ea760252d7b912a6100aec1218aff7dae61d7c43b703a7c708d854c1bbb"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analyze_capture_v2.py",
+      "relative_path": "cuda-contributions-v4/analyze_capture_v2.py",
+      "bytes": 17221,
+      "sha256": "9185d69462270c8a2625d494b9cfec86714689824bc3a388039e283adbfe7c79"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/test_capture_result.py",
+      "relative_path": "cuda-contributions-v4/test_capture_result.py",
+      "bytes": 9519,
+      "sha256": "ece5e57f715d960a17b0a43f90f0b5ca928eccc5ec8849a4c9ce855a93712347"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/CUDA-CONTRIBUTION-DIAGNOSTIC.md",
+      "relative_path": "cuda-contributions-v4/CUDA-CONTRIBUTION-DIAGNOSTIC.md",
+      "bytes": 8187,
+      "sha256": "ab6cc9e0a1c711f3daf2f7a726e313f1459747aadb1270c816acd9b4dfa8b428"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/CAPTURE-RESULT.md",
+      "relative_path": "cuda-contributions-v4/CAPTURE-RESULT.md",
+      "bytes": 9989,
+      "sha256": "f3e3af37124a9cc721b9619436f0cd545599187c4a91a6af6feb25d5d2ddb55c"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/HANDOFF.json",
+      "relative_path": "cuda-contributions-v4/HANDOFF.json",
+      "bytes": 1786,
+      "sha256": "8ae4ee8a9a23d179ad90053053157eeee05e93e351e0f286ce1f81b255a750bc"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/HANDOFF-RESULT.json",
+      "relative_path": "cuda-contributions-v4/HANDOFF-RESULT.json",
+      "bytes": 3124,
+      "sha256": "92d65f04171238a0e7289b10c57901a1dbc6fe5a820ef6a28ad697cfe9cc9edc"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/post-capture-validation.json",
+      "relative_path": "cuda-contributions-v4/post-capture-validation.json",
+      "bytes": 558,
+      "sha256": "daf3661824860fbf5eab4c5302845f039dfea2eaaf416005f95b3f04aff8ee98"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/result-delivery-manifest.json",
+      "relative_path": "cuda-contributions-v4/result-delivery-manifest.json",
+      "bytes": 7384,
+      "sha256": "55423426ea8e6382b95503252848912806964b4860ada97eb0c83b77fa3e1b81"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/delivery-manifest.json",
+      "relative_path": "cuda-contributions-v4/delivery-manifest.json",
+      "bytes": 15486,
+      "sha256": "e21c035a0129b10ee71f989ab01318e94505401fe51d38dee18d87f2bd2c06ed"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analysis-v1/FAILED.json",
+      "relative_path": "cuda-contributions-v4/analysis-v1/FAILED.json",
+      "bytes": 262,
+      "sha256": "8f4107423857336f13ae35e659398f27251ee1b43c916bf348c7d7ba7d44ac4a"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analysis-v2/summary.json",
+      "relative_path": "cuda-contributions-v4/analysis-v2/summary.json",
+      "bytes": 1644,
+      "sha256": "aad4cd4fc6831b977362700ab23c0b10eded7f680a7c8cd82c888aac1badb614"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analysis-v2/manifest.json",
+      "relative_path": "cuda-contributions-v4/analysis-v2/manifest.json",
+      "bytes": 3886,
+      "sha256": "3f9d0bc1ed4ff3e5b0039c4834b283a4471c5131de69d3afbf0da2b7eb62bf6b"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analysis-v2/compiler-code-audit.json",
+      "relative_path": "cuda-contributions-v4/analysis-v2/compiler-code-audit.json",
+      "bytes": 5325,
+      "sha256": "f7659db11faeb95472ba913f7bf068979ee05cc474f07f836ed8c492ab68e996"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analysis-v2/local-topology.json",
+      "relative_path": "cuda-contributions-v4/analysis-v2/local-topology.json",
+      "bytes": 1250,
+      "sha256": "c7b5c2fe5e0b4137a8b6a03542d5ef4cd6b44d9cde40f220e1fa43dd863fe200"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/manifest.json",
+      "relative_path": "cuda-contributions-v4/prepared-v4/manifest.json",
+      "bytes": 733,
+      "sha256": "d6266aec95456d4c90158762cb4f9e41dcf313ec93a7c719a1a28524f93b8685"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/manifest.json",
+      "relative_path": "cuda-contributions-v4/prepared-v4/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "7c5b4383d3606e3a6bb6a11eaef8cae4dc4cdfc32d546cba0215af9589af30c7"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/attempt/gpu-slot-release.json",
+      "relative_path": "cuda-contributions-v4/prepared-v4/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "a39f6629eb98bebf8737973b992844c3811b38b3a52d9aecd25882dd616094fe"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/accumulation-order-v5/audit_fixed_orders.py",
+      "relative_path": "accumulation-order-v5/audit_fixed_orders.py",
+      "bytes": 5064,
+      "sha256": "0f8f44d80da1d5c21997eeab3e8bfbe64f96ea261064da8393ec009ea87eeb5f"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/accumulation-order-v5/evidence-v1/summary.json",
+      "relative_path": "accumulation-order-v5/evidence-v1/summary.json",
+      "bytes": 1434,
+      "sha256": "7e4a0b3e424d50cbc9a4aad92eb8c08475f9e310f3f70a42533b61cd10aa273c"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/accumulation-order-v5/evidence-v1/counterexample.json",
+      "relative_path": "accumulation-order-v5/evidence-v1/counterexample.json",
+      "bytes": 8898,
+      "sha256": "609b71ae7e18cf4d0f9520cc9866626fc59df0858d9c9a458860169bacc28572"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/accumulation-order-v5/evidence-v1/manifest.json",
+      "relative_path": "accumulation-order-v5/evidence-v1/manifest.json",
+      "bytes": 1065,
+      "sha256": "6622f4ffedb748855a9903e04c87a1ec5e208dd8a3ac6267c6944a60b3e0dfb2"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-dot-v5/prepare_candidate.py",
+      "relative_path": "source-dot-v5/prepare_candidate.py",
+      "bytes": 3073,
+      "sha256": "8623680f109ed7bb894a21cde57ac55daec5fb0a89e2bf7cd4dee3606960bc6c"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-dot-v5/validate_shader.py",
+      "relative_path": "source-dot-v5/validate_shader.py",
+      "bytes": 3493,
+      "sha256": "c604b6b9592aa86809cb52a4d83f4bbfa7be9816dceea0e6135737c68a42a515"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/FINAL-HANDOFF-20260921.md",
+      "relative_path": "FINAL-HANDOFF-20260921.md",
+      "bytes": 7276,
+      "sha256": "6eb00722e42a5094a43492826e4ed31100730c354067f08d46c9143c0ba0703b"
+    }
+  ],
+  "excluded": "Executable/compiler/dependency cache and generated raw payloads; retain immutable locally"
+}

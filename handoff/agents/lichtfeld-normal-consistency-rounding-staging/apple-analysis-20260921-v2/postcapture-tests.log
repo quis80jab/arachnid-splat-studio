@@ -1,0 +1,12 @@
+test_actual_trace_matches_offline_fusion_prediction (test_apple_probe_evidence_v2.Evidence.test_actual_trace_matches_offline_fusion_prediction) ... ok
+test_analysis_manifest_and_raw_bounds (test_apple_probe_evidence_v2.Evidence.test_analysis_manifest_and_raw_bounds) ... ok
+test_candidate_remaining_failures_are_explicit (test_apple_probe_evidence_v2.Evidence.test_candidate_remaining_failures_are_explicit) ... ok
+test_old_candidate_delivery_not_modified (test_apple_probe_evidence_v2.Evidence.test_old_candidate_delivery_not_modified) ... ok
+test_raw_authority_and_release (test_apple_probe_evidence_v2.Evidence.test_raw_authority_and_release) ... ok
+test_receiver14_fix_does_not_resolve_math_interval_conflict (test_apple_probe_evidence_v2.Evidence.test_receiver14_fix_does_not_resolve_math_interval_conflict) ... ok
+test_records_are_complete_and_repeat_equality_is_observed (test_apple_probe_evidence_v2.Evidence.test_records_are_complete_and_repeat_equality_is_observed) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.033s
+
+OK

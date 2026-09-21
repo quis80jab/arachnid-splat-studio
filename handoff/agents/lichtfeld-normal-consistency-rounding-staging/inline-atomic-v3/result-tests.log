@@ -1,0 +1,11 @@
+test_complete_release_and_original_request (__main__.Result.test_complete_release_and_original_request) ... ok
+test_failure_topology_and_no_reclassification (__main__.Result.test_failure_topology_and_no_reclassification) ... ok
+test_first_words_and_unchanged_bounds (__main__.Result.test_first_words_and_unchanged_bounds) ... ok
+test_module_paths_hashes_before_after (__main__.Result.test_module_paths_hashes_before_after) ... ok
+test_preserved_preparation_and_previous_failed_delivery (__main__.Result.test_preserved_preparation_and_previous_failed_delivery) ... ok
+test_result_hashes_and_exact_repeat_observation (__main__.Result.test_result_hashes_and_exact_repeat_observation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.060s
+
+OK

@@ -1,0 +1,57 @@
+{
+  "commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "files": [
+    {
+      "source": "src/training/kernels/normal_consistency_loss.cu",
+      "staged": "src__training__kernels__normal_consistency_loss.cu",
+      "sha256": "77ed2f5c5b9e456688d69848a806842cf257df5973a57e28f234eb71bcd16ee1"
+    },
+    {
+      "source": "src/training/kernels/normal_consistency_loss.hpp",
+      "staged": "src__training__kernels__normal_consistency_loss.hpp",
+      "sha256": "897a3e6c53838f4bb22046f61c3ac556a907672fdd705c22f32b28821bdc3a3e"
+    },
+    {
+      "source": "src/training/kernels/normal_loss.hpp",
+      "staged": "src__training__kernels__normal_loss.hpp",
+      "sha256": "919ff9dd94bba2edd1f3aaa7ad593db40ca703a45370699c220cd105df7af5d2"
+    },
+    {
+      "source": "src/training/include/lfs/core/warp_reduce.cuh",
+      "staged": "src__training__include__lfs__core__warp_reduce.cuh",
+      "sha256": "5ccd63bbe531aa477b2808209862eeed78dcc459f2a38df37f19d16e9dbd275c"
+    },
+    {
+      "source": "src/training/trainer.cpp",
+      "staged": "src__training__trainer.cpp",
+      "sha256": "f01fde826f74e2eab173e02c77fffab3bcbb7cfc20dee27f4b45d1c18948511d"
+    },
+    {
+      "source": "src/training/CMakeLists.txt",
+      "staged": "src__training__CMakeLists.txt",
+      "sha256": "25538503ee7383354dee065528fd902865eb268afe31d7e45fa23d3db453afd1"
+    },
+    {
+      "source": "src/training/rasterization/fastgs/rasterization/include/kernels_forward.cuh",
+      "staged": "src__training__rasterization__fastgs__rasterization__include__kernels_forward.cuh",
+      "sha256": "721d84d468def4bee5300d215e3720b574d3fa0303ea7aa439abc079a5386f6b"
+    },
+    {
+      "source": "src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh",
+      "staged": "src__training__rasterization__fastgs__rasterization__include__kernels_backward.cuh",
+      "sha256": "bf44df97dee497fbca475f084adc206d0ac2a5cfb9b55f886d629a686d1382b3"
+    }
+  ],
+  "reused_frozen_files": [
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-loss-staging/normal_loss_soft64.slangh",
+      "staged": "normal_loss_soft64.slangh",
+      "sha256": "6e09110e188757feb7140ea291372d157e35e41acdaddbd3e9a81a60f7071dea"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-loss-staging/normal_loss_soft64_test.cpp",
+      "staged": "normal_loss_soft64_test.cpp",
+      "sha256": "3b672f0dbf526add310b81cc8552b30dea30da4c45189caad7b09637430f49a9"
+    }
+  ]
+}

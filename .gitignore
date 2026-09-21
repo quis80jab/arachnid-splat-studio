@@ -13,3 +13,15 @@ samples/sparse/
 .DS_Store
 node_modules/
 app/dist/
+
+# Live Studio source is archived in glass/; user data stays on the workstation.
+glass/workspace/
+glass/saved-run/
+glass/flight.mcap
+**/__pycache__/
+*.pyc
+.env
+.env.local
+.env.*.local
+*.pem
+*.key

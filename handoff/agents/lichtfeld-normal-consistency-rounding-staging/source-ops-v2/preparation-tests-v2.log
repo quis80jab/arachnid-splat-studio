@@ -1,0 +1,13 @@
+test_atomic_change_confined_to_accumulation_shader (test_preparation.PreparationTest.test_atomic_change_confined_to_accumulation_shader) ... ok
+test_atomic_cpp_private_seed_copies_and_rw_declarations (test_preparation.PreparationTest.test_atomic_cpp_private_seed_copies_and_rw_declarations) ... ok
+test_bounded_unexecuted_request_and_wrong_hash_refusal (test_preparation.PreparationTest.test_bounded_unexecuted_request_and_wrong_hash_refusal) ... ok
+test_cpu_mechanism_checks_are_not_device_evidence (test_preparation.PreparationTest.test_cpu_mechanism_checks_are_not_device_evidence) ... ok
+test_division_control_reproduces_current_apple_before_change (test_preparation.PreparationTest.test_division_control_reproduces_current_apple_before_change) ... ok
+test_original_full_actual_evidence_preserved (test_preparation.PreparationTest.test_original_full_actual_evidence_preserved) ... ok
+test_serial_order_enumeration_not_promoted_to_schedule (test_preparation.PreparationTest.test_serial_order_enumeration_not_promoted_to_schedule) ... ok
+test_unmodified_comparator_and_cuda_policy (test_preparation.PreparationTest.test_unmodified_comparator_and_cuda_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.181s
+
+OK

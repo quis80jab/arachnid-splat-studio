@@ -1,0 +1,5 @@
+.capture-import-progress{display:grid;grid-template-columns:1fr auto;gap:.45rem .75rem;align-items:center;padding:.8rem;border:1px solid currentColor;border-radius:.6rem}
+.capture-import-progress progress{width:100%;grid-column:1/-1;accent-color:var(--accent,#8dafaa)}
+.capture-import-progress p{margin:0;font-variant-numeric:tabular-nums;font-size:.85rem}
+.capture-import-progress button{font:inherit;padding:.35rem .6rem;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.35rem}
+.capture-import-progress [hidden]{display:none}

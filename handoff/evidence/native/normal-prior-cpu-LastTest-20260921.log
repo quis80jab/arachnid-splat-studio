@@ -1,0 +1,35 @@
+Start testing: Sep 20 20:40 EDT
+----------------------------------------------------------
+40/42 Testing: mac_normal_loss_cpu
+40/42 Test: mac_normal_loss_cpu
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_loss_test" "--cpu-only"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_normal_loss_cpu" start time: Sep 20 20:40 EDT
+Output:
+----------------------------------------------------------
+PASS independent normal-loss CPU objectives/metadata: 1245 checks; no Vulkan initialized
+<end of output>
+Test time =   0.42 sec
+----------------------------------------------------------
+Test Passed.
+"mac_normal_loss_cpu" end time: Sep 20 20:40 EDT
+"mac_normal_loss_cpu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+42/42 Testing: mac_normal_soft64
+42/42 Test: mac_normal_soft64
+Command: "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_soft64_test"
+Directory: /Users/ben/work/lichtfeld-local-build/training
+"mac_normal_soft64" start time: Sep 20 20:40 EDT
+Output:
+----------------------------------------------------------
+PASS software binary64 versus native IEEE double: 601033 exact-bit checks
+<end of output>
+Test time =   0.21 sec
+----------------------------------------------------------
+Test Passed.
+"mac_normal_soft64" end time: Sep 20 20:40 EDT
+"mac_normal_soft64" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Sep 20 20:40 EDT

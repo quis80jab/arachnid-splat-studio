@@ -57,6 +57,7 @@ function groupSummary(group) {
 
 const SAFE_SEGMENT = /^[A-Za-z0-9_.-]+$/;
 const DEFAULT_FLIGHT_BASE = "https://arachnid-flight.vercel.app";
+const DEFAULT_S3_DOWNLOAD_TIMEOUT_MS = 45 * 60 * 1000;
 const DEFAULT_DRIVE_ROOT = path.join(
   os.homedir(),
   "Library",
@@ -258,12 +259,19 @@ export function createSourceRegistry({
   env = process.env,
   fetchImpl = globalThis.fetch,
   spawnCapture = defaultSpawnCapture,
+  s3DownloadTimeoutMs: configuredS3DownloadTimeoutMs,
 } = {}) {
   if (!siteDir) throw new Error("siteDir is required");
 
   const localRoot = path.resolve(env.SPLAT_STUDIO_LOCAL_ROOT || siteDir);
   const driveRoot = path.resolve(env.SPLAT_STUDIO_GDRIVE_ROOT || DEFAULT_DRIVE_ROOT);
   const flightBase = String(env.SPLAT_STUDIO_FLIGHT_BASE || DEFAULT_FLIGHT_BASE).replace(/\/+$/, "");
+  const requestedS3DownloadTimeoutMs = Number(
+    configuredS3DownloadTimeoutMs ?? env.SPLAT_STUDIO_S3_DOWNLOAD_TIMEOUT_MS
+  );
+  const s3DownloadTimeoutMs = Number.isFinite(requestedS3DownloadTimeoutMs) && requestedS3DownloadTimeoutMs > 0
+    ? requestedS3DownloadTimeoutMs
+    : DEFAULT_S3_DOWNLOAD_TIMEOUT_MS;
   const inputDir = path.join(siteDir, "inputs");
   const signedUrlCache = new Map();
   const localAuthorizations = new Map();
@@ -528,7 +536,14 @@ export function createSourceRegistry({
         bytes = fs.statSync(temporary).size;
       } else if (providerId === "s3") {
         const signed = await s3Presigned(id);
-        bytes = await copyResponseToFile(await fetchImpl(signed.url, { redirect: "follow" }), temporary);
+        // Listing and presign calls stay short-lived, but the object download
+        // may be a multi-gigabyte bag. Give that stream its own deadline so a
+        // small broker timeout cannot abandon a healthy import mid-copy.
+        const signal = AbortSignal.timeout(s3DownloadTimeoutMs);
+        bytes = await copyResponseToFile(
+          await fetchImpl(signed.url, { redirect: "follow", signal }),
+          temporary
+        );
       } else if (providerId === "gcs") {
         if (!String(id).startsWith("gs://") || String(id).includes("..") || !isImportableName(id)) {
           throw new Error("invalid GCS capture id");
@@ -559,6 +574,9 @@ export function createSourceRegistry({
       return provenance;
     } catch (error) {
       fs.rmSync(temporary, { force: true });
+      if (providerId === "s3" && (error?.name === "TimeoutError" || error?.name === "AbortError")) {
+        throw new Error(`S3 download timed out after ${Math.ceil(s3DownloadTimeoutMs / 60000)} minutes; partial import removed`);
+      }
       throw error;
     }
   }

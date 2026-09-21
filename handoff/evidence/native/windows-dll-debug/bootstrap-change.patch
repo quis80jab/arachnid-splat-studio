@@ -1,0 +1,200 @@
+--- bootstrap_windows_reference.py (before)
++++ bootstrap_windows_reference.py (after)
+@@ -13,6 +13,7 @@
+ import json
+ import os
+ from pathlib import Path
++import re
+ import shutil
+ import subprocess
+ import sys
+@@ -25,6 +26,99 @@
+     'Microsoft.VisualStudio.Component.Windows11SDK.22621',
+     'Microsoft.VisualStudio.Component.VC.CMake.Project',
+ )
++SDK_VERSION = '10.0.22621.0'
++CPP23_PROBE = r'''#include <bit>
++#include <cstdint>
++#include <expected>
++#include <iostream>
++#include <windows.h>
++static_assert(_MSC_VER == 1939, "The reference requires MSVC 19.39");
++static_assert(__cpp_lib_expected >= 202202L);
++static_assert(std::byteswap(std::uint16_t{0x1234}) == 0x3412);
++int main() {
++    const std::expected<int, int> value{23};
++    if (!value || *value != 23 || GetCurrentProcessId() == 0) return 1;
++    std::cout << "LICHTFELD_CPP23_OK value=" << *value
++              << " msc=" << _MSC_FULL_VER << " cplusplus=" << __cplusplus << '\n';
++}
++'''
++
++
++def capture(command, timeout=20):
++    """Capture only the selected tool output, never the inherited environment."""
++    try:
++        p = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
++                           stdin=subprocess.DEVNULL, timeout=timeout)
++        def decode(b):
++            encoding = 'utf-16-le' if b.count(b'\x00') > len(b) // 4 else 'utf-8'
++            return b.decode(encoding, errors='replace').lstrip('\ufeff')[-16000:]
++        return {'command': command, 'exit': p.returncode,
++                'stdout': decode(p.stdout), 'stderr': decode(p.stderr)}
++    except subprocess.TimeoutExpired:
++        return {'command': command, 'error': 'timeout', 'timeoutSeconds': timeout}
++    except OSError as exc:
++        return {'command': command, 'error': str(exc)}
++
++
++def runtime_preflight():
++    """A registry Release value is not proof that the runtime can start."""
++    windows = Path(os.environ.get('SystemRoot', r'C:\Windows'))
++    checks = []
++    for arch, folder in (('x64', 'System32'), ('x86', 'SysWOW64')):
++        exe = windows / folder / 'WindowsPowerShell/v1.0/powershell.exe'
++        result = capture([str(exe), '-NoLogo', '-NoProfile', '-NonInteractive',
++                          '-Command', '[Console]::WriteLine("LICHTFELD_CLR_OK=" + [Environment]::Version.ToString())'])
++        result.update(architecture=arch)
++        result['passed'] = result.get('exit') == 0 and bool(re.fullmatch(
++            r'LICHTFELD_CLR_OK=4\.0\.30319\.\d+', result.get('stdout', '').strip()))
++        checks.append(result)
++    return {'passed': all(c['passed'] for c in checks), 'checks': checks}
++
++
++def verify_compiler(root):
++    """Select the pinned toolset/SDK, compile C++23, then execute the result."""
++    root = Path(root).resolve()
++    vcvars = root / 'vs2022/VC/Auxiliary/Build/vcvars64.bat'
++    compilers = list((root / 'vs2022/VC/Tools/MSVC').glob('14.39.*/bin/Hostx64/x64/cl.exe'))
++    result = {'passed': False, 'compilers': [str(p) for p in compilers],
++              'vcvars': vcvars.is_file(), 'requiredSdk': SDK_VERSION}
++    if not compilers or not vcvars.is_file():
++        result['detail'] = 'Pinned compiler or vcvars64.bat is missing'
++        return result
++    # Batch scripts expand these characters even inside quoted paths.
++    if any(c in str(root) for c in '%!"\r\n&|<>^'):
++        raise ValueError('Reference root contains unsupported cmd metacharacters')
++    work = root / 'windows-dll-debug/compiler-probe'
++    work.mkdir(parents=True, exist_ok=True)
++    source, exe, batch = work / 'probe.cpp', work / 'probe.exe', work / 'verify.cmd'
++    source.write_text(CPP23_PROBE, encoding='utf-8')
++    exe.unlink(missing_ok=True)  # A stale executable must never satisfy the gate.
++    batch.write_text('\n'.join([
++        '@echo off', 'setlocal DisableDelayedExpansion',
++        f'call "{vcvars}" {SDK_VERSION} -vcvars_ver=14.39',
++        'if errorlevel 1 exit /b 1',
++        'echo LICHTFELD_SDK=%WindowsSDKVersion%',
++        'echo LICHTFELD_TOOLSET=%VCToolsVersion%',
++        'echo LICHTFELD_CL=%VCToolsInstallDir%bin\\Hostx64\\x64\\cl.exe',
++        f'"%VCToolsInstallDir%bin\\Hostx64\\x64\\cl.exe" /nologo /Bv /std:c++latest /Zc:__cplusplus /EHsc /W4 /MT "{source}" /Fe:"{exe}" /Fo:"{work / "probe.obj"}"',
++        'exit /b %errorlevel%', '']), encoding='utf-8')
++    build = capture(['cmd.exe', '/d', '/c', str(batch)], timeout=120)
++    result.update(build=build, probeSourceSha256=hashlib.sha256(source.read_bytes()).hexdigest())
++    output = build.get('stdout', '') + '\n' + build.get('stderr', '')
++    selected_sdk = bool(re.search(r'^LICHTFELD_SDK=10\.0\.22621\.0\\?\r?$', output, re.M))
++    selected_toolset = bool(re.search(r'^LICHTFELD_TOOLSET=14\.39\.\d+\\?\r?$', output, re.M))
++    selected_paths = re.findall(r'^LICHTFELD_CL=(.+)\r?$', output, re.M)
++    selected_compiler = len(selected_paths) == 1 and any(
++        str(p).casefold() == selected_paths[0].strip().casefold() for p in compilers)
++    result.update(selectedSdk=selected_sdk, selectedToolset=selected_toolset, selectedCompiler=selected_compiler)
++    if build.get('exit') != 0 or not exe.is_file() or not all((selected_sdk, selected_toolset, selected_compiler)):
++        result['detail'] = 'Compile or pinned toolset/SDK selection failed'
++        return result
++    execution = capture([str(exe)], timeout=15)
++    result.update(execution=execution, probeExeSha256=hashlib.sha256(exe.read_bytes()).hexdigest())
++    result['passed'] = execution.get('exit') == 0 and bool(re.fullmatch(
++        r'LICHTFELD_CPP23_OK value=23 msc=1939\d+ cplusplus=\d+', execution.get('stdout', '').strip()))
++    return result
+ 
+ 
+ def installer_args(exe, install_root):
+@@ -40,12 +134,21 @@
+     parser.add_argument('--root', type=Path,
+                         default=Path.home() / 'work/lichtfeld-parity-toolchain')
+     parser.add_argument('--install-msvc', action='store_true')
++    parser.add_argument('--verify-only', action='store_true', help='Compile/run the probe; never install')
++    parser.add_argument('--preflight-only', action='store_true', help='Check both .NET architectures; never install')
++    parser.add_argument('--installer-timeout-seconds', type=int, default=1800)
+     args = parser.parse_args()
+-    if os.name != 'nt' or not args.install_msvc:
+-        parser.error('Explicit --install-msvc on the authenticated Windows host required')
+-    if not ctypes.windll.shell32.IsUserAnAdmin():
++    if os.name != 'nt' or sum((args.install_msvc, args.verify_only, args.preflight_only)) != 1:
++        parser.error('Windows and exactly one of --install-msvc/--verify-only/--preflight-only required')
++    if not 60 <= args.installer_timeout_seconds <= 3600:
++        parser.error('Installer timeout must be between 60 and 3600 seconds')
++    if args.preflight_only:
++        result = runtime_preflight()
++        print(json.dumps(result, indent=2))
++        raise SystemExit(0 if result['passed'] else 2)
++    if args.install_msvc and not ctypes.windll.shell32.IsUserAnAdmin():
+         parser.error('An already elevated session is required; no elevation or reboot attempted')
+-    if shutil.disk_usage(Path.home()).free < 25 * 1024**3:
++    if args.install_msvc and shutil.disk_usage(Path.home()).free < 25 * 1024**3:
+         parser.error('Need at least 25 GiB free before installing the reference tools')
+     args.root.mkdir(parents=True, exist_ok=True)
+     # Keep the exclusive-created lock file for the worker lifetime. Stale locks
+@@ -57,6 +160,7 @@
+         parser.error('Install lock exists; inspect its PID/status before retrying')
+     os.write(lock_fd, str(os.getpid()).encode())
+     os.close(lock_fd)
++    keep_lock = False
+     status = {'workerPid': os.getpid(), 'startedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               'source': VS_URL, 'components': list(COMPONENTS),
+               'installRoot': str(args.root / 'vs2022'), 'status': 'starting'}
+@@ -70,8 +174,19 @@
+         vcvars = args.root / 'vs2022/VC/Auxiliary/Build/vcvars64.bat'
+         compilers = list((args.root / 'vs2022/VC/Tools/MSVC').glob('14.39.*/bin/Hostx64/x64/cl.exe'))
+         if vcvars.is_file() and compilers:
+-            publish(status='already-installed', compilers=[str(p) for p in compilers])
++            verification = verify_compiler(args.root)
++            publish(status='verified' if verification['passed'] else 'verification-failed', verification=verification)
++            if not verification['passed']:
++                raise SystemExit(1)
+             return
++        if args.verify_only:
++            publish(status='verification-failed', verification=verify_compiler(args.root))
++            raise SystemExit(1)
++        runtime = runtime_preflight()
++        publish(runtimePreflight=runtime)
++        if not runtime['passed']:
++            publish(status='blocked-runtime', detail='Managed runtime cannot start. Diagnose DLLs before retrying installation; registry presence is insufficient.')
++            raise SystemExit(2)
+         exe = args.root / 'vs_BuildTools.exe'
+         publish(status='downloading')
+         # Do not reuse a stale arbitrary executable: fetch from the official
+@@ -101,13 +216,22 @@
+             child = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT,
+                                      stdin=subprocess.DEVNULL)
+             publish(installerPid=child.pid)
+-            code = child.wait()
++            try:
++                code = child.wait(timeout=args.installer_timeout_seconds)
++            except subprocess.TimeoutExpired:
++                keep_lock = True
++                publish(status='installer-timeout-inspect-process', detail='Installer may still be active; lock retained. Inspect installerPid and children before any retry.')
++                raise SystemExit(1)
+         compilers = list((args.root / 'vs2022/VC/Tools/MSVC').glob('14.39.*/bin/Hostx64/x64/cl.exe'))
+         publish(exitCode=code, compilers=[str(p) for p in compilers], vcvars=vcvars.is_file())
+         if code == 3010:
+             publish(status='restart-required', detail='No restart performed')
++            raise SystemExit(3)
+         elif code == 0 and compilers and vcvars.is_file():
+-            publish(status='installed-unverified')
++            verification = verify_compiler(args.root)
++            publish(status='verified' if verification['passed'] else 'verification-failed', verification=verification)
++            if not verification['passed']:
++                raise SystemExit(1)
+         else:
+             publish(status='failed', detail='Installer exit/artifact verification failed')
+             raise SystemExit(1)
+@@ -115,7 +239,8 @@
+         publish(status='failed', error=type(exc).__name__, detail=str(exc)[:1000])
+         raise
+     finally:
+-        lock.unlink(missing_ok=True)
++        if not keep_lock:
++            lock.unlink(missing_ok=True)
+ 
+ 
+ if __name__ == '__main__':

@@ -1,0 +1,60 @@
+{
+  "schema": "normal-consistency-acceptance-v2",
+  "recorded_at": "2026-09-21T04:36:50.504578+00:00",
+  "source_pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "exact_user_choice": "Match pinned CUDA behavior; retain the mathematical deviation as a separate diagnostic.",
+  "supersedes": "Deferral solely because unchanged CUDA and independent mathematical reference intervals are disjoint. Existing reports are historical and remain immutable.",
+  "primary": {
+    "authority": "Both immutable actual pinned CUDA repeats, with original public API coverage exclusions and refusal checks",
+    "tolerances": {
+      "normal": [
+        3e-07,
+        6e-05
+      ],
+      "depth": [
+        5e-07,
+        0.0001
+      ],
+      "alpha": [
+        1e-06,
+        0.0001
+      ],
+      "loss": [
+        3e-06,
+        0.0001
+      ],
+      "diagnostics": [
+        4e-06,
+        1e-05
+      ]
+    },
+    "requires_zero_failed_checks_for_qualification": true,
+    "raw_discrepancies_retained": true,
+    "case_specific_tolerances": false,
+    "fixture_changes": false
+  },
+  "independent_diagnostic": {
+    "authority": "Original mathematical objectives / long-double and Decimal references / finite differences; independent of CUDA arithmetic",
+    "original_native_failed_checks": 144,
+    "original_native_total_checks": 5339056,
+    "original_bounds_and_results_preserved": true,
+    "does_not_override_primary_cuda_acceptance": true,
+    "does_not_become_cuda_reference": true,
+    "witness_gap": 3.0317807920277745e-05,
+    "witness_case": "small_depth_exact_seeded",
+    "field": "depth",
+    "index": 14
+  },
+  "unresolved_primary": {
+    "candidate_full_foundation_gpu_executed": false,
+    "offline_candidate_predicted_failures": 1668,
+    "offline_not_explained_by_serial_order": 526,
+    "isolated_actual_apple_probe_is_not_full_foundation": true
+  },
+  "scope": {
+    "candidate": "Only tangent positive-product FMA helper, unchanged from previously delivered candidate",
+    "prior_depth": "No new test or integration in this request",
+    "masked_cli": "Parked unchanged; no staging files authored",
+    "gpu_grant_received_for_this_request": false
+  }
+}

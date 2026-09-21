@@ -1,0 +1,60 @@
+{
+  "checked_at": "2026-09-20T22:49:42.744306+00:00",
+  "owned_files": {
+    "tools/training_parity/cuda_mask_reference.py": "18516e9f617f7dfb5417c790483c0dc5ca896278df2a5e3ecff80ff7f96fb89a",
+    "tests/test_cuda_mask_fixture.py": "f968399180512b364eeded9d7b1e0b426fa788ccca1c38cfecc1ca4038f740d0",
+    "tests/mac_mask_cuda_fixture.hpp": "2eaaea57fdcf00f6b2b23d2837d66955e690811372c134ebc74277a253274e5c",
+    "docs/MAC-MASK-CUDA-ORACLE.md": "f75c43aa9a16cac5064c55e9f2f466ac8f846e6e82962287d4630775f5b96afb"
+  },
+  "evidence_files": {
+    "offline-tests-command.json": "3de2da71a253c4901fdab483ba191ac3b5df0e7d08a355f896d165f342779eb6",
+    "request.json": "2e0724e3f8019b6644559bcb283d55b307161fa453d99694065863efddcf242e",
+    "summary.json": "c127b8ddd7e76cce2bfe5a87b9328e2bee7d07d56dd47f8b60db6d69209761ed",
+    "controller-at-capture.py": "18516e9f617f7dfb5417c790483c0dc5ca896278df2a5e3ecff80ff7f96fb89a",
+    "header-smoke.cpp": "674380e4906d5fe9c714d2975cb02ddf52f9524c70ca4527f780be9cae8a4e7a",
+    "offline-tests.log": "da36bc9f10c3e1f7e45d136ee0ad0647dc285aa9e967d05fe5cd95748a4a1658",
+    "header-smoke.log": "0824d426cb9e2eb16d1d847aa8382ef0d2ae6b508225225b9d06af333a7c859f",
+    "fixtures.bin": "f79e8ca94e4007e65d675ae687b6c7cb3998cf73cfc38712ebb9cb1dcbfafea5",
+    "authored-worker.py": "e8c16ec14d47740f3216942ded7879c6f51b0f4299f180222b6ea20fcdf0e5b7",
+    "run-1.json": "b69c65fbeaa2b82fa8cd4988e349a4e9d3983c11f26c06f1cb476578fe389fee",
+    "run-2.json": "b69c65fbeaa2b82fa8cd4988e349a4e9d3983c11f26c06f1cb476578fe389fee",
+    "header-build-command.json": "c8359576ac550c81be847017dca0587de589409f513116bd3b19b84378cffcb2",
+    "compiled.cubin": "aeb91f84c3efcfae1fa8edff43338c7ebe3f0cb0930808999c3e6513507a2029",
+    "extracted.cu": "bbbb7cdb6eef485115bbe67451dc54a3b4ce1906b8f4fa95448e7f8785f0ab42",
+    "comparison-notes.json": "007c622680f2a36ace9c17615eaba75aae81658b777d0f92632375dbed987abe",
+    "header-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compiled.ptx": "cf1e15f774b81ce3f364671a3436dd37af293dcbf86fc9b0e72f28b3cab1b383",
+    "authored-bootstrap.py": "83989a95bc2fa189e042295f3cd0f6ebf6aac562d07739570e50e31a2e11cf5d",
+    "fixtures.json": "89487d0718a139e6f69a8073ce67153fd99575cb475b00c9f2dbfb7d277066dc",
+    "header-smoke": "acc7171b1698bcef6c26e851f9131cf3a1a09b48a227252d125d1c20ffe92810"
+  },
+  "offline_tests": {
+    "count": 11,
+    "passed": true,
+    "log": "offline-tests.log"
+  },
+  "header_cpu_smoke": {
+    "passed": true,
+    "cases": 139,
+    "kernel_cases": 115,
+    "raw_words": 29366,
+    "malformed_refusals": [
+      "truncated",
+      "trailing",
+      "bad-magic"
+    ]
+  },
+  "actual_cuda_runs": 2,
+  "kernel_launches_per_run": 253,
+  "all_run_bytes_equal": true,
+  "numeric_discrepancies_waived": false,
+  "numeric_policy_passed": false,
+  "mac_gpu_executed": false,
+  "central_build_executed": false,
+  "downloads_bytes": 0,
+  "remaining": [
+    "actual native fixture comparison",
+    "subnormal-sign numerical investigation",
+    "full Tensor/trainer/masked RGB/loader parity"
+  ]
+}

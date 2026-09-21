@@ -1,0 +1,31 @@
+{
+  "divide": {
+    "checks": 174840,
+    "mismatches": 1,
+    "examples": [
+      {
+        "case": "boundary_n257_k8",
+        "operation": "encode",
+        "row": 256,
+        "cell": 9,
+        "value": 7.875,
+        "bounds": [
+          4.09375,
+          11.65625
+        ],
+        "actual": 32768,
+        "cuda": 32767
+      }
+    ]
+  },
+  "reciprocal_multiply": {
+    "checks": 174840,
+    "mismatches": 0,
+    "examples": []
+  },
+  "ftz_reciprocal_multiply": {
+    "checks": 174840,
+    "mismatches": 0,
+    "examples": []
+  }
+}

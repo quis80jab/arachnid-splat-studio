@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 188, in _run_module_as_main
+    mod_name, mod_spec, code = _get_module_details(mod_name, _Error)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 111, in _get_module_details
+    __import__(pkg_name)
+  File "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/source/__init__.py", line 1, in <module>
+    from .translator import CudaTranslator
+  File "/Users/ben/work/splat-glass-mockup/research/experiments/cudam/source/translator/__init__.py", line 1, in <module>
+    from core import CudaTranslator
+ModuleNotFoundError: No module named 'core'

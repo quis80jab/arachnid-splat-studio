@@ -1,0 +1,11 @@
+test_bounded_workload_and_frozen_control_order (__main__.Offline.test_bounded_workload_and_frozen_control_order) ... ok
+test_exact_previously_executed_cuda_source (__main__.Offline.test_exact_previously_executed_cuda_source) ... ok
+test_isolation_changes_only_normals_seeds_and_wrapper_metadata (__main__.Offline.test_isolation_changes_only_normals_seeds_and_wrapper_metadata) ... ok
+test_manifest_and_original_primary_bounds (__main__.Offline.test_manifest_and_original_primary_bounds) ... ok
+test_no_execution_authority_or_sealed_transport (__main__.Offline.test_no_execution_authority_or_sealed_transport) ... ok
+test_selected_center_sample_is_unchanged (__main__.Offline.test_selected_center_sample_is_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.133s
+
+OK

@@ -1,0 +1,59 @@
+{
+  "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "files": [
+    {
+      "path": "src/training/kernels/normal_consistency_loss.cu",
+      "snapshot": "sources/src/training/kernels/normal_consistency_loss.cu",
+      "git_blob": "5671a70548231880202cd4cbf2a787664219c50e",
+      "sha256": "77ed2f5c5b9e456688d69848a806842cf257df5973a57e28f234eb71bcd16ee1"
+    },
+    {
+      "path": "src/training/kernels/normal_consistency_loss.hpp",
+      "snapshot": "sources/src/training/kernels/normal_consistency_loss.hpp",
+      "git_blob": "582c9ecf7ac7dd15434e475cd5e10e4e5278de21",
+      "sha256": "897a3e6c53838f4bb22046f61c3ac556a907672fdd705c22f32b28821bdc3a3e"
+    },
+    {
+      "path": "src/training/kernels/normal_loss.hpp",
+      "snapshot": "sources/src/training/kernels/normal_loss.hpp",
+      "git_blob": "a9bef2e6582cc88db364f663ef6b2539dc0e9603",
+      "sha256": "919ff9dd94bba2edd1f3aaa7ad593db40ca703a45370699c220cd105df7af5d2"
+    },
+    {
+      "path": "src/training/include/lfs/core/warp_reduce.cuh",
+      "snapshot": "sources/src/training/include/lfs/core/warp_reduce.cuh",
+      "git_blob": "65d648d8aba648d04d49beddc088b5fd859f9c48",
+      "sha256": "5ccd63bbe531aa477b2808209862eeed78dcc459f2a38df37f19d16e9dbd275c"
+    },
+    {
+      "path": "src/training/trainer.cpp",
+      "snapshot": "sources/src/training/trainer.cpp",
+      "git_blob": "3aca665412a8d09a0a45edcdc61887a23f9cd3ec",
+      "sha256": "f01fde826f74e2eab173e02c77fffab3bcbb7cfc20dee27f4b45d1c18948511d"
+    },
+    {
+      "path": "src/training/CMakeLists.txt",
+      "snapshot": "sources/src/training/CMakeLists.txt",
+      "git_blob": "3b2075eb9bbf67793efd5916b53fdbafe6ebd1a3",
+      "sha256": "25538503ee7383354dee065528fd902865eb268afe31d7e45fa23d3db453afd1"
+    },
+    {
+      "path": "src/core/include/core/parameters.hpp",
+      "snapshot": "sources/src/core/include/core/parameters.hpp",
+      "git_blob": "7882cd79c533a5c28ccf523e8026b14368042b06",
+      "sha256": "afa7de407c8afb8694ca8f5a15e99a917152f529f1aa21536969b48e2b5afad1"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_forward.cuh",
+      "snapshot": "sources/src/training/rasterization/fastgs/rasterization/include/kernels_forward.cuh",
+      "git_blob": "cdb6c214b68bbfd1116372bcb0f16f8f96b2744e",
+      "sha256": "721d84d468def4bee5300d215e3720b574d3fa0303ea7aa439abc079a5386f6b"
+    },
+    {
+      "path": "src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh",
+      "snapshot": "sources/src/training/rasterization/fastgs/rasterization/include/kernels_backward.cuh",
+      "git_blob": "0831cd290992175c67fb319d46e3c3e6da29e102",
+      "sha256": "bf44df97dee497fbca475f084adc206d0ac2a5cfb9b55f886d629a686d1382b3"
+    }
+  ]
+}

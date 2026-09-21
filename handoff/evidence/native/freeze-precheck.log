@@ -1,0 +1,33 @@
+.F...........F
+======================================================================
+FAIL: test_artifact_and_probe_provenance (test_training_parity_manifest.TrainingParityManifestTests.test_artifact_and_probe_provenance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/test_training_parity_manifest.py", line 185, in test_artifact_and_probe_provenance
+    self.assertEqual(self.manifest['artifacts'],freeze.artifact_records())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'pa[172 chars]6': '1bda674480a67a65377087e7f2a0fb20c2eec664d[1185 chars]a8'}] != [{'pa[172 chars]6': '216833e95aa2342817e84efb3580ce489e65c2e61[1456 chars]a8'}]
+
+First differing element 1:
+{'pat[52 chars]6': '1bda674480a67a65377087e7f2a0fb20c2eec664d[20 chars]42d'}
+{'pat[52 chars]6': '216833e95aa2342817e84efb3580ce489e65c2e61[20 chars]ed7'}
+
+Second list contains 2 additional elements.
+First extra element 11:
+{'path': 'tools/training_parity/probe_reference.py', 'sha256': 'ecb0d4be040d622f1262c865891a37fc28d4b631fcef6e4e8d4ca115f18d597b'}
+
+Diff is 1941 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_worktree_observation_is_separate_and_optional (test_training_parity_manifest.TrainingParityManifestTests.test_worktree_observation_is_separate_and_optional)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/dev/arachnid-lichtfeld/tests/test_training_parity_manifest.py", line 130, in test_worktree_observation_is_separate_and_optional
+    self.assertFalse(freeze.validate(self.manifest))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['Evidence files changed or missing', 'Parity tools/docs/tests/oracle artifact changed or missing'] is not false
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.788s
+
+FAILED (failures=2)

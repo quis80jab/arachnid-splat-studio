@@ -1,0 +1,1024 @@
+--- a/src/training/vulkan/train_main.cpp
++++ b/src/training/vulkan/train_main.cpp
+@@ -2,8 +2,9 @@
+ #include "build_identity.hpp"
+ #include "checkpoint.hpp"
+ #include "depth.hpp"
+ #include "operations.hpp"
++#include "masked_cli.hpp"
+ #include "refinement.hpp"
+ #include "regularization.hpp"
+ #include "resume_inspection.hpp"
+ #include "runtime_files.hpp"
+@@ -82,13 +83,32 @@
+         {"maxRefinementGaussians", 2000000},
+         {"cudaCheckpointTransfer", false},
+         {"unsupported", {"fastgs-parity", "gsplat-3dgut-parity", "edge-parity", "mrnf", "mcmc", "igs+", "masks", "depth-loss-cuda-parity", "normal-loss", "bilateral-grid", "ppisp", "sparsity", "multi-depth-wave", "CUDA-resume"}}}; }
+     struct Frame {
+-        std::string name, key, split, uint8_key, depth_key;
++        std::string name, key, split, uint8_key, depth_key, mask_key, roi_key;
++        std::optional<masked_cli::DType> mask_dtype;
+         size_t depth_valid_pixels = 0;
+         unsigned width, height;
+         lfs::mac_preview::Camera camera;
+     };
++    mask::Mode native_mask_mode(masked_cli::Mode m) {
++        switch (m) {
++        case masked_cli::Mode::None: return mask::Mode::None;
++        case masked_cli::Mode::Segment: return mask::Mode::Segment;
++        case masked_cli::Mode::Ignore: return mask::Mode::Ignore;
++        case masked_cli::Mode::SegmentAndIgnore: return mask::Mode::SegmentAndIgnore;
++        case masked_cli::Mode::AlphaConsistent: return mask::Mode::AlphaConsistent;
++        }
++        throw std::invalid_argument("Unknown masked CLI mode");
++    }
++    mask::DType native_mask_dtype(masked_cli::DType d) {
++        switch (d) {
++        case masked_cli::DType::Float32: return mask::DType::Float32;
++        case masked_cli::DType::UInt8: return mask::DType::UInt8;
++        case masked_cli::DType::Bool: return mask::DType::Bool;
++        }
++        throw std::invalid_argument("Unknown masked CLI dtype");
++    }
+     bool write_ply(const std::filesystem::path& path, const lfs::mac_preview::Scene& scene) {
+         if (std::endian::native != std::endian::little)
+             throw std::runtime_error("PLY writer requires little endian host");
+         const auto part = path.string() + ".part";
+@@ -167,12 +187,12 @@
+                 experimental = true;
+                 continue;
+             }
+             if (key == "--help") {
+-                std::cout << "Experimental Apple GPU trainer\n--experimental --dataset dataset.json (--seed-ply model.ply | --resume checkpoint.lfapple) --output NEW_DIR --iterations TOTAL [--loss l1|l2|l1-ssim] [--ssim-weight 0.2] [--depth-weight 0.1] [--scale-reg 0] [--opacity-reg 0] [--budget-mib 24576] [--seed 1] [--lr-scale 1]\nOptional --strategy gradient-refine --max-gaussians 1000000 --refine-every 100 --grow-fraction 0.02 --gradient-threshold 0.0002 --prune-opacity 0.0039215686\nThis experimental gradient policy is not MRNF/MCMC/IGS parity.\n";
++                std::cout << "Experimental Apple GPU trainer\n--experimental --dataset dataset.json (--seed-ply model.ply | --resume checkpoint.lfapple) --output NEW_DIR --iterations TOTAL [--loss l1|l2|l1-ssim] [--ssim-weight 0.2] [--depth-weight 0.1] [--scale-reg 0] [--opacity-reg 0] [--budget-mib 24576] [--seed 1] [--lr-scale 1]\nOptional --strategy gradient-refine --max-gaussians 1000000 --refine-every 100 --grow-fraction 0.02 --gradient-threshold 0.0002 --prune-opacity 0.0039215686\nThis experimental gradient policy is not MRNF/MCMC/IGS parity.\nStaged masked dataset v2: --mask-mode none|segment|ignore|segment-and-ignore|alpha-consistent [--mask-opacity-power 2] [--mask-opacity-scale 1] [--mask-alpha-weight 10] [--mask-background r,g,b]. Fixed-count L1/coupled SSIM only; no masked resume or depth/regularizer combination yet.\n";
+                 return 0;
+             }
+-            if (key != "--dataset" && key != "--seed-ply" && key != "--resume" && key != "--output" && key != "--iterations" && key != "--loss" && key != "--budget-mib" && key != "--seed" && key != "--lr-scale" && key != "--ssim-weight" && key != "--strategy" && key != "--max-gaussians" && key != "--refine-every" && key != "--grow-fraction" && key != "--gradient-threshold" && key != "--prune-opacity" && key != "--depth-weight" && key != "--scale-reg" && key != "--opacity-reg")
++            if (key != "--dataset" && key != "--seed-ply" && key != "--resume" && key != "--output" && key != "--iterations" && key != "--loss" && key != "--budget-mib" && key != "--seed" && key != "--lr-scale" && key != "--ssim-weight" && key != "--strategy" && key != "--max-gaussians" && key != "--refine-every" && key != "--grow-fraction" && key != "--gradient-threshold" && key != "--prune-opacity" && key != "--depth-weight" && key != "--scale-reg" && key != "--opacity-reg" && !masked_cli::is_option(key))
+                 throw std::runtime_error("Unsupported training option: " + key);
+             if (i + 1 >= argc || !args.emplace(key, argv[++i]).second)
+                 throw std::runtime_error("Missing or duplicate argument: " + key);
+         }
+@@ -243,8 +263,12 @@
+             depth_weight = std::stof(args.at("--depth-weight"), &end);
+             if (end != args.at("--depth-weight").size() || !std::isfinite(depth_weight) || depth_weight < 0 || depth_weight > 10)
+                 throw std::runtime_error("Depth weight must be finite in [0,10]");
+         }
++        const auto mask_config = masked_cli::parse(args);
++        masked_cli::admit(mask_config, loss_name, ssim_weight, strategy, depth_weight,
++                          scale_reg, opacity_reg, args.contains("--resume"), bool(inspection));
++        const std::array<float, 3> background = mask_config ? mask_config->background : std::array<float, 3>{0, 0, 0};
+         double lr_scale = 1;
+         if (args.contains("--lr-scale")) {
+             size_t end;
+             lr_scale = std::stod(args.at("--lr-scale"), &end);
+@@ -267,10 +291,13 @@
+         const auto manifest_path = std::filesystem::canonical(args.at("--dataset"));
+         const auto manifest_bytes = read_input(manifest_path, 16 * 1024 * 1024);
+         const std::string manifest_text(reinterpret_cast<const char*>(manifest_bytes.data()), manifest_bytes.size());
+         const auto manifest = strict_input_json(manifest_text);
+-        if (manifest.at("schema_version") != 1 || manifest.at("kind") != "lichtfeld-apple-experimental-rgb")
+-            throw std::runtime_error("Unsupported dataset manifest");
++        // Exact new manifest/plane contract is CPU-admitted before Session.
++        // Callback uses the existing descriptor/path-stable no-links reader.
++        // Masked inspection/resume is refused above: the v1 proof inventory
++        // deliberately cannot authorize these new inputs yet.
++        auto masked_frames = masked_cli::load(manifest, manifest_path, mask_config, read_input, input_sha256);
+         const auto dataset_id = sha256(std::as_bytes(std::span{manifest_text.data(), manifest_text.size()}));
+         if (!manifest.at("frames").is_array() || manifest.at("frames").empty() ||
+             (inspection && manifest.at("frames").size() > 256))
+             throw std::runtime_error("Invalid or excessive prepared frame count");
+@@ -372,8 +399,24 @@
+                     throw std::runtime_error("Metric depth validity count mismatch or empty frame");
+                 f.depth_key = f.key + "_depth";
+                 if (session) session->upload(session->buffers[f.depth_key], metres);
+             }
++            if (mask_config) {
++                auto& prepared = masked_frames.at(frames.size());
++                if (prepared.width != f.width || prepared.height != f.height)
++                    throw std::runtime_error("Masked frame dimensions changed after preflight");
++                if (prepared.mask) {
++                    f.mask_key = f.key + "_prepared_mask";
++                    f.mask_dtype = prepared.mask->dtype;
++                    if (session) session->upload(session->buffers[f.mask_key], prepared.mask->words);
++                }
++                if (prepared.roi) {
++                    f.roi_key = f.key + "_roi";
++                    if (session) session->upload(session->buffers[f.roi_key], prepared.roi->words);
++                }
++                // Only uploaded immutable bytes are used after admission.
++                prepared.mask.reset(); prepared.roi.reset();
++            }
+             if (f.split == "train")
+                 training.push_back(frames.size());
+             else if (f.split == "holdout")
+                 holdout.push_back(frames.size());
+@@ -386,9 +429,9 @@
+         std::array<double, 6> rates{0.000016, 0.0025, 0.0025 / 20, 0.005, 0.001, 0.025};
+         for (auto& rate : rates)
+             rate *= lr_scale;
+         const json regularization_config = {{"scaleWeight", scale_reg}, {"opacityWeight", opacity_reg}, {"parameterization", "activated-mean-raw-gradient"}};
+-        const json recipe = {{"version", 2}, {"backend", "apple-vulkan-experimental"}, {"build_identity", LFS_MAC_TRAINING_BUILD_ID}, {"sampling", "mt19937_64-modulo-training-count"}, {"rates", rates}, {"adam_beta1", 0.9}, {"adam_beta2", 0.999}, {"adam_epsilon", 1e-15}, {"loss", loss_name}, {"ssim_weight", ssim_weight}, {"depth_weight", depth_weight}, {"regularization", regularization_config}, {"rasterizer", "vulkan-pinhole"}, {"optimizer", "dense-fp32"}, {"precision", "fp32-precise"}, {"strategy", strategy}, {"refinement", refinement_config}};
++        const json recipe = masked_cli::recipe(json{{"version", 2}, {"backend", "apple-vulkan-experimental"}, {"build_identity", LFS_MAC_TRAINING_BUILD_ID}, {"sampling", "mt19937_64-modulo-training-count"}, {"rates", rates}, {"adam_beta1", 0.9}, {"adam_beta2", 0.999}, {"adam_epsilon", 1e-15}, {"loss", loss_name}, {"ssim_weight", ssim_weight}, {"depth_weight", depth_weight}, {"regularization", regularization_config}, {"rasterizer", "vulkan-pinhole"}, {"optimizer", "dense-fp32"}, {"precision", "fp32-precise"}, {"strategy", strategy}, {"refinement", refinement_config}}, mask_config);
+         const uint64_t seed = args.contains("--seed") ? parse_uint(args.at("--seed")) : 1;
+         std::mt19937_64 random(seed);
+         uint64_t iteration = 0;
+         uint64_t initial_gaussians = 0, refine_windows = 0, total_split = 0, total_pruned = 0, topology_changes = 0;
+@@ -487,20 +530,40 @@
+         auto checkpoint = [&] {Checkpoint state;state.scene=s.snapshot();state.iteration=iteration;for(auto name:kCheckpointGroups){std::string n(name);state.optimizer[n]={s.read(s.buffers.at("m_"+n)),s.read(s.buffers.at("v_"+n))};}
+             if(refinement)state.refinement_scores=s.read(refinement->scores());
+             std::ostringstream generator;generator<<random;state.random_state={{"mt19937_64",generator.str()}};state.schedule_state={{"dataset_id",dataset_id},{"loss",loss_name},{"lr_scale",lr_scale},{"ssim_weight",ssim_weight},{"recipe",recipe},{"initial_gaussians",initial_gaussians},{"refinement_windows",refine_windows},{"total_split",total_split},{"total_pruned",total_pruned},{"topology_changes",topology_changes},{"topology_events",topology_events}};
+             save_checkpoint(output/"state.lfapple",state);return state.scene; };
++        if (mask_config) s.upload(s.buffers["masked_cli_background"], std::vector<float>(background.begin(), background.end()));
++        auto masked_loss_for = [&](const Frame& frame) -> Buffer<float>& {
++            if (!mask_config) throw std::logic_error("Masked dispatch without admitted config");
++            const auto& c = *mask_config;
++            const masked_photometric::Shape shape{frame.height, frame.width};
++            std::optional<mask::Plane> prepared, roi;
++            if (frame.mask_dtype) prepared.emplace(mask::Plane{s.buffers.at(frame.mask_key), {frame.height, frame.width}, native_mask_dtype(*frame.mask_dtype)});
++            if (!frame.roi_key.empty()) roi.emplace(mask::Plane{s.buffers.at(frame.roi_key), {frame.height, frame.width}});
++            const bool bytes = !frame.uint8_key.empty();
++            // One GPU composition/transpose/mask/photometric/adjoint operation.
++            // Never pre-mask RGB, normalize UInt8 here, or add alpha again.
++            return op.masked_loss({
++                {s.scene.pixel_state, shape, masked_image_bridge::StateLayout::HWCAccumRGBRemainingT,
++                 masked_image_bridge::StateExtent::RendererActivePrefix},
++                {s.buffers.at(bytes ? frame.uint8_key : frame.key), shape,
++                 bytes ? mask::DType::UInt8 : mask::DType::Float32, masked_photometric::Layout::HWC},
++                {s.buffers.at("masked_cli_background")}, native_mask_mode(c.mode),
++                prepared ? &*prepared : nullptr, roi ? &*roi : nullptr,
++                {c.opacity_power, c.opacity_scale, c.alpha_weight}, {ssim_weight}});
++        };
+         auto evaluate = [&] {
+             json values = json::array();
+             for (auto index : holdout) {
+                 if (cancelled)
+                     break;
+                 const auto& frame = frames[index];
+                 const auto uniforms = s.forward(frame.camera, frame.width, frame.height);
+-                auto& image_loss = op.loss(s.scene.pixel_state, s.buffers.at(frame.key), make_loss_push(frame.width * frame.height, LossMode::L2, {0, 0, 0}));
++                auto& image_loss = op.loss(s.scene.pixel_state, s.buffers.at(frame.key), make_loss_push(frame.width * frame.height, LossMode::L2, background));
+                 const double mse = s.read(image_loss, 1)[0];
+                 if (!std::isfinite(mse) || mse < 0)
+                     throw std::runtime_error("Invalid held-out MSE");
+-                auto& ssim_loss = op.ssim(s.scene.pixel_state, s.buffers.at(frame.key), make_ssim_push(frame.width, frame.height, {0, 0, 0}));
++                auto& ssim_loss = op.ssim(s.scene.pixel_state, s.buffers.at(frame.key), make_ssim_push(frame.width, frame.height, background));
+                 const double ssim = 1.0 - s.read(ssim_loss, 1)[0];
+                 if (!std::isfinite(ssim))
+                     throw std::runtime_error("Invalid held-out SSIM");
+                 json result = {{"frame", frame.name}, {"mse", mse}, {"psnr_db", mse > 0 ? json(-10 * std::log10(mse)) : json(nullptr)}, {"ssim", ssim}};
+@@ -528,9 +591,9 @@
+             const bool mixed = loss_name == "l1-ssim" && ssim_weight > 0;
+             const auto rgb_mode = loss_name == "l2" ? LossMode::L2 : LossMode::L1;
+             push = make_loss_push(frame.width * frame.height, rgb_mode, {0, 0, 0});
+             const auto mix = make_photometric_ssim_push(frame.width, frame.height, {0, 0, 0}, ssim_weight);
+-            auto& loss = mixed
++            auto& loss = mask_config ? masked_loss_for(frame) : mixed
+                              ? (!frame.uint8_key.empty() ? op.ssim_uint8(s.scene.pixel_state, s.buffers.at(frame.uint8_key), mix)
+                                                          : op.ssim(s.scene.pixel_state, s.buffers.at(frame.key), mix))
+                          : rgb_mode == LossMode::L1 && !frame.uint8_key.empty()
+                              ? op.loss_uint8(s.scene.pixel_state, s.buffers.at(frame.uint8_key), push)
+@@ -569,9 +632,11 @@
+             if (iteration == 1 || iteration % 10 == 0 || iteration == iterations) {
+                 const double rgb_value = s.read(loss, 1)[0];
+                 const double depth_value = depth_loss ? s.read(*depth_loss, 1)[0] : 0;
+                 const double scale_value = s.read(penalties.scale, 1)[0], opacity_value = s.read(penalties.opacity, 1)[0];
+-                std::cout << json{{"stage", "train"}, {"iteration", iteration}, {"total", iterations}, {"frame", frame.name}, {"loss", rgb_value + depth_value + scale_value + opacity_value}, {"rgbLoss", rgb_value}, {"depthLoss", depth_value}, {"scaleRegularizationLoss", scale_value}, {"opacityRegularizationLoss", opacity_value}, {"gaussians", s.scene.num_splats}, {"peakBufferBytes", s.peak_bytes()}}.dump() << std::endl;
++                json progress{{"stage", "train"}, {"iteration", iteration}, {"total", iterations}, {"frame", frame.name}, {"loss", rgb_value + depth_value + scale_value + opacity_value}, {"rgbLoss", rgb_value}, {"depthLoss", depth_value}, {"scaleRegularizationLoss", scale_value}, {"opacityRegularizationLoss", opacity_value}, {"gaussians", s.scene.num_splats}, {"peakBufferBytes", s.peak_bytes()}};
++                if (mask_config) { progress["maskedLoss"] = rgb_value; progress["rgbLoss"] = nullptr; progress["lossScope"] = "coupled-photometric-plus-auxiliary-alpha"; }
++                std::cout << progress.dump() << std::endl;
+             }
+         }
+         auto model = checkpoint();
+         auto finish_cancel = [&] {std::filesystem::remove(output/"trained.ply");write_json(output/"report.json",{{"status","cancelled"},{"iteration",iteration},{"checkpoint","state.lfapple"}});std::cout<<json{{"status","cancelled"},{"iteration",iteration}}.dump()<<'\n';return 130; };
+@@ -584,11 +649,17 @@
+         std::cout << json{{"stage", "export"}, {"gaussians", model.size()}}.dump() << std::endl;
+         if (!write_ply(output / "trained.ply", model) || cancelled)
+             return finish_cancel();
+         const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+-        const json report = {{"status", "experimental-complete"}, {"fullParity", false}, {"artifactVerified", true}, {"gaussians", model.size()}, {"iteration", iteration}, {"datasetId", dataset_id}, {"device", s.device_name()}, {"buildIdentity", LFS_MAC_TRAINING_BUILD_ID}, {"seconds", elapsed}, {"peakBufferBytes", s.peak_bytes()}, {"bufferBudgetBytes", budget_mib * 1024 * 1024}, {"heldoutBefore", before}, {"heldoutAfter", after}, {"ssimEvaluation", "fp32/full-image/11x11/zero-pad"}, {"depthMetrics", depth ? json{{"representation", "expected-camera-z"}, {"units", "m"}, {"weight", depth_weight}, {"cudaParityQualified", false}} : json(nullptr)}, {"depthWeight", depth_weight}, {"regularization", regularization_config}, {"strategy", strategy}, {"optimizer", "dense-fp32"}, {"loss", loss_name}, {"ssimWeight", ssim_weight}, {"initialGaussians", initial_gaussians}, {"refinement", refinement_config}, {"refinementWindows", refine_windows}, {"totalSplit", total_split}, {"totalPruned", total_pruned}, {"topologyChanges", topology_changes}, {"topologyEvents", topology_events}, {"topologyEventsTruncated", topology_changes > topology_events.size()}};
++        json report = {{"status", "experimental-complete"}, {"fullParity", false}, {"artifactVerified", true}, {"gaussians", model.size()}, {"iteration", iteration}, {"datasetId", dataset_id}, {"device", s.device_name()}, {"buildIdentity", LFS_MAC_TRAINING_BUILD_ID}, {"seconds", elapsed}, {"peakBufferBytes", s.peak_bytes()}, {"bufferBudgetBytes", budget_mib * 1024 * 1024}, {"heldoutBefore", before}, {"heldoutAfter", after}, {"ssimEvaluation", "fp32/full-image/11x11/zero-pad"}, {"depthMetrics", depth ? json{{"representation", "expected-camera-z"}, {"units", "m"}, {"weight", depth_weight}, {"cudaParityQualified", false}} : json(nullptr)}, {"depthWeight", depth_weight}, {"regularization", regularization_config}, {"strategy", strategy}, {"optimizer", "dense-fp32"}, {"loss", loss_name}, {"ssimWeight", ssim_weight}, {"initialGaussians", initial_gaussians}, {"refinement", refinement_config}, {"refinementWindows", refine_windows}, {"totalSplit", total_split}, {"totalPruned", total_pruned}, {"topologyChanges", topology_changes}, {"topologyEvents", topology_events}, {"topologyEventsTruncated", topology_changes > topology_events.size()}};
+         if (cancelled)
+             return finish_cancel();
++        if (mask_config) {
++            report["maskedLossRecipe"] = recipe.at("masked_loss");
++            report["heldoutEvaluationScope"] = "unmasked-full-image-with-recipe-background";
++            report["maskedCLIQualified"] = false;
++            report["continuationSupported"] = false;
++        }
+         write_json(output / "report.json", report);
+         std::cout << report.dump() << '\n';
+         return 0;
+     } catch (const std::exception& error) {
+diff --git a/src/training/vulkan/masked_cli.cpp b/src/training/vulkan/masked_cli.cpp
+new file mode 100644
+index 0000000..cca6516
+--- /dev/null
++++ b/src/training/vulkan/masked_cli.cpp
+@@ -0,0 +1,258 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#include "masked_cli.hpp"
++#include <algorithm>
++#include <bit>
++#include <charconv>
++#include <cmath>
++#include <cstring>
++#include <limits>
++#include <set>
++#include <stdexcept>
++
++namespace lfs::training::vulkan::masked_cli {
++namespace {
++using Json = nlohmann::json;
++[[noreturn]] void fail(std::string_view reason) {
++    throw std::invalid_argument("Masked CLI: " + std::string(reason));
++}
++constexpr std::array<std::string_view, 5> options{
++    "--mask-mode", "--mask-opacity-power", "--mask-opacity-scale", "--mask-alpha-weight", "--mask-background"};
++constexpr std::array<std::string_view, 5> modes{"none", "segment", "ignore", "segment-and-ignore", "alpha-consistent"};
++std::string_view name(Mode mode) {
++    const auto i = size_t(mode);
++    if (i >= modes.size()) fail("unknown mode");
++    return modes[i];
++}
++void valid(const Config& c) {
++    (void)name(c.mode);
++    if (!std::isfinite(c.opacity_power) || !std::isfinite(c.opacity_scale) || c.opacity_scale < 0 ||
++        !std::isfinite(c.alpha_weight) ||
++        std::any_of(c.background.begin(), c.background.end(), [](float v) { return !std::isfinite(v); }))
++        fail("parameters must be finite; opacity scale must be nonnegative");
++}
++float number(std::string_view text) {
++    float value = 0;
++    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
++    if (text.empty() || text.size() > 64 || error != std::errc{} || end != text.data() + text.size() || !std::isfinite(value))
++        fail("expected finite decimal float without whitespace or suffix");
++    return value;
++}
++void exact(const Json& j, std::initializer_list<const char*> keys) {
++    if (!j.is_object() || j.size() != keys.size()) fail("unknown or missing metadata fields");
++    for (auto k : keys) if (!j.contains(k)) fail("missing metadata field");
++}
++void allowed(const Json& j, std::initializer_list<const char*> keys) {
++    if (!j.is_object()) fail("expected metadata object");
++    for (const auto& [key, value] : j.items()) {
++        (void)value;
++        if (std::find(keys.begin(), keys.end(), key) == keys.end()) fail("unknown masked metadata field");
++    }
++}
++uint64_t natural(const Json& j) {
++    if (!j.is_number_unsigned()) fail("expected unsigned integer metadata");
++    return j.get<uint64_t>();
++}
++std::string string(const Json& j) {
++    if (!j.is_string()) fail("expected string metadata");
++    return j.get<std::string>();
++}
++std::string child(const Json& j) {
++    const auto s = string(j);
++    if (s.empty() || s.size() > 160 || s == "." || s == ".." ||
++        s.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-") != std::string::npos)
++        fail("payload must be a portable direct child filename");
++    return s;
++}
++std::string file_key(std::string value) {
++    // Prepared filenames use ASCII. Also reject aliases on default case-insensitive APFS.
++    for (char& c : value) if (c >= 'A' && c <= 'Z') c = char(c + ('a'-'A'));
++    return value;
++}
++struct Spec {
++    std::filesystem::path path;
++    std::string digest;
++    uint64_t bytes;
++    size_t pixels;
++    DType dtype;
++};
++struct Specs { size_t width, height; std::optional<Spec> mask, roi; };
++Spec plane_spec(const Json& j, const std::filesystem::path& root, size_t h, size_t w,
++                bool roi, const Limits& limits, uint64_t& total, std::set<std::string>& files) {
++    exact(j, {"file", "bytes", "sha256", "dtype", "layout", "shape"});
++    const auto file = child(j.at("file"));
++    if (!files.insert(file_key(file)).second) fail("duplicate or aliased payload filename");
++    const auto type = string(j.at("dtype"));
++    DType dtype;
++    if (type == "float32-le") dtype = DType::Float32;
++    else if (type == "uint8") dtype = DType::UInt8;
++    else if (type == "bool8") dtype = DType::Bool;
++    else fail("unsupported plane dtype");
++    if (roi && dtype != DType::Float32) fail("ROI requires float32-le");
++    if (j.at("layout") != "HW" || !j.at("shape").is_array() || j.at("shape").size() != 2 ||
++        natural(j.at("shape")[0]) != h || natural(j.at("shape")[1]) != w)
++        fail("plane requires exact contiguous HW camera shape");
++    const uint64_t bytes = uint64_t(h) * w * (dtype == DType::Float32 ? 4 : 1);
++    if (natural(j.at("bytes")) != bytes) fail("plane byte extent mismatch");
++    if (bytes > limits.max_plane_bytes || bytes > limits.max_total_bytes - total)
++        fail("prepared mask byte budget exceeded");
++    total += bytes;
++    auto hash = string(j.at("sha256"));
++    if (hash.size() != 64 || hash.find_first_not_of("0123456789abcdef") != std::string::npos)
++        fail("expected lowercase SHA256");
++    return {root / file, std::move(hash), bytes, h*w, dtype};
++}
++Plane read_plane(const Spec& s, const Read& read, const Hash& hash) {
++    // Do not canonicalize a payload symlink into an accepted target. The reader
++    // additionally checks all ancestors, hard links and pre/post identity.
++    if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(s.path)))
++        fail("payload must be an existing regular file, never a symlink");
++    if (std::filesystem::hard_link_count(s.path) != 1) fail("hard-linked payload is unsupported");
++    const auto bytes = read(s.path, s.bytes);
++    if (bytes.size() != s.bytes) fail("truncated or oversized plane payload");
++    if (hash(bytes) != s.digest) fail("plane checksum mismatch");
++    if (s.dtype == DType::Float32) {
++        for (size_t i = 0; i < s.pixels; ++i) {
++            uint32_t bits = 0;
++            std::memcpy(&bits, bytes.data() + i*4, 4);
++            if ((bits & 0x7f800000u) == 0x7f800000u) fail("nonfinite prepared Float32 pixel");
++        }
++    } else if (s.dtype == DType::Bool &&
++               std::any_of(bytes.begin(), bytes.end(), [](std::byte b) { return b != std::byte{0} && b != std::byte{1}; }))
++        fail("bool8 requires literal 0 or 1 bytes");
++    Plane out{s.dtype, std::vector<float>((bytes.size()+3)/4, 0.f)};
++    std::memcpy(out.words.data(), bytes.data(), bytes.size()); // no pixel arithmetic
++    return out;
++}
++} // namespace
++bool is_option(std::string_view key) { return std::find(options.begin(), options.end(), key) != options.end(); }
++std::optional<Config> parse(const Arguments& args) {
++    for (const auto& [key, value] : args) {
++        (void)value;
++        if (key.starts_with("--mask-") && !is_option(key)) fail("unknown mask option");
++        if (is_option(key) && !args.contains("--mask-mode")) fail("mask options require explicit --mask-mode");
++    }
++    if (!args.contains("--mask-mode")) return std::nullopt;
++    Config c;
++    const auto it = std::find(modes.begin(), modes.end(), args.at("--mask-mode"));
++    if (it == modes.end()) fail("unsupported mask mode");
++    c.mode = Mode(it - modes.begin());
++    const bool opacity = c.mode == Mode::Segment || c.mode == Mode::SegmentAndIgnore;
++    for (const char* k : {"--mask-opacity-power", "--mask-opacity-scale"})
++        if (args.contains(k) && !opacity) fail("opacity options require segment or segment-and-ignore");
++    if (args.contains("--mask-alpha-weight") && c.mode != Mode::AlphaConsistent)
++        fail("alpha weight requires alpha-consistent");
++    if (args.contains("--mask-opacity-power")) c.opacity_power = number(args.at("--mask-opacity-power"));
++    if (args.contains("--mask-opacity-scale")) c.opacity_scale = number(args.at("--mask-opacity-scale"));
++    if (args.contains("--mask-alpha-weight")) c.alpha_weight = number(args.at("--mask-alpha-weight"));
++    if (args.contains("--mask-background")) {
++        std::string_view v = args.at("--mask-background");
++        for (size_t i = 0; i < 3; ++i) {
++            const auto comma = v.find(',');
++            if ((i < 2) != (comma != std::string_view::npos)) fail("background requires exactly r,g,b");
++            c.background[i] = number(v.substr(0, comma));
++            if (i < 2) v.remove_prefix(comma+1);
++        }
++    }
++    valid(c);
++    return c;
++}
++void admit(const std::optional<Config>& c, std::string_view loss, float ssim,
++           std::string_view strategy, float depth, float scale, float opacity, bool resume, bool inspection) {
++    if (!c) return; // Legacy parser/recipes remain authoritative and unchanged.
++    valid(*c);
++    if (resume || inspection) fail("masked resume/inspection unsupported until prepared proof inventory and recipe admission are extended");
++    if (loss != "l1" && loss != "l1-ssim") fail("masked route supports coupled L1/SSIM only");
++    if (!std::isfinite(ssim) || ssim < 0 || ssim > 1 || (loss == "l1" && ssim != 0)) fail("invalid masked SSIM weight");
++    if (strategy != "fixed-count" || depth != 0 || scale != 0 || opacity != 0)
++        fail("first masked slice requires fixed-count and zero depth/scale/opacity regularization weights");
++}
++Json recipe(const Json& original, const std::optional<Config>& c) {
++    if (!c) return original;
++    valid(*c);
++    if (!original.is_object() || original.at("version") != 2 || original.contains("masked_loss")) fail("expected original recipe v2");
++    Json out = original;
++    out["version"] = 3;
++    out["masked_loss"] = {{"schema", "apple-masked-recipe-v1"}, {"mode", name(c->mode)},
++        {"opacity_power", c->opacity_power}, {"opacity_scale", c->opacity_scale}, {"alpha_weight", c->alpha_weight},
++        {"background", c->background}, {"background_layout", "color"}, {"route", "coupled"},
++        {"target_layout", "HWC"}, {"target_dtype", "per-frame-rgb8-else-rgb32"},
++        {"preparation", "evaluate-ready-no-transform"}, {"roi", "per-frame-explicit"},
++        {"continuation_supported", false}};
++    return out;
++}
++std::vector<Frame> load(const Json& manifest, const std::filesystem::path& path,
++                        const std::optional<Config>& c, const Read& read, const Hash& hash, Limits limits) {
++    const bool declared = manifest.contains("masked_loss");
++    const auto& frames = manifest.at("frames");
++    if (!frames.is_array() || frames.empty()) fail("invalid prepared frame array");
++    if (!c) {
++        if (declared || manifest.at("schema_version") != 1 || manifest.at("kind") != "lichtfeld-apple-experimental-rgb")
++            fail("masked dataset requires explicit --mask-mode");
++        for (const auto& f : frames)
++            if (f.contains("prepared_mask") || f.contains("roi")) fail("mask/ROI fields require explicit --mask-mode");
++        return {};
++    }
++    valid(*c);
++    if (std::endian::native != std::endian::little || sizeof(float) != 4 || !std::numeric_limits<float>::is_iec559)
++        fail("prepared tensors require IEEE binary32 little-endian host");
++    if (path.empty() || !path.is_absolute() || path != path.lexically_normal() ||
++        path.string().find('\0') != std::string::npos || std::filesystem::canonical(path) != path)
++        fail("manifest path must be canonical absolute");
++    if (!read || !hash) fail("trusted IO callbacks required");
++    if (!limits.max_frames || limits.max_frames > 256 || !limits.max_plane_bytes || limits.max_plane_bytes > 64ull*1024*1024 ||
++        !limits.max_total_bytes || limits.max_total_bytes > 256ull*1024*1024 || frames.size() > limits.max_frames)
++        fail("invalid limits or excessive frame count");
++    if (natural(manifest.at("schema_version")) != 2 || manifest.at("kind") != "lichtfeld-apple-experimental-masked-rgb" ||
++        manifest.at("rgb_encoding") != "uint8-div-255-no-gamma-transform" || !declared)
++        fail("expected explicit masked dataset v2");
++    exact(manifest.at("masked_loss"), {"schema", "preparation", "rgb_layout"});
++    if (manifest.at("masked_loss") != Json{{"schema", "apple-prepared-masks-v1"},
++        {"preparation", "evaluate-ready-no-transform"}, {"rgb_layout", "HWC"}})
++        fail("unsupported mask preparation or RGB layout");
++    if (manifest.contains("depth")) fail("masked depth dataset is unsupported in this slice");
++    allowed(manifest, {"schema_version", "kind", "rgb_encoding", "source", "evaluationSplitProof", "frames", "masked_loss"});
++    std::vector<Specs> specs;
++    std::set<std::string> files{file_key(path.filename().string())}, names;
++    // Reserve original file names first: no mask/ROI alias of any frame's RGB.
++    for (const auto& f : frames) {
++        const auto n = string(f.at("name"));
++        if (n.empty() || n.size() > 4096 || !names.insert(n).second) fail("invalid or duplicate frame name");
++        if (f.contains("depth") || f.contains("depth_sha256") || f.contains("depth_valid_pixels"))
++            fail("masked depth frame is unsupported in this slice");
++        allowed(f, {"name", "split", "camera", "rgb", "sha256", "rgb8", "rgb8_sha256", "prepared_mask", "roi"});
++        if (!f.contains("rgb") || !f.contains("sha256") || (f.contains("rgb8") != f.contains("rgb8_sha256")))
++            fail("incomplete RGB payload declaration");
++        for (const char* key : {"rgb", "rgb8"}) if (f.contains(key))
++            if (!files.insert(file_key(child(f.at(key)))).second) fail("duplicate or aliased payload filename");
++    }
++    uint64_t total = 0;
++    bool train = false;
++    for (const auto& f : frames) {
++        const auto split = string(f.at("split"));
++        if (split != "train" && split != "holdout") fail("invalid frame split");
++        train |= split == "train";
++        const auto& cam = f.at("camera");
++        exact(cam, {"width", "height", "fx", "fy", "cx", "cy", "world_to_camera"});
++        const auto w = natural(cam.at("width")), h = natural(cam.at("height"));
++        if (!w || !h || w > 4096 || h > 4096) fail("camera dimensions outside 1..4096");
++        Specs s{size_t(w), size_t(h), {}, {}};
++        const bool has_mask = f.contains("prepared_mask"), has_roi = f.contains("roi");
++        if ((c->mode == Mode::None && has_mask) || (c->mode != Mode::None && !has_mask))
++            fail("mask presence must match explicit mode");
++        if ((c->mode == Mode::None || c->mode == Mode::AlphaConsistent) && !has_roi)
++            fail("None/AlphaConsistent require real ROI; unmasked branch is distinct");
++        if (has_mask) s.mask = plane_spec(f.at("prepared_mask"), path.parent_path(), h, w, false, limits, total, files);
++        if (has_roi) s.roi = plane_spec(f.at("roi"), path.parent_path(), h, w, true, limits, total, files);
++        specs.push_back(std::move(s));
++    }
++    if (!train) fail("dataset contains no training frames");
++    std::vector<Frame> out;
++    for (const auto& s : specs) {
++        Frame f{s.width, s.height, {}, {}};
++        if (s.mask) f.mask = read_plane(*s.mask, read, hash);
++        if (s.roi) f.roi = read_plane(*s.roi, read, hash);
++        out.push_back(std::move(f));
++    }
++    return out; // Caller receives complete data only; exception publishes nothing.
++}
++} // namespace lfs::training::vulkan::masked_cli
+diff --git a/src/training/vulkan/masked_cli.hpp b/src/training/vulkan/masked_cli.hpp
+new file mode 100644
+index 0000000..5bf7f48
+--- /dev/null
++++ b/src/training/vulkan/masked_cli.hpp
+@@ -0,0 +1,59 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#pragma once
++// CPU admission/loading only. No renderer, tensor math or Vulkan dependency.
++#include <nlohmann/json.hpp>
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <filesystem>
++#include <functional>
++#include <map>
++#include <optional>
++#include <span>
++#include <string>
++#include <vector>
++
++namespace lfs::training::vulkan::masked_cli {
++enum class Mode { None, Segment, Ignore, SegmentAndIgnore, AlphaConsistent };
++enum class DType { Float32, UInt8, Bool };
++struct Config {
++    Mode mode = Mode::None;
++    float opacity_power = 2, opacity_scale = 1, alpha_weight = 10;
++    std::array<float, 3> background{0, 0, 0};
++};
++using Arguments = std::map<std::string, std::string>;
++// Parser recognizes only new flags. Existing CLI retains its original parser.
++bool is_option(std::string_view key);
++std::optional<Config> parse(const Arguments& args);
++// Explicit first-slice boundaries; no silent option suppression or RNG reset.
++void admit(const std::optional<Config>& config, std::string_view loss, float ssim_weight,
++           std::string_view strategy, float depth_weight, float scale_reg,
++           float opacity_reg, bool resume, bool inspection);
++nlohmann::json recipe(const nlohmann::json& original, const std::optional<Config>& config);
++struct Limits {
++    size_t max_frames = 256;
++    uint64_t max_plane_bytes = 64ull * 1024 * 1024;
++    uint64_t max_total_bytes = 256ull * 1024 * 1024;
++};
++struct Plane {
++    DType dtype;
++    std::vector<float> words; // Float32 bits or packed byte/bool words, zero tail.
++};
++struct Frame {
++    size_t width, height;
++    std::optional<Plane> mask, roi;
++};
++// Callbacks MUST be supplied by native trusted code, not paths/proofs from HTTP.
++// Reader: all-component no-symlink regular-file, no hard links, stable descriptor
++// and path identities throughout bounded read. Native supplies read_stable_input.
++// Digest: SHA256 of these exact returned bytes. Native supplies input_sha256.
++using Read = std::function<std::vector<std::byte>(const std::filesystem::path&, uint64_t)>;
++using Hash = std::function<std::string(std::span<const std::byte>)>;
++// Metadata for every frame is checked before the first payload read. No writes.
++// New mask/ROI payloads validated/packed once, before Session/output creation.
++// Disabled path returns empty and refuses mask declarations instead of ignoring.
++// Manifest path is canonical absolute, already read by native stable input IO.
++std::vector<Frame> load(const nlohmann::json& manifest, const std::filesystem::path& manifest_path,
++                        const std::optional<Config>& config, const Read&, const Hash&,
++                        Limits limits = {});
++} // namespace lfs::training::vulkan::masked_cli
+diff --git a/tests/fixtures/mac_masked_cli/README.md b/tests/fixtures/mac_masked_cli/README.md
+new file mode 100644
+index 0000000..8204516
+--- /dev/null
++++ b/tests/fixtures/mac_masked_cli/README.md
+@@ -0,0 +1 @@
++These are authored synthetic bytes, not CUDA/renderer-produced data. The Float32 mask intentionally contains negative zero, a subnormal, soft values and raw band values. SHA256.json was generated independently with Python hashlib. Tests check exact words, packed UInt8 order/tail, truncation, corruption, and finite-value refusal. No resize, threshold, inversion or /255 occurs for mask/ROI. RGB normalization belongs to the existing prepared dataset format, not the new mask loader.
+diff --git a/tests/fixtures/mac_masked_cli/SHA256.json b/tests/fixtures/mac_masked_cli/SHA256.json
+new file mode 100644
+index 0000000..423cf4f
+--- /dev/null
++++ b/tests/fixtures/mac_masked_cli/SHA256.json
+@@ -0,0 +1,8 @@
++{
++  "mask.f32": "799352cbe10e294633e4f3ab2ef5e4becbea9e8c0fa7a488d880a415b6a1dfb5",
++  "mask.u8": "f0891c7435194405259ce7db62677e07eb344779d5457cb7312c810d0734ed93",
++  "mask.bool": "6b806951ed9e680a5672164b81f905db3a659f9c8effc6f7028b9b46f2f70c41",
++  "roi.f32": "04aeccd1d1b14d267b05f8e48679d704e566f1d7e77c2c6d78ca89a8bc0d255e",
++  "rgb.u8": "dbff0f4ad3ca8bfffbe7ccb1a87b1d122964d77fc623597e463443b01b9efc57",
++  "rgb.f32": "dc00513d32af9073d978424f778c0a62209d5974d367fb47b64f8616b7695012"
++}
+diff --git a/tests/fixtures/mac_masked_cli/dataset.json b/tests/fixtures/mac_masked_cli/dataset.json
+new file mode 100644
+index 0000000..7c33191
+--- /dev/null
++++ b/tests/fixtures/mac_masked_cli/dataset.json
+@@ -0,0 +1,68 @@
++{
++  "schema_version": 2,
++  "kind": "lichtfeld-apple-experimental-masked-rgb",
++  "rgb_encoding": "uint8-div-255-no-gamma-transform",
++  "masked_loss": {
++    "schema": "apple-prepared-masks-v1",
++    "preparation": "evaluate-ready-no-transform",
++    "rgb_layout": "HWC"
++  },
++  "frames": [
++    {
++      "name": "authored-small-frame",
++      "split": "train",
++      "rgb": "rgb.f32",
++      "sha256": "dc00513d32af9073d978424f778c0a62209d5974d367fb47b64f8616b7695012",
++      "rgb8": "rgb.u8",
++      "rgb8_sha256": "dbff0f4ad3ca8bfffbe7ccb1a87b1d122964d77fc623597e463443b01b9efc57",
++      "prepared_mask": {
++        "file": "mask.f32",
++        "bytes": 24,
++        "sha256": "799352cbe10e294633e4f3ab2ef5e4becbea9e8c0fa7a488d880a415b6a1dfb5",
++        "dtype": "float32-le",
++        "layout": "HW",
++        "shape": [
++          2,
++          3
++        ]
++      },
++      "roi": {
++        "file": "roi.f32",
++        "bytes": 24,
++        "sha256": "04aeccd1d1b14d267b05f8e48679d704e566f1d7e77c2c6d78ca89a8bc0d255e",
++        "dtype": "float32-le",
++        "layout": "HW",
++        "shape": [
++          2,
++          3
++        ]
++      },
++      "camera": {
++        "width": 3,
++        "height": 2,
++        "fx": 3,
++        "fy": 3,
++        "cx": 1,
++        "cy": 0.5,
++        "world_to_camera": [
++          1,
++          0,
++          0,
++          0,
++          0,
++          1,
++          0,
++          0,
++          0,
++          0,
++          1,
++          0,
++          0,
++          0,
++          0,
++          1
++        ]
++      }
++    }
++  ]
++}
+diff --git a/tests/fixtures/mac_masked_cli/mask.bool b/tests/fixtures/mac_masked_cli/mask.bool
+new file mode 100644
+index 0000000000000000000000000000000000000000..76206d9b1202be1517a0007010b5331d8e3ceeaa
+GIT binary patch
+literal 6
+NcmZQzWMp7u0000H00aO4
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/mac_masked_cli/mask.f32 b/tests/fixtures/mac_masked_cli/mask.f32
+new file mode 100644
+index 0000000000000000000000000000000000000000..69a9ce03fa9f0fd9824f590f79c412698c78c18d
+GIT binary patch
+literal 24
+ZcmZQzU}#`u0D%TOAhriGoEaFZodF(^0{{R3
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/mac_masked_cli/mask.u8 b/tests/fixtures/mac_masked_cli/mask.u8
+new file mode 100644
+index 0000000000000000000000000000000000000000..32354158f5b740b038c673533b10e49a030b9bfd
+GIT binary patch
+literal 6
+NcmZRmZ}|25KL8431M~m@
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/mac_masked_cli/rgb.f32 b/tests/fixtures/mac_masked_cli/rgb.f32
+new file mode 100644
+index 0000000000000000000000000000000000000000..d71884251744cda4e288cb82f7a18a23dda143a5
+GIT binary patch
+literal 72
+zcmZQzU|?9dV1X?ILxcU!9Xo7y?y#`y?&`7wvhAKfdj@24*)LkC2$Zw1zi{5){`s>s
+b`+t9H?Jr&ku$?+Z#O~{t61&x_R@ngnm~A5<
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/mac_masked_cli/rgb.u8 b/tests/fixtures/mac_masked_cli/rgb.u8
+new file mode 100644
+index 0000000000000000000000000000000000000000..be0acc462af59cdcaecad0043adf28835a82addb
+GIT binary patch
+literal 18
+ZcmZP&`7f^L8dKc0aL4&)e|c4HLjgoG2gU#Z
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/mac_masked_cli/roi.f32 b/tests/fixtures/mac_masked_cli/roi.f32
+new file mode 100644
+index 0000000000000000000000000000000000000000..5651c91bccb1edf0a766ab2643869be94a1fe1db
+GIT binary patch
+literal 24
+UcmZQzXs~C103Z!wH`sx=03PE4d;kCd
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/mac_masked_cli_test.cpp b/tests/mac_masked_cli_test.cpp
+new file mode 100644
+index 0000000..4b8e238
+--- /dev/null
++++ b/tests/mac_masked_cli_test.cpp
+@@ -0,0 +1,321 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#include "training/vulkan/masked_cli.hpp"
++#if defined(__APPLE__)
++#include <CommonCrypto/CommonDigest.h>
++#else
++#include <openssl/sha.h>
++#endif
++#include <bit>
++#include <cstring>
++#include <cmath>
++#include <fstream>
++#include <iostream>
++#include <limits>
++#include <stdexcept>
++#include <string_view>
++
++namespace mc = lfs::training::vulkan::masked_cli;
++using Json = nlohmann::json;
++namespace fs = std::filesystem;
++namespace {
++size_t checks = 0;
++void check(bool b, std::string_view message) {
++    ++checks;
++    if (!b) throw std::runtime_error(std::string(message));
++}
++template<class F> void refuse(F fn, std::string_view fragment) {
++    bool threw = false;
++    try { fn(); } catch (const std::exception& e) {
++        threw = true;
++        check(std::string_view(e.what()).find(fragment) != std::string_view::npos,
++              std::string("specific refusal: ") + e.what() + " wanted " + std::string(fragment));
++    }
++    check(threw, "expected refusal");
++}
++std::vector<std::byte> read(const fs::path& p, uint64_t limit = 1<<20) {
++    // Test fixture IO, not the production descriptor-stable proof implementation.
++    const auto n = fs::file_size(p);
++    if (n > limit) throw std::runtime_error("fixture read bound");
++    std::vector<std::byte> bytes(n);
++    std::ifstream in(p, std::ios::binary);
++    if (!in.read(reinterpret_cast<char*>(bytes.data()), std::streamsize(n))) throw std::runtime_error("fixture read");
++    return bytes;
++}
++void write(const fs::path& p, const std::vector<std::byte>& data) {
++    std::ofstream out(p, std::ios::binary | std::ios::trunc);
++    out.write(reinterpret_cast<const char*>(data.data()), std::streamsize(data.size()));
++    if (!out) throw std::runtime_error("fixture write");
++}
++std::string hash(std::span<const std::byte> data) {
++    unsigned char digest[32];
++#if defined(__APPLE__)
++    CC_SHA256(data.data(), static_cast<CC_LONG>(data.size()), digest);
++#else
++    SHA256(reinterpret_cast<const unsigned char*>(data.data()), data.size(), digest);
++#endif
++    std::string result;
++    for (auto c : digest) { result += "0123456789abcdef"[c>>4]; result += "0123456789abcdef"[c&15]; }
++    return result;
++}
++Json json_file(const fs::path& path) {
++    const auto bytes = read(path);
++    return Json::parse(reinterpret_cast<const char*>(bytes.data()), reinterpret_cast<const char*>(bytes.data()) + bytes.size());
++}
++struct Rig {
++    fs::path dir;
++    Json manifest;
++    std::optional<mc::Config> config = mc::parse({{"--mask-mode", "segment"}});
++    size_t reads = 0;
++    Rig(const fs::path& source, const fs::path& temporary) : dir(fs::canonical(temporary)) {
++        for (const auto& entry : fs::directory_iterator(source))
++            if (entry.is_regular_file()) fs::copy_file(entry.path(), dir/entry.path().filename());
++        manifest = json_file(dir/"dataset.json");
++    }
++    auto load(mc::Limits limits = {}) {
++        return mc::load(manifest, dir/"dataset.json", config,
++            [&](const auto& p, uint64_t n) { ++reads; return read(p,n); }, hash, limits);
++    }
++    Json& frame() { return manifest["frames"][0]; }
++    Json& mask() { return frame()["prepared_mask"]; }
++    void type(std::string_view filename, std::string_view dtype) {
++        const auto bytes = read(dir/filename);
++        mask()["file"] = filename;
++        mask()["bytes"] = uint64_t(bytes.size());
++        mask()["sha256"] = hash(bytes);
++        mask()["dtype"] = dtype;
++    }
++};
++void arguments() {
++    check(!mc::parse({}), "legacy has no config");
++    check(!mc::parse({{"--loss","l2"},{"--strategy","gradient-refine"}}), "legacy unrelated options untouched");
++    for (auto mode : {"none","segment","ignore","segment-and-ignore","alpha-consistent"}) {
++        const auto c = mc::parse({{"--mask-mode",mode}});
++        check(c.has_value(), "all declared modes parsed");
++        check(c->background == std::array<float,3>{0,0,0}, "explicit black default");
++    }
++    auto c = mc::parse({{"--mask-mode","segment"},{"--mask-opacity-power","-3.5"},
++        {"--mask-opacity-scale","0"},{"--mask-background","-0,0.125,1"}});
++    check(c->opacity_power == -3.5f && c->opacity_scale == 0 && std::signbit(c->background[0]), "finite source ranges and zero/sign retained");
++    c = mc::parse({{"--mask-mode","alpha-consistent"},{"--mask-alpha-weight","-2.5"}});
++    check(c->alpha_weight == -2.5f, "source alpha weight not clamped");
++    for (auto v : {"", "SEGMENT", "decoupled", "segment "})
++        refuse([&]{mc::parse({{"--mask-mode",v}});}, "unsupported mask mode");
++    for (auto key : {"--mask-opacity-power","--mask-opacity-scale","--mask-alpha-weight","--mask-background"})
++        refuse([&]{mc::parse({{key,"1"}});}, "explicit --mask-mode");
++    refuse([]{mc::parse({{"--mask-mode","segment"},{"--mask-threshold","0.5"}});}, "unknown mask option");
++    refuse([]{mc::parse({{"--mask-mode","none"},{"--mask-opacity-scale","1"}});}, "opacity options");
++    refuse([]{mc::parse({{"--mask-mode","ignore"},{"--mask-alpha-weight","1"}});}, "alpha weight");
++    for (auto v : {"nan","inf","-inf","1e99","1x"," 1","1 ","+1","0x1p0","","1e-99"})
++        refuse([&]{mc::parse({{"--mask-mode","segment"},{"--mask-opacity-power",v}});}, "finite decimal");
++    refuse([]{mc::parse({{"--mask-mode","segment"},{"--mask-opacity-scale","-1"}});}, "nonnegative");
++    for (auto v : {"1", "1,2", "1,2,3,4", "1,,3", "1,2,inf", "1,2,3 "})
++        refuse([&]{mc::parse({{"--mask-mode","segment"},{"--mask-background",v}});}, "Masked CLI:");
++    check(mc::is_option("--mask-mode") && !mc::is_option("--mask-invert"), "CLI allowlist exact");
++}
++void admission_and_recipe() {
++    auto c = mc::parse({{"--mask-mode","ignore"}});
++    for (auto [loss,ssim] : {std::pair{"l1",0.f}, {"l1-ssim",0.f}, {"l1-ssim",.2f}, {"l1-ssim",1.f}}) {
++        mc::admit(c,loss,ssim,"fixed-count",0,0,0,false,false); check(true, "supported routes");
++    }
++    refuse([&]{mc::admit(c,"l2",0,"fixed-count",0,0,0,false,false);}, "coupled L1/SSIM");
++    for (float x : {-1.f,1.01f,std::numeric_limits<float>::quiet_NaN()})
++        refuse([&]{mc::admit(c,"l1-ssim",x,"fixed-count",0,0,0,false,false);}, "SSIM");
++    refuse([&]{mc::admit(c,"l1",.2f,"fixed-count",0,0,0,false,false);}, "SSIM");
++    for (unsigned i=0;i<4;++i)
++        refuse([&]{mc::admit(c,"l1",0,i==0?"gradient-refine":"fixed-count",i==1?.1f:0,i==2?.1f:0,i==3?.1f:0,false,false);}, "first masked slice");
++    refuse([&]{mc::admit(c,"l1",0,"fixed-count",0,0,0,true,false);}, "resume/inspection unsupported");
++    refuse([&]{mc::admit(c,"l1",0,"fixed-count",0,0,0,false,true);}, "resume/inspection unsupported");
++    mc::admit({},"l2",0,"gradient-refine",.2f,.3f,.4f,true,true);
++    const auto old = Json::parse(R"({"version":2,"backend":"apple-vulkan-experimental","build_identity":"test-build","sampling":"mt19937_64-modulo-training-count","rates":[0.00016,0.0025,0.000125,0.005,0.001,0.05],"adam_beta1":0.9,"adam_beta2":0.999,"adam_epsilon":1e-15,"loss":"l1-ssim","ssim_weight":0.2,"depth_weight":0.0,"regularization":{"scaleWeight":0.0,"opacityWeight":0.0,"parameterization":"activated-mean-raw-gradient"},"rasterizer":"vulkan-pinhole","optimizer":"dense-fp32","precision":"fp32-precise","strategy":"fixed-count","refinement":null})");
++    check(mc::recipe(old,{}).dump() == old.dump(), "unmasked serialized bytes identical");
++    const auto added = mc::recipe(old,c);
++    auto restored = added; restored.erase("masked_loss"); restored["version"] = 2;
++    check(restored.dump()==old.dump(), "all original recipe options preserved");
++    check(added.at("version")==3 && added.at("masked_loss").at("mode")=="ignore" &&
++          added.at("masked_loss").at("continuation_supported")==false, "versioned scoped recipe");
++    for (auto key : {"mode","background","opacity_power","opacity_scale","alpha_weight","target_layout","target_dtype","route","preparation","roi"})
++        check(added.at("masked_loss").contains(key), "complete recipe options");
++    auto changed = *c; changed.background[0]=.125f;
++    check(mc::recipe(old,changed).dump()!=added.dump(), "background changes recipe identity");
++    changed=*c; changed.opacity_power=3;
++    check(mc::recipe(old,changed).dump()!=added.dump(), "auxiliary settings change recipe identity");
++    changed=*c; changed.mode=mc::Mode(99);
++    refuse([&]{mc::recipe(old,changed);}, "unknown mode");
++    refuse([&]{mc::recipe(added,c);}, "original recipe v2");
++}
++void payloads(Rig& r) {
++    const auto original = r.manifest;
++    const auto bytes = read(r.dir/"mask.f32");
++    const auto hashes = json_file(r.dir/"SHA256.json");
++    for (const auto& [filename, digest] : hashes.items())
++        check(hash(read(r.dir/filename))==digest.get<std::string>(), "independently authored SHA");
++    auto result = r.load();
++    check(result.size()==1 && result[0].width==3 && result[0].height==2, "camera plane association");
++    const std::array<uint32_t,6> expected{0x80000000,1,0x3e800000,0x3f800000,0x43000000,0x437b0000};
++    for (size_t i=0;i<expected.size();++i)
++        check(std::bit_cast<uint32_t>(result[0].mask->words[i])==expected[i], "exact f32 bits, including subnormal and -0");
++    check(result[0].roi->words==std::vector<float>({1,0,.5f,1,.25f,0}), "ROI unchanged");
++    for (auto mode : {"segment","ignore","segment-and-ignore","alpha-consistent"}) {
++        r.config=mc::parse({{"--mask-mode",mode}});
++        for (auto [file,dtype] : {std::pair{"mask.f32","float32-le"}, {"mask.u8","uint8"}, {"mask.bool","bool8"}}) {
++            r.type(file,dtype); result=r.load();
++            const auto raw=read(r.dir/file);
++            check(result[0].mask->dtype == (dtype==std::string_view("float32-le") ? mc::DType::Float32 : dtype==std::string_view("uint8") ? mc::DType::UInt8 : mc::DType::Bool), "dtype retained for GPU declaration");
++            check(std::memcmp(result[0].mask->words.data(),raw.data(),raw.size())==0, "all mode/dtype payload bytes preserved");
++            if (dtype==std::string_view("uint8")) {
++                check(std::bit_cast<uint32_t>(result[0].mask->words[0])==0xfa807f00u, "packed UInt8 order");
++                check(std::bit_cast<uint32_t>(result[0].mask->words[1])==0x0000fffbu, "zero tail, no normalization/band remap");
++            }
++        }
++    }
++    r.manifest=original; r.config=mc::parse({{"--mask-mode","none"}}); r.frame().erase("prepared_mask");
++    result=r.load(); check(!result[0].mask && result[0].roi.has_value(), "None uses real ROI only");
++    r.manifest=original; r.config=mc::parse({{"--mask-mode","segment"}}); r.frame().erase("roi");
++    result=r.load(); check(result[0].mask && !result[0].roi, "segment no ROI is a real route");
++    r.manifest=original; r.config.reset();
++    refuse([&]{r.load();}, "explicit --mask-mode");
++    r.manifest.erase("masked_loss"); r.manifest["schema_version"]=1u; r.manifest["kind"]="lichtfeld-apple-experimental-rgb";
++    refuse([&]{r.load();}, "explicit --mask-mode");
++    r.frame().erase("prepared_mask"); r.frame().erase("roi"); r.reads=0;
++    check(r.load().empty() && r.reads==0, "legacy path performs no new reads");
++    r.manifest=original; r.config=mc::parse({{"--mask-mode","segment"}});
++    check(read(r.dir/"mask.f32")==bytes, "successful loading never writes sources");
++}
++void metadata_refusals(Rig& r) {
++    const auto original = r.manifest;
++    auto bad = [&](auto mutate, std::string_view message) {
++        r.manifest=original; mutate(); r.reads=0;
++        refuse([&]{r.load();}, message);
++        check(r.reads==0, "metadata refusal precedes every payload read");
++    };
++    bad([&]{r.manifest["schema_version"]=1u;}, "dataset v2");
++    bad([&]{r.manifest["schema_version"]=2.0;}, "unsigned integer");
++    bad([&]{r.manifest["unknown_mode"]=true;}, "unknown masked metadata");
++    bad([&]{r.frame()["mask"]=true;}, "unknown masked metadata");
++    bad([&]{r.frame().erase("rgb");}, "incomplete RGB");
++    bad([&]{r.frame().erase("rgb8_sha256");}, "incomplete RGB");
++    bad([&]{r.frame()["camera"]["distortion"]=Json::array();}, "metadata fields");
++    bad([&]{r.manifest["kind"]="lichtfeld-apple-experimental-rgb";}, "dataset v2");
++    bad([&]{r.manifest["masked_loss"]["rgb_layout"]="CHW";}, "unsupported mask preparation");
++    bad([&]{r.manifest["masked_loss"]["threshold"]=.5;}, "metadata fields");
++    bad([&]{r.manifest["masked_loss"]["preparation"]="raw";}, "unsupported mask preparation");
++    bad([&]{r.manifest["depth"]=Json::object();}, "depth dataset");
++    bad([&]{r.frame()["depth_valid_pixels"]=6u;}, "depth frame");
++    bad([&]{r.frame()["name"]="";}, "frame name");
++    bad([&]{r.frame()["split"]="testing";}, "frame split");
++    bad([&]{r.frame()["split"]="holdout";}, "no training");
++    for (Json v : {Json(0u),Json(4097u),Json(-1),Json(3.0),Json(true),Json(uint64_t(-1))})
++        bad([&]{r.frame()["camera"]["width"]=v;}, "Masked CLI:");
++    bad([&]{r.frame().erase("prepared_mask");}, "mask presence");
++    bad([&]{r.mask()["dtype"]="float16";}, "unsupported plane dtype");
++    bad([&]{r.frame()["roi"]["dtype"]="uint8";}, "ROI requires");
++    bad([&]{r.mask()["layout"]="1HW";}, "contiguous HW");
++    bad([&]{r.mask()["shape"]={3u,2u};}, "contiguous HW");
++    bad([&]{r.mask()["shape"]={1u,2u,3u};}, "contiguous HW");
++    bad([&]{r.mask()["shape"]={2.0,3.0};}, "unsigned integer");
++    bad([&]{r.mask()["bytes"]=23u;}, "byte extent");
++    bad([&]{r.mask()["bytes"]="24";}, "unsigned integer");
++    bad([&]{r.mask().erase("layout");}, "metadata fields");
++    bad([&]{r.mask()["invert"]=true;}, "metadata fields");
++    for (std::string name : {"", ".", "..", "../mask.f32", "/mask.f32", "a/b", "a\\b", "C:mask", "mask:stream"})
++        bad([&]{r.mask()["file"]=name;}, "direct child");
++    bad([&]{r.mask()["file"]=std::string("a\0b",3);}, "direct child");
++    bad([&]{r.mask()["file"]=std::string(161,'x');}, "direct child");
++    for (std::string sha : std::array<std::string,4>{"", std::string(63,'0'),std::string(64,'A'),std::string(64,'g')})
++        bad([&]{r.mask()["sha256"]=sha;}, "SHA256");
++    bad([&]{r.mask()["file"]="dataset.json";}, "aliased payload");
++    bad([&]{r.mask()["file"]="rgb.f32";}, "aliased payload");
++    bad([&]{r.mask()["file"]="RGB.F32";}, "aliased payload");
++    bad([&]{r.manifest["frames"]=Json::array();for(unsigned i=0;i<257;++i)r.manifest["frames"].push_back(original["frames"][0]);}, "excessive frame count");
++    bad([&]{r.frame()["roi"]["file"]="mask.f32";}, "aliased payload");
++    bad([&]{r.manifest["frames"].push_back(r.frame());}, "frame name");
++    bad([&]{auto f=r.frame(); f["name"]="different";r.manifest["frames"].push_back(f);}, "aliased payload");
++    r.manifest=original;
++    for (auto mode : {"none","alpha-consistent"}) {
++        r.config=mc::parse({{"--mask-mode",mode}});
++        if (mode==std::string_view("none")) {
++            refuse([&]{r.load();}, "mask presence"); r.frame().erase("prepared_mask");
++        }
++        r.frame().erase("roi"); refuse([&]{r.load();}, "real ROI"); r.manifest=original;
++    }
++    r.config=mc::parse({{"--mask-mode","segment"}});
++    for (mc::Limits limits : {mc::Limits{0,64,128}, {257,64,128}, {256,0,128}, {256,1ull<<32,128}, {256,64,0}, {256,64,1ull<<32}})
++        refuse([&]{r.load(limits);}, "invalid limits");
++    r.reads=0; refuse([&]{r.load({256,23,48});}, "byte budget"); check(r.reads==0,"per plane cap before reads");
++    refuse([&]{r.load({256,24,47});}, "byte budget"); check(r.reads==0,"aggregate cap before reads");
++    check(r.load({256,24,48}).size()==1, "exact byte limits accepted");
++    refuse([&]{mc::load(r.manifest,"relative",r.config,read,hash);}, "canonical absolute");
++    refuse([&]{mc::load(r.manifest,r.dir/"dataset.json",r.config,{},hash);}, "trusted IO");
++}
++void multiple_frames(Rig& r) {
++    const auto original=r.manifest;
++    auto second=r.frame();second["name"]="second-frame";second["split"]="holdout";
++    second["camera"]["height"]=3u;second["camera"]["width"]=2u;
++    for (const char* key : {"rgb","rgb8"}) {
++        const auto old=second[key].get<std::string>(), next="second-"+old;
++        fs::copy_file(r.dir/old,r.dir/next);second[key]=next;
++    }
++    for (const char* key : {"prepared_mask","roi"}) {
++        const auto old=second[key]["file"].get<std::string>(), next="second-"+old;
++        auto data=read(r.dir/old);const uint32_t marker=0x3f400000u;
++        std::memcpy(data.data(),&marker,4);write(r.dir/next,data);
++        second[key]["file"]=next;second[key]["sha256"]=hash(data);second[key]["shape"]={3u,2u};
++    }
++    r.manifest["frames"].push_back(second);
++    const auto result=r.load();
++    check(result.size()==2 && result[1].height==3 && result[1].width==2, "ordered camera dimensions");
++    check(result[1].mask->words[0]==.75f && result[1].roi->words[0]==.75f, "mask/ROI associated with second frame");
++    check(std::bit_cast<uint32_t>(result[0].mask->words[0])==0x80000000u, "first frame retains own bytes");
++    r.manifest=original;
++}
++void corruptions(Rig& r) {
++    const auto original=r.manifest;
++    const auto p=r.dir/"mask.f32"; const auto saved=read(p);
++    auto changed=saved;changed[8]^=std::byte{1};write(p,changed);
++    refuse([&]{r.load();}, "checksum");
++    for (size_t n=0;n<saved.size();++n) {
++        write(p,{saved.begin(),saved.begin()+n});
++        refuse([&]{r.load();}, "truncated or oversized");
++    }
++    changed=saved;changed.push_back(std::byte{0});write(p,changed);
++    refuse([&]{r.load();}, "fixture read bound");
++    for (uint32_t bits : {0x7f800000u,0xff800000u,0x7fc00001u,0x7f800001u}) {
++        changed=saved;std::memcpy(changed.data(),&bits,4);write(p,changed);r.mask()["sha256"]=hash(changed);
++        refuse([&]{r.load();}, "nonfinite prepared");
++    }
++    write(p,saved);r.manifest=original;
++    const auto bp=r.dir/"mask.bool"; const auto bs=read(bp);
++    changed=bs;changed[0]=std::byte{2};write(bp,changed);r.type("mask.bool","bool8");
++    refuse([&]{r.load();}, "literal 0 or 1");write(bp,bs);r.manifest=original;
++    fs::rename(p,r.dir/"mask.saved");fs::create_symlink("mask.saved",p);
++    refuse([&]{r.load();}, "never a symlink");fs::remove(p);fs::rename(r.dir/"mask.saved",p);
++    fs::create_hard_link(p,r.dir/"mask.hardlink");
++    refuse([&]{r.load();}, "hard-linked");fs::remove(r.dir/"mask.hardlink");
++    const auto rp=r.dir/"roi.f32", backup_roi=fs::path(r.dir/"roi.saved");
++    fs::rename(rp,backup_roi);fs::create_directory(rp);
++    refuse([&]{r.load();}, "existing regular file");fs::remove(rp);fs::rename(backup_roi,rp);
++    auto roi_bytes=read(rp);const auto roi_saved=roi_bytes;
++    const uint32_t nan=0x7fc00001u;std::memcpy(roi_bytes.data(),&nan,4);write(rp,roi_bytes);
++    r.frame()["roi"]["sha256"]=hash(roi_bytes);
++    refuse([&]{r.load();}, "nonfinite prepared");write(rp,roi_saved);r.manifest=original;
++    auto accepted=r.load();const auto before=accepted[0].mask->words;
++    refuse([&]{accepted=mc::load(r.manifest,r.dir/"dataset.json",r.config,
++        [&](const fs::path&,uint64_t)->std::vector<std::byte>{throw std::runtime_error("injected stable descriptor refusal");},hash);}, "stable descriptor");
++    check(std::memcmp(before.data(),accepted[0].mask->words.data(),saved.size())==0, "exception preserves previous caller result");
++    size_t reads=0;
++    refuse([&]{accepted=mc::load(r.manifest,r.dir/"dataset.json",r.config,
++        [&](const fs::path& f,uint64_t n){if (++reads==2)throw std::runtime_error("injected late read refusal");return read(f,n);},hash);}, "late read");
++    check(std::memcmp(before.data(),accepted[0].mask->words.data(),saved.size())==0, "late failure publishes no partial frame");
++    check(read(p)==saved && read(bp)==bs, "sources restored byte-for-byte; loader never mutated them");
++}
++} // namespace
++int main(int argc,char** argv) {
++    try {
++        if (argc!=3) throw std::runtime_error("usage: test FIXTURE_DIR NEW_EMPTY_TEMP_DIR");
++        if (!fs::is_empty(argv[2])) throw std::runtime_error("test scratch must be empty");
++        arguments(); admission_and_recipe();
++        Rig r(argv[1],argv[2]); payloads(r); metadata_refusals(r); multiple_frames(r); corruptions(r);
++        std::cout << checks << " CPU masked CLI checks passed; no Vulkan/GPU/training executed\n";
++        return 0;
++    } catch (const std::exception& e) { std::cerr << "After " << checks << " checks: " << e.what() << '\n'; return 1; }
++}

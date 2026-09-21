@@ -1,0 +1,8 @@
+/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train:
+	/opt/homebrew/opt/vulkan-loader/lib/libvulkan.1.dylib (compatibility version 1.0.0, current version 1.4.0)
+	/opt/homebrew/opt/spdlog/lib/libspdlog.1.17.dylib (compatibility version 1.17.0, current version 1.17.0)
+	/opt/homebrew/opt/fmt/lib/libfmt.12.dylib (compatibility version 12.0.0, current version 12.2.0)
+	/opt/homebrew/opt/sdl3/lib/libSDL3.0.dylib (compatibility version 401.0.0, current version 401.14.0)
+	/opt/homebrew/opt/glm/lib/libglm.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)

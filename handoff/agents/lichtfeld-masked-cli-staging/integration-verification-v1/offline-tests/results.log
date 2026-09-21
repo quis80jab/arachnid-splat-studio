@@ -1,0 +1,84 @@
+test_authored_parser (test_harness.Artifacts.test_authored_parser) ... ok
+test_every_truncation_and_crc (test_harness.Artifacts.test_every_truncation_and_crc) ... ok
+test_false_capability_claims (test_harness.Artifacts.test_false_capability_claims) ... ok
+test_nonfinite_and_negative_variance (test_harness.Artifacts.test_nonfinite_and_negative_variance) ... ok
+test_ply_schema_and_bits (test_harness.Artifacts.test_ply_schema_and_bits) ... ok
+test_schema_order_shapes (test_harness.Artifacts.test_schema_order_shapes) ... ok
+test_strict_header_lengths (test_harness.Artifacts.test_strict_header_lengths) ... ok
+test_strict_json (test_harness.Artifacts.test_strict_json) ... ok
+test_closed_workload (test_harness.Fixtures.test_closed_workload) ... ok
+test_prepared_float_byte_agreement (test_harness.Fixtures.test_prepared_float_byte_agreement) ... ok
+test_refusal_fixtures (test_harness.Fixtures.test_refusal_fixtures) ... ok
+test_stable_file_refuses_links_growth (test_harness.Fixtures.test_stable_file_refuses_links_growth) ... ok
+test_unbound_no_execute (test_harness.Fixtures.test_unbound_no_execute) ... ok
+test_driver_failure_not_semantic_pass (test_harness.Processes.test_driver_failure_not_semantic_pass) ... ok
+test_output_limit_cleanup (test_harness.Processes.test_output_limit_cleanup) ... ERROR
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 90376 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_owned_child_group_cleanup (test_harness.Processes.test_owned_child_group_cleanup) ... ERROR
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 90380 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_real_small_cpu_process (test_harness.Processes.test_real_small_cpu_process) ... ok
+test_specific_refusal (test_harness.Processes.test_specific_refusal) ... ok
+test_timeout_cleanup (test_harness.Processes.test_timeout_cleanup) ... ERROR
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 90384 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+
+======================================================================
+ERROR: test_output_limit_cleanup (test_harness.Processes.test_output_limit_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/test_harness.py", line 137, in test_output_limit_cleanup
+    r=self.child('import sys;sys.stdout.write("x"*1000000);sys.stdout.flush()');self.assertEqual(r['reason'],'output-limit')
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/test_harness.py", line 121, in child
+    return h.child([str(Path(sys.executable).resolve()),'-c',code],dict(os.environ),timeout,Path(temp))
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/harness.py", line 310, in child
+    while group_exists(p.pid) and time.monotonic()<until:
+          ~~~~~~~~~~~~^^^^^^^
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/harness.py", line 283, in group_exists
+    try:os.killpg(pid,0);return True
+        ~~~~~~~~~^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_owned_child_group_cleanup (test_harness.Processes.test_owned_child_group_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/test_harness.py", line 140, in test_owned_child_group_cleanup
+    r=self.child('import subprocess,sys,time;subprocess.Popen([sys.executable,"-c","import time;time.sleep(10)"]);time.sleep(10)',.2)
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/test_harness.py", line 121, in child
+    return h.child([str(Path(sys.executable).resolve()),'-c',code],dict(os.environ),timeout,Path(temp))
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/harness.py", line 310, in child
+    while group_exists(p.pid) and time.monotonic()<until:
+          ~~~~~~~~~~~~^^^^^^^
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/harness.py", line 283, in group_exists
+    try:os.killpg(pid,0);return True
+        ~~~~~~~~~^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_timeout_cleanup (test_harness.Processes.test_timeout_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/test_harness.py", line 135, in test_timeout_cleanup
+    r=self.child('import time;time.sleep(10)',.15);self.assertEqual(r['reason'],'timeout');self.assertTrue(r['leaderReaped'] and r['ownedGroupGone'])
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/test_harness.py", line 121, in child
+    return h.child([str(Path(sys.executable).resolve()),'-c',code],dict(os.environ),timeout,Path(temp))
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/harness.py", line 310, in child
+    while group_exists(p.pid) and time.monotonic()<until:
+          ~~~~~~~~~~~~^^^^^^^
+  File "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/harness.py", line 283, in group_exists
+    try:os.killpg(pid,0);return True
+        ~~~~~~~~~^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.566s
+
+FAILED (errors=3)

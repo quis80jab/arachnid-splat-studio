@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "path": "MAC-NORMAL-CONSISTENCY-HANDOFF.md",
+      "bytes": 21698,
+      "sha256": "a08d4cab643064a2fb7221567d7659c603d3508517b2aa037b5a0f543ef10554"
+    },
+    {
+      "path": "mac_normal_consistency_test.cpp",
+      "bytes": 29783,
+      "sha256": "8f60483a3cde6bfc2e051feb2e8df4596bf8193946732eb0a45a858c60bde753"
+    },
+    {
+      "path": "normal_consistency.cpp",
+      "bytes": 7184,
+      "sha256": "1825e0d1d8aa5e226d721868c5fe0682db2a5cef30a00eed66e4c591e1eb328b"
+    },
+    {
+      "path": "normal_consistency.hpp",
+      "bytes": 4352,
+      "sha256": "588a49a5331c21782b67b81a71bb569ab4b6eb9cfc6f0908ae7666a3276fee62"
+    },
+    {
+      "path": "normal_consistency.slang",
+      "bytes": 11223,
+      "sha256": "a8a8ea5b45ca68adee46a56f544e8ab65e55f0e63fde84ed415ff0b174874c51"
+    },
+    {
+      "path": "normal_loss_soft64.slangh",
+      "bytes": 4564,
+      "sha256": "6e09110e188757feb7140ea291372d157e35e41acdaddbd3e9a81a60f7071dea"
+    },
+    {
+      "path": "normal_loss_soft64_test.cpp",
+      "bytes": 2998,
+      "sha256": "3b672f0dbf526add310b81cc8552b30dea30da4c45189caad7b09637430f49a9"
+    },
+    {
+      "path": "verify_staging.py",
+      "bytes": 4376,
+      "sha256": "003166e70a732965d4603ca09762f26e7226570de164e046c9e20e75ca489913"
+    }
+  ],
+  "frozen_prior_delivery_hashes_unchanged": {
+    "normal_loss.hpp": "351e550696d96e0466de3cc2053d7b72edefba6ce3cd69872f29be993ac8063d",
+    "normal_loss.cpp": "2537d3aed730baea3bef58163e94cf026b8bda73d2fee0caeecc8a41f7cf86df",
+    "normal_loss.slang": "2013a242c9616faff086f43557824df27b3b28e6af0709514750f8bedcedf557",
+    "normal_loss_soft64.slangh": "6e09110e188757feb7140ea291372d157e35e41acdaddbd3e9a81a60f7071dea",
+    "mac_normal_loss_test.cpp": "f0278636059728c781efe020b295f62e0ba3bf61f4a2a1f2e33c6b55d9651017",
+    "normal_loss_soft64_test.cpp": "3b672f0dbf526add310b81cc8552b30dea30da4c45189caad7b09637430f49a9",
+    "verify_staging.py": "15a313b101ea41e7e1bbc399c61617788e4dad02f23f53030a80974d3e943eb7",
+    "MAC-NORMAL-LOSS-HANDOFF.md": "d2973061554dc4a68abc9c9df78a8914206c45705035257d4a850df8058d83ff"
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "timestamp_utc": "2026-09-21T00:27:16.363291+00:00",
+  "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "scope": "Only /Users/ben/work/lichtfeld-ssi-depth-staging was authored; repository read-only",
+  "status": "resolved-anchor SSI loss foundation; not full startup/trainer or numerical CUDA parity",
+  "cpu_execution": {
+    "exit": 0,
+    "binary64_exact_checks": 102465,
+    "independent_semantic_checks": 216,
+    "total_checks": 102681,
+    "log": "validation/cpu-test.log"
+  },
+  "syntax": {
+    "ssi_depth.cpp": {
+      "exit": 0
+    },
+    "mac_ssi_depth_test.cpp": {
+      "exit": 0
+    }
+  },
+  "shader_validation": [
+    {
+      "path": "validation/ssi_depth_primary.spv",
+      "sha256": "68fe6e5de23fb696dddde0e65c265dcd8f385660ff16b7debdeb875f743bbbf1",
+      "spirv_val_exit": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ],
+      "push_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ]
+    },
+    {
+      "path": "validation/ssi_depth_primary_reduce.spv",
+      "sha256": "183bc938799eade0848117709b0ccea08fa87b8cec57247984ab77429e08298c",
+      "spirv_val_exit": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ],
+      "push_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ]
+    },
+    {
+      "path": "validation/ssi_depth_inverse.spv",
+      "sha256": "bffa463cafa97a10fe8101a9c97f3b8e6a6a416a7a73c827ad9c8205df0acc48",
+      "spirv_val_exit": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ],
+      "push_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ]
+    },
+    {
+      "path": "validation/ssi_depth_alignment.spv",
+      "sha256": "5ddbeb6e6c1bada5c433759bac1ae0dad574446e84c3c8ba6d6d9a5df2ff2673",
+      "spirv_val_exit": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ],
+      "push_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ]
+    },
+    {
+      "path": "validation/ssi_depth_gradient.spv",
+      "sha256": "8d0b0fc99b4f532c459ae348cb284464c3cda515d74b777361a041db6aaa1365",
+      "spirv_val_exit": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ],
+      "push_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ]
+    },
+    {
+      "path": "validation/ssi_depth_loss_reduce.spv",
+      "sha256": "aeed341568472b7bbd378d0edd47a59e683700567c319c1ef06c159b3be0bade",
+      "spirv_val_exit": 0,
+      "capabilities": [
+        "Int64",
+        "Shader"
+      ],
+      "push_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ]
+    }
+  ],
+  "compilers": {
+    "clang": {
+      "command": [
+        "/opt/homebrew/opt/llvm/bin/clang++",
+        "--version"
+      ],
+      "exit": 0,
+      "output": "Homebrew clang version 22.1.8\nTarget: arm64-apple-darwin25.2.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm/22.1.8/bin\nConfiguration file: /opt/homebrew/Cellar/llvm/22.1.8/etc/clang/arm64-apple-darwin25.cfg\n"
+    },
+    "slang": {
+      "command": [
+        "/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc",
+        "-version"
+      ],
+      "exit": 0,
+      "output": "2026.5\n"
+    },
+    "spirv_val": {
+      "command": [
+        "/opt/homebrew/bin/spirv-val",
+        "--version"
+      ],
+      "exit": 0,
+      "output": "SPIRV-Tools v2026.3 unknown hash, 2026-07-22T20:34:54+00:00\nTargets:\n  SPIR-V 1.0\n  SPIR-V 1.1\n  SPIR-V 1.2\n  SPIR-V 1.3\n  SPIR-V 1.4\n  SPIR-V 1.5\n  SPIR-V 1.6\n  SPIR-V 1.2 (under OpenCL 2.2 Full Profile semantics)\n  SPIR-V 1.0 (under Vulkan 1.0 semantics)\n  SPIR-V 1.3 (under Vulkan 1.1 semantics)\n  SPIR-V 1.4 (under Vulkan 1.1 semantics)\n  SPIR-V 1.5 (under Vulkan 1.2 semantics)\n  SPIR-V 1.6 (under Vulkan 1.3 semantics) SPIR-V 1.6 (under Vulkan 1.4 semantics)\n"
+    }
+  },
+  "not_run": [
+    "central builds",
+    "ctest",
+    "Apple GPU execution",
+    "remote CUDA jobs"
+  ],
+  "outstanding": [
+    "startup projection/RANSAC/candidates",
+    "dataset mode/sign resolution and sidecars",
+    "actual CUDA vs Apple numerical comparisons including contraction/fast-math/subnormal and near-degenerate variance",
+    "parent producer/adjoint/trainer integration"
+  ],
+  "candidate_files": {
+    "ssi_depth.hpp": "1510b0757865ee39799dadd6c1b6924437681df33333820a97bc7997ffe6bae7",
+    "ssi_depth.cpp": "a1b20c2bcdcd9ec711ae94145e99110cc648e6e463285edb7fbef989c7b0105a",
+    "ssi_depth.slang": "e45e3177c96978249a2f194b00d7b9564e0aa790946c07bdadbabef74f000f73",
+    "mac_ssi_depth_test.cpp": "d68a3ce98dbd6c552abdb14cd9dcf103b2164c35a47a591730dbbef201301b41",
+    "MAC-SSI-DEPTH-ABI.md": "2e56cdc85d6c0d75fce4c2deb2cd043b00f1bb2bf6e9b3e9bdcec75c162b5f86"
+  }
+}

@@ -1,0 +1,3 @@
+error: Failed to inspect Python interpreter from provided path at `.venv/bin/python`
+  Caused by: Can't use Python at `.venv/bin/python`
+  Caused by: Broken Python installation, `platform.mac_ver()` returned an empty value, please reinstall Python

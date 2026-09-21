@@ -1,0 +1,49 @@
+Test project /Users/ben/work/lichtfeld-local-build/training
+      Start  1: mac_preview_gpu
+ 1/22 Test  #1: mac_preview_gpu .....................   Passed    0.23 sec
+      Start  2: mac_preview_camera
+ 2/22 Test  #2: mac_preview_camera ..................   Passed    0.01 sec
+      Start  3: mac_preview_camera_gpu
+ 3/22 Test  #3: mac_preview_camera_gpu ..............   Passed    0.23 sec
+      Start  4: mac_preview_ply
+ 4/22 Test  #4: mac_preview_ply .....................   Passed    0.01 sec
+      Start  5: mac_preview_cli
+ 5/22 Test  #5: mac_preview_cli .....................   Passed    0.47 sec
+      Start  6: mac_training_runtime
+ 6/22 Test  #6: mac_training_runtime ................   Passed    0.54 sec
+      Start  7: mac_training_diagnostics
+ 7/22 Test  #7: mac_training_diagnostics ............   Passed    0.01 sec
+      Start  8: mac_training_optimizer_reference
+ 8/22 Test  #8: mac_training_optimizer_reference ....   Passed    0.20 sec
+      Start  9: mac_training_gpu_numerics
+ 9/22 Test  #9: mac_training_gpu_numerics ...........   Passed    0.30 sec
+      Start 10: mac_training_gradients
+10/22 Test #10: mac_training_gradients ..............   Passed    1.12 sec
+      Start 11: mac_training_checkpoint
+11/22 Test #11: mac_training_checkpoint .............   Passed    0.41 sec
+      Start 12: mac_training_cli
+12/22 Test #12: mac_training_cli ....................   Passed    8.64 sec
+      Start 13: mac_training_composite
+13/22 Test #13: mac_training_composite ..............   Passed   16.34 sec
+      Start 14: mac_training_joint_adam
+14/22 Test #14: mac_training_joint_adam .............   Passed    0.20 sec
+      Start 15: mac_training_joint_adam_reference
+15/22 Test #15: mac_training_joint_adam_reference ...   Passed    0.03 sec
+      Start 16: mac_training_ssim
+16/22 Test #16: mac_training_ssim ...................   Passed    0.50 sec
+      Start 17: mac_training_ssim_reference
+17/22 Test #17: mac_training_ssim_reference .........   Passed    1.99 sec
+      Start 18: mac_training_topology_reference
+18/22 Test #18: mac_training_topology_reference .....   Passed    0.02 sec
+      Start 19: mac_training_schedule
+19/22 Test #19: mac_training_schedule ...............   Passed    0.01 sec
+      Start 20: mac_training_refinement
+20/22 Test #20: mac_training_refinement .............   Passed    1.02 sec
+      Start 21: mac_training_depth
+21/22 Test #21: mac_training_depth ..................   Passed    3.02 sec
+      Start 22: mac_training_uint8_loss_reference
+22/22 Test #22: mac_training_uint8_loss_reference ...   Passed    0.22 sec
+
+100% tests passed, 0 tests failed out of 22
+
+Total Test time (real) =  35.52 sec

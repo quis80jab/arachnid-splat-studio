@@ -1,0 +1,62 @@
+{
+  "cases" : [
+    {
+      "guard_elements" : 0,
+      "max_abs_error" : 0,
+      "mismatches" : 0,
+      "n" : 1
+    },
+    {
+      "guard_elements" : 0,
+      "max_abs_error" : 2.9802322387695312e-08,
+      "mismatches" : 0,
+      "n" : 2
+    },
+    {
+      "guard_elements" : 0,
+      "max_abs_error" : 5.9604644775390625e-08,
+      "mismatches" : 0,
+      "n" : 3
+    },
+    {
+      "guard_elements" : 0,
+      "max_abs_error" : 5.9604644775390625e-08,
+      "mismatches" : 0,
+      "n" : 4
+    },
+    {
+      "guard_elements" : 64,
+      "max_abs_error" : 4.76837158203125e-07,
+      "mismatches" : 0,
+      "n" : 17
+    },
+    {
+      "guard_elements" : 64,
+      "max_abs_error" : 9.5367431640625e-07,
+      "mismatches" : 0,
+      "n" : 255
+    },
+    {
+      "guard_elements" : 64,
+      "max_abs_error" : 9.5367431640625e-07,
+      "mismatches" : 0,
+      "n" : 256
+    },
+    {
+      "guard_elements" : 64,
+      "max_abs_error" : 9.5367431640625e-07,
+      "mismatches" : 0,
+      "n" : 257
+    },
+    {
+      "guard_elements" : 64,
+      "max_abs_error" : 1.9073486328125e-06,
+      "mismatches" : 0,
+      "n" : 1003
+    }
+  ],
+  "kernel" : "depth",
+  "mismatches" : 0,
+  "pass" : true,
+  "unsupported_scalar_rejected_before_dispatch" : true
+}

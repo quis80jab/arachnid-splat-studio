@@ -1,0 +1,18 @@
+test_actual_cuda_scalar_finite_difference (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_actual_cuda_scalar_finite_difference) ... ok
+test_actual_device_compiler_cache_and_limits (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_actual_device_compiler_cache_and_limits) ... ok
+test_binary_schema_header_and_hashes (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_binary_schema_header_and_hashes) ... ok
+test_compiler_library_and_machine_code_hashes (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_compiler_library_and_machine_code_hashes) ... ok
+test_corruption_detection_is_not_only_hash_equality (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_corruption_detection_is_not_only_hash_equality) ... ok
+test_coverage_and_kernel_vs_wrapper_authority (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_coverage_and_kernel_vs_wrapper_authority) ... ok
+test_guards_padding_and_readonly_mutations (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_guards_padding_and_readonly_mutations) ... ok
+test_independent_audits_preserve_all_numeric_discrepancies (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_independent_audits_preserve_all_numeric_discrepancies) ... ok
+test_independent_mathematical_objective_finite_differences (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_independent_mathematical_objective_finite_differences) ... ok
+test_observed_equality_subnormal_and_normalization_edges (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_observed_equality_subnormal_and_normalization_edges) ... ok
+test_repeat_workloads_and_all_raw_input_output_hashes (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_repeat_workloads_and_all_raw_input_output_hashes) ... ok
+test_scaffold_and_transport_hashes (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_scaffold_and_transport_hashes) ... ok
+test_verbatim_pin_excerpts_and_explicit_authored_device_glue (test_cuda_masked_photometric_fixture.CudaMaskedPhotometricFixtureTests.test_verbatim_pin_excerpts_and_explicit_authored_device_glue) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.905s
+
+OK

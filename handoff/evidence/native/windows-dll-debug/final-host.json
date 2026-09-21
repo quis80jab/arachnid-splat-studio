@@ -1,0 +1,53 @@
+{
+  "capturedAt": "2026-09-20T21:48:37.597574+00:00",
+  "script": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/final-host-source.py",
+  "scriptSha256": "6a7bc283830f7fc981214652a863ac24d0f7a5a0faf264ed49eb42c640a4b081",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 30,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": {
+    "installerProcesses": [],
+    "installLockExists": false,
+    "compilerCount": 0,
+    "vcvars": false,
+    "gpu": {
+      "exit": 0,
+      "stdout": "NVIDIA GeForce RTX 2080, 610.88\n"
+    },
+    "backupFiles": [
+      {
+        "name": "clr.dll.970ad3a8c5f2282b3ee7b2bef128756763791944f7cb47aa3a1bded9fdae585e.original",
+        "bytes": 8086064
+      },
+      {
+        "name": "ucrtbase_clr0400.dll.ef55c1396309ad4fa544a4051ee3196d1c63ee11ba4a17f1d82811c8a7d4eb1e.original",
+        "bytes": 826792
+      }
+    ]
+  }
+}

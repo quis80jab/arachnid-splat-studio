@@ -1,0 +1,327 @@
+{
+  "schema": "arachnid.depth-producer/v1",
+  "producer": "depth-anything-3",
+  "model": "da3-small",
+  "modelRepository": "depth-anything/DA3-SMALL",
+  "modelRevision": "e08cab65ca0ec38e7826075418411ab90cab4da3",
+  "codeRepository": "https://github.com/ByteDance-Seed/Depth-Anything-3",
+  "codeRevision": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+  "representation": "depth",
+  "units": "relative",
+  "isMetric": false,
+  "lichtfeldDepthMode": "ssi-depth",
+  "runtime": {
+    "python": "3.12.13",
+    "executable": "/Users/ben/.venvs/depth-anything/bin/python",
+    "torch": "2.14.0",
+    "numpy": "1.26.4",
+    "device": "mps",
+    "precision": "float32",
+    "adapter": "official-network-and-processors-depth-only",
+    "sourcePath": "/Users/ben/dev/depth-anything-3",
+    "checkpointPath": "/Users/ben/.cache/huggingface/hub/models--depth-anything--DA3-SMALL/snapshots/e08cab65ca0ec38e7826075418411ab90cab4da3/model.safetensors",
+    "checkpointSha256": "364492e38a3a06d221ac75da7f6621ada3f2361cd24fde11ba79091e9f40efcf",
+    "xformers": false,
+    "gaussianHead": false
+  },
+  "checkpointSha256": "364492e38a3a06d221ac75da7f6621ada3f2361cd24fde11ba79091e9f40efcf",
+  "imagesDirectory": "/Users/ben/work/splat-glass-mockup/workspace/reconstruction/7a1bb7d3-f9f8-4a50-b36b-3714deef0362/dataset/images",
+  "selection": "sorted-prefix",
+  "settings": {
+    "maxFrames": 4,
+    "windowSize": 4,
+    "processResolution": 504,
+    "poseConditioned": false,
+    "minValidFraction": 0.5,
+    "confidenceFiltering": "none"
+  },
+  "frames": [
+    {
+      "name": "0001.jpg",
+      "sourceSha256": "2f93bc93870f78849d6747d4fb412153c910de73a2bf7878595a480bfa6e383f",
+      "depthPath": "depth/0001.png",
+      "rawDepthPath": "raw/0001.npy",
+      "previewPath": "preview/0001.png",
+      "width": 1280,
+      "height": 720,
+      "validFraction": 1.0,
+      "encoding": {
+        "type": "uint16-affine-relative-depth",
+        "units": "relative",
+        "invalid": 0,
+        "reserved": 65535,
+        "validCodeMin": 1,
+        "validCodeMax": 65534,
+        "decode": "relative_depth = code * scale + offset; code 0 is invalid",
+        "scale": 3.3331805429677925e-05,
+        "offset": 0.6285433045089625,
+        "maxQuantizationError": 1.6665902714838963e-05,
+        "clippedPixels": 0,
+        "reservedCodePixels": 0,
+        "codeStd": 13124.359154554855
+      },
+      "statistics": {
+        "validFraction": 1.0,
+        "validPixels": 921600,
+        "pixels": 921600,
+        "nonfinitePixels": 0,
+        "nonpositivePixels": 0,
+        "min": 0.6285766363143921,
+        "max": 2.8129098415374756,
+        "median": 1.2600492238998413,
+        "std": 0.4374585771616132
+      },
+      "previewEncoding": {
+        "near": 0.7131699740886688,
+        "far": 2.54663330078125,
+        "units": "relative",
+        "invalid": "black"
+      },
+      "windowIndex": 0,
+      "resize": {
+        "method": "upper_bound_resize",
+        "crop": false,
+        "predictionWidth": 504,
+        "predictionHeight": 280,
+        "outputWidth": 1280,
+        "outputHeight": 720,
+        "scaleX": 2.5396825396825395,
+        "scaleY": 2.5714285714285716,
+        "interpolation": "mask-aware-bilinear",
+        "intrinsicsMapping": "fx,cx times scaleX; fy,cy times scaleY"
+      },
+      "confidencePath": "conf/0001.png",
+      "rawConfidencePath": "raw-confidence/0001.npy",
+      "confidenceEncoding": {
+        "type": "empirical-rank",
+        "isProbability": false,
+        "invalid": 0,
+        "rawMin": 1.0,
+        "rawMax": 2.6156280040740967,
+        "constant": false
+      }
+    },
+    {
+      "name": "0002.jpg",
+      "sourceSha256": "a45ddd4ddd78d620b3687ef6b3f5ae3058325b3f997fe94ddbc66f12eddd0b3f",
+      "depthPath": "depth/0002.png",
+      "rawDepthPath": "raw/0002.npy",
+      "previewPath": "preview/0002.png",
+      "width": 1280,
+      "height": 720,
+      "validFraction": 1.0,
+      "encoding": {
+        "type": "uint16-affine-relative-depth",
+        "units": "relative",
+        "invalid": 0,
+        "reserved": 65535,
+        "validCodeMin": 1,
+        "validCodeMax": 65534,
+        "decode": "relative_depth = code * scale + offset; code 0 is invalid",
+        "scale": 2.8315038564464097e-05,
+        "offset": 0.6086959810544226,
+        "maxQuantizationError": 1.4157519282232049e-05,
+        "clippedPixels": 0,
+        "reservedCodePixels": 0,
+        "codeStd": 14252.765446573138
+      },
+      "statistics": {
+        "validFraction": 1.0,
+        "validPixels": 921600,
+        "pixels": 921600,
+        "nonfinitePixels": 0,
+        "nonpositivePixels": 0,
+        "min": 0.6087242960929871,
+        "max": 2.4642937183380127,
+        "median": 1.2002403736114502,
+        "std": 0.4035676077912462
+      },
+      "previewEncoding": {
+        "near": 0.6615267848968506,
+        "far": 2.3271372127532963,
+        "units": "relative",
+        "invalid": "black"
+      },
+      "windowIndex": 0,
+      "resize": {
+        "method": "upper_bound_resize",
+        "crop": false,
+        "predictionWidth": 504,
+        "predictionHeight": 280,
+        "outputWidth": 1280,
+        "outputHeight": 720,
+        "scaleX": 2.5396825396825395,
+        "scaleY": 2.5714285714285716,
+        "interpolation": "mask-aware-bilinear",
+        "intrinsicsMapping": "fx,cx times scaleX; fy,cy times scaleY"
+      },
+      "confidencePath": "conf/0002.png",
+      "rawConfidencePath": "raw-confidence/0002.npy",
+      "confidenceEncoding": {
+        "type": "empirical-rank",
+        "isProbability": false,
+        "invalid": 0,
+        "rawMin": 1.0,
+        "rawMax": 2.8407437801361084,
+        "constant": false
+      }
+    },
+    {
+      "name": "0003.jpg",
+      "sourceSha256": "bf382abe142ff3fad61c988d806b252cde17b0b42ff7620db277f90957b3b47b",
+      "depthPath": "depth/0003.png",
+      "rawDepthPath": "raw/0003.npy",
+      "previewPath": "preview/0003.png",
+      "width": 1280,
+      "height": 720,
+      "validFraction": 1.0,
+      "encoding": {
+        "type": "uint16-affine-relative-depth",
+        "units": "relative",
+        "invalid": 0,
+        "reserved": 65535,
+        "validCodeMin": 1,
+        "validCodeMax": 65534,
+        "decode": "relative_depth = code * scale + offset; code 0 is invalid",
+        "scale": 2.7039950478201177e-05,
+        "offset": 0.5464682188576578,
+        "maxQuantizationError": 1.3519975239100588e-05,
+        "clippedPixels": 0,
+        "reservedCodePixels": 0,
+        "codeStd": 13519.410963223609
+      },
+      "statistics": {
+        "validFraction": 1.0,
+        "validPixels": 921600,
+        "pixels": 921600,
+        "nonfinitePixels": 0,
+        "nonpositivePixels": 0,
+        "min": 0.546495258808136,
+        "max": 2.3185043334960938,
+        "median": 1.0186623334884644,
+        "std": 0.36556419997418477
+      },
+      "previewEncoding": {
+        "near": 0.60594850897789,
+        "far": 2.050863156318665,
+        "units": "relative",
+        "invalid": "black"
+      },
+      "windowIndex": 0,
+      "resize": {
+        "method": "upper_bound_resize",
+        "crop": false,
+        "predictionWidth": 504,
+        "predictionHeight": 280,
+        "outputWidth": 1280,
+        "outputHeight": 720,
+        "scaleX": 2.5396825396825395,
+        "scaleY": 2.5714285714285716,
+        "interpolation": "mask-aware-bilinear",
+        "intrinsicsMapping": "fx,cx times scaleX; fy,cy times scaleY"
+      },
+      "confidencePath": "conf/0003.png",
+      "rawConfidencePath": "raw-confidence/0003.npy",
+      "confidenceEncoding": {
+        "type": "empirical-rank",
+        "isProbability": false,
+        "invalid": 0,
+        "rawMin": 1.0,
+        "rawMax": 3.0013413429260254,
+        "constant": false
+      }
+    },
+    {
+      "name": "0004.jpg",
+      "sourceSha256": "6008a6409b6c412d16dbd0e63de1d5b2313b76c41cc3e9e63f610ecb961bd823",
+      "depthPath": "depth/0004.png",
+      "rawDepthPath": "raw/0004.npy",
+      "previewPath": "preview/0004.png",
+      "width": 1280,
+      "height": 720,
+      "validFraction": 1.0,
+      "encoding": {
+        "type": "uint16-affine-relative-depth",
+        "units": "relative",
+        "invalid": 0,
+        "reserved": 65535,
+        "validCodeMin": 1,
+        "validCodeMax": 65534,
+        "decode": "relative_depth = code * scale + offset; code 0 is invalid",
+        "scale": 1.677830503444332e-05,
+        "offset": 0.5427322093696787,
+        "maxQuantizationError": 8.38915251722166e-06,
+        "clippedPixels": 0,
+        "reservedCodePixels": 0,
+        "codeStd": 16482.307290858884
+      },
+      "statistics": {
+        "validFraction": 1.0,
+        "validPixels": 921600,
+        "pixels": 921600,
+        "nonfinitePixels": 0,
+        "nonpositivePixels": 0,
+        "min": 0.5427489876747131,
+        "max": 1.6422816514968872,
+        "median": 0.9236847758293152,
+        "std": 0.27654517277904755
+      },
+      "previewEncoding": {
+        "near": 0.5789649760723115,
+        "far": 1.5185369277000427,
+        "units": "relative",
+        "invalid": "black"
+      },
+      "windowIndex": 0,
+      "resize": {
+        "method": "upper_bound_resize",
+        "crop": false,
+        "predictionWidth": 504,
+        "predictionHeight": 280,
+        "outputWidth": 1280,
+        "outputHeight": 720,
+        "scaleX": 2.5396825396825395,
+        "scaleY": 2.5714285714285716,
+        "interpolation": "mask-aware-bilinear",
+        "intrinsicsMapping": "fx,cx times scaleX; fy,cy times scaleY"
+      },
+      "confidencePath": "conf/0004.png",
+      "rawConfidencePath": "raw-confidence/0004.npy",
+      "confidenceEncoding": {
+        "type": "empirical-rank",
+        "isProbability": false,
+        "invalid": 0,
+        "rawMin": 1.000015377998352,
+        "rawMax": 3.3548858165740967,
+        "constant": false
+      }
+    }
+  ],
+  "windows": [
+    {
+      "index": 0,
+      "names": [
+        "0001.jpg",
+        "0002.jpg",
+        "0003.jpg",
+        "0004.jpg"
+      ],
+      "inferenceSeconds": 4.401183124999079,
+      "scale": "relative-independent-window"
+    }
+  ],
+  "elapsedSeconds": 9.583665542000745,
+  "quality": {
+    "verdict": "prediction-produced",
+    "metricScaleVerified": false,
+    "sensorAlignmentVerified": false,
+    "reconstructionImproved": null,
+    "minValidFraction": 1.0,
+    "warnings": [
+      "Relative depth PNGs are not millimetres.",
+      "Separate windows have independent relative scales.",
+      "Confidence rank is not calibrated probability.",
+      "Full-resolution output is resized from lower-resolution inference."
+    ]
+  }
+}

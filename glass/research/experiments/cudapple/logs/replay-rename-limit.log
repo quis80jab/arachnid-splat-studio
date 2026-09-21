@@ -1,0 +1,13 @@
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:12:21: error: use of undeclared identifier 'pixel'
+                if (pixel < dim) {
+                    ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:13:25: error: use of undeclared identifier 'pixel'
+                    res[pixel] = vec1[pixel] + vec2[pixel];
+                        ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:13:39: error: use of undeclared identifier 'pixel'
+                    res[pixel] = vec1[pixel] + vec2[pixel];
+                                      ^
+/Users/ben/work/splat-glass-mockup/research/experiments/cudapple/replays/20260912T005220Z/renamed-index/kernel.metal:13:53: error: use of undeclared identifier 'pixel'
+                    res[pixel] = vec1[pixel] + vec2[pixel];
+                                                    ^
+4 errors generated.

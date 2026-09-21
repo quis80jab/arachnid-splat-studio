@@ -1,0 +1,58 @@
+{
+  "capturedAt": "2026-09-20T21:44:53.619676+00:00",
+  "script": "/Users/ben/dev/arachnid-lichtfeld/tools/training_parity/windows_dll_nvrtc_smoke.py",
+  "scriptSha256": "cdc80edafcc96baa129357b77c0668484765b284bd9b55539fbb7efc06ddd947",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 30,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": {
+    "passed": true,
+    "nvrtcVersion": [
+      12,
+      8
+    ],
+    "driverApiVersion": 13030,
+    "deviceCount": 1,
+    "ptxBytes": 498,
+    "ptxSha256": "ddb7176999c188b80a56340876ddf9c0f2d46e4ab96a9c9cbafab22db1a45d2d",
+    "oracleDllsHashUnchanged": [
+      {
+        "path": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\dependencies\\nvidia\\cuda_nvrtc\\bin\\nvrtc64_120_0.dll",
+        "sha256": "02d2d7ef4690bf1a55dda1d3ac94c86ce8d16920071c87bcd3e70e94ef346e93",
+        "bytes": 86728192
+      },
+      {
+        "path": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-runtime-oracle-12.8.93-02f40876803a\\dependencies\\nvidia\\cuda_nvrtc\\bin\\nvrtc-builtins64_128.dll",
+        "sha256": "a7afa2a40cbd3f922a33d8bf71c13cb26ca707c7016a9bc5fcde36759ba668f5",
+        "bytes": 6356480
+      }
+    ],
+    "gpuKernelExecuted": false,
+    "scope": "compile-only preservation smoke; full parity oracle not rerun"
+  }
+}

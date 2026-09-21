@@ -1,0 +1,188 @@
+{
+  "kind": "normal-prior-gpu-and-full-suite-integration",
+  "recordedAt": "2026-09-21T00:55:18.216976+00:00",
+  "capabilities": {
+    "backend": "apple-vulkan-experimental",
+    "bufferBudgetBytes": 25769803776,
+    "buildIdentity": "7188bc8600888a24017a8b15b4021718704616987159c1574fd5e61ea5df8689",
+    "checkpointFormat": "apple-fp32-v1",
+    "checkpointInspection": "apple-resume-inspection-v1",
+    "cudaCheckpointTransfer": false,
+    "cudaRuntimeRequired": false,
+    "experimentalTraining": true,
+    "fullTrainingParity": false,
+    "label": "This Mac \u00b7 Apple GPU (experimental)",
+    "losses": [
+      "l1",
+      "l2",
+      "l1-ssim"
+    ],
+    "maxRefinementGaussians": 2000000,
+    "metricDepthLoss": "expected-camera-z-l1-experimental",
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "precision": "fp32; Metal fast math disabled",
+    "productionTraining": false,
+    "rasterizers": [
+      "vulkan-pinhole"
+    ],
+    "refinementCheckpointFormat": "apple-fp32-v2",
+    "regularization": [
+      "scale-activated-mean",
+      "opacity-activated-mean"
+    ],
+    "schemaVersion": 1,
+    "strategies": [
+      "fixed-count",
+      "gradient-refine"
+    ],
+    "unsupported": [
+      "fastgs-parity",
+      "gsplat-3dgut-parity",
+      "edge-parity",
+      "mrnf",
+      "mcmc",
+      "igs+",
+      "masks",
+      "depth-loss-cuda-parity",
+      "normal-loss",
+      "bilateral-grid",
+      "ppisp",
+      "sparsity",
+      "multi-depth-wave",
+      "CUDA-resume"
+    ]
+  },
+  "gpuExecuted": true,
+  "cudaCompared": false,
+  "device": "Apple M1 Pro",
+  "subgroup": 32,
+  "cpuObjectiveChecks": 1245,
+  "cpuArithmeticChecks": 601033,
+  "gpuModeTotalChecksIncludingCPU": 1595506,
+  "fullSuite": {
+    "total": 42,
+    "passed": 40,
+    "failed": 2,
+    "seconds": 46.76,
+    "failedTargets": [
+      "mac_training_sh_value_cuda_exact",
+      "mac_training_sh_rounding_cuda_exact"
+    ],
+    "knownPackedWordDifferences": [
+      1,
+      2571
+    ]
+  },
+  "inputs": [
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_loss.hpp",
+      "bytes": 3298,
+      "sha256": "351e550696d96e0466de3cc2053d7b72edefba6ce3cd69872f29be993ac8063d"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/normal_loss.cpp",
+      "bytes": 6673,
+      "sha256": "2537d3aed730baea3bef58163e94cf026b8bda73d2fee0caeecc8a41f7cf86df"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/normal_loss.slang",
+      "bytes": 8015,
+      "sha256": "2013a242c9616faff086f43557824df27b3b28e6af0709514750f8bedcedf557"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/src/training/vulkan/shaders/normal_loss_soft64.slangh",
+      "bytes": 4564,
+      "sha256": "6e09110e188757feb7140ea291372d157e35e41acdaddbd3e9a81a60f7071dea"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/mac_normal_loss_test.cpp",
+      "bytes": 19815,
+      "sha256": "f0278636059728c781efe020b295f62e0ba3bf61f4a2a1f2e33c6b55d9651017"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/tests/normal_loss_soft64_test.cpp",
+      "bytes": 2998,
+      "sha256": "3b672f0dbf526add310b81cc8552b30dea30da4c45189caad7b09637430f49a9"
+    },
+    {
+      "path": "/Users/ben/dev/arachnid-lichtfeld/cmake/MacTraining.cmake",
+      "bytes": 18268,
+      "sha256": "f519afbeb2c6b3a23cb1577b02ff86077473ebd3c9db4b60c4e48e7e23852ec3"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+      "bytes": 1732624,
+      "sha256": "cc809bba12304ed8be2861659cf3e0fc111b0748caae7774a85c00d4ff72f9a1"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_loss_test",
+      "bytes": 1313648,
+      "sha256": "32a48dad0de6ba42894dcd7b87678647c35616640a8b7d35cd78c8614058b0a5"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_normal_soft64_test",
+      "bytes": 36960,
+      "sha256": "8d4d9f9c98baf5dd1c9d18c2e3dcfd2c34c504fe6e4ae9d1ba1920f9234a23ad"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_finalize.spv",
+      "bytes": 59660,
+      "sha256": "78c6ce782cf7871e69640e43ae4ff1b3acf7ed835376cafe3e1a0385c3054e0e"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_gradient.spv",
+      "bytes": 66156,
+      "sha256": "f0fe21c892f14a49994c262dd260e671d0cb97bd45d656913edf7edf41cf2df0"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_loss.spv",
+      "bytes": 19000,
+      "sha256": "2ab263a71bfaf9a617f1abbf2a22615e01ca9d00044373c13b53577731dfd348"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_probe.spv",
+      "bytes": 19168,
+      "sha256": "c7f2e17140730bb994afe22d373635e60bae78503a6efb56b2f18f95aa6b4443"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training/training-shaders/normal_loss_stats.spv",
+      "bytes": 75424,
+      "sha256": "2d25243c2a9de95a8918f064ba51111e37376b6afad0991b6bb1952fd6af6867"
+    }
+  ],
+  "logs": [
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-normal-prior-gpu-initial-20260921.log",
+      "bytes": 241,
+      "sha256": "7f7c2263c49224ccfae3a688ff84f3a4632fce301edfaea4dec3573f5037b8ff"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-prior-gpu-initial-LastTest-20260921.log",
+      "bytes": 1086,
+      "sha256": "5320fedbce77bbf2080e9f40dee866f9856063d9763f88564250f44a78fd65c9"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/ctest-normal-prior-full-20260921.log",
+      "bytes": 10179,
+      "sha256": "05050ae039ae59c5381d3521e64ecde76b119d85a4052853726ae8b839635ca9"
+    },
+    {
+      "path": "/Users/ben/work/lichtfeld-local-build/training-evidence/normal-prior-full-LastTest-20260921.log",
+      "bytes": 54434,
+      "sha256": "7f8ca1c47f6dbf95e187224fca8d7266a24ac8f80bc3b9fb98e03261b8eb506b"
+    }
+  ],
+  "scopeExclusions": [
+    "No actual CUDA PriorMap comparison",
+    "No normal rasterizer or CLI integration",
+    "No complete normal feature or full training parity",
+    "No CUDA checkpoint continuation"
+  ],
+  "ssiCapture": {
+    "path": "/Users/ben/work/lichtfeld-ssi-cuda-staging/evidence/20260921T004741577549Z/summary.json",
+    "bytes": 304,
+    "sha256": "e951908c754a49728477c8612ec723dc798f5880eaa1d0ef2d9d4328ea94fbc0"
+  }
+}

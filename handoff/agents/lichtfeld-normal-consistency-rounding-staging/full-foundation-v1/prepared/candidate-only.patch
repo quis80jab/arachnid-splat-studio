@@ -1,0 +1,43 @@
+--- a/src/training/vulkan/shaders/normal_consistency.slang
++++ b/src/training/vulkan/shaders/normal_consistency.slang
+@@ -71,6 +71,7 @@
+ float3 scaled(float3 a,float s){return float3(mul(a.x,s),mul(a.y,s),mul(a.z,s));}
+ float3 difference(float3 a,float3 b){return float3(add(a.x,-b.x),add(a.y,-b.y),add(a.z,-b.z));}
+ float3 cross3(float3 a,float3 b){return float3(add(mul(a.y,b.z),-mul(a.z,b.y)),add(mul(a.z,b.x),-mul(a.x,b.z)),add(mul(a.x,b.y),-mul(a.y,b.x)));}
++#include "normal_depth_tangent.slangh"
+ #if NORMAL_CONSISTENCY_PASS == 0 || NORMAL_CONSISTENCY_PASS == 2
+ float3 ray(int x,int y){return float3(divv(add(add(float(x),.5f),-pc.cx),pc.fx),divv(add(add(float(y),.5f),-pc.cy),pc.fy),1);}
+ bool expected_depth(uint i,out float e,out float a){
+@@ -92,8 +93,8 @@
+         if(!expected_depth(neighbors[j],s.e[j],s.a[j]))return s;
+         if(abs(add(s.e[j],-ec))>jump)return s;
+     }
+-    s.tx=difference(scaled(ray(x+1,y),s.e[0]),scaled(ray(x-1,y),s.e[1]));
+-    s.ty=difference(scaled(ray(x,y+1),s.e[2]),scaled(ray(x,y-1),s.e[3]));
++    s.tx=source_depth_tangent(s.e[0],ray(x+1,y),s.e[1],ray(x-1,y));
++    s.ty=source_depth_tangent(s.e[2],ray(x,y+1),s.e[3],ray(x,y-1));
+     float3 raw=cross3(s.tx,s.ty);float normsq=dot3(raw,raw);
+     if(normsq<1.0e-24f)return s;
+     s.sign=dot3(raw,ray(x,y))>0?-1.0f:1.0f; // detached, including exact zero
+--- /dev/null
++++ b/src/training/vulkan/shaders/normal_depth_tangent.slangh
+@@ -0,0 +1,19 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++// Candidate correction to shared pinned load_depth_normal_sample tangents:
++// normal_consistency_loss.cu:130-139. CUDA release uses --use_fast_math.
++// Keep the negative product rounded, fuse the positive product and subtraction.
++// Existing actual isolated CUDA contributors support these rounding boundaries;
++// div.approx/sqrt.approx and atomic scheduling remain separately unqualified.
++// Requires the caller's existing ftz/checked/mul wrappers (including refusal).
++#ifndef LFS_NORMAL_DEPTH_TANGENT_SLANGH
++#define LFS_NORMAL_DEPTH_TANGENT_SLANGH
++float source_depth_tangent_component(float ep,float rp,float em,float rm) {
++    float negative_product=mul(em,rm);
++    return ftz(checked(fma(ftz(ep),ftz(rp),-negative_product)));
++}
++float3 source_depth_tangent(float ep,float3 rp,float em,float3 rm) {
++    return float3(source_depth_tangent_component(ep,rp.x,em,rm.x),
++                  source_depth_tangent_component(ep,rp.y,em,rm.y),
++                  source_depth_tangent_component(ep,rp.z,em,rm.z));
++}
++#endif

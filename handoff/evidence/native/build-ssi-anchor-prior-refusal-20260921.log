@@ -1,0 +1,13 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (2.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build/training
+[0/2] Re-checking globbed directories...
+[1/6] Generating training-shaders/ssi_anchor_collect.spv
+[2/6] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[3/6] Building CXX object CMakeFiles/lichtfeld_mac_ssi_anchor_test.dir/tests/mac_ssi_anchor_test.cpp.o
+[4/6] Linking CXX executable lichtfeld_mac_train
+ld: warning: -ld_classic is deprecated and will be removed in a future release
+[5/6] Linking CXX executable lichtfeld_mac_ssi_anchor_test
+ld: warning: -ld_classic is deprecated and will be removed in a future release

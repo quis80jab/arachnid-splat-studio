@@ -1,0 +1,188 @@
+(1, 0, 0, 0) 24 / 24
+(1, 0, 0, 1) 24 / 24
+(1, 0, 1, 0) 24 / 24
+(1, 0, 1, 1) 24 / 24
+(1, 0, 2, 0) 24 / 24
+(1, 0, 2, 1) 24 / 24
+(1, 1, 0, 0) 24 / 24
+(1, 1, 0, 1) 24 / 24
+{
+  "config": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "exact": 24,
+  "compared": 24,
+  "records": [
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 14,
+      "field": "gd",
+      "got": 3289047951,
+      "want": 3289047951
+    },
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 14,
+      "field": "ga",
+      "got": 974234293,
+      "want": 974234293
+    },
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 12,
+      "field": "gd",
+      "got": 1141564303,
+      "want": 1141564303
+    },
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 12,
+      "field": "ga",
+      "got": 3121717941,
+      "want": 3121717941
+    },
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 25,
+      "field": "gd",
+      "got": 3078911084,
+      "want": 3078911084
+    },
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 25,
+      "field": "ga",
+      "got": 764076943,
+      "want": 764076943
+    },
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 1,
+      "field": "gd",
+      "got": 931427436,
+      "want": 931427436
+    },
+    {
+      "case": "small_depth_isolated_center_13",
+      "receiver": 1,
+      "field": "ga",
+      "got": 2911560591,
+      "want": 2911560591
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 16,
+      "field": "gd",
+      "got": 3289047951,
+      "want": 3289047951
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 16,
+      "field": "ga",
+      "got": 974234293,
+      "want": 974234293
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 14,
+      "field": "gd",
+      "got": 1141564303,
+      "want": 1141564303
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 14,
+      "field": "ga",
+      "got": 3121717941,
+      "want": 3121717941
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 27,
+      "field": "gd",
+      "got": 3078911084,
+      "want": 3078911084
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 27,
+      "field": "ga",
+      "got": 764076943,
+      "want": 764076943
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 3,
+      "field": "gd",
+      "got": 931427436,
+      "want": 931427436
+    },
+    {
+      "case": "small_depth_isolated_center_15",
+      "receiver": 3,
+      "field": "ga",
+      "got": 2911560591,
+      "want": 2911560591
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 27,
+      "field": "gd",
+      "got": 3289047951,
+      "want": 3289047951
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 27,
+      "field": "ga",
+      "got": 974234293,
+      "want": 974234293
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 25,
+      "field": "gd",
+      "got": 1141564303,
+      "want": 1141564303
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 25,
+      "field": "ga",
+      "got": 3121717941,
+      "want": 3121717941
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 38,
+      "field": "gd",
+      "got": 931427436,
+      "want": 931427436
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 38,
+      "field": "ga",
+      "got": 2911560591,
+      "want": 2911560591
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 14,
+      "field": "gd",
+      "got": 3078911084,
+      "want": 3078911084
+    },
+    {
+      "case": "small_depth_isolated_center_26",
+      "receiver": 14,
+      "field": "ga",
+      "got": 764076943,
+      "want": 764076943
+    }
+  ]
+}

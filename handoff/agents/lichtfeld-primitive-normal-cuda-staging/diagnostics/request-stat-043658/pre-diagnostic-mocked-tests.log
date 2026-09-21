@@ -1,0 +1,13 @@
+test_hardlink_refuses (test_primitive_normal_file_identity.LegacyIdentity.test_hardlink_refuses) ... ok
+test_legacy_same_fields_succeeds (test_primitive_normal_file_identity.LegacyIdentity.test_legacy_same_fields_succeeds) ... ok
+test_mocked_windows_dev_api_disagreement_refuses (test_primitive_normal_file_identity.LegacyIdentity.test_mocked_windows_dev_api_disagreement_refuses) ... ok
+test_mocked_windows_ino_api_disagreement_refuses (test_primitive_normal_file_identity.LegacyIdentity.test_mocked_windows_ino_api_disagreement_refuses) ... ok
+test_mocked_windows_timestamp_precision_disagreement_refuses (test_primitive_normal_file_identity.LegacyIdentity.test_mocked_windows_timestamp_precision_disagreement_refuses) ... ok
+test_path_replacement_refuses (test_primitive_normal_file_identity.LegacyIdentity.test_path_replacement_refuses) ... ok
+test_short_read_refuses (test_primitive_normal_file_identity.LegacyIdentity.test_short_read_refuses) ... ok
+test_transient_descriptor_change_refuses_even_if_path_restored (test_primitive_normal_file_identity.LegacyIdentity.test_transient_descriptor_change_refuses_even_if_path_restored) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.025s
+
+OK

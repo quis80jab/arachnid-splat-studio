@@ -1,0 +1,23 @@
+        auto checkpoint = [&] {Checkpoint state;state.scene=s.snapshot();state.iteration=iteration;for(auto name:kCheckpointGroups){std::string n(name);state.optimizer[n]={s.read(s.buffers.at("m_"+n)),s.read(s.buffers.at("v_"+n))};}
+            if(refinement)state.refinement_scores=s.read(refinement->scores());
+            std::ostringstream generator;generator<<random;state.random_state={{"mt19937_64",generator.str()}};state.schedule_state={{"dataset_id",dataset_id},{"loss",loss_name},{"lr_scale",lr_scale},{"ssim_weight",ssim_weight},{"recipe",recipe},{"initial_gaussians",initial_gaussians},{"refinement_windows",refine_windows},{"total_split",total_split},{"total_pruned",total_pruned},{"topology_changes",topology_changes},{"topology_events",topology_events}};
+            save_checkpoint(output/"state.lfapple",state);return state.scene; };
+        if (mask_config) s.upload(s.buffers["masked_cli_background"], std::vector<float>(background.begin(), background.end()));
+        auto masked_loss_for = [&](const Frame& frame) -> Buffer<float>& {
+            if (!mask_config) throw std::logic_error("Masked dispatch without admitted config");
+            const auto& c = *mask_config;
+            const masked_photometric::Shape shape{frame.height, frame.width};
+            std::optional<mask::Plane> prepared, roi;
+            if (frame.mask_dtype) prepared.emplace(mask::Plane{s.buffers.at(frame.mask_key), {frame.height, frame.width}, native_mask_dtype(*frame.mask_dtype)});
+            if (!frame.roi_key.empty()) roi.emplace(mask::Plane{s.buffers.at(frame.roi_key), {frame.height, frame.width}});
+            const bool bytes = !frame.uint8_key.empty();
+            // One GPU composition/transpose/mask/photometric/adjoint operation.
+            // Never pre-mask RGB, normalize UInt8 here, or add alpha again.
+            return op.masked_loss({
+                {s.scene.pixel_state, shape, masked_image_bridge::StateLayout::HWCAccumRGBRemainingT,
+                 masked_image_bridge::StateExtent::RendererActivePrefix},
+                {s.buffers.at(bytes ? frame.uint8_key : frame.key), shape,
+                 bytes ? mask::DType::UInt8 : mask::DType::Float32, masked_photometric::Layout::HWC},
+                {s.buffers.at("masked_cli_background")}, native_mask_mode(c.mode),
+                prepared ? &*prepared : nullptr, roi ? &*roi : nullptr,
+                {c.opacity_power, c.opacity_scale, c.alpha_weight}, {ssim_weight}});

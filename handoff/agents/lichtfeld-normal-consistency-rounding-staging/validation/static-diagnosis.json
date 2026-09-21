@@ -1,0 +1,79 @@
+{
+  "authority": "Static PTX/source and offline CPU evidence, NO NEW GPU execution",
+  "captured_ptx_sha256": "9b2d4e5b9f22b8962cd2f26f099fbf068642b196c01e5b14b3b82faa5e143c2f",
+  "captured_cubin_sha256": "b73573c5fb3b5ccba4af82384dcd017d65ab70e07cedc6ce6cb674164b9db24b",
+  "opcode_counts": {
+    "mul.wide.s32": 8,
+    "add.s64": 108,
+    "add.f64": 128,
+    "add.s32": 46,
+    "mul.wide.u32": 17,
+    "div.rn.f64": 2,
+    "mul.ftz.f32": 179,
+    "mul.lo.s64": 22,
+    "div.u64": 4,
+    "sub.s64": 10,
+    "div.u32": 4,
+    "mul.lo.s32": 4,
+    "sub.s32": 4,
+    "div.approx.ftz.f32": 64,
+    "sub.ftz.f32": 112,
+    "add.ftz.f32": 48,
+    "fma.rn.ftz.f32": 42,
+    "sqrt.approx.ftz.f32": 8,
+    "rcp.approx.ftz.f32": 12,
+    "sub.f64": 2,
+    "atom.global.add.f32": 16,
+    "fma.rn.f64": 4
+  },
+  "source_windows_release_fast_math": true,
+  "source_other_release_fast_math": true,
+  "important_ranges": {
+    "geometry_grad_unweighted": [
+      1155,
+      1241
+    ],
+    "normalization_and_normal_seed_fma": [
+      1343,
+      1441
+    ],
+    "adjoints_dot_reciprocal_atomic": [
+      1497,
+      1553
+    ],
+    "geometry_stats_unweighted": [
+      3030,
+      3150
+    ]
+  },
+  "contraction": {
+    "observed_ptx": "tangent mul.ftz.f32 then sub.ftz.f32 without explicit .rn; backend contraction remains possible. Other dot/seed expressions explicitly use fma.rn.ftz.f32.",
+    "sass_disassembly_performed": false,
+    "proof_limit": "24 isolated depth/alpha words per repeat match generic positive-product fusion exactly. Arithmetic evidence, not a full SASS instruction trace."
+  },
+  "policy_conflict": {
+    "case": "small_depth_exact_seeded",
+    "field": "depth",
+    "index": 14,
+    "actual_cuda_bits": 3164872989,
+    "actual_cuda_value": -0.02003532089293003,
+    "mathematical_seed_bits": 3164854026,
+    "mathematical_value": -0.019999999552965164,
+    "cuda_allowed_interval": [
+      -0.020037824425019325,
+      -0.020032817360840737
+    ],
+    "mathematical_allowed_interval": [
+      -0.02000249955292046,
+      -0.01999749955300987
+    ],
+    "interval_gap": 3.0317807920277745e-05,
+    "both_fixed_criteria_satisfiable": false,
+    "no_criteria_changed": true
+  },
+  "unresolved": [
+    "PTX approximate FTZ division/reciprocal/sqrt target-specific rounding is not defined by host RN division.",
+    "CUDA float atomic order can move tiny cancellation results outside fixed tolerances; deterministic gather is a different serial order.",
+    "Original mathematical and actual CUDA fixed bounds are disjoint for depth[14]; no output can pass both unchanged criteria."
+  ]
+}

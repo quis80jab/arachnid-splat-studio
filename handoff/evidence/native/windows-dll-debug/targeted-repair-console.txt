@@ -1,0 +1,65 @@
+{
+  "capturedAt": "2026-09-20T21:36:09.803629+00:00",
+  "script": "/Users/ben/work/lichtfeld-local-build/training-evidence/windows-dll-debug/targeted-repair-source.py",
+  "scriptSha256": "d132657a82d5acaf325f5f20e84fe891b1f4f3a8723110193be700c84f115847",
+  "hostAlias": "scanstation2",
+  "timeoutSeconds": 100,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=5",
+    "-o",
+    "ConnectionAttempts=1",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ForwardAgent=no",
+    "-o",
+    "ClearAllForwardings=yes",
+    "-o",
+    "PermitLocalCommand=no",
+    "scanstation2",
+    "python -"
+  ],
+  "exit": 0,
+  "result": [
+    {
+      "path": "C:/Windows/Microsoft.NET/Framework/v4.0.30319/clr.dll",
+      "beforeSha256": "970ad3a8c5f2282b3ee7b2bef128756763791944f7cb47aa3a1bded9fdae585e",
+      "backup": "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\windows-dll-debug\\backups\\clr.dll.970ad3a8c5f2282b3ee7b2bef128756763791944f7cb47aa3a1bded9fdae585e.original",
+      "repair": {
+        "command": [
+          "sfc",
+          "/scanfile=C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\clr.dll"
+        ],
+        "exit": 0,
+        "stdout": "\r\n\r\r\nWindows Resource Protection found corrupt files but was unable to fix some of them.\r\r\nFor online repairs, details are included in the CBS log file located at\r\r\nwindir\\Logs\\CBS\\CBS.log. For example C:\\Windows\\Logs\\CBS\\CBS.log. For offline\r\r\nrepairs, details are included in the log file provided by the /OFFLOGFILE flag.\r\r\n",
+        "stderr": ""
+      },
+      "afterSha256": "970ad3a8c5f2282b3ee7b2bef128756763791944f7cb47aa3a1bded9fdae585e"
+    },
+    {
+      "path": "C:/Windows/System32/ucrtbase_clr0400.dll",
+      "beforeSha256": "ef55c1396309ad4fa544a4051ee3196d1c63ee11ba4a17f1d82811c8a7d4eb1e",
+      "backup": "C:\\Users\\VFL\\work\\lichtfeld-parity-toolchain\\windows-dll-debug\\backups\\ucrtbase_clr0400.dll.ef55c1396309ad4fa544a4051ee3196d1c63ee11ba4a17f1d82811c8a7d4eb1e.original",
+      "repair": {
+        "command": [
+          "sfc",
+          "/scanfile=C:\\Windows\\System32\\ucrtbase_clr0400.dll"
+        ],
+        "exit": 0,
+        "stdout": "\r\n\r\r\nWindows Resource Protection found corrupt files but was unable to fix some of them.\r\r\nFor online repairs, details are included in the CBS log file located at\r\r\nwindir\\Logs\\CBS\\CBS.log. For example C:\\Windows\\Logs\\CBS\\CBS.log. For offline\r\r\nrepairs, details are included in the log file provided by the /OFFLOGFILE flag.\r\r\n",
+        "stderr": ""
+      },
+      "afterSha256": "ef55c1396309ad4fa544a4051ee3196d1c63ee11ba4a17f1d82811c8a7d4eb1e"
+    }
+  ]
+}

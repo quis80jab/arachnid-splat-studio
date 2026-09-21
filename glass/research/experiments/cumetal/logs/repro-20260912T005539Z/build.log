@@ -1,0 +1,20 @@
+[ 14%] Built target cumetal_ptx
+[ 14%] Built target cumetal_common
+[ 28%] Built target cumetal_printf_pass
+[ 28%] Built target cumetal_air_validate
+[ 50%] Built target cumetal_passes
+[ 64%] Built target cumetal_ir
+[ 71%] Built target cumetal_air_emitter
+[ 82%] Built target cumetal_metal_codegen
+[ 92%] Built target cumetal_ptx_codegen
+[100%] Built target cumetalc
+[  5%] Built target cumetal_common
+[  7%] Built target cumetal_ptx
+[ 13%] Built target cumetal_air_validate
+[ 15%] Built target cumetal_printf_pass
+[ 30%] Built target cumetal_ir
+[ 33%] Built target cumetal_passes
+[ 41%] Built target cumetal_air_emitter
+[ 43%] Built target cumetal_metal_codegen
+[ 49%] Built target cumetal_ptx_codegen
+[100%] Built target cumetal_runtime

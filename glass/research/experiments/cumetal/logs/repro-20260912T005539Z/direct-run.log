@@ -1,0 +1,74 @@
+DEVICE backend=direct_metal name="Apple M1 Pro" registry_id=4294969608
+CASE_BEGIN 0
+DIRECT_METAL_PROVENANCE case=0 iteration=0 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=15125
+DIRECT_METAL_PROVENANCE case=0 iteration=1 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11250
+DIRECT_METAL_PROVENANCE case=0 iteration=2 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11000
+DIRECT_METAL_PROVENANCE case=0 iteration=3 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11083
+DIRECT_METAL_PROVENANCE case=0 iteration=4 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10958
+DIRECT_METAL_PROVENANCE case=0 iteration=5 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10958
+DIRECT_METAL_PROVENANCE case=0 iteration=6 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10917
+DIRECT_METAL_PROVENANCE case=0 iteration=7 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10875
+DIRECT_METAL_PROVENANCE case=0 iteration=8 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=21500
+DIRECT_METAL_PROVENANCE case=0 iteration=9 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11250
+RESULT {"backend":"direct_metal","case":0,"width":1,"height":1,"stride":4,"block":32,"elements":1,"checked_float_components":4,"invalid_pixels":1,"failures":0,"guard_failures":0,"max_abs_error":0,"warm_dispatch_sync_median_ms":0.15775,"cpu_scalar_median_ms":4.1e-05,"copy_roundtrip_with_launch_ms":0.136833,"warm_samples":7,"gpu_median_ms":0.0109583343}
+CASE_BEGIN 1
+DIRECT_METAL_PROVENANCE case=1 iteration=0 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11000
+DIRECT_METAL_PROVENANCE case=1 iteration=1 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11083
+DIRECT_METAL_PROVENANCE case=1 iteration=2 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10875
+DIRECT_METAL_PROVENANCE case=1 iteration=3 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10792
+DIRECT_METAL_PROVENANCE case=1 iteration=4 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10917
+DIRECT_METAL_PROVENANCE case=1 iteration=5 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11250
+DIRECT_METAL_PROVENANCE case=1 iteration=6 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10958
+DIRECT_METAL_PROVENANCE case=1 iteration=7 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10875
+DIRECT_METAL_PROVENANCE case=1 iteration=8 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10792
+DIRECT_METAL_PROVENANCE case=1 iteration=9 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=10875
+RESULT {"backend":"direct_metal","case":1,"width":37,"height":1,"stride":48,"block":96,"elements":37,"checked_float_components":148,"invalid_pixels":18,"failures":0,"guard_failures":0,"max_abs_error":0,"warm_dispatch_sync_median_ms":0.151917,"cpu_scalar_median_ms":8.3e-05,"copy_roundtrip_with_launch_ms":0.155667,"warm_samples":7,"gpu_median_ms":0.0108749955}
+CASE_BEGIN 2
+DIRECT_METAL_PROVENANCE case=2 iteration=0 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11958
+DIRECT_METAL_PROVENANCE case=2 iteration=1 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11375
+DIRECT_METAL_PROVENANCE case=2 iteration=2 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=41208
+DIRECT_METAL_PROVENANCE case=2 iteration=3 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11792
+DIRECT_METAL_PROVENANCE case=2 iteration=4 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=67625
+DIRECT_METAL_PROVENANCE case=2 iteration=5 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=60125
+DIRECT_METAL_PROVENANCE case=2 iteration=6 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=32083
+DIRECT_METAL_PROVENANCE case=2 iteration=7 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11292
+DIRECT_METAL_PROVENANCE case=2 iteration=8 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=11500
+DIRECT_METAL_PROVENANCE case=2 iteration=9 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=12000
+RESULT {"backend":"direct_metal","case":2,"width":1031,"height":1,"stride":1044,"block":160,"elements":1031,"checked_float_components":4124,"invalid_pixels":360,"failures":0,"guard_failures":0,"max_abs_error":0,"warm_dispatch_sync_median_ms":0.234,"cpu_scalar_median_ms":0.002375,"copy_roundtrip_with_launch_ms":0.200334,"warm_samples":7,"gpu_median_ms":0.0320833278}
+CASE_BEGIN 3
+DIRECT_METAL_PROVENANCE case=3 iteration=0 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=81458
+DIRECT_METAL_PROVENANCE case=3 iteration=1 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72750
+DIRECT_METAL_PROVENANCE case=3 iteration=2 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72625
+DIRECT_METAL_PROVENANCE case=3 iteration=3 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72875
+DIRECT_METAL_PROVENANCE case=3 iteration=4 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72958
+DIRECT_METAL_PROVENANCE case=3 iteration=5 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=73083
+DIRECT_METAL_PROVENANCE case=3 iteration=6 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72750
+DIRECT_METAL_PROVENANCE case=3 iteration=7 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72375
+DIRECT_METAL_PROVENANCE case=3 iteration=8 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72583
+DIRECT_METAL_PROVENANCE case=3 iteration=9 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72625
+RESULT {"backend":"direct_metal","case":3,"width":640,"height":480,"stride":653,"block":256,"elements":307200,"checked_float_components":1228800,"invalid_pixels":95340,"failures":0,"guard_failures":0,"max_abs_error":4.76837158e-07,"warm_dispatch_sync_median_ms":0.246,"cpu_scalar_median_ms":0.680042,"copy_roundtrip_with_launch_ms":0.766667,"warm_samples":7,"gpu_median_ms":0.072750001}
+CASE_BEGIN 4
+DIRECT_METAL_PROVENANCE case=4 iteration=0 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=80625
+DIRECT_METAL_PROVENANCE case=4 iteration=1 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72875
+DIRECT_METAL_PROVENANCE case=4 iteration=2 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72583
+DIRECT_METAL_PROVENANCE case=4 iteration=3 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72375
+DIRECT_METAL_PROVENANCE case=4 iteration=4 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72375
+DIRECT_METAL_PROVENANCE case=4 iteration=5 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72792
+DIRECT_METAL_PROVENANCE case=4 iteration=6 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72667
+DIRECT_METAL_PROVENANCE case=4 iteration=7 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=76625
+DIRECT_METAL_PROVENANCE case=4 iteration=8 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=76375
+DIRECT_METAL_PROVENANCE case=4 iteration=9 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=72417
+RESULT {"backend":"direct_metal","case":4,"width":641,"height":479,"stride":654,"block":192,"elements":307039,"checked_float_components":1228156,"invalid_pixels":105880,"failures":0,"guard_failures":0,"max_abs_error":0,"warm_dispatch_sync_median_ms":0.256959,"cpu_scalar_median_ms":0.736667,"copy_roundtrip_with_launch_ms":0.514834,"warm_samples":7,"gpu_median_ms":0.0726666622}
+CASE_BEGIN 5
+DIRECT_METAL_PROVENANCE case=5 iteration=0 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=382125
+DIRECT_METAL_PROVENANCE case=5 iteration=1 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=374083
+DIRECT_METAL_PROVENANCE case=5 iteration=2 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=373875
+DIRECT_METAL_PROVENANCE case=5 iteration=3 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=374208
+DIRECT_METAL_PROVENANCE case=5 iteration=4 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=373917
+DIRECT_METAL_PROVENANCE case=5 iteration=5 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=374458
+DIRECT_METAL_PROVENANCE case=5 iteration=6 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=374917
+DIRECT_METAL_PROVENANCE case=5 iteration=7 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=374292
+DIRECT_METAL_PROVENANCE case=5 iteration=8 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=374167
+DIRECT_METAL_PROVENANCE case=5 iteration=9 kernel=arachnid_deproject_direct device=apple_gpu launch_success=true gpu_duration_ns=374625
+RESULT {"backend":"direct_metal","case":5,"width":1920,"height":1080,"stride":1933,"block":256,"elements":2073600,"checked_float_components":8294400,"invalid_pixels":643536,"failures":0,"guard_failures":0,"max_abs_error":9.53674316e-07,"warm_dispatch_sync_median_ms":0.563125,"cpu_scalar_median_ms":4.7385,"copy_roundtrip_with_launch_ms":3.992958,"warm_samples":7,"gpu_median_ms":0.374208335}
+PASS: ARACHNID direct Metal deprojection all cases

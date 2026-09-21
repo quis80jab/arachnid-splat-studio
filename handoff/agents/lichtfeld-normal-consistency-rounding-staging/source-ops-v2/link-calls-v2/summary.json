@@ -1,0 +1,23 @@
+{
+  "authority": "Static branch/symbol resolution only; no runtime instrumentation",
+  "binaries": [
+    {
+      "binary": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/parent-comparator",
+      "sha256": "ed3ba4fa9d6723ecfe6bce5a7c307e58722c8235466282dd3c4fb32209c682c0",
+      "static_calls": [
+        "100006b78: 9400491c    \tbl\t0x100018fe8 <lfs::training::vulkan::normal_consistency::Foundation::Foundation(lfs::training::vulkan::Session&, std::__1::__fs::filesystem::path const&)>",
+        "10000a26c: 94003b60    \tbl\t0x100018fec <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)>"
+      ],
+      "foundation_dynamic_binding": false
+    },
+    {
+      "binary": "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/source-ops-v2/prepared-v2/atomic-comparator",
+      "sha256": "4de3a65f481884becdbb6736f7ed04297d9e86a9066ad556706c5042839a1306",
+      "static_calls": [
+        "1000017cc: 94003e3e    \tbl\t0x1000110c4 <lfs::training::vulkan::normal_consistency::Foundation::Foundation(lfs::training::vulkan::Session&, std::__1::__fs::filesystem::path const&)>",
+        "100004ec0: 94003082    \tbl\t0x1000110c8 <lfs::training::vulkan::normal_consistency::Foundation::evaluate(lfs::training::vulkan::normal_consistency::Inputs, lfs::training::vulkan::normal_consistency::Options, lfs::training::vulkan::normal_consistency::Outputs)>"
+      ],
+      "foundation_dynamic_binding": false
+    }
+  ]
+}
