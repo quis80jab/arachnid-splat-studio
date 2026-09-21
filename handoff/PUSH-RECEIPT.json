@@ -1,5 +1,5 @@
 {
-  "verified_at_utc": "2026-09-21T07:07:38.931024+00:00",
+  "verified_at_utc": "2026-09-21T07:22:22.597656+00:00",
   "note": "Continuation receipt 2026-09-21: verified pushed revisions after the coordinator ledger/archive commits. All pushes are fast-forward branch updates, not force pushes. The Development worker branch is unchanged.",
   "repositories": [
     {
@@ -7,8 +7,8 @@
       "local_checkout": "/Users/ben/dev/arachnid-lichtfeld",
       "remote": "arachnid",
       "branch": "codex/apple-training-handoff-20260921",
-      "source_snapshot_commit": "219821d062de4d549db477570bee5082e63fd6cc",
-      "verified_remote_commit": "219821d062de4d549db477570bee5082e63fd6cc"
+      "source_snapshot_commit": "461a9c0a60ab4019c7a6aaf233955b053f84b195",
+      "verified_remote_commit": "461a9c0a60ab4019c7a6aaf233955b053f84b195"
     },
     {
       "repository": "https://github.com/quis80jab/Development",
@@ -23,8 +23,8 @@
       "local_checkout": "/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/Development/arachnid-splat-studio",
       "remote": "origin",
       "branch": "codex/studio-apple-handoff-20260921",
-      "source_snapshot_commit": "dd4843a2da06475c5e5393b2380be389506353d2",
-      "verified_remote_commit": "dd4843a2da06475c5e5393b2380be389506353d2"
+      "source_snapshot_commit": "4844dd4e5276b1eb449daca3d7370653527bb8c1",
+      "verified_remote_commit": "4844dd4e5276b1eb449daca3d7370653527bb8c1"
     }
   ],
   "live_site_http_status": 200,
@@ -37,6 +37,8 @@
       "handoff/agents/lichtfeld-normal-accumulation-model-staging",
       "handoff/agents/lichtfeld-masked-boundary-staging"
     ],
-    "native_executable_sha256_unchanged": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d"
+    "native_executable_sha256_unchanged": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+    "studio_resume_admission_dry_run": "glass/apple-training-resume-admission.mjs (live UI directory not updated)",
+    "archived_suite": "1474 pass, 0 fail, 6 private-data skips"
   }
 }
