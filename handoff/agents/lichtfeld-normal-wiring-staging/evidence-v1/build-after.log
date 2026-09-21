@@ -1,0 +1,54 @@
+ninja: Entering directory `/Users/ben/work/lichtfeld-local-build-fm/training'
+[0/2] Re-checking globbed directories...
+-- GLOB mismatch!
+The following files were added:
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/normal_regularizers.cpp
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/normal_regularizers.hpp
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/ssi_trainer.slang
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/ssi_trainer.cpp
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/ssi_trainer.hpp
+[1/2] Re-running CMake...
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (0.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fm/training
+[0/4] Re-checking globbed directories...
+[1/41] Generating training-shaders/ssi_trainer_split.spv
+[2/41] Generating training-shaders/ssi_trainer_accum_backward.spv
+[3/41] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_regularizers.cpp.o
+[4/41] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_trainer.cpp.o
+[5/41] Linking CXX static library liblfs_vulkan_training.a
+[6/41] Linking CXX executable lichtfeld_mac_training_regularization_test
+[7/41] Linking CXX executable lichtfeld_mac_training_runtime_test
+[8/41] Linking CXX executable lichtfeld_mac_training_gradient_test
+[9/41] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+[10/41] Linking CXX executable lichtfeld_mac_training_composite_test
+[11/41] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+[12/41] Linking CXX executable lichtfeld_mac_training_depth_test
+[13/41] Linking CXX executable lichtfeld_mac_refinement_test
+[14/41] Linking CXX executable lichtfeld_mac_ssim_gpu_test
+[15/41] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+[16/41] Linking CXX executable lichtfeld_mac_masked_photometric_test
+[17/41] Linking CXX executable lichtfeld_mac_sh_value_cuda_test
+[18/41] Linking CXX executable lichtfeld_mac_masked_image_bridge_test
+[19/41] Linking CXX executable lichtfeld_mac_mask_cuda_test
+[20/41] Linking CXX executable lichtfeld_mac_training_mask_test
+[21/41] Linking CXX executable lichtfeld_mac_masked_photometric_cuda_test
+[22/41] Linking CXX executable lichtfeld_mac_sh_value_test
+[23/41] Linking CXX executable lichtfeld_mac_sh_rounding_cuda_test
+[24/41] Linking CXX executable lichtfeld_mac_ssi_depth_test
+[25/41] Linking CXX executable lichtfeld_mac_masked_loss_operation_test
+[26/41] Linking CXX executable lichtfeld_mac_normal_loss_test
+[27/41] Linking CXX executable lichtfeld_mac_primitive_normal_cuda_test
+[28/41] Linking CXX executable lichtfeld_mac_ssi_depth_cuda_test
+[29/41] Linking CXX executable lichtfeld_mac_normal_consistency_cuda_test
+[30/41] Linking CXX executable lichtfeld_mac_normal_flatten_test
+[31/41] Building CXX object CMakeFiles/lichtfeld_mac_normal_trainer_wiring_test.dir/tests/mac_normal_trainer_wiring_test.cpp.o
+[32/41] Linking CXX executable lichtfeld_mac_normal_consistency_test
+[33/41] Linking CXX executable lichtfeld_mac_ssi_anchor_test
+[34/41] Linking CXX executable lichtfeld_mac_normal_prior_depth_test
+[35/41] Linking CXX executable lichtfeld_mac_primitive_normal_test
+[36/41] Linking CXX executable lichtfeld_mac_normal_trainer_wiring_test
+[37/41] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[38/41] Linking CXX executable lichtfeld_mac_train

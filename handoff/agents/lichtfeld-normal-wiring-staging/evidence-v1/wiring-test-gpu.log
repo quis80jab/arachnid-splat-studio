@@ -1,0 +1,8 @@
+PASS parsing: pinned names/defaults, refusals
+PASS admission and recipe
+PASS schedule: 20% float start, 1-based iter, SSI decay
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS two-adjoint compositing backward == depth foundation recurrence (3779 active pixels)
+PASS flatten inside a real step: 2048 rows, argmin channel delta
+PASS anchored SSI on a synthetic plane: loss 0.000851597, 4094 active pixels
+PASS normal trainer wiring: 6216 checks

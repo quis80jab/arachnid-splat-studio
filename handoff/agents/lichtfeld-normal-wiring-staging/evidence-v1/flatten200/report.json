@@ -1,0 +1,257 @@
+{
+  "artifactVerified": true,
+  "bufferBudgetBytes": 4294967296,
+  "buildIdentity": "e229aeb2905599efa7083ef0a27d1e081fdb88dab0e20544fdca77c78cfcdda2",
+  "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+  "depthMetrics": null,
+  "depthWeight": 0.0,
+  "device": "Apple M1 Pro",
+  "fullParity": false,
+  "gaussians": 500000,
+  "heldoutAfter": [
+    {
+      "frame": "0001.png",
+      "mse": 0.012708242982625961,
+      "psnr_db": 18.959144900201487,
+      "ssim": 0.6606457829475403
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.012172429822385311,
+      "psnr_db": 19.146227206094387,
+      "ssim": 0.6965622305870056
+    }
+  ],
+  "heldoutBefore": [
+    {
+      "frame": "0001.png",
+      "mse": 0.02009350247681141,
+      "psnr_db": 16.969443552490986,
+      "ssim": 0.5587711930274963
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.013303253799676895,
+      "psnr_db": 18.760421233624523,
+      "ssim": 0.7102916836738586
+    }
+  ],
+  "initialGaussians": 500000,
+  "iteration": 200,
+  "loss": "l1",
+  "normalRegularizers": {
+    "cudaParityQualified": false,
+    "depthConsistencyActive": false,
+    "depthLossFinalScale": 0.019999999552965164,
+    "depthLossMode": "ssi",
+    "depthLossWeight": 2.0,
+    "flattenActive": true,
+    "flattenStartIteration": 40,
+    "gradientTermWeight": 1.0,
+    "normalConsistencyWeight": 0.0,
+    "normalFlattenWeight": 1.0,
+    "normalLossSpace": "auto",
+    "normalLossWeight": 0.05000000074505806,
+    "priorDepthActive": false,
+    "priorMapActive": false,
+    "priorQuantizationStep": 0.0,
+    "recipe": {
+      "depth_loss_final_scale": 0.019999999552965164,
+      "depth_loss_gradient_term_weight": 1.0,
+      "depth_loss_mode": "ssi",
+      "depth_loss_weight": 2.0,
+      "depth_prior_quantization_step": 0.0,
+      "flatten_start_fraction": 0.20000000298023224,
+      "normal_consistency_weight": 0.0,
+      "normal_flatten_weight": 1.0,
+      "normal_loss_space": "auto",
+      "normal_loss_weight": 0.05000000074505806,
+      "schema": "apple-normal-regularizers-v1",
+      "source_commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+      "terms_unwired": [
+        "depth-consistency",
+        "prior-map",
+        "prior-depth"
+      ],
+      "terms_wired": [
+        "flatten",
+        "ssi-depth-anchored"
+      ],
+      "use_depth_loss": false,
+      "use_normal_loss": true
+    },
+    "ssiActive": false,
+    "trajectory": [
+      {
+        "flattenWeight": 0.0,
+        "iteration": 1,
+        "loss": 0.08215336501598358,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 0.0,
+        "iteration": 10,
+        "loss": 0.08473891019821167,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 0.0,
+        "iteration": 20,
+        "loss": 0.07714396715164185,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 0.0,
+        "iteration": 30,
+        "loss": 0.06604722142219543,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 40,
+        "loss": 0.06615964323282242,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 50,
+        "loss": 0.07265162467956543,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 60,
+        "loss": 0.06896203756332397,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 70,
+        "loss": 0.07360507547855377,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 80,
+        "loss": 0.0533776581287384,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 90,
+        "loss": 0.06105333939194679,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 100,
+        "loss": 0.062362100929021835,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 110,
+        "loss": 0.06298387050628662,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 120,
+        "loss": 0.0652279257774353,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 130,
+        "loss": 0.07331070303916931,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 140,
+        "loss": 0.06220404803752899,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 150,
+        "loss": 0.06404969096183777,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 160,
+        "loss": 0.06846271455287933,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 170,
+        "loss": 0.06697146594524384,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 180,
+        "loss": 0.050371624529361725,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 190,
+        "loss": 0.052186571061611176,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "flattenWeight": 1.0,
+        "iteration": 200,
+        "loss": 0.04976920410990715,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      }
+    ],
+    "trajectoryTruncated": false,
+    "unwiredReason": "no rendered normal map in the Vulkan forward",
+    "useDepthLoss": false,
+    "useNormalLoss": true
+  },
+  "optimizer": "dense-fp32",
+  "peakBufferBytes": 738650104,
+  "refinement": null,
+  "refinementWindows": 0,
+  "regularization": {
+    "opacityWeight": 0.0,
+    "parameterization": "activated-mean-raw-gradient",
+    "scaleWeight": 0.0
+  },
+  "seconds": 51.833827417,
+  "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+  "ssimWeight": 0.0,
+  "status": "experimental-complete",
+  "strategy": "fixed-count",
+  "topologyChanges": 0,
+  "topologyEvents": [],
+  "topologyEventsTruncated": false,
+  "totalPruned": 0,
+  "totalSplit": 0
+}

@@ -1,0 +1,65 @@
+{
+  "backend": "apple-vulkan-experimental",
+  "bufferBudgetBytes": 25769803776,
+  "buildIdentity": "e229aeb2905599efa7083ef0a27d1e081fdb88dab0e20544fdca77c78cfcdda2",
+  "checkpointFormat": "apple-fp32-v1",
+  "checkpointInspection": "apple-resume-inspection-v1",
+  "cudaCheckpointTransfer": false,
+  "cudaRuntimeRequired": false,
+  "experimentalTraining": true,
+  "fullTrainingParity": false,
+  "label": "This Mac · Apple GPU (experimental)",
+  "losses": [
+    "l1",
+    "l2",
+    "l1-ssim"
+  ],
+  "maxRefinementGaussians": 2000000,
+  "metricDepthLoss": "expected-camera-z-l1-experimental",
+  "pinnedRegularizerWiring": {
+    "cudaParityQualified": false,
+    "reason": "no rendered normal map in the Vulkan forward",
+    "unwired": [
+      "depth-consistency",
+      "prior-map",
+      "prior-depth"
+    ],
+    "wired": [
+      "normal-flatten-scheduled",
+      "ssi-depth-anchored-recompute"
+    ]
+  },
+  "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "precision": "fp32; Metal fast math disabled",
+  "productionTraining": false,
+  "rasterizers": [
+    "vulkan-pinhole"
+  ],
+  "refinementCheckpointFormat": "apple-fp32-v2",
+  "regularization": [
+    "scale-activated-mean",
+    "opacity-activated-mean"
+  ],
+  "runtimeFileInventory": "apple-runtime-files-v1",
+  "schemaVersion": 1,
+  "strategies": [
+    "fixed-count",
+    "gradient-refine"
+  ],
+  "unsupported": [
+    "fastgs-parity",
+    "gsplat-3dgut-parity",
+    "edge-parity",
+    "mrnf",
+    "mcmc",
+    "igs+",
+    "masks",
+    "depth-loss-cuda-parity",
+    "normal-loss",
+    "bilateral-grid",
+    "ppisp",
+    "sparsity",
+    "multi-depth-wave",
+    "CUDA-resume"
+  ]
+}

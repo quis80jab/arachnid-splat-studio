@@ -1,0 +1,1059 @@
+{
+  "after1": {
+    "iterations": 1,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 3.1,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 17.904944670316695,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6359894424676895,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.08215336501598358
+    ],
+    "ssi_loss_samples": []
+  },
+  "after20-A": {
+    "iterations": 20,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 7.6,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 18.312888207134094,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6484997421503067,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.07714398205280304
+    ],
+    "ssi_loss_samples": []
+  },
+  "after20-B": {
+    "iterations": 20,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 7.7,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 18.312889077484837,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6484995633363724,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.07714398205280304
+    ],
+    "ssi_loss_samples": []
+  },
+  "after200": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 52.8,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 19.05042746015426,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6783999353647232,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.049843885004520416
+    ],
+    "ssi_loss_samples": []
+  },
+  "baseline20-A": {
+    "iterations": 20,
+    "gaussians": 500000,
+    "buildIdentity": "1aa70a454dac",
+    "seconds": 8.0,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 18.312888523185855,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6484995931386948,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.07714398205280304
+    ],
+    "ssi_loss_samples": []
+  },
+  "baseline20-B": {
+    "iterations": 20,
+    "gaussians": 500000,
+    "buildIdentity": "1aa70a454dac",
+    "seconds": 8.0,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 18.312888760466386,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6484997421503067,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.07714398205280304
+    ],
+    "ssi_loss_samples": []
+  },
+  "baseline200": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "1aa70a454dac",
+    "seconds": 52.4,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 19.050450895146476,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6783995628356934,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.049840882420539856
+    ],
+    "ssi_loss_samples": []
+  },
+  "before1": {
+    "iterations": 1,
+    "gaussians": 500000,
+    "buildIdentity": "1aa70a454dac",
+    "seconds": 3.4,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 17.904944670316695,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6359894424676895,
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.08215336501598358
+    ],
+    "ssi_loss_samples": []
+  },
+  "flatten200": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 51.8,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 19.052686053147937,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.678604006767273,
+    "flattenActive": true,
+    "flattenStart": 40,
+    "ssiActive": false,
+    "trajectory": [
+      {
+        "iteration": 1,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08215336501598358
+      },
+      {
+        "iteration": 10,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08473891019821167
+      },
+      {
+        "iteration": 20,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07714396715164185
+      },
+      {
+        "iteration": 30,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06604722142219543
+      },
+      {
+        "iteration": 40,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06615964323282242
+      },
+      {
+        "iteration": 50,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07265162467956543
+      },
+      {
+        "iteration": 60,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06896203756332397
+      },
+      {
+        "iteration": 70,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07360507547855377
+      },
+      {
+        "iteration": 80,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.0533776581287384
+      },
+      {
+        "iteration": 90,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06105333939194679
+      },
+      {
+        "iteration": 100,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.062362100929021835
+      },
+      {
+        "iteration": 110,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06298387050628662
+      },
+      {
+        "iteration": 120,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.0652279257774353
+      },
+      {
+        "iteration": 130,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07331070303916931
+      },
+      {
+        "iteration": 140,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06220404803752899
+      },
+      {
+        "iteration": 150,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06404969096183777
+      },
+      {
+        "iteration": 160,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06846271455287933
+      },
+      {
+        "iteration": 170,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06697146594524384
+      },
+      {
+        "iteration": 180,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.050371624529361725
+      },
+      {
+        "iteration": 190,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.052186571061611176
+      },
+      {
+        "iteration": 200,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04976920410990715
+      }
+    ],
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.04976920410990715
+    ],
+    "ssi_loss_samples": []
+  },
+  "flatten200-w5": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 52.1,
+    "heldout_frames": 2,
+    "psnr_before": 17.864932393057757,
+    "psnr_after": 19.056047101296755,
+    "ssim_before": 0.6345314383506775,
+    "ssim_after": 0.6786153316497803,
+    "flattenActive": true,
+    "flattenStart": 40,
+    "ssiActive": false,
+    "trajectory": [
+      {
+        "iteration": 1,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08215336501598358
+      },
+      {
+        "iteration": 10,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08473890274763107
+      },
+      {
+        "iteration": 20,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07714398205280304
+      },
+      {
+        "iteration": 30,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06604723632335663
+      },
+      {
+        "iteration": 40,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.0661596804857254
+      },
+      {
+        "iteration": 50,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07266606390476227
+      },
+      {
+        "iteration": 60,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06898386776447296
+      },
+      {
+        "iteration": 70,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07361656427383423
+      },
+      {
+        "iteration": 80,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05342045798897743
+      },
+      {
+        "iteration": 90,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06100846827030182
+      },
+      {
+        "iteration": 100,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06233282387256622
+      },
+      {
+        "iteration": 110,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06294360756874084
+      },
+      {
+        "iteration": 120,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06521645933389664
+      },
+      {
+        "iteration": 130,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07329761981964111
+      },
+      {
+        "iteration": 140,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.062145888805389404
+      },
+      {
+        "iteration": 150,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06389466673135757
+      },
+      {
+        "iteration": 160,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06846558302640915
+      },
+      {
+        "iteration": 170,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06691275537014008
+      },
+      {
+        "iteration": 180,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05034516751766205
+      },
+      {
+        "iteration": 190,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.052119381725788116
+      },
+      {
+        "iteration": 200,
+        "flattenWeight": 5.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04966336488723755
+      }
+    ],
+    "train_loss_first_last": [
+      0.08215336501598358,
+      0.04966336488723755
+    ],
+    "ssi_loss_samples": []
+  },
+  "metric-control200": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 53.0,
+    "heldout_frames": 8,
+    "psnr_before": 15.351053094298251,
+    "psnr_after": 15.535621112130311,
+    "ssim_before": 0.4463055059313774,
+    "ssim_after": 0.44872285798192024,
+    "train_loss_first_last": [
+      0.11700419336557388,
+      0.04640527442097664
+    ],
+    "ssi_loss_samples": []
+  },
+  "ssi-flatten200": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 56.2,
+    "heldout_frames": 8,
+    "psnr_before": 15.351053094298251,
+    "psnr_after": 15.50617886756114,
+    "ssim_before": 0.4463055059313774,
+    "ssim_after": 0.4443206563591957,
+    "flattenActive": true,
+    "flattenStart": 40,
+    "ssiActive": true,
+    "anchors": {
+      "cloudPoints": 500000,
+      "framesWithPrior": 248,
+      "fitted": 70,
+      "valid": 53,
+      "droppedUnusable": 9,
+      "droppedSign": 8,
+      "resolvedPrior": "ssi-disparity",
+      "meanAbsCorr": 0.5478995071267182
+    },
+    "trajectory": [
+      {
+        "iteration": 1,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.11700419336557388
+      },
+      {
+        "iteration": 10,
+        "flattenWeight": 0.0,
+        "ssiWeight": 1.6446802616119385,
+        "ssiLoss": 0.4052262604236603,
+        "loss": 0.46732039377093315
+      },
+      {
+        "iteration": 20,
+        "flattenWeight": 0.0,
+        "ssiWeight": 1.3524866104125977,
+        "ssiLoss": 0.4502101540565491,
+        "loss": 0.48500189185142517
+      },
+      {
+        "iteration": 30,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06778426468372345
+      },
+      {
+        "iteration": 40,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08333702385425568
+      },
+      {
+        "iteration": 50,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05648789182305336
+      },
+      {
+        "iteration": 60,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.6184989809989929,
+        "ssiLoss": 0.17807435989379883,
+        "loss": 0.24383314698934555
+      },
+      {
+        "iteration": 70,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.50861656665802,
+        "ssiLoss": 0.12460441142320633,
+        "loss": 0.1879987046122551
+      },
+      {
+        "iteration": 80,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06807375699281693
+      },
+      {
+        "iteration": 90,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08367703855037689
+      },
+      {
+        "iteration": 100,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.09032972902059555
+      },
+      {
+        "iteration": 110,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04667433351278305
+      },
+      {
+        "iteration": 120,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05526956915855408
+      },
+      {
+        "iteration": 130,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05460062623023987
+      },
+      {
+        "iteration": 140,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06757690012454987
+      },
+      {
+        "iteration": 150,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.0690307766199112
+      },
+      {
+        "iteration": 160,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.15599551796913147
+      },
+      {
+        "iteration": 170,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06635728478431702
+      },
+      {
+        "iteration": 180,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.0795665830373764
+      },
+      {
+        "iteration": 190,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04823451489210129
+      },
+      {
+        "iteration": 200,
+        "flattenWeight": 1.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04684475064277649
+      }
+    ],
+    "train_loss_first_last": [
+      0.11700419336557388,
+      0.04684475064277649
+    ],
+    "ssi_loss_samples": [
+      [
+        10,
+        0.4052262604236603
+      ],
+      [
+        20,
+        0.4502101540565491
+      ],
+      [
+        60,
+        0.17807435989379883
+      ],
+      [
+        70,
+        0.12460441142320633
+      ]
+    ]
+  },
+  "ssi200": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 57.5,
+    "heldout_frames": 8,
+    "psnr_before": 15.351053094298251,
+    "psnr_after": 15.500490177199497,
+    "ssim_before": 0.4463055059313774,
+    "ssim_after": 0.4453001767396927,
+    "flattenActive": false,
+    "flattenStart": 40,
+    "ssiActive": true,
+    "anchors": {
+      "cloudPoints": 500000,
+      "framesWithPrior": 248,
+      "fitted": 71,
+      "valid": 55,
+      "droppedUnusable": 9,
+      "droppedSign": 7,
+      "resolvedPrior": "ssi-disparity",
+      "meanAbsCorr": 0.5462745904922486
+    },
+    "trajectory": [
+      {
+        "iteration": 1,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.11700419336557388
+      },
+      {
+        "iteration": 10,
+        "flattenWeight": 0.0,
+        "ssiWeight": 1.6446802616119385,
+        "ssiLoss": 0.4034537971019745,
+        "loss": 0.4655458480119705
+      },
+      {
+        "iteration": 20,
+        "flattenWeight": 0.0,
+        "ssiWeight": 1.3524866104125977,
+        "ssiLoss": 0.4501587152481079,
+        "loss": 0.48495039343833923
+      },
+      {
+        "iteration": 30,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06778348982334137
+      },
+      {
+        "iteration": 40,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08333451300859451
+      },
+      {
+        "iteration": 50,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.056470535695552826
+      },
+      {
+        "iteration": 60,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.6184989809989929,
+        "ssiLoss": 0.1784789115190506,
+        "loss": 0.24421057105064392
+      },
+      {
+        "iteration": 70,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.50861656665802,
+        "ssiLoss": 0.12456227838993073,
+        "loss": 0.1879335343837738
+      },
+      {
+        "iteration": 80,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06794998794794083
+      },
+      {
+        "iteration": 90,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08361238241195679
+      },
+      {
+        "iteration": 100,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.09037742018699646
+      },
+      {
+        "iteration": 110,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04636958986520767
+      },
+      {
+        "iteration": 120,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05536024644970894
+      },
+      {
+        "iteration": 130,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05462896451354027
+      },
+      {
+        "iteration": 140,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06757771223783493
+      },
+      {
+        "iteration": 150,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.069107785820961
+      },
+      {
+        "iteration": 160,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.1561194658279419
+      },
+      {
+        "iteration": 170,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.0664125606417656
+      },
+      {
+        "iteration": 180,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07954686135053635
+      },
+      {
+        "iteration": 190,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04799489304423332
+      },
+      {
+        "iteration": 200,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.0468490868806839
+      }
+    ],
+    "train_loss_first_last": [
+      0.11700419336557388,
+      0.0468490868806839
+    ],
+    "ssi_loss_samples": [
+      [
+        10,
+        0.4034537971019745
+      ],
+      [
+        20,
+        0.4501587152481079
+      ],
+      [
+        60,
+        0.1784789115190506
+      ],
+      [
+        70,
+        0.12456227838993073
+      ]
+    ]
+  },
+  "ssi200-depthmode": {
+    "iterations": 200,
+    "gaussians": 500000,
+    "buildIdentity": "e229aeb29055",
+    "seconds": 56.2,
+    "heldout_frames": 8,
+    "psnr_before": 15.351053094298251,
+    "psnr_after": 15.526245360018958,
+    "ssim_before": 0.4463055059313774,
+    "ssim_after": 0.44756094366312027,
+    "flattenActive": false,
+    "flattenStart": 40,
+    "ssiActive": true,
+    "anchors": {
+      "cloudPoints": 500000,
+      "framesWithPrior": 248,
+      "fitted": 70,
+      "valid": 51,
+      "droppedUnusable": 11,
+      "droppedSign": 8,
+      "resolvedPrior": "ssi-depth",
+      "meanAbsCorr": 0.5119316040300855
+    },
+    "trajectory": [
+      {
+        "iteration": 1,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.11700419336557388
+      },
+      {
+        "iteration": 10,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06209305673837662
+      },
+      {
+        "iteration": 20,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.03478877246379852
+      },
+      {
+        "iteration": 30,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06789737939834595
+      },
+      {
+        "iteration": 40,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08345133811235428
+      },
+      {
+        "iteration": 50,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05645669251680374
+      },
+      {
+        "iteration": 60,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.6184989809989929,
+        "ssiLoss": 0.1882382482290268,
+        "loss": 0.25418680906295776
+      },
+      {
+        "iteration": 70,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.50861656665802,
+        "ssiLoss": 0.15549878776073456,
+        "loss": 0.21898359060287476
+      },
+      {
+        "iteration": 80,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06791745126247406
+      },
+      {
+        "iteration": 90,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.08369850367307663
+      },
+      {
+        "iteration": 100,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.09048071503639221
+      },
+      {
+        "iteration": 110,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.046231746673583984
+      },
+      {
+        "iteration": 120,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.05556678771972656
+      },
+      {
+        "iteration": 130,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.054361045360565186
+      },
+      {
+        "iteration": 140,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06762997806072235
+      },
+      {
+        "iteration": 150,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.069203682243824
+      },
+      {
+        "iteration": 160,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.15611162781715393
+      },
+      {
+        "iteration": 170,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.06650572270154953
+      },
+      {
+        "iteration": 180,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.07953865826129913
+      },
+      {
+        "iteration": 190,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04791887849569321
+      },
+      {
+        "iteration": 200,
+        "flattenWeight": 0.0,
+        "ssiWeight": 0.0,
+        "ssiLoss": null,
+        "loss": 0.04652383178472519
+      }
+    ],
+    "train_loss_first_last": [
+      0.11700419336557388,
+      0.04652383178472519
+    ],
+    "ssi_loss_samples": [
+      [
+        60,
+        0.1882382482290268
+      ],
+      [
+        70,
+        0.15549878776073456
+      ]
+    ]
+  }
+}

@@ -1,0 +1,618 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-normal-wiring-staging",
+ "policy": "Coordinator archive of the C10 trainer-wiring worker staging: findings, run reports and logs <= 512 KiB; PLYs and large arrays stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/lock.sh",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/lock.sh",
+   "bytes": 383,
+   "sha256": "6c50daae4f2ecaa0062306c6b30a7933ee3f294a4629e0762e9bb563e9fd6f20"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/measure.sh",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/measure.sh",
+   "bytes": 1772,
+   "sha256": "97fe032c288eb5208833d679baed3279a8a338eeb42228ea489ef44d4e73a1ee"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/FINDINGS-20260921.md",
+   "bytes": 7443,
+   "sha256": "9d72de2f5c2108e7f4a8814f0ca6d44ec8fe3a2eb6fea7bb387a5aa0574ddffa"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after1.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after1.log",
+   "bytes": 4728,
+   "sha256": "ea14e234bb4af0cb4004f286d890f733c84c096d974f26570f579494eba175fa"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-A.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-A.log",
+   "bytes": 5226,
+   "sha256": "a001d5016ea031194cefe8f3372ba2a95162bfa7f2ac05a6625829c3d1036753"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-B.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-B.log",
+   "bytes": 5226,
+   "sha256": "67dc5e739840cfe5b931db6301e94cc4ba70f65a1ef3868d8daa386edf9ce770"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-C.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-C.log",
+   "bytes": 5225,
+   "sha256": "9636c003e8f68c844678fe0f6f004aa80e0614381b2bc45b66b933cbb865083a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after200.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after200.log",
+   "bytes": 9673,
+   "sha256": "4b675572f1768d902b55938b79c2df438c8645b5478d2554bddc3ce52cf8796f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A.log",
+   "bytes": 5226,
+   "sha256": "dc07fe16c2f1dff8f437eaf911768e880175e7ee60b385d80a62811f7207c351"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B.log",
+   "bytes": 5226,
+   "sha256": "f898fe6828167604e6e5d6974febd676c220868a7da49b94872dee2c5dbbdb97"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C.log",
+   "bytes": 5226,
+   "sha256": "b75e4785676ec7e44efc304ff38350d7a04568675cc9de910821dcac013f8a60"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D.log",
+   "bytes": 5226,
+   "sha256": "d8f435f09ef1e0ed8c387f04bc83a4ddb3a6c9554020e0b004d23e977802c63b"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline200.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline200.log",
+   "bytes": 9670,
+   "sha256": "ce4d0692c3e7e9821850155ccbb62081d4dbc6c5c15aaa5c3b29d105b3a3cd2a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/before1.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/before1.log",
+   "bytes": 4730,
+   "sha256": "1835a1223f1abfb045abf00553b10dda7a085db3917f1470e23e75eadb8fe8fe"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/build-after.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/build-after.log",
+   "bytes": 3577,
+   "sha256": "3317f2a6f93be9dc448a6d0ca9fc40ee8fe69ef1bafea2a1c80833788dca542a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/cli-test.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/cli-test.log",
+   "bytes": 2153,
+   "sha256": "68b84868c2aef0ae6d9cd7b88aa124925cfbdef14f05ba08082309d56e8501a3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/compare_default_path.py",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/compare_default_path.py",
+   "bytes": 2364,
+   "sha256": "c1714748653633b34a9784a92a6b969f0bea23f109ca5d7a5ca9f960e44109f0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ctest-full.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ctest-full.log",
+   "bytes": 34067,
+   "sha256": "3f3a162b2a9b2035713b87ac0df1a937691ca55fc3aa0035d2effc17c784e243"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/default-path-comparison.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/default-path-comparison.json",
+   "bytes": 2250,
+   "sha256": "bb118ebaae0cddae9353c2bc1624e2e5f7cc3a7d493a161e769d3bae3042a5d2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5.log",
+   "bytes": 14548,
+   "sha256": "558c3bebec8ba6c239fb0159ace1494b76be8561c426988501b67b27ef974b6a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/flatten200.log",
+   "bytes": 14549,
+   "sha256": "5e7dbf9ac3ebae288c7bfb5b56462a97e99dce52f664e152f722dfd9dc4a443d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/freeze-check-before.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/freeze-check-before.log",
+   "bytes": 107,
+   "sha256": "0039b63916c784f3b0cdf0acb2e8e112eb50ac60e8e9025344af35c5860a0a05"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/launch-envelope-20it.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/launch-envelope-20it.json",
+   "bytes": 2059,
+   "sha256": "9f2b0d47add3ca8485ebd8203eb25c0e3c51ae654c758d66959674278b4a4766"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/measure.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/measure.log",
+   "bytes": 302,
+   "sha256": "548ebbb21a8f137433de69342bb38fc0a5f724d1d385805eec7a66037437aced"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200.log",
+   "bytes": 12890,
+   "sha256": "d8cf61cf467a398a0b3f7d20683dfd61350ce6f2fcdd4df6131f21e31f14665d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200.log",
+   "bytes": 72258,
+   "sha256": "aeae4617aade257aa4bf57c279afc099b1198bcd56368aa7ec8373a05dc7e0b2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode.log",
+   "bytes": 71648,
+   "sha256": "c4a889bdc7cec7e19f594360715931607f78c4186d90565ee598f263e19d8e34"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi200.log",
+   "bytes": 72405,
+   "sha256": "e28ccebc06078a8b3c66aeeaf028107ecc47faf5a3b762cc417789dbf7a6d15a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/summarize.py",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/summarize.py",
+   "bytes": 2343,
+   "sha256": "4ee7870d1a383de7b0813696fe84c17e354ee91a65677cacb84263c8398f5527"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/summary.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/summary.json",
+   "bytes": 24827,
+   "sha256": "6d0b33acf95ca15dd3c5f3c2db14f4fdd8157f2fe6875e160017a3a05a6d5426"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/wiring-test-cpu.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/wiring-test-cpu.log",
+   "bytes": 153,
+   "sha256": "aab77220e7d54f0613385bf3c86e691c4c01b65d2d4e43a9b34a4e4ce682a465"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/wiring-test-gpu.log",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/wiring-test-gpu.log",
+   "bytes": 441,
+   "sha256": "7dcf97225a45032a3c8bf6a892255d564d5d27744e023b29a84563969b13a98a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after1/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after1/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after1/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after1/report.json",
+   "bytes": 1572,
+   "sha256": "b339451d5c144c9e3db6d16a8b8cb58ac66a763f1d25d78b4e7ce41cbab38748"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-A/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-A/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-A/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-A/report.json",
+   "bytes": 1579,
+   "sha256": "4ee0f499f9530856a5acf5ca25de3166f1c3ed58e63f277fc7daa2f035bd1e5a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-B/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-B/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-B/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-B/report.json",
+   "bytes": 1579,
+   "sha256": "14328ee8db7a02772a622d24504979c94e7c069213118beb1fe6acb72c402c41"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-C/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-C/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-C/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after20-C/report.json",
+   "bytes": 1578,
+   "sha256": "a29ea000076276d28ae35d7bb95179a88c32904f6f16111ae77954c7f4e366f2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after200/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after200/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/after200/report.json",
+   "bytes": 1580,
+   "sha256": "f595836a6eb780dee04603ddc5fed75556305ecf12bb3c6d3196476eb38d09f8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A/capabilities.json",
+   "bytes": 1334,
+   "sha256": "2845b51816855d98ee63f3f743e3ddd52f4d3cadc42e300183391ec206f56b70"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A/report.json",
+   "bytes": 1579,
+   "sha256": "d35717564f88623e1493044e14e4255d32758c65bb2f546528b67f7e78aace19"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B/capabilities.json",
+   "bytes": 1334,
+   "sha256": "2845b51816855d98ee63f3f743e3ddd52f4d3cadc42e300183391ec206f56b70"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B/report.json",
+   "bytes": 1579,
+   "sha256": "5697934ec1379bbe3e542b92ceda7ba12542fb7629c59a2a7984bf3e8b5d8646"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C/capabilities.json",
+   "bytes": 1334,
+   "sha256": "2845b51816855d98ee63f3f743e3ddd52f4d3cadc42e300183391ec206f56b70"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C/report.json",
+   "bytes": 1579,
+   "sha256": "a32b778d6a3fefcab35b7428ed9ac5c5a654d702fa6b0c134fa1aee4931cafee"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D/capabilities.json",
+   "bytes": 1334,
+   "sha256": "2845b51816855d98ee63f3f743e3ddd52f4d3cadc42e300183391ec206f56b70"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D/report.json",
+   "bytes": 1579,
+   "sha256": "0546faf847665cb3f3cf734b3e562566ebd023d1d434b8bd3c0633cab40c351c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline200/capabilities.json",
+   "bytes": 1334,
+   "sha256": "2845b51816855d98ee63f3f743e3ddd52f4d3cadc42e300183391ec206f56b70"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline200/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/baseline200/report.json",
+   "bytes": 1579,
+   "sha256": "2f1e21fe9b734817b3d3aaa8272354d8dd5609eb9b60ab63772eafafbace2b4a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/before1/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/before1/capabilities.json",
+   "bytes": 1334,
+   "sha256": "2845b51816855d98ee63f3f743e3ddd52f4d3cadc42e300183391ec206f56b70"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/before1/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/before1/report.json",
+   "bytes": 1574,
+   "sha256": "c265ac02d015a12f87e8e319d52308ba406a1d9446451901926708989884dda9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/flatten200/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/flatten200/report.json",
+   "bytes": 6479,
+   "sha256": "c29dd6fe252ffb79ad0300f42f62f9a4a114eb02c371b30cd3e0873858f658d8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5/report.json",
+   "bytes": 6478,
+   "sha256": "45f4d8194a2bd462510f6f203069bcc57d8d00eac9b378757389deced7177fe7"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200/report.json",
+   "bytes": 5852,
+   "sha256": "ef3e091f91f8391b50d14b64bb51fb59c134704ef37aa1ff0aff426dca8b0f1b"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200/report.json",
+   "bytes": 105096,
+   "sha256": "6c6d809185ce00d840a8903bcc93b49c2b04e4659f5196b6bffe8a663b72e69a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi200/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi200/report.json",
+   "bytes": 105249,
+   "sha256": "32ebd0357c940e718c4d9311f550d1dd20b4ca6b8a2fa8271b5a02ce37d578d7"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode/capabilities.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode/capabilities.json",
+   "bytes": 1648,
+   "sha256": "cc7e5dcedccdff79bcddd779b789a584b8d66ff1a9774922dea9cade5528f8d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode/report.json",
+   "path": "handoff/agents/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode/report.json",
+   "bytes": 104681,
+   "sha256": "f0740a9fe3dd7a0fd17bb59f9a0c107b17081f3bcfe6b4be4888940fdfc31a77"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after-binary.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 136
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/before-binary.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 136
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 493
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/lichtfeld_mac_train.before",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 1902544
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/trained-ply.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 1256
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after1/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008184
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after1/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-A/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008183
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-A/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-B/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008183
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-B/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-C/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008183
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after20-C/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008181
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/after200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008183
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-A/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008183
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-B/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008183
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-C/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008183
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline20-D/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008181
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/baseline200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/before1/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008184
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/before1/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008802
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008802
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/flatten200-w5/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008181
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/metric-control200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008801
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi-flatten200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008818
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 372008824
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-normal-wiring-staging/evidence-v1/ssi200-depthmode/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  }
+ ]
+}

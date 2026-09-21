@@ -1,0 +1,4 @@
+PASS parsing: pinned names/defaults, refusals
+PASS admission and recipe
+PASS schedule: 20% float start, 1-based iter, SSI decay
+PASS cpu-only: 32 checks

@@ -1,0 +1,85 @@
+{
+  "baseline20-A~after20-A": {
+    "heldoutBefore_identical": true,
+    "frame_sequence_identical": true,
+    "iteration1_loss_identical": true,
+    "iteration1_loss": [
+      0.08215336501598358,
+      0.08215336501598358
+    ],
+    "report_keys_identical": true,
+    "report_nonmetric_fields_identical": true,
+    "ply_envelope_before_vs_after": {
+      "floats": 31000000,
+      "differing": 1831079,
+      "max_abs": 0.009341716766357422
+    }
+  },
+  "baseline20-B~after20-B": {
+    "heldoutBefore_identical": true,
+    "frame_sequence_identical": true,
+    "iteration1_loss_identical": true,
+    "iteration1_loss": [
+      0.08215336501598358,
+      0.08215336501598358
+    ],
+    "report_keys_identical": true,
+    "report_nonmetric_fields_identical": true,
+    "ply_envelope_before_vs_after": {
+      "floats": 31000000,
+      "differing": 1851114,
+      "max_abs": 0.009321212768554688
+    }
+  },
+  "launch_envelope_before_A_vs_B": {
+    "floats": 31000000,
+    "differing": 1844532,
+    "max_abs": 0.00020742416381835938
+  },
+  "launch_envelope_after_A_vs_B": {
+    "floats": 31000000,
+    "differing": 1824095,
+    "max_abs": 0.00020742416381835938
+  },
+  "one_iteration": {
+    "iteration1_loss_identical": true,
+    "heldoutBefore_identical": true,
+    "heldoutAfter_before": [
+      {
+        "frame": "0001.png",
+        "mse": 0.019744839519262314,
+        "psnr_db": 17.04546391741672,
+        "ssim": 0.561819851398468
+      },
+      {
+        "frame": "0009.png",
+        "mse": 0.013290993869304657,
+        "psnr_db": 18.764425423216675,
+        "ssim": 0.710159033536911
+      }
+    ],
+    "heldoutAfter_after": [
+      {
+        "frame": "0001.png",
+        "mse": 0.019744839519262314,
+        "psnr_db": 17.04546391741672,
+        "ssim": 0.561819851398468
+      },
+      {
+        "frame": "0009.png",
+        "mse": 0.013290993869304657,
+        "psnr_db": 18.764425423216675,
+        "ssim": 0.710159033536911
+      }
+    ],
+    "ply_envelope": {
+      "floats": 31000000,
+      "differing": 12790,
+      "max_abs": 4.76837158203125e-07
+    },
+    "ply_sha256": [
+      "3967f2ca8c4ec39d231114389b6a296031d9ed1cab98ad201643496a62cd8aae",
+      "5688003a05addde0022d39aaf9ed81d8ba997bbde5a31bc58dfa8a62236ebf69"
+    ]
+  }
+}

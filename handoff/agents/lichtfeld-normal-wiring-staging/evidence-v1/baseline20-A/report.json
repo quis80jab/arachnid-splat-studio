@@ -1,0 +1,61 @@
+{
+  "artifactVerified": true,
+  "bufferBudgetBytes": 4294967296,
+  "buildIdentity": "1aa70a454dacc2f357431556990458c9c6bf4686fbbc0d5a969b954b5377fb4a",
+  "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+  "depthMetrics": null,
+  "depthWeight": 0.0,
+  "device": "Apple M1 Pro",
+  "fullParity": false,
+  "gaussians": 500000,
+  "heldoutAfter": [
+    {
+      "frame": "0001.png",
+      "mse": 0.017045995220541954,
+      "psnr_db": 17.683776376634867,
+      "ssim": 0.5887375771999359
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.012758509255945683,
+      "psnr_db": 18.942000669736846,
+      "ssim": 0.7082616090774536
+    }
+  ],
+  "heldoutBefore": [
+    {
+      "frame": "0001.png",
+      "mse": 0.02009350247681141,
+      "psnr_db": 16.969443552490986,
+      "ssim": 0.5587711930274963
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.013303253799676895,
+      "psnr_db": 18.760421233624523,
+      "ssim": 0.7102916836738586
+    }
+  ],
+  "initialGaussians": 500000,
+  "iteration": 20,
+  "loss": "l1",
+  "optimizer": "dense-fp32",
+  "peakBufferBytes": 738650104,
+  "refinement": null,
+  "refinementWindows": 0,
+  "regularization": {
+    "opacityWeight": 0.0,
+    "parameterization": "activated-mean-raw-gradient",
+    "scaleWeight": 0.0
+  },
+  "seconds": 7.985199708,
+  "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+  "ssimWeight": 0.0,
+  "status": "experimental-complete",
+  "strategy": "fixed-count",
+  "topologyChanges": 0,
+  "topologyEvents": [],
+  "topologyEventsTruncated": false,
+  "totalPruned": 0,
+  "totalSplit": 0
+}

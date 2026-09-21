@@ -1,0 +1,86 @@
+{
+  "baseline20-A~baseline20-B": {
+    "differing": 1844532,
+    "max_abs": 0.00020742416381835938
+  },
+  "baseline20-A~baseline20-C": {
+    "differing": 1870287,
+    "max_abs": 0.009360313415527344
+  },
+  "baseline20-A~baseline20-D": {
+    "differing": 1974351,
+    "max_abs": 0.003837108612060547
+  },
+  "baseline20-A~after20-A": {
+    "differing": 1831079,
+    "max_abs": 0.009341716766357422
+  },
+  "baseline20-A~after20-B": {
+    "differing": 1820049,
+    "max_abs": 0.009312152862548828
+  },
+  "baseline20-A~after20-C": {
+    "differing": 1890101,
+    "max_abs": 0.009312152862548828
+  },
+  "baseline20-B~baseline20-C": {
+    "differing": 1853633,
+    "max_abs": 0.009369373321533203
+  },
+  "baseline20-B~baseline20-D": {
+    "differing": 1959028,
+    "max_abs": 0.0038461685180664062
+  },
+  "baseline20-B~after20-A": {
+    "differing": 1779947,
+    "max_abs": 0.009350776672363281
+  },
+  "baseline20-B~after20-B": {
+    "differing": 1851114,
+    "max_abs": 0.009321212768554688
+  },
+  "baseline20-B~after20-C": {
+    "differing": 1868660,
+    "max_abs": 0.009321212768554688
+  },
+  "baseline20-C~baseline20-D": {
+    "differing": 1967611,
+    "max_abs": 0.005523204803466797
+  },
+  "baseline20-C~after20-A": {
+    "differing": 1798913,
+    "max_abs": 8.809566497802734e-05
+  },
+  "baseline20-C~after20-B": {
+    "differing": 1837416,
+    "max_abs": 0.00020742416381835938
+  },
+  "baseline20-C~after20-C": {
+    "differing": 1851366,
+    "max_abs": 0.0012155771255493164
+  },
+  "baseline20-D~after20-A": {
+    "differing": 1955790,
+    "max_abs": 0.005504608154296875
+  },
+  "baseline20-D~after20-B": {
+    "differing": 1961701,
+    "max_abs": 0.005475044250488281
+  },
+  "baseline20-D~after20-C": {
+    "differing": 1988789,
+    "max_abs": 0.005475044250488281
+  },
+  "after20-A~after20-B": {
+    "differing": 1824095,
+    "max_abs": 0.00020742416381835938
+  },
+  "after20-A~after20-C": {
+    "differing": 1847340,
+    "max_abs": 0.0012155771255493164
+  },
+  "after20-B~after20-C": {
+    "differing": 1897114,
+    "max_abs": 0.0012155771255493164
+  }
+}
