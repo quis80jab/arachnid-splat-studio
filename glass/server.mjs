@@ -27,6 +27,7 @@ import {createFrameInference,FRAME_BYTES_LIMIT} from './segmentation-inference.m
 import {createModelNodeService} from './model-node-service.mjs';
 import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
+import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace');
 fs.mkdirSync(WORK,{recursive:true});
 const workspaces=createWorkspaceStore({dir:path.join(WORK,'workspaces'),normalizeState:normalizeWorkspaceState});
@@ -65,10 +66,12 @@ async function startRecovery(spec){
   const output={id:'recovered-'+id,name:'recovered-poses.mcap',path:result.out,kind:'mcap',source:'COLMAP · unscaled recovered poses'};catalog.set(output.id,output);save();const s=fs.statSync(capture.path);Object.assign(job,{state:'done',stage:'verified',result,output:publicItem(output),sourceId:spec.id,sourceTopic:spec.topic,maxFrames:Number(spec.maxFrames)||32,sourceSignature:`${s.size}:${s.mtimeMs}`,finished:new Date().toISOString()});fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify(job,null,2));
  }catch(error){Object.assign(job,{state:'failed',error:error.message})}})());return job;
 }
-const publicItem=item=>({provider:'catalog',id:item.id,name:item.name,kind:item.kind,source:captureCacheIssue(item)?item.source+' · cache replaced — reimport':item.source,cacheIssue:captureCacheIssue(item),bytes:fs.existsSync(item.path)?fs.statSync(item.path).size:0,url:`/api/content/${item.id}`,scanId:item.scanId,siteId:item.siteId});
+const publicItem=item=>({provider:'catalog',id:item.id,name:item.name,kind:item.kind,source:captureCacheIssue(item)?item.source+' · cache replaced — reimport':item.source,cacheIssue:captureCacheIssue(item),bytes:fs.existsSync(item.path)?fs.statSync(item.path).size:0,url:`/api/content/${item.id}`,scanId:item.scanId,siteId:item.siteId,...(item.kind==='bag'&&!captureCacheIssue(item)?{thumbnail:`/api/thumbnail?id=${encodeURIComponent(item.id)}`}:{})});
 function catalogKind(name){const ext=path.extname(name||'').toLowerCase();return ext==='.mcap'?'mcap':ext==='.bag'?'bag':ext==='.srt'?'srt':'video'}
 // Old imports treated rosbag files as videos. Repair the in-memory catalog on load.
 for(const capture of catalog.values())if(path.extname(capture.path).toLowerCase()==='.bag')capture.kind='bag';
+// Bag thumbnails: bounded ranged reads through the presign broker; cached under workspace/thumbnails.
+const thumbnails=createThumbnailService({dir:path.join(WORK,'thumbnails'),registry,getCapture:id=>{try{return item(id)}catch{return null}},log:line=>console.log(line)});
 const modelNodeJobs=createModelNodeService({workRoot:WORK,models:segmentationModels,getCapture:item,env:sourceEnv,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
 
 const depthRoot=path.join(WORK,'depth-studies'),depthControllers=new Map(),depthTasks=new Map();
@@ -194,7 +197,7 @@ async function startJob(spec){if(lifecycle.stopping)throw Error('Server is shutt
 async function handleRequest(req,res){try{
  const url=new URL(req.url,'http://127.0.0.1');
  if(lifecycle.stopping)return json(res,503,{error:'Server is shutting down; retry after restart'});
- if(req.headers.origin&&!/^http:\/\/(127\.0\.0\.1|localhost):8798$/.test(req.headers.origin))return json(res,403,{error:'Local app requests only'});
+ if(req.headers.origin&&!new RegExp(`^http://(127\\.0\\.0\\.1|localhost):${Number(process.env.PORT)||8798}$`).test(req.headers.origin))return json(res,403,{error:'Local app requests only'});
  if(url.pathname==='/api/workspaces'&&req.method==='GET')return json(res,200,{workspaces:workspaces.list()});
  if(url.pathname==='/api/workspaces'&&req.method==='POST')return json(res,200,workspaces.save(await body(req,2*1024**2+4096)));
  if(/^\/api\/workspaces\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,workspaces.get(url.pathname.split('/')[3]));
@@ -226,7 +229,8 @@ async function handleRequest(req,res){try{
  if(url.pathname.startsWith('/api/source-list/')){
   const provider=url.pathname.split('/').at(-1);
   try{
-   const items=await registry.list(provider,{prefix:url.searchParams.get('prefix')||'',query:url.searchParams.get('q')||''});
+   let items=await registry.list(provider,{prefix:url.searchParams.get('prefix')||'',query:url.searchParams.get('q')||''});
+   if(provider==='s3'){items=thumbnails.decorate(items);thumbnails.prefetch(items)}
    return json(res,200,{provider,prefix:url.searchParams.get('prefix')||'',items});
   }catch(error){
    if(provider==='s3'){const s3=await probeS3();return json(res,503,{error:`S3 ${s3.detail}. Use a cached or local recording.`,diagnostic:s3})}
@@ -244,8 +248,9 @@ async function handleRequest(req,res){try{
  if(/^\/api\/source-import\/[a-f0-9-]{36}$/.test(url.pathname)&&req.method==='GET')return json(res,200,captureImports.get(url.pathname.split('/')[3]));
  if(/^\/api\/source-import\/[a-f0-9-]{36}\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,captureImports.cancel(url.pathname.split('/')[3]));
  if(url.pathname==='/api/s3'){
-  try{return json(res,200,{items:await registry.list('s3',{prefix:url.searchParams.get('prefix')||''})})}catch{return json(res,503,{error:'S3 presign broker is unavailable. Use a cached or local recording.'})}
+  try{return json(res,200,{items:thumbnails.decorate(await registry.list('s3',{prefix:url.searchParams.get('prefix')||''}))})}catch{return json(res,503,{error:'S3 presign broker is unavailable. Use a cached or local recording.'})}
  }
+ if(url.pathname==='/api/thumbnail'&&req.method==='GET')return handleThumbnailRequest(thumbnails,url.searchParams,req,res,{json,sendFile});
  if(url.pathname.startsWith('/api/content/')){sendFile(req,res,item(url.pathname.split('/').at(-1)).path);return}
  if(url.pathname==='/api/bag/index'&&req.method==='GET'){
   const capture=item(url.searchParams.get('id'));if(capture.kind!=='bag')throw Error('Choose a rosbag recording');

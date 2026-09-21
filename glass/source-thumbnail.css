@@ -1,0 +1,13 @@
+/* Source-card thumbnails. Fixed aspect box so the list never reflows when an
+   image lands; the placeholder, the "no preview" verdict and the image share
+   the same footprint. */
+.source-thumb{display:block;position:relative;width:100%;max-width:320px;aspect-ratio:16/9;max-height:120px;border-radius:4px;overflow:hidden;background:#161a21;border:1px solid #303641;box-sizing:border-box}
+.source-thumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.source-thumb[data-state=loading]{background:linear-gradient(100deg,#161a21 20%,#232a35 50%,#161a21 80%);background-size:220% 100%;animation:source-thumb-shimmer 1.6s linear infinite}
+.source-thumb[data-state=none]{background:repeating-linear-gradient(135deg,#171b22 0 8px,#1c212a 8px 16px)}
+.source-thumb-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px 8px;text-align:center;font-size:max(10px,calc(9px * var(--ui-scale,1)));line-height:1.35;color:#8897ac;overflow:hidden;overflow-wrap:anywhere}
+.source-thumb[data-state=ready] .source-thumb-note{display:none}
+.source-row[data-kind=folder] .source-thumb{max-height:96px}
+:root[data-browser-density=compact] #source-results .source-thumb{max-height:72px}
+@keyframes source-thumb-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.source-thumb[data-state=loading]{animation:none}}
