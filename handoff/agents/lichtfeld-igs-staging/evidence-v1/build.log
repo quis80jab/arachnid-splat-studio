@@ -1,0 +1,14 @@
+ninja: Entering directory `/Users/ben/work/lichtfeld-local-build-fm/training'
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (0.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fm/training
+[0/4] Re-checking globbed directories...
+[1/8] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/igs_strategy.cpp.o
+[2/8] Linking CXX static library liblfs_vulkan_training.a
+[3/8] Linking CXX executable lichtfeld_mac_igs_test
+[4/8] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[5/8] Linking CXX executable lichtfeld_mac_train

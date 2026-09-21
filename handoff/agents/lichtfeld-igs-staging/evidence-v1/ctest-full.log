@@ -1,0 +1,941 @@
+Test project /Users/ben/work/lichtfeld-local-build-fm/training
+      Start  1: mac_preview_gpu
+ 1/82 Test  #1: mac_preview_gpu .......................   Passed    0.26 sec
+      Start  2: mac_preview_camera
+ 2/82 Test  #2: mac_preview_camera ....................   Passed    0.01 sec
+      Start  3: mac_preview_camera_gpu
+ 3/82 Test  #3: mac_preview_camera_gpu ................   Passed    0.25 sec
+      Start  4: mac_preview_ply
+ 4/82 Test  #4: mac_preview_ply .......................   Passed    0.01 sec
+      Start  5: mac_preview_cli
+ 5/82 Test  #5: mac_preview_cli .......................   Passed    0.49 sec
+      Start  6: mac_training_runtime
+ 6/82 Test  #6: mac_training_runtime ..................   Passed    0.22 sec
+      Start  7: mac_training_diagnostics
+ 7/82 Test  #7: mac_training_diagnostics ..............   Passed    0.02 sec
+      Start  8: mac_training_optimizer_reference
+ 8/82 Test  #8: mac_training_optimizer_reference ......   Passed    0.00 sec
+      Start  9: mac_training_gpu_numerics
+ 9/82 Test  #9: mac_training_gpu_numerics .............   Passed    0.32 sec
+      Start 10: mac_training_gradients
+10/82 Test #10: mac_training_gradients ................   Passed    0.69 sec
+      Start 11: mac_training_checkpoint
+11/82 Test #11: mac_training_checkpoint ...............   Passed    0.17 sec
+      Start 12: mac_masked_cli_cpu
+12/82 Test #12: mac_masked_cli_cpu ....................   Passed    0.09 sec
+      Start 13: mac_training_cli
+13/82 Test #13: mac_training_cli ......................   Passed   23.89 sec
+      Start 14: mac_training_runtime_files_cpu
+14/82 Test #14: mac_training_runtime_files_cpu ........   Passed    0.33 sec
+      Start 15: mac_training_resume_inspection
+15/82 Test #15: mac_training_resume_inspection ........   Passed    1.53 sec
+      Start 16: mac_training_composite
+16/82 Test #16: mac_training_composite ................   Passed   10.89 sec
+      Start 17: mac_training_joint_adam
+17/82 Test #17: mac_training_joint_adam ...............   Passed    0.26 sec
+      Start 18: mac_training_joint_adam_reference
+18/82 Test #18: mac_training_joint_adam_reference .....   Passed    0.03 sec
+      Start 19: mac_training_ssim
+19/82 Test #19: mac_training_ssim .....................   Passed    0.50 sec
+      Start 20: mac_training_ssim_reference
+20/82 Test #20: mac_training_ssim_reference ...........   Passed    1.74 sec
+      Start 21: mac_training_topology_reference
+21/82 Test #21: mac_training_topology_reference .......   Passed    0.02 sec
+      Start 22: mac_training_schedule
+22/82 Test #22: mac_training_schedule .................   Passed    0.01 sec
+      Start 23: mac_training_refinement
+23/82 Test #23: mac_training_refinement ...............   Passed    0.71 sec
+      Start 24: mac_training_depth
+24/82 Test #24: mac_training_depth ....................   Passed    2.46 sec
+      Start 25: mac_training_uint8_loss_reference
+25/82 Test #25: mac_training_uint8_loss_reference .....   Passed    0.02 sec
+      Start 26: mac_training_regularization
+26/82 Test #26: mac_training_regularization ...........   Passed    0.58 sec
+      Start 27: mac_training_sh_value_cpu
+27/82 Test #27: mac_training_sh_value_cpu .............   Passed    0.03 sec
+      Start 28: mac_training_sh_value
+28/82 Test #28: mac_training_sh_value .................   Passed    1.02 sec
+      Start 29: mac_training_sh_value_cuda_exact
+29/82 Test #29: mac_training_sh_value_cuda_exact ......   Passed    0.78 sec
+      Start 30: mac_training_sh_rounding_cuda_exact
+30/82 Test #30: mac_training_sh_rounding_cuda_exact ...   Passed    0.58 sec
+      Start 31: mac_training_mask_cpu
+31/82 Test #31: mac_training_mask_cpu .................   Passed    0.02 sec
+      Start 32: mac_training_mask
+32/82 Test #32: mac_training_mask .....................   Passed    1.21 sec
+      Start 33: mac_training_mask_cuda
+33/82 Test #33: mac_training_mask_cuda ................   Passed    0.78 sec
+      Start 34: mac_masked_photometric_cpu
+34/82 Test #34: mac_masked_photometric_cpu ............   Passed    0.02 sec
+      Start 35: mac_masked_photometric
+35/82 Test #35: mac_masked_photometric ................   Passed    0.58 sec
+      Start 36: mac_masked_photometric_cuda
+36/82 Test #36: mac_masked_photometric_cuda ...........   Passed    0.69 sec
+      Start 37: mac_masked_image_bridge_cpu
+37/82 Test #37: mac_masked_image_bridge_cpu ...........   Passed    0.02 sec
+      Start 38: mac_masked_image_bridge
+38/82 Test #38: mac_masked_image_bridge ...............   Passed    3.35 sec
+      Start 39: mac_masked_loss_operation
+39/82 Test #39: mac_masked_loss_operation .............   Passed    1.09 sec
+      Start 40: mac_ssi_depth_cpu
+40/82 Test #40: mac_ssi_depth_cpu .....................   Passed    0.02 sec
+      Start 41: mac_ssi_depth
+41/82 Test #41: mac_ssi_depth .........................   Passed    0.68 sec
+      Start 42: mac_ssi_depth_cuda
+42/82 Test #42: mac_ssi_depth_cuda ....................   Passed    0.92 sec
+      Start 43: mac_normal_loss_cpu
+43/82 Test #43: mac_normal_loss_cpu ...................   Passed    0.02 sec
+      Start 44: mac_normal_loss
+44/82 Test #44: mac_normal_loss .......................   Passed    1.03 sec
+      Start 45: mac_normal_soft64
+45/82 Test #45: mac_normal_soft64 .....................   Passed    0.03 sec
+      Start 46: mac_normal_consistency_cpu
+46/82 Test #46: mac_normal_consistency_cpu ............   Passed    0.02 sec
+      Start 47: mac_normal_consistency
+47/82 Test #47: mac_normal_consistency ................***Failed    3.08 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+DepthConsistency case 1 1x1 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 2 1x1 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 3 3x3 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 4 3x3 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 5 9x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 6 9x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 7 10x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 8 10x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 9 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 10 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 11 17x19 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 12 17x19 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 13 513x513 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 14 513x513 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 15 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 16 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 17 11x12 roi=0 weight=0 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 18 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=45,9,-2,20
+DepthConsistency case 19 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 20 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 21 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 22 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 23 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 24 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 25 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 26 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 27 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 28 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 29 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 30 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 31 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 32 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 33 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 34 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 35 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 36 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 37 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 38 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 39 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 40 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 41 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 42 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 43 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 44 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 45 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 46 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 47 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=20,18,4.8,5.2
+DepthConsistency case 48 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=1,1,0,0
+NUMERIC FAILURE: GPU accumulated-depth adjoint[1] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[2] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[3] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[4] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[5] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[6] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[7] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[8] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[9] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[10] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[14] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[15] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[16] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[17] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[18] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[19] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[20] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[21] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[26] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[27] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[28] got=-0.019913 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[29] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[30] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[31] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[32] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[33] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[38] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[39] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[40] got=-0.019895 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[41] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[42] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[43] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[44] got=-0.019895 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[45] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[50] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[51] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[52] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[53] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[54] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[55] got=-0.020081 want=-0.020000
+DepthConsistency case 49 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+FAIL DepthConsistency GPU mode: 5341195 total checks, 184 numerical failures on Apple M1 Pro
+CUDA atomic/FMA equivalence and renderer/CLI integration remain unverified.
+
+      Start 48: mac_normal_consistency_precise
+48/82 Test #48: mac_normal_consistency_precise ........***Failed    2.84 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+Arithmetic variant: precise IEEE fallback
+DepthConsistency case 1 1x1 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 2 1x1 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 3 3x3 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 4 3x3 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 5 9x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 6 9x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 7 10x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 8 10x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 9 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 10 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 11 17x19 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 12 17x19 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 13 513x513 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 14 513x513 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 15 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 16 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 17 11x12 roi=0 weight=0 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 18 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=45,9,-2,20
+DepthConsistency case 19 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 20 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 21 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 22 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 23 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 24 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 25 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 26 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 27 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 28 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 29 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 30 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 31 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 32 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 33 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 34 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 35 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 36 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 37 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 38 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 39 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 40 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 41 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 42 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 43 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 44 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 45 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 46 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 47 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=20,18,4.8,5.2
+DepthConsistency case 48 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=1,1,0,0
+NUMERIC FAILURE: GPU accumulated-depth adjoint[14] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[15] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[16] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[17] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[18] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[19] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[20] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[21] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[26] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[27] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[28] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[29] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[30] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[31] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[32] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[33] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[38] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[39] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[40] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[41] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[42] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[43] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[44] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[45] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[50] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[51] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[52] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[53] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[54] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[55] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[56] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[57] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[62] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[63] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[64] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[65] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[66] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[67] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[68] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[69] got=-0.020264 want=-0.020000
+DepthConsistency case 49 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+FAIL DepthConsistency GPU mode: 5341195 total checks, 144 numerical failures on Apple M1 Pro
+CUDA atomic/FMA equivalence and renderer/CLI integration remain unverified.
+
+      Start 49: mac_normal_prior_depth_cpu
+49/82 Test #49: mac_normal_prior_depth_cpu ............   Passed    0.02 sec
+      Start 50: mac_normal_prior_depth
+50/82 Test #50: mac_normal_prior_depth ................***Failed    2.01 sec
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+PriorDepth shared tiny-depth regression: 11x12, D=.5e-6, alpha=.5, prior=(1,0,0), K={1,1,0,0}, weight=.05, depth seed=-.02; inspect index14
+NUMERICAL FAILURE: GPU additive accumulated depth index 1 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 2 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 3 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 4 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 5 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 6 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 7 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 8 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 9 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 10 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 14 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 15 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 16 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 17 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 18 got=-0.020096 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 19 got=-0.020096 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 20 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 21 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 26 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 27 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 28 got=-0.019913 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 29 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 30 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 31 got=-0.020096 want=-0.020000
+NUMERIC FAILURE: Finite arithmetic/diagnostic overflow refuses privately (field 3)
+FAIL PriorDepth GPU mode: 185 numerical failures across 2143748 checks
+
+      Start 51: mac_normal_prior_depth_precise
+51/82 Test #51: mac_normal_prior_depth_precise ........***Failed    1.86 sec
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+Arithmetic variant: precise IEEE fallback
+PriorDepth shared tiny-depth regression: 11x12, D=.5e-6, alpha=.5, prior=(1,0,0), K={1,1,0,0}, weight=.05, depth seed=-.02; inspect index14
+NUMERICAL FAILURE: GPU additive accumulated depth index 14 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 15 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 16 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 17 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 18 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 19 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 20 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 21 got=-0.020264 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 26 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 27 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 28 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 29 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 30 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 31 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 32 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 33 got=-0.020264 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 38 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 39 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 40 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 41 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 42 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 43 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 44 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 45 got=-0.020264 want=-0.020000
+FAIL PriorDepth GPU mode: 144 numerical failures across 2143750 checks
+
+      Start 52: mac_normal_consistency_cuda
+52/82 Test #52: mac_normal_consistency_cuda ...........***Failed    1.18 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+small_depth_exact_seeded: PASS failures=0
+small_depth_zero_seed: PASS failures=0
+small_depth_seeded_two_applications: PASS failures=0
+small_depth_all_ulp_-1: PASS failures=0
+small_depth_all_ulp_1: PASS failures=0
+small_depth_all_ulp_2: PASS failures=0
+small_depth_all_ulp_8: PASS failures=0
+small_depth_all_ulp_64: PASS failures=0
+small_depth_factor_1.0001: PASS failures=0
+small_depth_factor_1.01: PASS failures=0
+small_depth_factor_1.05: PASS failures=0
+small_depth_factor_2.0: PASS failures=0
+small_depth_factor_16.0: PASS failures=0
+small_depth_factor_1024.0: PASS failures=0
+small_fx_bits_1065353215: PASS failures=0
+small_fx_bits_1065353217: PASS failures=0
+small_fx_bits_1056964608: PASS failures=0
+small_fx_bits_1073741824: PASS failures=0
+small_fy_bits_1065353215: PASS failures=0
+small_fy_bits_1065353217: PASS failures=0
+small_fy_bits_1056964608: PASS failures=0
+small_fy_bits_1073741824: PASS failures=0
+small_cx_bits_981668463: PASS failures=0
+small_cx_bits_1056964608: PASS failures=0
+small_cx_bits_1086324736: PASS failures=0
+small_cy_bits_981668463: PASS failures=0
+small_cy_bits_1056964608: PASS failures=0
+small_cy_bits_1085276160: PASS failures=0
+small_single_depth_14_-1: PASS failures=0
+small_single_depth_14_1: PASS failures=0
+small_single_depth_14_64: PASS failures=0
+small_single_depth_65_-1: depth[68] outside frozen bound
+small_single_depth_65_-1: depth[69] outside frozen bound
+small_single_depth_65_-1: depth[74] outside frozen bound
+small_single_depth_65_-1: depth[75] outside frozen bound
+small_single_depth_65_-1: depth[68] outside frozen bound
+small_single_depth_65_-1: depth[69] outside frozen bound
+small_single_depth_65_-1: depth[74] outside frozen bound
+small_single_depth_65_-1: depth[75] outside frozen bound
+small_single_depth_65_-1: FAIL failures=8
+small_single_depth_65_1: PASS failures=0
+small_single_depth_65_64: PASS failures=0
+ordinary_w0_1x1: PASS failures=0
+ordinary_w0_3x3: PASS failures=0
+ordinary_w0_9x10: PASS failures=0
+ordinary_w0_10x10: PASS failures=0
+ordinary_w0_11x12: PASS failures=0
+ordinary_w0_15x17: PASS failures=0
+ordinary_w0_16x16: PASS failures=0
+ordinary_w0_1x257: PASS failures=0
+ordinary_w0_17x19: PASS failures=0
+ordinary_w0_32x33: PASS failures=0
+ordinary_w1_1x1: PASS failures=0
+ordinary_w1_3x3: PASS failures=0
+ordinary_w1_9x10: PASS failures=0
+ordinary_w1_10x10: PASS failures=0
+ordinary_w1_11x12: PASS failures=0
+ordinary_w1_15x17: PASS failures=0
+ordinary_w1_16x16: PASS failures=0
+ordinary_w1_1x257: PASS failures=0
+ordinary_w1_17x19: PASS failures=0
+ordinary_w1_32x33: PASS failures=0
+ordinary_zero_seed: PASS failures=0
+ordinary_seeded_two_applications: PASS failures=0
+inclusive_count64_weight16: PASS failures=0
+weight_just_below16_rounds16: PASS failures=0
+weight_just_above16: PASS failures=0
+count63: PASS failures=0
+count65: PASS failures=0
+loss_weight_0.0: PASS failures=0
+loss_weight_-0.05: PASS failures=0
+flat_normal_z_-1.0: PASS failures=0
+flat_normal_z_1.0: PASS failures=0
+normal_bits_nan: PASS failures=0
+normal_bits_posinf: PASS failures=0
+normal_bits_neginf: PASS failures=0
+depth_bits_nan: PASS failures=0
+depth_bits_posinf: PASS failures=0
+depth_bits_neginf: PASS failures=0
+alpha_bits_nan: PASS failures=0
+alpha_bits_posinf: PASS failures=0
+alpha_bits_neginf: PASS failures=0
+roi_bits_nan: PASS failures=0
+roi_bits_posinf: PASS failures=0
+roi_bits_neginf: PASS failures=0
+alpha_boundary_0: PASS failures=0
+alpha_boundary_1056964607: PASS failures=0
+alpha_boundary_1056964608: PASS failures=0
+alpha_boundary_1056964609: PASS failures=0
+depth_boundary_3212836864: PASS failures=0
+depth_boundary_0: PASS failures=0
+depth_boundary_889599932: PASS failures=0
+depth_boundary_889599933: PASS failures=0
+normal_norm_boundary_1036831948: PASS failures=0
+normal_norm_boundary_1036831949: PASS failures=0
+normal_norm_boundary_1036831950: PASS failures=0
+jump_boundary_1093140479: PASS failures=0
+jump_boundary_1093140480: PASS failures=0
+jump_boundary_1093140481: PASS failures=0
+all_roi_zero: PASS failures=0
+all_roi_negative: PASS failures=0
+all_roi_subnormal: PASS failures=0
+all_roi_minnormal: PASS failures=0
+all_roi_soft: PASS failures=0
+all_roi_over_one: PASS failures=0
+roi_center_excluded_receiver_live: PASS failures=0
+roi_border_zero_receivers_live: PASS failures=0
+cross_below_floor: PASS failures=0
+cross_boundary_near: PASS failures=0
+cross_valid: PASS failures=0
+diagnostic_fx_bits_zero: PASS failures=0
+diagnostic_fx_bits_nan: PASS failures=0
+diagnostic_fx_bits_infinity: PASS failures=0
+diagnostic_weight_bits_zero: PASS failures=0
+diagnostic_weight_bits_nan: PASS failures=0
+diagnostic_weight_bits_infinity: PASS failures=0
+finite_huge_depth: PASS failures=0
+finite_huge_normal: PASS failures=0
+empty_0x0: PASS failures=0
+empty_0x7: PASS failures=0
+unsupported_uint8: PASS failures=0
+unsupported_half: PASS failures=0
+unsupported_layout: PASS failures=0
+DepthConsistency actual-CUDA: 162022 checks; 8 failures; 160158 finite components; 528 raw differences; 4 API gaps
+
+      Start 53: mac_fastgs_forward_cuda
+53/82 Test #53: mac_fastgs_forward_cuda ...............***Failed    0.46 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+Projection variant: projection_forward (Apple production path)
+n64_17x15_cam0_sh0: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 4/255
+n64_17x15_cam1_sh3: active both 51 cudaOnly 13 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n64_33x32_cam0_sh0: active both 61 cudaOnly 0 appleOnly 2; tiles identical 0/6 sameSet 2; pixel color equal 106/3168 T equal 83/1056
+n64_33x32_cam1_sh3: active both 53 cudaOnly 10 appleOnly 1; tiles identical 0/6 sameSet 0; pixel color equal 67/3168 T equal 87/1056
+n64_64x48_cam0_sh0: active both 60 cudaOnly 0 appleOnly 1; tiles identical 0/12 sameSet 4; pixel color equal 789/9216 T equal 512/3072
+n64_64x48_cam1_sh3: active both 56 cudaOnly 1 appleOnly 1; tiles identical 3/12 sameSet 3; pixel color equal 1639/9216 T equal 861/3072
+n257_17x15_cam0_sh3: active both 257 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 0/255
+n257_17x15_cam1_sh3: active both 216 cudaOnly 40 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n257_33x32_cam0_sh3: active both 244 cudaOnly 0 appleOnly 3; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 3/1056
+n257_33x32_cam1_sh3: active both 215 cudaOnly 36 appleOnly 4; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 9/1056
+n257_64x48_cam0_sh3: active both 221 cudaOnly 0 appleOnly 4; tiles identical 0/12 sameSet 0; pixel color equal 41/9216 T equal 44/3072
+n257_64x48_cam1_sh3: active both 209 cudaOnly 3 appleOnly 5; tiles identical 0/12 sameSet 0; pixel color equal 137/9216 T equal 137/3072
+n1024_17x15_cam0_sh3: active both 1020 cudaOnly 0 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_17x15_cam1_sh0: active both 870 cudaOnly 152 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_33x32_cam0_sh3: active both 979 cudaOnly 0 appleOnly 17; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_33x32_cam1_sh0: active both 868 cudaOnly 135 appleOnly 7; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_64x48_cam0_sh3: active both 891 cudaOnly 0 appleOnly 22; tiles identical 0/12 sameSet 0; pixel color equal 0/9216 T equal 0/3072
+n1024_64x48_cam1_sh0: active both 802 cudaOnly 13 appleOnly 17; tiles identical 0/12 sameSet 0; pixel color equal 3/9216 T equal 3/3072
+edge_n8_17x15_cam0_sh3: active both 2 cudaOnly 1 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+report: "/Users/ben/work/lichtfeld-local-build-fm/training/comparison-reports/fastgs-forward-cuda-1790027557856.json"
+FastGS forward actual-CUDA comparison: 314636 words compared, 89980 equal, 224656 differing
+  activity: 2/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.alpha: 2522/26553 equal, max 1005752832 ulp, within1 704, within4 2188, nonfinite 0
+  blend.color: 2782/79659 equal, max 1040356002 ulp, within1 2253, within4 5432, nonfinite 0
+  blend.contributions: 1040/26553 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.depth_weighted_sum: 1027/26553 equal, max 1025108534 ulp, within1 766, within4 1827, nonfinite 0
+  blend.transmittance: 1743/26553 equal, max 70318486 ulp, within1 1446, within4 2993, nonfinite 0
+  instances.tile_count: 12/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  instances.tile_sequence: 3/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_blend_clamped: 10255/21417 equal, max 15100 ulp, within1 6525, within4 10444, nonfinite 0
+  projection.color_raw: 9879/21417 equal, max 1053840060 ulp, within1 6525, within4 10444, nonfinite 0
+  projection.conic: 2891/21417 equal, max 1197325018 ulp, within1 4798, within4 13148, nonfinite 0
+  projection.depth: 7118/7139 equal, max 2 ulp, within1 13, within4 21, nonfinite 0
+  projection.mean2d: 11632/14278 equal, max 5120 ulp, within1 1570, within4 2123, nonfinite 0
+  projection.opacity: 5075/7139 equal, max 4 ulp, within1 1733, within4 2064, nonfinite 0
+  projection.tile_box: 27733/28556 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tiles_touched: 6266/7139 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 54: mac_fastgs_forward_cuda_fastgs
+54/82 Test #54: mac_fastgs_forward_cuda_fastgs ........***Failed    1.07 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+Projection variant: fastgs_forward (ported pinned pipeline, sm_75 tables)
+sm_75 table rcp c40838144613...
+sm_75 table sqrt_even dc6925bfdd56...
+sm_75 table sqrt_odd ffc55416e158...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+sm_75 table lg2 7fd9be9a924e...
+n64_17x15_cam0_sh0: instances 93/93; touched 128/128 sorted 94/94 image 766/766 T 513/513
+n64_17x15_cam1_sh3: instances 91/91; touched 128/128 sorted 92/92 image 766/766 T 513/513
+n64_33x32_cam0_sh0: instances 146/146; touched 128/128 sorted 147/147 image 3169/3169 T 1537/1537
+n64_33x32_cam1_sh3: instances 158/158; touched 128/128 sorted 159/159 image 3070/3169 T 1514/1537
+n64_64x48_cam0_sh0: instances 157/157; touched 128/128 sorted 158/158 image 9217/9217 T 3073/3073
+n64_64x48_cam1_sh3: instances 129/129; touched 128/128 sorted 130/130 image 9217/9217 T 3073/3073
+n257_17x15_cam0_sh3: instances 379/379; touched 514/514 sorted 380/380 image 766/766 T 513/513
+n257_17x15_cam1_sh3: instances 394/394; touched 514/514 sorted 395/395 image 766/766 T 513/513
+n257_33x32_cam0_sh3: instances 617/617; touched 514/514 sorted 618/618 image 3169/3169 T 1537/1537
+n257_33x32_cam1_sh3: instances 585/585; touched 514/514 sorted 586/586 image 3118/3169 T 1495/1537
+n257_64x48_cam0_sh3: instances 590/590; touched 514/514 sorted 591/591 image 9217/9217 T 3073/3073
+n257_64x48_cam1_sh3: instances 569/569; touched 514/514 sorted 570/570 image 9217/9217 T 3073/3073
+n1024_17x15_cam0_sh3: instances 1517/1517; touched 2048/2048 sorted 1518/1518 image 766/766 T 513/513
+n1024_17x15_cam1_sh0: instances 1590/1590; touched 2048/2048 sorted 1591/1591 image 766/766 T 513/513
+n1024_33x32_cam0_sh3: instances 2437/2437; touched 2048/2048 sorted 2438/2438 image 3169/3169 T 1537/1537
+n1024_33x32_cam1_sh0: instances 2432/2432; touched 2048/2048 sorted 2433/2433 image 3132/3169 T 1507/1537
+n1024_64x48_cam0_sh3: instances 2214/2214; touched 2048/2048 sorted 2215/2215 image 9217/9217 T 3073/3073
+n1024_64x48_cam1_sh0: instances 2109/2109; touched 2048/2048 sorted 2110/2110 image 9217/9217 T 3041/3073
+edge_n8_17x15_cam0_sh3: instances 5/5; touched 16/16 sorted 6/6 image 766/766 T 513/513
+report: "/Users/ben/work/lichtfeld-local-build-fm/training/comparison-reports/fastgs-forward-cuda-1790027558920.json"
+FastGS forward actual-CUDA comparison: 608208 words compared, 607486 equal, 722 differing
+  blend_on_cuda_inputs.alpha: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.depth_map: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.final_transmittance: 31251/31251 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.image: 79678/79678 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.n_contributions: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.alpha: 26561/26572 equal, max 4 ulp, within1 9, within4 11, nonfinite 0
+  fastgs.color: 32331/32331 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.conic_opacity: 31997/32331 equal, max 24 ulp, within1 189, within4 302, nonfinite 0
+  fastgs.depth_keys: 8097/8097 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.depth_map: 26509/26572 equal, max 3 ulp, within1 60, within4 63, nonfinite 0
+  fastgs.depths: 8097/8097 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.final_transmittance: 31124/31251 equal, max 4 ulp, within1 61, within4 127, nonfinite 0
+  fastgs.image: 79491/79678 equal, max 3 ulp, within1 162, within4 187, nonfinite 0
+  fastgs.instance_indices: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.instance_keys: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.mean2d_bbox: 32331/32331 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.n_contributions: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.n_touched_tiles: 16156/16156 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.offsets: 16156/16156 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.screen_bounds: 16175/16175 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.sorted_indices: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.sorted_keys: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.tile_ranges: 263/263 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.depth_bits: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.key_end_bit: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.n_instances: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 55: mac_fastgs_forward_cuda_sm75
+55/82 Test #55: mac_fastgs_forward_cuda_sm75 ..........***Failed    0.60 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 table rcp c40838144613...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+Projection variant: projection_forward_fastgs_sm75 (pinned FastGS arithmetic, sm_75 tables)
+n64_17x15_cam0_sh0: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 2/255
+n64_17x15_cam1_sh3: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 6/255
+n64_33x32_cam0_sh0: active both 61 cudaOnly 0 appleOnly 2; tiles identical 0/6 sameSet 2; pixel color equal 305/3168 T equal 190/1056
+n64_33x32_cam1_sh3: active both 63 cudaOnly 0 appleOnly 1; tiles identical 0/6 sameSet 0; pixel color equal 190/3168 T equal 189/1056
+n64_64x48_cam0_sh0: active both 60 cudaOnly 0 appleOnly 1; tiles identical 0/12 sameSet 4; pixel color equal 1906/9216 T equal 1176/3072
+n64_64x48_cam1_sh3: active both 57 cudaOnly 0 appleOnly 1; tiles identical 3/12 sameSet 4; pixel color equal 3524/9216 T equal 1796/3072
+n257_17x15_cam0_sh3: active both 257 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 0/255
+n257_17x15_cam1_sh3: active both 256 cudaOnly 0 appleOnly 1; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n257_33x32_cam0_sh3: active both 244 cudaOnly 0 appleOnly 3; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 1/1056
+n257_33x32_cam1_sh3: active both 251 cudaOnly 0 appleOnly 4; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 15/1056
+n257_64x48_cam0_sh3: active both 221 cudaOnly 0 appleOnly 4; tiles identical 0/12 sameSet 0; pixel color equal 84/9216 T equal 123/3072
+n257_64x48_cam1_sh3: active both 212 cudaOnly 0 appleOnly 5; tiles identical 0/12 sameSet 0; pixel color equal 534/9216 T equal 326/3072
+n1024_17x15_cam0_sh3: active both 1020 cudaOnly 0 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_17x15_cam1_sh0: active both 1022 cudaOnly 0 appleOnly 2; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_33x32_cam0_sh3: active both 979 cudaOnly 0 appleOnly 17; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_33x32_cam1_sh0: active both 1003 cudaOnly 0 appleOnly 7; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_64x48_cam0_sh3: active both 891 cudaOnly 0 appleOnly 22; tiles identical 0/12 sameSet 0; pixel color equal 0/9216 T equal 0/3072
+n1024_64x48_cam1_sh0: active both 815 cudaOnly 0 appleOnly 19; tiles identical 0/12 sameSet 0; pixel color equal 7/9216 T equal 20/3072
+edge_n8_17x15_cam0_sh3: active both 2 cudaOnly 1 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+report: "/Users/ben/work/lichtfeld-local-build-fm/training/comparison-reports/fastgs-forward-cuda-1790027559517.json"
+FastGS forward actual-CUDA comparison: 321890 words compared, 152348 equal, 169542 differing
+  activity: 3/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.alpha: 4785/26553 equal, max 1005752832 ulp, within1 585, within4 1169, nonfinite 0
+  blend.color: 6550/79659 equal, max 1041244863 ulp, within1 4272, within4 5354, nonfinite 0
+  blend.contributions: 1209/26553 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.depth_weighted_sum: 2341/26553 equal, max 1025108526 ulp, within1 1328, within4 1644, nonfinite 0
+  blend.transmittance: 3844/26553 equal, max 70318487 ulp, within1 1152, within4 1965, nonfinite 0
+  instances.tile_count: 12/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  instances.tile_sequence: 3/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_blend_clamped: 22626/22626 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_raw: 22626/22626 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.conic: 22292/22626 equal, max 24 ulp, within1 189, within4 302, nonfinite 0
+  projection.depth: 7542/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.mean2d: 15084/15084 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.opacity: 7542/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tile_box: 29282/30168 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tiles_touched: 6607/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 56: mac_mrnf_cpu
+56/82 Test #56: mac_mrnf_cpu ..........................   Passed    0.02 sec
+      Start 57: mac_mrnf
+57/82 Test #57: mac_mrnf ..............................   Passed    0.66 sec
+      Start 58: mac_mrnf_cuda
+58/82 Test #58: mac_mrnf_cuda .........................***Failed    0.24 sec
+PASS cpu parameters: defaults, parse, windows, refusals
+PASS cpu bounds
+PASS cpu gumbel
+PASS cpu models: LAS split, decay, noise
+PASS cpu lfkp: mrnf v3 round trip and refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL mac_mrnf_cuda_fixture.hpp absent: the actual-CUDA oracle has not produced a fixture (cuda-reference qualification gate)
+
+      Start 59: mac_igs_cpu
+59/82 Test #59: mac_igs_cpu ...........................   Passed    0.02 sec
+      Start 60: mac_igs
+60/82 Test #60: mac_igs ...............................   Passed    0.53 sec
+      Start 61: mac_igs_cuda
+61/82 Test #61: mac_igs_cuda ..........................***Failed    0.24 sec
+PASS cpu parameters: defaults, parse, refusals
+PASS cpu budget schedule
+PASS cpu normalize
+PASS cpu select
+PASS cpu lfkp: igs+ v1 round trip and refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL mac_igs_cuda_fixture.hpp absent: the actual-CUDA oracle has not produced a fixture (cuda-reference qualification gate)
+
+      Start 62: mac_mcmc_cpu
+62/82 Test #62: mac_mcmc_cpu ..........................   Passed    0.03 sec
+      Start 63: mac_mcmc
+63/82 Test #63: mac_mcmc ..............................   Passed    0.48 sec
+      Start 64: mac_mcmc_cuda
+64/82 Test #64: mac_mcmc_cuda .........................   Passed    0.26 sec
+      Start 65: mac_lfkp_cpu
+65/82 Test #65: mac_lfkp_cpu ..........................   Passed    0.03 sec
+      Start 66: mac_lfkp_inspector_roundtrip
+66/82 Test #66: mac_lfkp_inspector_roundtrip ..........   Passed    1.34 sec
+      Start 67: mac_quantized_optimizer_cpu
+67/82 Test #67: mac_quantized_optimizer_cpu ...........   Passed    0.02 sec
+      Start 68: mac_quantized_optimizer
+68/82 Test #68: mac_quantized_optimizer ...............   Passed    0.74 sec
+      Start 69: mac_fastgs_backward_cuda_fastgs
+69/82 Test #69: mac_fastgs_backward_cuda_fastgs .......***Failed    1.90 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 table rcp c40838144613...
+sm_75 table sqrt_even dc6925bfdd56...
+sm_75 table sqrt_odd ffc55416e158...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+sm_75 table lg2 7fd9be9a924e...
+n64_17x15_cam0_sh0: mean2d 94/129 conic 147/193 color 144/193 | probe mean 192/192 rot 256/256 scale 192/192 shN 0/0
+n64_17x15_cam1_sh3: mean2d 89/129 conic 135/193 color 133/193 | probe mean 192/192 rot 256/256 scale 192/192 shN 2880/2880
+n64_33x32_cam0_sh0: mean2d 76/129 conic 101/193 color 112/193 | probe mean 192/192 rot 256/256 scale 192/192 shN 0/0
+n64_33x32_cam1_sh3: mean2d 86/129 conic 128/193 color 129/193 | probe mean 192/192 rot 256/256 scale 192/192 shN 2880/2880
+n64_64x48_cam0_sh0: mean2d 71/129 conic 113/193 color 114/193 | probe mean 192/192 rot 256/256 scale 192/192 shN 0/0
+n64_64x48_cam1_sh3: mean2d 64/129 conic 108/193 color 104/193 | probe mean 192/192 rot 256/256 scale 192/192 shN 2880/2880
+n257_17x15_cam0_sh3: mean2d 444/515 conic 661/772 color 662/772 | probe mean 771/771 rot 1028/1028 scale 771/771 shN 11565/11565
+n257_17x15_cam1_sh3: mean2d 429/515 conic 651/772 color 663/772 | probe mean 768/771 rot 1024/1028 scale 768/771 shN 11565/11565
+n257_33x32_cam0_sh3: mean2d 306/515 conic 454/772 color 460/772 | probe mean 771/771 rot 1028/1028 scale 771/771 shN 11565/11565
+n257_33x32_cam1_sh3: mean2d 161/515 conic 229/772 color 228/772 | probe mean 771/771 rot 1028/1028 scale 771/771 shN 11565/11565
+n257_64x48_cam0_sh3: mean2d 174/515 conic 259/772 color 266/772 | probe mean 771/771 rot 1028/1028 scale 771/771 shN 11565/11565
+n257_64x48_cam1_sh3: mean2d 224/515 conic 348/772 color 341/772 | probe mean 771/771 rot 1028/1028 scale 771/771 shN 11565/11565
+n1024_17x15_cam0_sh3: mean2d 1985/2049 conic 2971/3073 color 2978/3073 | probe mean 3072/3072 rot 4096/4096 scale 3072/3072 shN 46080/46080
+n1024_17x15_cam1_sh0: mean2d 1944/2049 conic 2921/3073 color 2914/3073 | probe mean 3069/3072 rot 4092/4096 scale 3069/3072 shN 0/0
+n1024_33x32_cam0_sh3: mean2d 1730/2049 conic 2565/3073 color 2596/3073 | probe mean 3072/3072 rot 4096/4096 scale 3072/3072 shN 46080/46080
+n1024_33x32_cam1_sh0: mean2d 1557/2049 conic 2376/3073 color 2390/3073 | probe mean 3072/3072 rot 4096/4096 scale 3072/3072 shN 0/0
+n1024_64x48_cam0_sh3: mean2d 1221/2049 conic 1848/3073 color 1840/3073 | probe mean 3063/3072 rot 4084/4096 scale 3063/3072 shN 46080/46080
+n1024_64x48_cam1_sh0: mean2d 1106/2049 conic 1643/3073 color 1643/3073 | probe mean 3069/3072 rot 4092/4096 scale 3069/3072 shN 0/0
+edge_n8_17x15_cam0_sh3: mean2d 15/17 conic 22/25 color 21/25 | probe mean 24/24 rot 32/32 scale 24/24 shN 360/360
+n257_33x32_cam0_sh1: mean2d 264/515 conic 424/772 color 419/772 | probe mean 771/771 rot 1028/1028 scale 771/771 shN 11565/11565
+n257_33x32_cam1_sh1: mean2d 207/515 conic 323/772 color 341/772 | probe mean 768/771 rot 1024/1028 scale 768/771 shN 11565/11565
+n257_33x32_cam0_sh2: mean2d 202/515 conic 304/772 color 322/772 | probe mean 771/771 rot 1028/1028 scale 771/771 shN 11565/11565
+n257_33x32_cam1_sh2: mean2d 216/515 conic 316/772 color 322/772 | probe mean 768/771 rot 1024/1028 scale 768/771 shN 11565/11565
+report: "/Users/ben/work/lichtfeld-local-build-fm/training/comparison-reports/fastgs-backward-cuda-1790027566020.json"
+FastGS backward actual-CUDA comparison: 1227707 words compared, 790917 equal, 436790 differing; gated exact 472094/499761, unexplained 27350
+  blend_backward.grad_color: 23/23 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  blend_backward.grad_color.x: 6356/9106 equal, max 2059671044 ulp, within1 797, within4 977, nonfinite 0, canary-skipped 0, arithmetic 282, cuda_repeat_inconsistent 30, matches_cuda_repeat2 5, order_unreproducible 71, partial_count_mismatch 2362
+  blend_backward.grad_color.y: 6381/9106 equal, max 2063234782 ulp, within1 778, within4 949, nonfinite 0, canary-skipped 0, arithmetic 280, cuda_repeat_inconsistent 19, matches_cuda_repeat2 4, order_unreproducible 65, partial_count_mismatch 2357
+  blend_backward.grad_color.z: 6382/9106 equal, max 2063237933 ulp, within1 769, within4 944, nonfinite 0, canary-skipped 0, arithmetic 280, cuda_repeat_inconsistent 25, matches_cuda_repeat2 6, order_unreproducible 61, partial_count_mismatch 2352
+  blend_backward.grad_conic: 23/23 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  blend_backward.grad_conic.x: 6348/9106 equal, max 2086656704 ulp, within1 803, within4 985, nonfinite 0, canary-skipped 0, arithmetic 281, cuda_repeat_inconsistent 26, matches_cuda_repeat2 4, order_reproducible 1, order_unreproducible 69, partial_count_mismatch 2377
+  blend_backward.grad_conic.y: 6296/9106 equal, max 2085360304 ulp, within1 780, within4 1010, nonfinite 0, canary-skipped 0, arithmetic 281, cuda_repeat_inconsistent 31, matches_cuda_repeat2 5, order_reproducible 1, order_unreproducible 69, partial_count_mismatch 2423
+  blend_backward.grad_conic.z: 6380/9106 equal, max 2073601578 ulp, within1 760, within4 943, nonfinite 0, canary-skipped 0, arithmetic 282, cuda_repeat_inconsistent 17, matches_cuda_repeat2 6, order_unreproducible 71, partial_count_mismatch 2350
+  blend_backward.grad_depth: 6360/9129 equal, max 2048356165 ulp, within1 774, within4 969, nonfinite 0, canary-skipped 0, arithmetic 282, cuda_repeat_inconsistent 23, matches_cuda_repeat2 8, order_unreproducible 62, partial_count_mismatch 2394
+  blend_backward.grad_mean2d: 23/23 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  blend_backward.grad_mean2d.x: 6323/9106 equal, max 2048683832 ulp, within1 743, within4 981, nonfinite 0, canary-skipped 0, arithmetic 281, cuda_repeat_inconsistent 32, matches_cuda_repeat2 8, order_unreproducible 68, partial_count_mismatch 2394
+  blend_backward.grad_mean2d.y: 6319/9106 equal, max 2035852701 ulp, within1 787, within4 992, nonfinite 0, canary-skipped 0, arithmetic 280, cuda_repeat_inconsistent 28, matches_cuda_repeat2 5, order_unreproducible 69, partial_count_mismatch 2405
+  blend_backward.grad_opacity: 6374/9129 equal, max 2081412954 ulp, within1 776, within4 961, nonfinite 0, canary-skipped 0, arithmetic 282, cuda_repeat_inconsistent 27, matches_cuda_repeat2 6, order_unreproducible 72, partial_count_mismatch 2368
+  chained.densification_info: 15605/18212 equal, max 1119346328 ulp, within1 696, within4 865, nonfinite 0, canary-skipped 0, propagated_from_blend_helpers 2607
+  chained.mean[0]: 6322/9106 equal, max 2122036363 ulp, within1 613, within4 956, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 31, matches_cuda_repeat2 7, propagated_from_blend_helpers 2746
+  chained.mean[1]: 6305/9106 equal, max 2115528281 ulp, within1 602, within4 971, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 32, matches_cuda_repeat2 7, propagated_from_blend_helpers 2762
+  chained.mean[2]: 6102/9106 equal, max 2076786322 ulp, within1 567, within4 1062, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 46, matches_cuda_repeat2 6, propagated_from_blend_helpers 2952
+  chained.opacity[0]: 6425/9106 equal, max 2039651227 ulp, within1 645, within4 882, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 23, matches_cuda_repeat2 7, propagated_from_blend_helpers 2651
+  chained.rotation[0]: 6122/9106 equal, max 2031568883 ulp, within1 272, within4 756, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 38, matches_cuda_repeat2 8, propagated_from_blend_helpers 2938
+  chained.rotation[1]: 6082/9106 equal, max 2045198446 ulp, within1 260, within4 694, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 37, matches_cuda_repeat2 12, propagated_from_blend_helpers 2975
+  chained.rotation[2]: 6084/9106 equal, max 2029382252 ulp, within1 273, within4 701, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 46, matches_cuda_repeat2 6, propagated_from_blend_helpers 2970
+  chained.rotation[3]: 6096/9106 equal, max 2039707630 ulp, within1 220, within4 660, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 30, matches_cuda_repeat2 8, propagated_from_blend_helpers 2972
+  chained.scale[0]: 6306/9106 equal, max 2026976008 ulp, within1 384, within4 827, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 25, matches_cuda_repeat2 4, propagated_from_blend_helpers 2771
+  chained.scale[1]: 6303/9106 equal, max 2025041910 ulp, within1 398, within4 839, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 25, matches_cuda_repeat2 11, propagated_from_blend_helpers 2767
+  chained.scale[2]: 6338/9106 equal, max 2010812584 ulp, within1 369, within4 807, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 26, matches_cuda_repeat2 5, propagated_from_blend_helpers 2737
+  chained.sh0[0]: 6413/9106 equal, max 2028843297 ulp, within1 679, within4 913, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 30, matches_cuda_repeat2 5, propagated_from_blend_helpers 2658
+  chained.sh0[1]: 6439/9106 equal, max 2032864544 ulp, within1 673, within4 890, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 19, matches_cuda_repeat2 4, propagated_from_blend_helpers 2644
+  chained.sh0[2]: 6440/9106 equal, max 2032736169 ulp, within1 670, within4 881, nonfinite 0, canary-skipped 0, cuda_repeat_inconsistent 23, matches_cuda_repeat2 6, propagated_from_blend_helpers 2637
+  chained.shN[0]: 11960/17526 equal, max 2018041216 ulp, within1 1330, within4 1846, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 40, matches_cuda_repeat2 8, propagated_from_blend_helpers 5518
+  chained.shN[10]: 13635/17526 equal, max 2043263485 ulp, within1 1050, within4 1432, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 35, matches_cuda_repeat2 9, propagated_from_blend_helpers 3847
+  chained.shN[11]: 13636/17526 equal, max 2052105313 ulp, within1 1003, within4 1435, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 35, matches_cuda_repeat2 10, propagated_from_blend_helpers 3845
+  chained.shN[12]: 13620/17526 equal, max 2041885142 ulp, within1 1034, within4 1451, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 36, matches_cuda_repeat2 9, propagated_from_blend_helpers 3861
+  chained.shN[13]: 13615/17526 equal, max 2016431990 ulp, within1 1037, within4 1455, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 36, matches_cuda_repeat2 9, propagated_from_blend_helpers 3866
+  chained.shN[14]: 13613/17526 equal, max 1977771699 ulp, within1 1062, within4 1458, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 35, matches_cuda_repeat2 10, propagated_from_blend_helpers 3868
+  chained.shN[1]: 11925/17526 equal, max 2044386682 ulp, within1 1416, within4 1883, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 43, matches_cuda_repeat2 9, propagated_from_blend_helpers 5549
+  chained.shN[2]: 11963/17526 equal, max 2013598539 ulp, within1 1339, within4 1836, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 41, matches_cuda_repeat2 9, propagated_from_blend_helpers 5513
+  chained.shN[3]: 12744/17526 equal, max 2002376821 ulp, within1 1164, within4 1598, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 40, matches_cuda_repeat2 10, propagated_from_blend_helpers 4732
+  chained.shN[4]: 12746/17526 equal, max 2033685943 ulp, within1 1136, within4 1596, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 41, matches_cuda_repeat2 8, propagated_from_blend_helpers 4731
+  chained.shN[5]: 12712/17526 equal, max 2048673646 ulp, within1 1225, within4 1632, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 40, matches_cuda_repeat2 9, propagated_from_blend_helpers 4765
+  chained.shN[6]: 12742/17526 equal, max 2031614681 ulp, within1 1154, within4 1596, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 39, matches_cuda_repeat2 9, propagated_from_blend_helpers 4736
+  chained.shN[7]: 12740/17526 equal, max 1994475019 ulp, within1 1173, within4 1598, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 41, matches_cuda_repeat2 9, propagated_from_blend_helpers 4736
+  chained.shN[8]: 13606/17526 equal, max 1973448219 ulp, within1 1080, within4 1461, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 35, matches_cuda_repeat2 9, propagated_from_blend_helpers 3876
+  chained.shN[9]: 13629/17526 equal, max 2024103356 ulp, within1 1022, within4 1447, nonfinite 0, canary-skipped 9792, cuda_repeat_inconsistent 34, matches_cuda_repeat2 7, propagated_from_blend_helpers 3856
+  forward.alpha: 820/26572 equal, max 1065353191 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 25752
+  forward.color: 2415/32331 equal, max 1695886586 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 29916
+  forward.conic_opacity: 2415/32331 equal, max 1703214653 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 29916
+  forward.depths: 618/8097 equal, max 1717287096 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 7479
+  forward.final_transmittance: 5499/31251 equal, max 162896724 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 25752
+  forward.image: 2439/79678 equal, max 1066128252 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 77239
+  forward.mean2d_bbox: 2415/32331 equal, max 1745163337 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 29916
+  forward.n_contributions: 820/26572 equal, max 780 ulp, within1 280, within4 818, nonfinite 0, canary-skipped 0, forward_open_residue 25752
+  forward.n_instances: 1/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, integer 18
+  forward.n_touched_tiles: 599/8078 equal, max 12 ulp, within1 2747, within4 7014, nonfinite 0, canary-skipped 0, forward_open_residue 7479
+  forward.sorted_indices: 93/93 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  forward.tile_ranges: 41/263 equal, max 2437 ulp, within1 0, within4 4, nonfinite 0, canary-skipped 0, forward_open_residue 222
+  forward_sh12.alpha: 4/4228 equal, max 1065353181 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 4224
+  forward_sh12.color: 124/4116 equal, max 1694633515 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 3992
+  forward_sh12.conic_opacity: 124/4116 equal, max 1702649923 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 3992
+  forward_sh12.depths: 34/1032 equal, max 1717263207 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 998
+  forward_sh12.final_transmittance: 1924/6148 equal, max 158580652 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 4224
+  forward_sh12.image: 4/12676 equal, max 1065320686 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 12672
+  forward_sh12.mean2d_bbox: 124/4116 equal, max 1737427932 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 3992
+  forward_sh12.n_contributions: 4/4228 equal, max 136 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 4224
+  forward_sh12.n_instances: 0/4 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, integer 4
+  forward_sh12.n_touched_tiles: 30/1028 equal, max 6 ulp, within1 316, within4 927, nonfinite 0, canary-skipped 0, forward_open_residue 998
+  forward_sh12.tile_ranges: 8/52 equal, max 600 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, forward_open_residue 44
+  preprocess_backward.densification_info: 18212/18212 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.mean[0]: 9098/9106 equal, max 3521094 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.mean[1]: 9098/9106 equal, max 1791234426 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.mean[2]: 9098/9106 equal, max 30613832 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.opacity[0]: 9106/9106 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.rotation[0]: 9098/9106 equal, max 953888109 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.rotation[1]: 9098/9106 equal, max 950956807 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.rotation[2]: 9098/9106 equal, max 952857962 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.rotation[3]: 9098/9106 equal, max 948088774 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.scale[0]: 9098/9106 equal, max 1872396470 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.scale[1]: 9098/9106 equal, max 1884247697 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.scale[2]: 9098/9106 equal, max 955496810 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0, arithmetic 8
+  preprocess_backward.sh0[0]: 9106/9106 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.sh0[1]: 9106/9106 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.sh0[2]: 9106/9106 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.shN[0]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[10]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[11]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[12]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[13]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[14]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[1]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[2]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[3]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[4]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[5]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[6]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[7]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[8]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+  preprocess_backward.shN[9]: 17526/17526 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 9792
+
+      Start 70: mac_fastgs_normal_cuda_fastgs
+Could not find executable /Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+Looked in the following places:
+/Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+Unable to find executable: /Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+70/82 Test #70: mac_fastgs_normal_cuda_fastgs .........***Not Run   0.00 sec
+      Start 71: mac_fastgs_trainer
+71/82 Test #71: mac_fastgs_trainer ....................***Failed   22.19 sec
+..FFF...
+======================================================================
+FAIL: test_c_dense_loss_decreases_and_words_match_standalone (__main__.FastgsTrainer.test_c_dense_loss_decreases_and_words_match_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_fastgs_trainer_test.py", line 165, in test_c_dense_loss_decreases_and_words_match_standalone
+    self.train_and_check('dense', ['--optimizer', 'dense-fp32'])
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_fastgs_trainer_test.py", line 156, in train_and_check
+    self.assertEqual(c.returncode, 0, c.stdout[-3000:] + c.stderr[-1000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.0025392998941242695,"traceBits":992373346,"where":"iter-1 fastgsb_grad_color[0]"}},"backward.grad_conic":{"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.002512825420126319,"traceBits":992259639,"where":"iter-1 fastgsb_grad_conic[0]"}},"backward.grad_depth":{"compared":384,"equal":384,"first":null},"backward.grad_mean2d":{"compared":768,"equal":96,"first":{"apple":0.0,"appleBits":0,"trace":0.000318930484354496,"traceBits":967259680,"where":"iter-1 fastgsb_grad_mean2d[0]"}},"backward.grad_opacity":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":-0.0020224389154464006,"traceBits":3137637093,"where":"iter-1 fastgsb_grad_opacity[0]"}},"backward.probe":{"compared":22656,"equal":14608,"first":{"apple":0.0011248828377574682,"appleBits":982741198,"trace":0.0011705789947882295,"traceBits":983133725,"where":"iter-0 fastgsb_probe[59]"}},"backward.records":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":5.605193857299268e-45,"traceBits":4,"where":"iter-1 fastgsb_records[0]"}},"forward.alpha":{"compared":8448,"equal":1056,"first":{"apple":0.0,"appleBits":0,"trace":0.061151325702667236,"traceBits":1031436752,"where":"iter-1 alpha[0]"}},"forward.final_transmittance":{"compared":12288,"equal":4896,"first":{"apple":1.0,"appleBits":1065353216,"trace":0.9388486742973328,"traceBits":1064327267,"where":"iter-1 final_t[0]"}},"forward.image":{"compared":25344,"equal":3168,"first":{"apple":0.0,"appleBits":0,"trace":0.036442436277866364,"traceBits":1024804010,"where":"iter-1 image[0]"}},"forward.sorted_indices":{"compared":112,"equal":105,"first":{"apple":0,"trace":106,"where":"iter-1 sorted extent"}},"forward.state_pack":{"compared":33792,"equal":4224,"first":{"apple":0.0,"appleBits":0,"trace":0.036442436277866364,"traceBits":1024804010,"where":"iter-1 state[0]"}},"gradients.opacity":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":-0.00041009372216649354,"traceBits":3117875673,"where":"iter-1 grad_opacity[0]"}},"gradients.rotation":{"compared":1536,"equal":64,"first":{"apple":-0.0,"appleBits":2147483648,"trace":0.00016316561959683895,"traceBits":959125360,"where":"iter-0 grad_rotation[4]"}},"gradients.scaling":{"compared":1152,"equal":48,"first":{"apple":-0.00021218178153503686,"appleBits":3109977373,"trace":-0.0008845555130392313,"traceBits":3127370116,"where":"iter-0 grad_scaling[3]"}},"gradients.sh0":{"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.0007163233240135014,"traceBits":976996261,"where":"iter-1 grad_sh0[0]"}},"gradients.shN":{"compared":6144,"equal":3120,"first":{"apple":0.0,"appleBits":0,"trace":-0.0004121937381569296,"traceBits":3117947829,"where":"iter-1 grad_shN[0]"}},"gradients.xyz":{"compared":1152,"equal":48,"first":{"apple":0.0011248828377574682,"appleBits":982741198,"trace":0.0011705789947882295,"traceBits":983133725,"where":"iter-0 grad_xyz[3]"}}},"traces":8}
+Vulkan device: Apple M1 Pro, subgroup=32
+
+
+======================================================================
+FAIL: test_d2_normal_channel_rendered_and_words_match_standalone (__main__.FastgsTrainer.test_d2_normal_channel_rendered_and_words_match_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_fastgs_trainer_test.py", line 172, in test_d2_normal_channel_rendered_and_words_match_standalone
+    r, report, check = self.train_and_check('normals', ['--optimizer', 'dense-fp32', '--fastgs-render-normals', '1'])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_fastgs_trainer_test.py", line 156, in train_and_check
+    self.assertEqual(c.returncode, 0, c.stdout[-3000:] + c.stderr[-1000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.0025392998941242695,"traceBits":992373346,"where":"iter-1 fastgsb_grad_color[0]"}},"backward.grad_conic":{"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.002512825420126319,"traceBits":992259639,"where":"iter-1 fastgsb_grad_conic[0]"}},"backward.grad_depth":{"compared":384,"equal":384,"first":null},"backward.grad_mean2d":{"compared":768,"equal":96,"first":{"apple":0.0,"appleBits":0,"trace":0.000318930484354496,"traceBits":967259680,"where":"iter-1 fastgsb_grad_mean2d[0]"}},"backward.grad_opacity":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":-0.0020224389154464006,"traceBits":3137637093,"where":"iter-1 fastgsb_grad_opacity[0]"}},"backward.probe":{"compared":22656,"equal":14608,"first":{"apple":0.0011248828377574682,"appleBits":982741198,"trace":0.0011705789947882295,"traceBits":983133725,"where":"iter-0 fastgsb_probe[59]"}},"backward.records":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":5.605193857299268e-45,"traceBits":4,"where":"iter-1 fastgsb_records[0]"}},"forward.alpha":{"compared":8448,"equal":1056,"first":{"apple":0.0,"appleBits":0,"trace":0.061151325702667236,"traceBits":1031436752,"where":"iter-1 alpha[0]"}},"forward.final_transmittance":{"compared":12288,"equal":4896,"first":{"apple":1.0,"appleBits":1065353216,"trace":0.9388486742973328,"traceBits":1064327267,"where":"iter-1 final_t[0]"}},"forward.image":{"compared":25344,"equal":3168,"first":{"apple":0.0,"appleBits":0,"trace":0.036442436277866364,"traceBits":1024804010,"where":"iter-1 image[0]"}},"forward.sorted_indices":{"compared":112,"equal":105,"first":{"apple":0,"trace":106,"where":"iter-1 sorted extent"}},"forward.state_pack":{"compared":33792,"equal":4224,"first":{"apple":0.0,"appleBits":0,"trace":0.036442436277866364,"traceBits":1024804010,"where":"iter-1 state[0]"}},"gradients.opacity":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":-0.00041009372216649354,"traceBits":3117875673,"where":"iter-1 grad_opacity[0]"}},"gradients.rotation":{"compared":1536,"equal":64,"first":{"apple":-0.0,"appleBits":2147483648,"trace":0.00016316561959683895,"traceBits":959125360,"where":"iter-0 grad_rotation[4]"}},"gradients.scaling":{"compared":1152,"equal":48,"first":{"apple":-0.00021218178153503686,"appleBits":3109977373,"trace":-0.0008845555130392313,"traceBits":3127370116,"where":"iter-0 grad_scaling[3]"}},"gradients.sh0":{"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.0007163233240135014,"traceBits":976996261,"where":"iter-1 grad_sh0[0]"}},"gradients.shN":{"compared":6144,"equal":3120,"first":{"apple":0.0,"appleBits":0,"trace":-0.0004121937381569296,"traceBits":3117947829,"where":"iter-1 grad_shN[0]"}},"gradients.xyz":{"compared":1152,"equal":48,"first":{"apple":0.0011248828377574682,"appleBits":982741198,"trace":0.0011705789947882295,"traceBits":983133725,"where":"iter-0 grad_xyz[3]"}}},"traces":8}
+Vulkan device: Apple M1 Pro, subgroup=32
+
+
+======================================================================
+FAIL: test_d_joint_quantized_loss_decreases_and_words_match_standalone (__main__.FastgsTrainer.test_d_joint_quantized_loss_decreases_and_words_match_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_fastgs_trainer_test.py", line 168, in test_d_joint_quantized_loss_decreases_and_words_match_standalone
+    r, report, check = self.train_and_check('joint', ['--optimizer', 'joint-quantized'])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastmath/tests/mac_fastgs_trainer_test.py", line 156, in train_and_check
+    self.assertEqual(c.returncode, 0, c.stdout[-3000:] + c.stderr[-1000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : olor":{"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.002539180452004075,"traceBits":992372833,"where":"iter-1 fastgsb_grad_color[0]"}},"backward.grad_conic":{"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.002512669190764427,"traceBits":992258968,"where":"iter-1 fastgsb_grad_conic[0]"}},"backward.grad_depth":{"compared":384,"equal":384,"first":null},"backward.grad_mean2d":{"compared":768,"equal":96,"first":{"apple":0.0,"appleBits":0,"trace":0.0003188869741279632,"traceBits":967258185,"where":"iter-1 fastgsb_grad_mean2d[0]"}},"backward.grad_opacity":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":-0.0020217252895236015,"traceBits":3137634028,"where":"iter-1 fastgsb_grad_opacity[0]"}},"backward.probe":{"compared":22656,"equal":14608,"first":{"apple":0.0011248828377574682,"appleBits":982741198,"trace":0.0011705789947882295,"traceBits":983133725,"where":"iter-0 fastgsb_probe[59]"}},"backward.records":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":5.605193857299268e-45,"traceBits":4,"where":"iter-1 fastgsb_records[0]"}},"forward.alpha":{"compared":8448,"equal":1056,"first":{"apple":0.0,"appleBits":0,"trace":0.0611414909362793,"traceBits":1031434112,"where":"iter-1 alpha[0]"}},"forward.final_transmittance":{"compared":12288,"equal":4896,"first":{"apple":1.0,"appleBits":1065353216,"trace":0.9388585090637207,"traceBits":1064327432,"where":"iter-1 final_t[0]"}},"forward.image":{"compared":25344,"equal":3168,"first":{"apple":0.0,"appleBits":0,"trace":0.0364307202398777,"traceBits":1024800865,"where":"iter-1 image[0]"}},"forward.sorted_indices":{"compared":112,"equal":105,"first":{"apple":0,"trace":106,"where":"iter-1 sorted extent"}},"forward.state_pack":{"compared":33792,"equal":4224,"first":{"apple":0.0,"appleBits":0,"trace":0.0364307202398777,"traceBits":1024800865,"where":"iter-1 state[0]"}},"gradients.opacity":{"compared":384,"equal":48,"first":{"apple":0.0,"appleBits":0,"trace":-0.00040994901792146266,"traceBits":3117870701,"where":"iter-1 grad_opacity[0]"}},"gradients.rotation":{"compared":1536,"equal":64,"first":{"apple":-0.0,"appleBits":2147483648,"trace":0.00016316561959683895,"traceBits":959125360,"where":"iter-0 grad_rotation[4]"}},"gradients.scaling":{"compared":1152,"equal":48,"first":{"apple":-0.00021218178153503686,"appleBits":3109977373,"trace":-0.0008845555130392313,"traceBits":3127370116,"where":"iter-0 grad_scaling[3]"}},"gradients.sh0":{"compared":1152,"equal":144,"first":{"apple":0.0,"appleBits":0,"trace":0.0007162896217778325,"traceBits":976995682,"where":"iter-1 grad_sh0[0]"}},"gradients.shN":{"compared":6144,"equal":3120,"first":{"apple":0.0,"appleBits":0,"trace":-0.0004121706006117165,"traceBits":3117947034,"where":"iter-1 grad_shN[0]"}},"gradients.xyz":{"compared":1152,"equal":48,"first":{"apple":0.0011248828377574682,"appleBits":982741198,"trace":0.0011705789947882295,"traceBits":983133725,"where":"iter-0 grad_xyz[3]"}}},"traces":8}
+Vulkan device: Apple M1 Pro, subgroup=32
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 22.119s
+
+FAILED (failures=3)
+
+      Start 72: mac_normal_trainer_wiring_cpu
+72/82 Test #72: mac_normal_trainer_wiring_cpu .........   Passed    0.02 sec
+      Start 73: mac_normal_trainer_wiring
+73/82 Test #73: mac_normal_trainer_wiring .............   Passed    0.42 sec
+      Start 74: mac_normal_flatten_cpu
+74/82 Test #74: mac_normal_flatten_cpu ................   Passed    0.02 sec
+      Start 75: mac_normal_flatten
+75/82 Test #75: mac_normal_flatten ....................   Passed    0.50 sec
+      Start 76: mac_ssi_anchor_cpu
+76/82 Test #76: mac_ssi_anchor_cpu ....................   Passed    0.12 sec
+      Start 77: mac_ssi_anchor
+77/82 Test #77: mac_ssi_anchor ........................   Passed    0.41 sec
+      Start 78: mac_primitive_normal_cpu
+78/82 Test #78: mac_primitive_normal_cpu ..............   Passed    0.02 sec
+      Start 79: mac_primitive_normal
+79/82 Test #79: mac_primitive_normal ..................   Passed    1.63 sec
+      Start 80: mac_primitive_normal_cuda
+80/82 Test #80: mac_primitive_normal_cuda .............   Passed    2.11 sec
+      Start 81: mac_primitive_normal_fixture_cpu
+81/82 Test #81: mac_primitive_normal_fixture_cpu ......   Passed    0.12 sec
+      Start 82: mac_comparison_report_harness_cpu
+82/82 Test #82: mac_comparison_report_harness_cpu .....   Passed    1.57 sec
+
+84% tests passed, 13 tests failed out of 82
+
+Label Time Summary:
+component                       =   3.02 sec*proc (2 tests)
+cuda-reference                  =  10.35 sec*proc (11 tests)
+cuda-reference qualification    =   0.74 sec*proc (3 tests)
+qualification                   =  29.51 sec*proc (10 tests)
+
+Total Test time (real) = 107.17 sec
+
+The following tests FAILED:
+	 47 - mac_normal_consistency (Failed)
+	 48 - mac_normal_consistency_precise (Failed)
+	 50 - mac_normal_prior_depth (Failed)
+	 51 - mac_normal_prior_depth_precise (Failed)
+	 52 - mac_normal_consistency_cuda (Failed)              cuda-reference qualification
+	 53 - mac_fastgs_forward_cuda (Failed)                  cuda-reference qualification
+	 54 - mac_fastgs_forward_cuda_fastgs (Failed)           cuda-reference qualification
+	 55 - mac_fastgs_forward_cuda_sm75 (Failed)             cuda-reference qualification
+	 58 - mac_mrnf_cuda (Failed)                            cuda-reference qualification
+	 61 - mac_igs_cuda (Failed)                             cuda-reference qualification
+	 69 - mac_fastgs_backward_cuda_fastgs (Failed)          cuda-reference qualification
+	 70 - mac_fastgs_normal_cuda_fastgs (Not Run)           cuda-reference qualification
+	 71 - mac_fastgs_trainer (Failed)                       qualification
+Errors while running CTest

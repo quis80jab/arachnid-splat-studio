@@ -1,0 +1,10 @@
+PASS cpu parameters: defaults, parse, refusals
+PASS cpu budget schedule
+PASS cpu normalize
+PASS cpu select
+PASS cpu lfkp: igs+ v1 round trip and refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS gpu fold
+PASS gpu prune, densify (fill + append), reset
+PASS gpu windows: two refinement windows, deterministic, LR decays, state round trip
+PASS igs: 563 checks

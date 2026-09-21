@@ -1,0 +1,258 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-igs-staging",
+ "policy": "Coordinator archive of the C08/C11 worker staging (lichtfeld-igs-staging): findings, oracle prep, run reports and logs <= 512 KiB; PLYs/checkpoints stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/oracle-slow-poll.sh",
+   "path": "handoff/agents/lichtfeld-igs-staging/oracle-slow-poll.sh",
+   "bytes": 1162,
+   "sha256": "ba3bac52e1036c40455128ca2569c0719143747fc5956f669eca90f7bcaaf18a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-adam_optimizer.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-adam_optimizer.cpp",
+   "bytes": 91812,
+   "sha256": "80df5369aec7a6c911038e9721401629755a44b0c36d937a061cd38fc092cbba"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-adam_optimizer.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-adam_optimizer.hpp",
+   "bytes": 10000,
+   "sha256": "29522e5306d2860f6aeae6545347eed40f44a5f7541c414d23168e95654cbc69"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-checkpoint.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-checkpoint.cpp",
+   "bytes": 30067,
+   "sha256": "ac4c4a1ba7b3f9f79e72c3ccb094c83f493803e510afdbca27bbd11b2c0dc309"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-checkpoint.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-checkpoint.hpp",
+   "bytes": 2770,
+   "sha256": "b0a22c99e440dd10db066c712bff457c03d80657b4f22b35cd78458494547d23"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-checkpoint_format.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-checkpoint_format.cpp",
+   "bytes": 15919,
+   "sha256": "a55e9637fcfd79421a004d46549c7c3b63c4a7d50cecad0f4e6bb8cc92c81591"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-checkpoint_format.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-checkpoint_format.hpp",
+   "bytes": 3671,
+   "sha256": "48e94aefb8f497ba8fa4206ae42a2f2286a8a7862d8f7728568ebe7337c15724"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-densification_kernels.cu",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-densification_kernels.cu",
+   "bytes": 22351,
+   "sha256": "9b868178d219b688bd02756b66827bbe57ef8b71795eb4f3c01a4b418ff37206"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-densification_kernels.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-densification_kernels.hpp",
+   "bytes": 5275,
+   "sha256": "9ce880f39bee426992b6df5304ef891451bcedfd7d1f61a45ac81b6ef794d3d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-improved_gs_plus.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-improved_gs_plus.cpp",
+   "bytes": 63813,
+   "sha256": "db009b8190b4fd03f62e904513d5e91b925e4403c5763fa70f9df627e14f0c5f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-improved_gs_plus.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-improved_gs_plus.hpp",
+   "bytes": 6677,
+   "sha256": "a16e7a7f44f4c3c72723a61c942b0c0308fc8191c0453e9ec5bc23792a0edb09"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-kernels_backward.cuh",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-kernels_backward.cuh",
+   "bytes": 58000,
+   "sha256": "bf44df97dee497fbca475f084adc206d0ac2a5cfb9b55f886d629a686d1382b3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-mcmc_kernels.cu",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-mcmc_kernels.cu",
+   "bytes": 26656,
+   "sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-mrnf_kernels.cu",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-mrnf_kernels.cu",
+   "bytes": 16613,
+   "sha256": "1b077517dab149870f472ce78d6889b99811490089aebd09314cd379d75f8431"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-parameters.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-parameters.cpp",
+   "bytes": 39185,
+   "sha256": "057b7da0e683d578923d54c79872c71575aaf9dbac339f6a58976323d847cce8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-parameters.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-parameters.hpp",
+   "bytes": 21831,
+   "sha256": "afa7de407c8afb8694ca8f5a15e99a917152f529f1aa21536969b48e2b5afad1"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-scheduler.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-scheduler.cpp",
+   "bytes": 14550,
+   "sha256": "d7927b7be16f8b4a470e4919b2cdc998fb1292070b81133f595ae660d1173ff5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-scheduler.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-scheduler.hpp",
+   "bytes": 4513,
+   "sha256": "cf7230fe87c8319418d94719f7124808420bbc62ab132dfde42977bc1e8132f1"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-sparsity_optimizer.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-sparsity_optimizer.cpp",
+   "bytes": 16385,
+   "sha256": "0ee844a1f94fcac204f75e549b017cd54f4bda2a6bd381a8030188a816cbbd47"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-sparsity_optimizer.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-sparsity_optimizer.hpp",
+   "bytes": 8239,
+   "sha256": "f3587541612083943015b9cb891195a4a4b5c6dbf9404c7b66ef62f54763bd57"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-sparsity_optimizer_kernels.cu",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-sparsity_optimizer_kernels.cu",
+   "bytes": 2631,
+   "sha256": "b6d3efde4523596eaca4cc367ecc09816b85b2a90f8c3e84d1d9d5c3e7ce798a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-strategy_utils.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-strategy_utils.cpp",
+   "bytes": 24832,
+   "sha256": "8494ef38a67d56382f7757e7efe773ff16be46b813d8b3f332bf81272464fcf7"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-strategy_utils.hpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-strategy_utils.hpp",
+   "bytes": 8541,
+   "sha256": "b5c6d0f86a065f254d4e8b130cb58c2e29ed851cb05be67cb9792d5d27e8b8d8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-test_sparsity_optimizer.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-test_sparsity_optimizer.cpp",
+   "bytes": 4653,
+   "sha256": "e316a3c044b9e4c6cfddaac730e0174afccf905e6fde8c196d7b6a5418382aca"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/pinned-trainer.cpp",
+   "path": "handoff/agents/lichtfeld-igs-staging/pinned-trainer.cpp",
+   "bytes": 423111,
+   "sha256": "f01fde826f74e2eab173e02c77fffab3bcbb7cfc20dee27f4b45d1c18948511d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/FINDINGS-20260921.md",
+   "bytes": 5736,
+   "sha256": "384e8d68d97f916085ca39c9ba6ea1ef9b129c0031f86d11962864792f84baac"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/build.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/build.log",
+   "bytes": 809,
+   "sha256": "2c1d487e4feeaadeebafd42a594c7b7800c80139f04a61877cae89942edb3244"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/cli-igs.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/cli-igs.log",
+   "bytes": 98,
+   "sha256": "168fc56dd5e7d0a8049a9c0a5fbe006064b1a37b5a72917a0da31ba92e060439"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/cmake.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/cmake.log",
+   "bytes": 266,
+   "sha256": "188dbc7292dbad1b4ba6dcd86484da8811c7fed9eb362a6a5d3a99f8cbb30f47"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/ctest-full.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/ctest-full.log",
+   "bytes": 85455,
+   "sha256": "714f82149ee32fcdbfc489eb323ead69ed5f464552e07f295ba885c9fd26d07a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/igs500.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/igs500.log",
+   "bytes": 44497,
+   "sha256": "ee6a83dcad3745858e943e2af203e09c781192feaec078146e92ab98188426ea"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/test-igs-cpu.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/test-igs-cpu.log",
+   "bytes": 183,
+   "sha256": "247329a9a74b61603ad229f6d5460894e8fc708710a83e2e66c6b8c6f6ae28a2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/test-igs.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/test-igs.log",
+   "bytes": 362,
+   "sha256": "f73526ee9957b3183bab3d91b461e5a8b839c749b9a1c1f31af9d5796b217029"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/igs500/capabilities.json",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/igs500/capabilities.json",
+   "bytes": 3976,
+   "sha256": "0de0bacf53cd42b6e947823a2f8104699434d027f43363057c0763fb9b391a60"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/igs500/report.json",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/igs500/report.json",
+   "bytes": 7861,
+   "sha256": "0b1c34b791b3e488cf7818a4089afa5bbce7b9d4b43d5252473e0256cf36d1f2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/oracle/attempts.log",
+   "path": "handoff/agents/lichtfeld-igs-staging/evidence-v1/oracle/attempts.log",
+   "bytes": 854,
+   "sha256": "d9652e4240c3d847cb8c2f39baf3893cbe375e56ea356af205061f43ea65873a"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 284
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/igs500/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 396310192
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-igs-staging/evidence-v1/igs500/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 245470510
+  }
+ ]
+}

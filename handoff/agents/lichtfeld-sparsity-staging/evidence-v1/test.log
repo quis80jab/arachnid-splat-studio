@@ -1,0 +1,10 @@
+PASS cpu parameters
+PASS cpu prune_z
+PASS cpu admm models
+Vulkan device: Apple M1 Pro, subgroup=32
+  sigmoid GPU vs CPU: 290/300 bit-equal, max rel 7.88589e-08
+  ADMM backward GPU vs CPU: 300/300 bit-equal
+PASS gpu kernels: initialize, sigmoid, fused ADMM backward
+PASS gpu prune: compaction gathers, packed state, sparsity state
+PASS gpu state round trip
+PASS sparsity: 2637 checks

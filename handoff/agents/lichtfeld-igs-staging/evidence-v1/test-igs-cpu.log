@@ -1,0 +1,6 @@
+PASS cpu parameters: defaults, parse, refusals
+PASS cpu budget schedule
+PASS cpu normalize
+PASS cpu select
+PASS cpu lfkp: igs+ v1 round trip and refusals
+PASS igs cpu-only: 93 checks

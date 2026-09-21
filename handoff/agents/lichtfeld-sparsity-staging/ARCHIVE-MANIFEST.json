@@ -1,0 +1,120 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-sparsity-staging",
+ "policy": "Coordinator archive of the C08/C11 worker staging (lichtfeld-sparsity-staging): findings, oracle prep, run reports and logs <= 512 KiB; PLYs/checkpoints stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/oracle-slow-poll.sh",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/oracle-slow-poll.sh",
+   "bytes": 1177,
+   "sha256": "487601b7fdfa10b460354f3dc7cff5e0a6714a98fb35486ff51e70016f9c26c0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/FINDINGS-20260921.md",
+   "bytes": 4317,
+   "sha256": "383200de751a3e14199c30734f45c441ffcb859ab6bc65539d2a1767939a4849"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/build.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/build.log",
+   "bytes": 919,
+   "sha256": "8977e657394ad4b05ba21dd453e315888ca5811be715d47004cb02a8500d3dcb"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/cli-full.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/cli-full.log",
+   "bytes": 123,
+   "sha256": "8c9727c0a9864debb1c3e98325d64a5a3ec2c11274729b2119c09932f79dfe0c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/cli.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/cli.log",
+   "bytes": 98,
+   "sha256": "21da25e4d33edff0a96d90826db068b472168c9f14b574fb12db11bf1658620b"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/cmake.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/cmake.log",
+   "bytes": 266,
+   "sha256": "188dbc7292dbad1b4ba6dcd86484da8811c7fed9eb362a6a5d3a99f8cbb30f47"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/ctest-full.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/ctest-full.log",
+   "bytes": 14083,
+   "sha256": "62a8c7ec82f5d5eaa6e8ce884323dc4ee781dae9ff13aff16cb44f4c4e2efa72"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/sp500.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/sp500.log",
+   "bytes": 34222,
+   "sha256": "7fae16a1598546b2f98e647efa6917cd0acb255aff72509d551ffc7c35d8e2a5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/test-cpu.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/test-cpu.log",
+   "bytes": 92,
+   "sha256": "fab7eec47535f079fc254d0c7662ca19a5612985a4ad4d6d3b537d900e2ecdca"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/test.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/test.log",
+   "bytes": 383,
+   "sha256": "b6cd75dc2c0b9768970a40fd8b4a2e4981d119d7e082a53f0b7f71792c4203dc"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/oracle/attempts.log",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/oracle/attempts.log",
+   "bytes": 555,
+   "sha256": "876c116cdc2d9826eb2d0979a9b0a0ec46ad8830cc31f9dc9cede10eedc21570"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/sp500/capabilities.json",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/sp500/capabilities.json",
+   "bytes": 3768,
+   "sha256": "f8fa2456854edf83e08acb6ae151b0475d9b710bffd1395dd0eb1349a0b07a58"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/sp500/report.json",
+   "path": "handoff/agents/lichtfeld-sparsity-staging/evidence-v1/sp500/report.json",
+   "bytes": 4212,
+   "sha256": "9ee90f8d291e906741b751b80929f5d649f10bb57bf53372b418341961f3e1d1"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 284
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/sp500/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 80085885
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sparsity-staging/evidence-v1/sp500/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 49601598
+  }
+ ]
+}
