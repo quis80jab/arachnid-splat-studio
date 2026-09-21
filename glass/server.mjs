@@ -14,6 +14,7 @@ import {DEPTH_MODELS,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateD
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {createAppleTraining} from './apple-training.mjs';
+import {handleAppleResumeRoute} from './apple-training-resume-launch.mjs';
 import {createHistoryReader,fileSignature} from './server-history.mjs';
 import {createServerLifecycle} from './server-lifecycle.mjs';
 import {createReconstructionService} from './reconstruction-service.mjs';
@@ -294,6 +295,8 @@ async function handleRequest(req,res){try{
   if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Cancel local training from this Studio window'});
   return json(res,202,appleTraining.cancel(url.pathname.split('/')[5]));
  }
+ // Apple resume: GET .../resume-admission (read-only dry run) and POST .../resume {totalIterations} (4 KB cap).
+ if(await handleAppleResumeRoute({req,res,url,body,json,appleTraining}))return;
  if(url.pathname==='/api/lichtfeld/local'&&req.method==='GET')return json(res,200,await localLichtfeld.capabilities());
  if(/^\/api\/lichtfeld\/runs\/[^/]+\/(local-preview|local-open)$/.test(url.pathname)){
   const runId=url.pathname.split('/')[4],action=url.pathname.split('/')[5];

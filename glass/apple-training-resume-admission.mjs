@@ -15,7 +15,8 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {createAppleResumeIO} from './apple-training-resume-io.mjs';
 import {createAppleResumeInspector} from './apple-training-resume-inspector.mjs';
-import {AppleResumeError, appleResumeInventoryIdentity, prepareAppleResumePlan} from './apple-training-resume.mjs';
+import {AppleResumeError, appleResumeInventoryIdentity, inspectAppleCheckpointMetadata, prepareAppleResumePlan} from './apple-training-resume.mjs';
+import {continuationState} from './apple-training-resume-launch.mjs';
 
 export const APPLE_RESUME_ADMISSION_SCHEMA = 'apple-resume-admission-v1';
 const SHADER_ROOTS = ['renderer', 'training'];
@@ -65,6 +66,15 @@ export function runtimeSingleRoot(record) {
  * request: {parentId, totalIterations}. Returns an admission description.
  */
 export async function describeAppleResumeAdmission(trusted, request) {
+  return (await admitAppleResume(trusted, request)).description;
+}
+
+/** Service-internal admission: the same assembly, but the issued plan, the
+ * inspection evidence and the checkpoint continuation state are RETAINED for
+ * an in-process launch by the job service. `plan` is null on refusal. The
+ * description is byte-identical to the dry run's; retaining the plan grants no
+ * authority by itself (staging under a held lease still consumes it). */
+export async function admitAppleResume(trusted, request) {
   const {jobsRoot, job, budgetMiB, binary, binaryIdentity, manifestIdentity, capabilities, runtime, approvedSource, captureSource, scratchRoot, spawnImpl, killGroup, signal} = trusted ?? {};
   need(abs(jobsRoot) && object(job) && typeof job.id === 'string' && job.dir === `${jobsRoot}/${job.id}` && object(job.state) && abs(binary) && identityOK(binaryIdentity) && identityOK(manifestIdentity) && object(capabilities) && typeof captureSource === 'function' && abs(scratchRoot), 'INVALID_REQUEST', 'Trusted admission inputs are incomplete');
   need(object(request) && request.parentId === job.id, 'INVALID_REQUEST', 'Admission request must name the described job');
@@ -139,12 +149,14 @@ export async function describeAppleResumeAdmission(trusted, request) {
       source, build, destination: {jobsRoot, rootCanonical: jobsRoot, id: destinationId, absent: absent.absent === true},
       nativeInspection: inspection.nativeInspection};
     const plan = prepareAppleResumePlan(snapshot, {parentId: job.id, totalIterations: request.totalIterations});
-    // The plan is deliberately not returned or retained: this is a description.
-    return Object.freeze({...base, eligible: true, code: null, reason: null, completedIterations: plan.completedIterations, remainingIterations: plan.remainingIterations,
+    const checkpointState = continuationState(inspectAppleCheckpointMetadata({header: snapshot.checkpoint.header, metadataBytes: snapshot.checkpoint.metadataBytes, fileBytes: snapshot.checkpoint.file.bytes}).metadata);
+    // The public description never carries the plan; the dry run discards it.
+    const description = Object.freeze({...base, eligible: true, code: null, reason: null, completedIterations: plan.completedIterations, remainingIterations: plan.remainingIterations,
       recipe: {loss: plan.recipe.loss, strategy: plan.recipe.strategy, depthWeight: plan.recipe.depth_weight, ssimWeight: plan.recipe.ssim_weight},
       identities: {...plan.identities}, nativeInspection: {complete: true, gpuInitialized: false, requestSha256: inspection.requestSha256}});
+    return Object.freeze({description, plan, checkpointState, inspectionRequestSha256: inspection.requestSha256, sourceRoot: sourceRecord?.root ?? null, runtimeRoot: build.runtimeRoot ?? null});
   } catch (e) {
     if (!described(e)) throw e;
-    return Object.freeze({...base, eligible: false, code: e.code, reason: e.message});
+    return Object.freeze({description: Object.freeze({...base, eligible: false, code: e.code, reason: e.message}), plan: null, checkpointState: null, inspectionRequestSha256: null, sourceRoot: null, runtimeRoot: null});
   }
 }
