@@ -1,0 +1,1009 @@
+{
+  "status": "actual_cuda_executed_audit_failed",
+  "fixture_path": "tools/training_parity/evidence/cuda-fastgs-normal-20260921T201508580603Z/fixtures.json",
+  "fixture_sha256": "2a36ac2819d6285b29215592d7b9753865f74bf6335e918fcc015352fddf6550",
+  "repeat_equal": false,
+  "cases": 23,
+  "source_sha256": "d3b299197b491a83c37e0545c47e7db27a9469d63e3c3ae885869e937086cbd0",
+  "audits": [
+    {
+      "name": "n64_17x15_cam0_sh0",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_normal_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n64_17x15_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_normal_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n64_33x32_cam0_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 7,
+          "max_ulp": 8
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 12,
+          "max_ulp": 4
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 4,
+          "max_ulp": 4
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 16,
+          "max_ulp": 2
+        },
+        "grad_normal_bits": {
+          "words": 192,
+          "differing": 9,
+          "max_ulp": 4
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 73,
+          "max_ulp": 258
+        }
+      }
+    },
+    {
+      "name": "n64_33x32_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 6,
+          "max_ulp": 2
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 12,
+          "max_ulp": 2
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 4,
+          "max_ulp": 2
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 5,
+          "max_ulp": 1
+        },
+        "grad_normal_bits": {
+          "words": 192,
+          "differing": 14,
+          "max_ulp": 32
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 124,
+          "max_ulp": 213
+        }
+      }
+    },
+    {
+      "name": "n64_64x48_cam0_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 12,
+          "max_ulp": 2
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 19,
+          "max_ulp": 2048
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 2,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 6,
+          "max_ulp": 3
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 11,
+          "max_ulp": 2
+        },
+        "grad_normal_bits": {
+          "words": 192,
+          "differing": 17,
+          "max_ulp": 19
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 84,
+          "max_ulp": 96
+        }
+      }
+    },
+    {
+      "name": "n64_64x48_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 6,
+          "max_ulp": 15
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 5,
+          "max_ulp": 1
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 2,
+          "max_ulp": 8
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 8,
+          "max_ulp": 2
+        },
+        "grad_normal_bits": {
+          "words": 192,
+          "differing": 9,
+          "max_ulp": 24
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 153,
+          "max_ulp": 11
+        }
+      }
+    },
+    {
+      "name": "n257_17x15_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n257_17x15_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 13,
+          "max_ulp": 4
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 31,
+          "max_ulp": 128
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 9,
+          "max_ulp": 8
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 5,
+          "max_ulp": 2
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 16,
+          "max_ulp": 16
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 34,
+          "max_ulp": 8
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 379,
+          "max_ulp": 53
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 13,
+          "max_ulp": 8
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 22,
+          "max_ulp": 4
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 5,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 4,
+          "max_ulp": 4
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 20,
+          "max_ulp": 4
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 20,
+          "max_ulp": 2
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 384,
+          "max_ulp": 288
+        }
+      }
+    },
+    {
+      "name": "n257_64x48_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 20,
+          "max_ulp": 8
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 37,
+          "max_ulp": 16
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 8,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 7,
+          "max_ulp": 8
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 23,
+          "max_ulp": 2
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 27,
+          "max_ulp": 26
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 513,
+          "max_ulp": 182
+        }
+      }
+    },
+    {
+      "name": "n257_64x48_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 30,
+          "max_ulp": 8
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 36,
+          "max_ulp": 18
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 18,
+          "max_ulp": 4
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 7,
+          "max_ulp": 2
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 36,
+          "max_ulp": 19
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 54,
+          "max_ulp": 16
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 704,
+          "max_ulp": 628
+        }
+      }
+    },
+    {
+      "name": "n1024_17x15_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 4,
+          "max_ulp": 1
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 4,
+          "max_ulp": 1
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 3,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "grad_normal_bits": {
+          "words": 3072,
+          "differing": 5,
+          "max_ulp": 2
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 66,
+          "max_ulp": 568
+        }
+      }
+    },
+    {
+      "name": "n1024_17x15_cam1_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 1,
+          "max_ulp": 1
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_normal_bits": {
+          "words": 3072,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 3,
+          "max_ulp": 2
+        }
+      }
+    },
+    {
+      "name": "n1024_33x32_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 17,
+          "max_ulp": 256
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 24,
+          "max_ulp": 12
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 7,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 3,
+          "max_ulp": 4
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 27,
+          "max_ulp": 16
+        },
+        "grad_normal_bits": {
+          "words": 3072,
+          "differing": 19,
+          "max_ulp": 4
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 541,
+          "max_ulp": 57632
+        }
+      }
+    },
+    {
+      "name": "n1024_33x32_cam1_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 18,
+          "max_ulp": 4
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 24,
+          "max_ulp": 16
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 8,
+          "max_ulp": 14
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 7,
+          "max_ulp": 2
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 24,
+          "max_ulp": 8
+        },
+        "grad_normal_bits": {
+          "words": 3072,
+          "differing": 23,
+          "max_ulp": 4
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 135,
+          "max_ulp": 20
+        }
+      }
+    },
+    {
+      "name": "n1024_64x48_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 86,
+          "max_ulp": 256
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 134,
+          "max_ulp": 128
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 44,
+          "max_ulp": 64
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 45,
+          "max_ulp": 8
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 127,
+          "max_ulp": 64
+        },
+        "grad_normal_bits": {
+          "words": 3072,
+          "differing": 138,
+          "max_ulp": 32
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 2626,
+          "max_ulp": 702
+        }
+      }
+    },
+    {
+      "name": "n1024_64x48_cam1_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 41,
+          "max_ulp": 16
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 50,
+          "max_ulp": 256
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 17,
+          "max_ulp": 16
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 13,
+          "max_ulp": 12
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 42,
+          "max_ulp": 16
+        },
+        "grad_normal_bits": {
+          "words": 3072,
+          "differing": 74,
+          "max_ulp": 28
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 312,
+          "max_ulp": 8339
+        }
+      }
+    },
+    {
+      "name": "edge_n8_17x15_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 16,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 24,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 8,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 8,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 24,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_normal_bits": {
+          "words": 24,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 472,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam0_sh1",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 6,
+          "max_ulp": 64
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 9,
+          "max_ulp": 4
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 2,
+          "max_ulp": 4
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 4,
+          "max_ulp": 4
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 15,
+          "max_ulp": 8
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 8,
+          "max_ulp": 8
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 114,
+          "max_ulp": 53
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam1_sh1",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 1,
+          "max_ulp": 1
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 2,
+          "max_ulp": 2
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 3,
+          "max_ulp": 15
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 3,
+          "max_ulp": 4
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 4,
+          "max_ulp": 4
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 33,
+          "max_ulp": 29
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam0_sh2",
+      "passed": false,
+      "errors": [
+        "densification_info_bits repeat-inconsistent"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 11,
+          "max_ulp": 16
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 20,
+          "max_ulp": 2
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 3,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 3,
+          "max_ulp": 2
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 13,
+          "max_ulp": 32
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 9,
+          "max_ulp": 8
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 183,
+          "max_ulp": 328
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam1_sh2",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 1,
+          "max_ulp": 2
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 2,
+          "max_ulp": 512
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 3,
+          "max_ulp": 8
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 5,
+          "max_ulp": 1
+        },
+        "grad_normal_bits": {
+          "words": 771,
+          "differing": 4,
+          "max_ulp": 2
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 67,
+          "max_ulp": 435
+        }
+      }
+    }
+  ],
+  "error": null
+}

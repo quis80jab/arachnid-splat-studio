@@ -1,0 +1,45 @@
+[0/2] Re-checking globbed directories...
+[1/3] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_trainer_check.dir/tests/mac_fastgs_trainer_check.cpp.o
+FAILED: [code=1] CMakeFiles/lichtfeld_mac_fastgs_trainer_check.dir/tests/mac_fastgs_trainer_check.cpp.o 
+/opt/homebrew/opt/llvm/bin/clang++ -DFMT_SHARED -DLFS_DIAGNOSTICS_NO_CUDA=1 -DLFS_SM75_EX2_NEG_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/ex2_neg_sm75.f32\" -DLFS_SM75_EX2_NEG_TABLE_SHA256=\"0d10e24ffedea62ad8c534d8cc6dadcef3355c9c9fdfd1d9fb111083fc1a77fb\" -DLFS_SM75_EX2_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/ex2_sm75.f32\" -DLFS_SM75_EX2_TABLE_SHA256=\"b2a42c4a626469c986e33e43f16f41bde9d84de94347cd9ceaa1bd68d36bcdf0\" -DLFS_SM75_LG2_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/lg2_sm75.f32\" -DLFS_SM75_LG2_TABLE_SHA256=\"7fd9be9a924e40a0ee18ba20e7f5158135112947597c8dd86131d3d4d8f9dbfa\" -DLFS_SM75_RCP_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/rcp_table_sm75.f32\" -DLFS_SM75_RCP_TABLE_SHA256=\"c408381446132e07fa5581e930dc33fb790bea7ec4276ef3621e322df2492a55\" -DLFS_SM75_RSQRT_EVEN_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/rsqrt_even_sm75.f32\" -DLFS_SM75_RSQRT_EVEN_TABLE_SHA256=\"c733e1437c713cd7e87f4c7e52e9aab270b2107f274cda35309dc8586ad6ec22\" -DLFS_SM75_RSQRT_ODD_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/rsqrt_odd_sm75.f32\" -DLFS_SM75_RSQRT_ODD_TABLE_SHA256=\"fd7b866f4085a9e88ef6abdd9ba2726eb26708fb17d173619dac4405acb06bc0\" -DLFS_SM75_SQRT_EVEN_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_even_sm75.f32\" -DLFS_SM75_SQRT_EVEN_TABLE_SHA256=\"dc6925bfdd56d604760414da31328a657d4585a92e6285b7106eea847b864ab1\" -DLFS_SM75_SQRT_ODD_TABLE=\"/Users/ben/work/lichtfeld-local-build/training-evidence/sm75-fast-math/sqrt_odd_sm75.f32\" -DLFS_SM75_SQRT_ODD_TABLE_SHA256=\"ffc55416e1586610267a0adf5b3a14983317cc4bfeac3272c865098345f56199\" -DLFS_VULKAN_RASTERIZER_DEV_SPV_DIR=\"/Users/ben/work/lichtfeld-local-build-fg/training/src/rendering/rasterizer/vulkan/shader/\" -DSPDLOG_COMPILED_LIB -DSPDLOG_FMT_EXTERNAL -DSPDLOG_SHARED_LIB -I/Users/ben/work/lichtfeld-wt-fastgs/src -I/Users/ben/work/lichtfeld-wt-fastgs/src/rendering/rasterizer/vulkan/src -I/Users/ben/work/lichtfeld-wt-fastgs/src/rendering/rasterizer/vulkan -I/Users/ben/work/lichtfeld-wt-fastgs/src/core/include -I/Users/ben/work/lichtfeld-wt-fastgs/src/diagnostics/include -isystem /opt/homebrew/include -isystem /Users/ben/work/lichtfeld-local-build-fg/deps/vma -O3 -DNDEBUG -std=gnu++23 -arch arm64 -MD -MT CMakeFiles/lichtfeld_mac_fastgs_trainer_check.dir/tests/mac_fastgs_trainer_check.cpp.o -MF CMakeFiles/lichtfeld_mac_fastgs_trainer_check.dir/tests/mac_fastgs_trainer_check.cpp.o.d -o CMakeFiles/lichtfeld_mac_fastgs_trainer_check.dir/tests/mac_fastgs_trainer_check.cpp.o -c /Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_check.cpp
+/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_check.cpp:82:100: error: use of undeclared identifier 'tag'; did you mean 'tan'?
+   82 |         compare(stages, "forward.depth", words(s, s.buffers.at("fastgs_depth"), P), t.at("depth"), tag + " depth");
+      |                                                                                                    ^~~
+      |                                                                                                    tan
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/math.h:510:20: note: 'tan' declared here
+  510 | using std::__math::tan;
+      |                    ^
+/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_check.cpp:82:100: error: reference to overloaded function could not be resolved; did you mean to call it?
+   82 |         compare(stages, "forward.depth", words(s, s.buffers.at("fastgs_depth"), P), t.at("depth"), tag + " depth");
+      |                                                                                                    ^~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__math/trigonometric_functions.h:68:37: note: possible target for call
+   68 | inline _LIBCPP_HIDE_FROM_ABI double tan(_A1 __x) _NOEXCEPT {
+      |                                     ^
+/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_check.cpp:84:134: error: use of undeclared identifier 'tag'; did you mean 'tan'?
+   84 |             compare(stages, "forward.primitive_normals", words(s, s.buffers.at("fastgs_normals"), 3 * n), t.at("primitive_normals"), tag + " primitive_normals");
+      |                                                                                                                                      ^~~
+      |                                                                                                                                      tan
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/math.h:510:20: note: 'tan' declared here
+  510 | using std::__math::tan;
+      |                    ^
+/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_check.cpp:84:134: error: reference to overloaded function could not be resolved; did you mean to call it?
+   84 |             compare(stages, "forward.primitive_normals", words(s, s.buffers.at("fastgs_normals"), 3 * n), t.at("primitive_normals"), tag + " primitive_normals");
+      |                                                                                                                                      ^~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__math/trigonometric_functions.h:68:37: note: possible target for call
+   68 | inline _LIBCPP_HIDE_FROM_ABI double tan(_A1 __x) _NOEXCEPT {
+      |                                     ^
+/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_check.cpp:85:123: error: use of undeclared identifier 'tag'; did you mean 'tan'?
+   85 |             compare(stages, "forward.normal_map", words(s, s.buffers.at("fastgs_normal_map"), 3 * P), t.at("normal_map"), tag + " normal_map");
+      |                                                                                                                           ^~~
+      |                                                                                                                           tan
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/math.h:510:20: note: 'tan' declared here
+  510 | using std::__math::tan;
+      |                    ^
+/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_check.cpp:85:123: error: reference to overloaded function could not be resolved; did you mean to call it?
+   85 |             compare(stages, "forward.normal_map", words(s, s.buffers.at("fastgs_normal_map"), 3 * P), t.at("normal_map"), tag + " normal_map");
+      |                                                                                                                           ^~~
+/opt/homebrew/Cellar/llvm/22.1.8/bin/../include/c++/v1/__math/trigonometric_functions.h:68:37: note: possible target for call
+   68 | inline _LIBCPP_HIDE_FROM_ABI double tan(_A1 __x) _NOEXCEPT {
+      |                                     ^
+6 errors generated.
+ninja: build stopped: subcommand failed.

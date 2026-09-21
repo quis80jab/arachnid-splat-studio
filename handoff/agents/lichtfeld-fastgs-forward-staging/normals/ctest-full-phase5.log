@@ -1,0 +1,710 @@
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+      Start  1: mac_preview_gpu
+ 1/76 Test  #1: mac_preview_gpu .......................   Passed    0.28 sec
+      Start  2: mac_preview_camera
+ 2/76 Test  #2: mac_preview_camera ....................   Passed    0.02 sec
+      Start  3: mac_preview_camera_gpu
+ 3/76 Test  #3: mac_preview_camera_gpu ................   Passed    0.27 sec
+      Start  4: mac_preview_ply
+ 4/76 Test  #4: mac_preview_ply .......................   Passed    0.03 sec
+      Start  5: mac_preview_cli
+ 5/76 Test  #5: mac_preview_cli .......................   Passed    0.53 sec
+      Start  6: mac_training_runtime
+ 6/76 Test  #6: mac_training_runtime ..................   Passed    0.22 sec
+      Start  7: mac_training_diagnostics
+ 7/76 Test  #7: mac_training_diagnostics ..............   Passed    0.01 sec
+      Start  8: mac_training_optimizer_reference
+ 8/76 Test  #8: mac_training_optimizer_reference ......   Passed    0.00 sec
+      Start  9: mac_training_gpu_numerics
+ 9/76 Test  #9: mac_training_gpu_numerics .............   Passed    0.32 sec
+      Start 10: mac_training_gradients
+10/76 Test #10: mac_training_gradients ................   Passed    0.69 sec
+      Start 11: mac_training_checkpoint
+11/76 Test #11: mac_training_checkpoint ...............   Passed    0.18 sec
+      Start 12: mac_masked_cli_cpu
+12/76 Test #12: mac_masked_cli_cpu ....................   Passed    0.08 sec
+      Start 13: mac_training_cli
+13/76 Test #13: mac_training_cli ......................   Passed   20.98 sec
+      Start 14: mac_training_runtime_files_cpu
+14/76 Test #14: mac_training_runtime_files_cpu ........   Passed    0.33 sec
+      Start 15: mac_training_resume_inspection
+15/76 Test #15: mac_training_resume_inspection ........   Passed    1.60 sec
+      Start 16: mac_training_composite
+16/76 Test #16: mac_training_composite ................   Passed   10.52 sec
+      Start 17: mac_training_joint_adam
+17/76 Test #17: mac_training_joint_adam ...............   Passed    0.29 sec
+      Start 18: mac_training_joint_adam_reference
+18/76 Test #18: mac_training_joint_adam_reference .....   Passed    0.03 sec
+      Start 19: mac_training_ssim
+19/76 Test #19: mac_training_ssim .....................   Passed    0.50 sec
+      Start 20: mac_training_ssim_reference
+20/76 Test #20: mac_training_ssim_reference ...........   Passed    1.76 sec
+      Start 21: mac_training_topology_reference
+21/76 Test #21: mac_training_topology_reference .......   Passed    0.02 sec
+      Start 22: mac_training_schedule
+22/76 Test #22: mac_training_schedule .................   Passed    0.01 sec
+      Start 23: mac_training_refinement
+23/76 Test #23: mac_training_refinement ...............   Passed    0.68 sec
+      Start 24: mac_training_depth
+24/76 Test #24: mac_training_depth ....................   Passed    2.38 sec
+      Start 25: mac_training_uint8_loss_reference
+25/76 Test #25: mac_training_uint8_loss_reference .....   Passed    0.02 sec
+      Start 26: mac_training_regularization
+26/76 Test #26: mac_training_regularization ...........   Passed    0.57 sec
+      Start 27: mac_training_sh_value_cpu
+27/76 Test #27: mac_training_sh_value_cpu .............   Passed    0.02 sec
+      Start 28: mac_training_sh_value
+28/76 Test #28: mac_training_sh_value .................   Passed    1.00 sec
+      Start 29: mac_training_sh_value_cuda_exact
+29/76 Test #29: mac_training_sh_value_cuda_exact ......   Passed    0.73 sec
+      Start 30: mac_training_sh_rounding_cuda_exact
+30/76 Test #30: mac_training_sh_rounding_cuda_exact ...   Passed    0.64 sec
+      Start 31: mac_training_mask_cpu
+31/76 Test #31: mac_training_mask_cpu .................   Passed    0.02 sec
+      Start 32: mac_training_mask
+32/76 Test #32: mac_training_mask .....................   Passed    1.19 sec
+      Start 33: mac_training_mask_cuda
+33/76 Test #33: mac_training_mask_cuda ................   Passed    0.70 sec
+      Start 34: mac_masked_photometric_cpu
+34/76 Test #34: mac_masked_photometric_cpu ............   Passed    0.02 sec
+      Start 35: mac_masked_photometric
+35/76 Test #35: mac_masked_photometric ................   Passed    0.56 sec
+      Start 36: mac_masked_photometric_cuda
+36/76 Test #36: mac_masked_photometric_cuda ...........   Passed    0.67 sec
+      Start 37: mac_masked_image_bridge_cpu
+37/76 Test #37: mac_masked_image_bridge_cpu ...........   Passed    0.02 sec
+      Start 38: mac_masked_image_bridge
+38/76 Test #38: mac_masked_image_bridge ...............   Passed    3.38 sec
+      Start 39: mac_masked_loss_operation
+39/76 Test #39: mac_masked_loss_operation .............   Passed    1.11 sec
+      Start 40: mac_ssi_depth_cpu
+40/76 Test #40: mac_ssi_depth_cpu .....................   Passed    0.02 sec
+      Start 41: mac_ssi_depth
+41/76 Test #41: mac_ssi_depth .........................   Passed    0.66 sec
+      Start 42: mac_ssi_depth_cuda
+42/76 Test #42: mac_ssi_depth_cuda ....................   Passed    0.98 sec
+      Start 43: mac_normal_loss_cpu
+43/76 Test #43: mac_normal_loss_cpu ...................   Passed    0.02 sec
+      Start 44: mac_normal_loss
+44/76 Test #44: mac_normal_loss .......................   Passed    1.04 sec
+      Start 45: mac_normal_soft64
+45/76 Test #45: mac_normal_soft64 .....................   Passed    0.03 sec
+      Start 46: mac_normal_consistency_cpu
+46/76 Test #46: mac_normal_consistency_cpu ............   Passed    0.02 sec
+      Start 47: mac_normal_consistency
+47/76 Test #47: mac_normal_consistency ................***Failed    3.02 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+DepthConsistency case 1 1x1 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 2 1x1 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 3 3x3 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 4 3x3 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 5 9x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 6 9x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 7 10x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 8 10x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 9 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 10 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 11 17x19 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 12 17x19 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 13 513x513 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 14 513x513 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 15 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 16 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 17 11x12 roi=0 weight=0 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 18 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=45,9,-2,20
+DepthConsistency case 19 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 20 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 21 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 22 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 23 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 24 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 25 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 26 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 27 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 28 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 29 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 30 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 31 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 32 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 33 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 34 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 35 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 36 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 37 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 38 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 39 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 40 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 41 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 42 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 43 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 44 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 45 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 46 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 47 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=20,18,4.8,5.2
+DepthConsistency case 48 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=1,1,0,0
+NUMERIC FAILURE: GPU accumulated-depth adjoint[1] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[2] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[3] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[4] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[5] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[6] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[7] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[8] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[9] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[10] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[14] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[15] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[16] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[17] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[18] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[19] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[20] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[21] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[26] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[27] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[28] got=-0.019913 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[29] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[30] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[31] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[32] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[33] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[38] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[39] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[40] got=-0.019895 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[41] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[42] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[43] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[44] got=-0.019895 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[45] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[50] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[51] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[52] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[53] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[54] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[55] got=-0.020081 want=-0.020000
+DepthConsistency case 49 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+FAIL DepthConsistency GPU mode: 5341195 total checks, 184 numerical failures on Apple M1 Pro
+CUDA atomic/FMA equivalence and renderer/CLI integration remain unverified.
+
+      Start 48: mac_normal_consistency_precise
+48/76 Test #48: mac_normal_consistency_precise ........***Failed    2.86 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+Arithmetic variant: precise IEEE fallback
+DepthConsistency case 1 1x1 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 2 1x1 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 3 3x3 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 4 3x3 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 5 9x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 6 9x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 7 10x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 8 10x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 9 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 10 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 11 17x19 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 12 17x19 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 13 513x513 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 14 513x513 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 15 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 16 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 17 11x12 roi=0 weight=0 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 18 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=45,9,-2,20
+DepthConsistency case 19 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 20 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 21 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 22 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 23 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 24 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 25 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 26 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 27 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 28 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 29 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 30 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 31 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 32 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 33 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 34 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 35 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 36 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 37 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 38 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 39 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 40 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 41 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 42 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 43 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 44 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 45 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 46 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 47 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=20,18,4.8,5.2
+DepthConsistency case 48 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=1,1,0,0
+NUMERIC FAILURE: GPU accumulated-depth adjoint[14] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[15] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[16] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[17] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[18] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[19] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[20] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[21] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[26] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[27] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[28] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[29] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[30] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[31] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[32] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[33] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[38] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[39] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[40] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[41] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[42] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[43] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[44] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[45] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[50] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[51] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[52] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[53] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[54] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[55] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[56] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[57] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[62] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[63] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[64] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[65] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[66] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[67] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[68] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[69] got=-0.020264 want=-0.020000
+DepthConsistency case 49 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+FAIL DepthConsistency GPU mode: 5341195 total checks, 144 numerical failures on Apple M1 Pro
+CUDA atomic/FMA equivalence and renderer/CLI integration remain unverified.
+
+      Start 49: mac_normal_prior_depth_cpu
+49/76 Test #49: mac_normal_prior_depth_cpu ............   Passed    0.02 sec
+      Start 50: mac_normal_prior_depth
+50/76 Test #50: mac_normal_prior_depth ................***Failed    1.99 sec
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+PriorDepth shared tiny-depth regression: 11x12, D=.5e-6, alpha=.5, prior=(1,0,0), K={1,1,0,0}, weight=.05, depth seed=-.02; inspect index14
+NUMERICAL FAILURE: GPU additive accumulated depth index 1 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 2 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 3 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 4 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 5 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 6 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 7 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 8 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 9 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 10 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 14 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 15 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 16 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 17 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 18 got=-0.020096 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 19 got=-0.020096 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 20 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 21 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 26 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 27 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 28 got=-0.019913 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 29 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 30 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 31 got=-0.020096 want=-0.020000
+NUMERIC FAILURE: Finite arithmetic/diagnostic overflow refuses privately (field 3)
+FAIL PriorDepth GPU mode: 185 numerical failures across 2143748 checks
+
+      Start 51: mac_normal_prior_depth_precise
+51/76 Test #51: mac_normal_prior_depth_precise ........***Failed    1.81 sec
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+Arithmetic variant: precise IEEE fallback
+PriorDepth shared tiny-depth regression: 11x12, D=.5e-6, alpha=.5, prior=(1,0,0), K={1,1,0,0}, weight=.05, depth seed=-.02; inspect index14
+NUMERICAL FAILURE: GPU additive accumulated depth index 14 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 15 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 16 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 17 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 18 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 19 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 20 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 21 got=-0.020264 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 26 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 27 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 28 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 29 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 30 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 31 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 32 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 33 got=-0.020264 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 38 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 39 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 40 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 41 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 42 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 43 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 44 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 45 got=-0.020264 want=-0.020000
+FAIL PriorDepth GPU mode: 144 numerical failures across 2143750 checks
+
+      Start 52: mac_normal_consistency_cuda
+52/76 Test #52: mac_normal_consistency_cuda ...........***Failed    1.19 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+small_depth_exact_seeded: PASS failures=0
+small_depth_zero_seed: PASS failures=0
+small_depth_seeded_two_applications: PASS failures=0
+small_depth_all_ulp_-1: PASS failures=0
+small_depth_all_ulp_1: PASS failures=0
+small_depth_all_ulp_2: PASS failures=0
+small_depth_all_ulp_8: PASS failures=0
+small_depth_all_ulp_64: PASS failures=0
+small_depth_factor_1.0001: PASS failures=0
+small_depth_factor_1.01: PASS failures=0
+small_depth_factor_1.05: PASS failures=0
+small_depth_factor_2.0: PASS failures=0
+small_depth_factor_16.0: PASS failures=0
+small_depth_factor_1024.0: PASS failures=0
+small_fx_bits_1065353215: PASS failures=0
+small_fx_bits_1065353217: PASS failures=0
+small_fx_bits_1056964608: PASS failures=0
+small_fx_bits_1073741824: PASS failures=0
+small_fy_bits_1065353215: PASS failures=0
+small_fy_bits_1065353217: PASS failures=0
+small_fy_bits_1056964608: PASS failures=0
+small_fy_bits_1073741824: PASS failures=0
+small_cx_bits_981668463: PASS failures=0
+small_cx_bits_1056964608: PASS failures=0
+small_cx_bits_1086324736: PASS failures=0
+small_cy_bits_981668463: PASS failures=0
+small_cy_bits_1056964608: PASS failures=0
+small_cy_bits_1085276160: PASS failures=0
+small_single_depth_14_-1: PASS failures=0
+small_single_depth_14_1: PASS failures=0
+small_single_depth_14_64: PASS failures=0
+small_single_depth_65_-1: depth[68] outside frozen bound
+small_single_depth_65_-1: depth[69] outside frozen bound
+small_single_depth_65_-1: depth[74] outside frozen bound
+small_single_depth_65_-1: depth[75] outside frozen bound
+small_single_depth_65_-1: depth[68] outside frozen bound
+small_single_depth_65_-1: depth[69] outside frozen bound
+small_single_depth_65_-1: depth[74] outside frozen bound
+small_single_depth_65_-1: depth[75] outside frozen bound
+small_single_depth_65_-1: FAIL failures=8
+small_single_depth_65_1: PASS failures=0
+small_single_depth_65_64: PASS failures=0
+ordinary_w0_1x1: PASS failures=0
+ordinary_w0_3x3: PASS failures=0
+ordinary_w0_9x10: PASS failures=0
+ordinary_w0_10x10: PASS failures=0
+ordinary_w0_11x12: PASS failures=0
+ordinary_w0_15x17: PASS failures=0
+ordinary_w0_16x16: PASS failures=0
+ordinary_w0_1x257: PASS failures=0
+ordinary_w0_17x19: PASS failures=0
+ordinary_w0_32x33: PASS failures=0
+ordinary_w1_1x1: PASS failures=0
+ordinary_w1_3x3: PASS failures=0
+ordinary_w1_9x10: PASS failures=0
+ordinary_w1_10x10: PASS failures=0
+ordinary_w1_11x12: PASS failures=0
+ordinary_w1_15x17: PASS failures=0
+ordinary_w1_16x16: PASS failures=0
+ordinary_w1_1x257: PASS failures=0
+ordinary_w1_17x19: PASS failures=0
+ordinary_w1_32x33: PASS failures=0
+ordinary_zero_seed: PASS failures=0
+ordinary_seeded_two_applications: PASS failures=0
+inclusive_count64_weight16: PASS failures=0
+weight_just_below16_rounds16: PASS failures=0
+weight_just_above16: PASS failures=0
+count63: PASS failures=0
+count65: PASS failures=0
+loss_weight_0.0: PASS failures=0
+loss_weight_-0.05: PASS failures=0
+flat_normal_z_-1.0: PASS failures=0
+flat_normal_z_1.0: PASS failures=0
+normal_bits_nan: PASS failures=0
+normal_bits_posinf: PASS failures=0
+normal_bits_neginf: PASS failures=0
+depth_bits_nan: PASS failures=0
+depth_bits_posinf: PASS failures=0
+depth_bits_neginf: PASS failures=0
+alpha_bits_nan: PASS failures=0
+alpha_bits_posinf: PASS failures=0
+alpha_bits_neginf: PASS failures=0
+roi_bits_nan: PASS failures=0
+roi_bits_posinf: PASS failures=0
+roi_bits_neginf: PASS failures=0
+alpha_boundary_0: PASS failures=0
+alpha_boundary_1056964607: PASS failures=0
+alpha_boundary_1056964608: PASS failures=0
+alpha_boundary_1056964609: PASS failures=0
+depth_boundary_3212836864: PASS failures=0
+depth_boundary_0: PASS failures=0
+depth_boundary_889599932: PASS failures=0
+depth_boundary_889599933: PASS failures=0
+normal_norm_boundary_1036831948: PASS failures=0
+normal_norm_boundary_1036831949: PASS failures=0
+normal_norm_boundary_1036831950: PASS failures=0
+jump_boundary_1093140479: PASS failures=0
+jump_boundary_1093140480: PASS failures=0
+jump_boundary_1093140481: PASS failures=0
+all_roi_zero: PASS failures=0
+all_roi_negative: PASS failures=0
+all_roi_subnormal: PASS failures=0
+all_roi_minnormal: PASS failures=0
+all_roi_soft: PASS failures=0
+all_roi_over_one: PASS failures=0
+roi_center_excluded_receiver_live: PASS failures=0
+roi_border_zero_receivers_live: PASS failures=0
+cross_below_floor: PASS failures=0
+cross_boundary_near: PASS failures=0
+cross_valid: PASS failures=0
+diagnostic_fx_bits_zero: PASS failures=0
+diagnostic_fx_bits_nan: PASS failures=0
+diagnostic_fx_bits_infinity: PASS failures=0
+diagnostic_weight_bits_zero: PASS failures=0
+diagnostic_weight_bits_nan: PASS failures=0
+diagnostic_weight_bits_infinity: PASS failures=0
+finite_huge_depth: PASS failures=0
+finite_huge_normal: PASS failures=0
+empty_0x0: PASS failures=0
+empty_0x7: PASS failures=0
+unsupported_uint8: PASS failures=0
+unsupported_half: PASS failures=0
+unsupported_layout: PASS failures=0
+DepthConsistency actual-CUDA: 162022 checks; 8 failures; 160158 finite components; 528 raw differences; 4 API gaps
+
+      Start 53: mac_fastgs_forward_cuda
+53/76 Test #53: mac_fastgs_forward_cuda ...............***Failed    0.45 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+Projection variant: projection_forward (Apple production path)
+n64_17x15_cam0_sh0: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 4/255
+n64_17x15_cam1_sh3: active both 51 cudaOnly 13 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n64_33x32_cam0_sh0: active both 61 cudaOnly 0 appleOnly 2; tiles identical 0/6 sameSet 2; pixel color equal 106/3168 T equal 83/1056
+n64_33x32_cam1_sh3: active both 53 cudaOnly 10 appleOnly 1; tiles identical 0/6 sameSet 0; pixel color equal 67/3168 T equal 87/1056
+n64_64x48_cam0_sh0: active both 60 cudaOnly 0 appleOnly 1; tiles identical 0/12 sameSet 4; pixel color equal 789/9216 T equal 512/3072
+n64_64x48_cam1_sh3: active both 56 cudaOnly 1 appleOnly 1; tiles identical 3/12 sameSet 3; pixel color equal 1639/9216 T equal 861/3072
+n257_17x15_cam0_sh3: active both 257 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 0/255
+n257_17x15_cam1_sh3: active both 216 cudaOnly 40 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n257_33x32_cam0_sh3: active both 244 cudaOnly 0 appleOnly 3; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 3/1056
+n257_33x32_cam1_sh3: active both 215 cudaOnly 36 appleOnly 4; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 9/1056
+n257_64x48_cam0_sh3: active both 221 cudaOnly 0 appleOnly 4; tiles identical 0/12 sameSet 0; pixel color equal 41/9216 T equal 44/3072
+n257_64x48_cam1_sh3: active both 209 cudaOnly 3 appleOnly 5; tiles identical 0/12 sameSet 0; pixel color equal 137/9216 T equal 137/3072
+n1024_17x15_cam0_sh3: active both 1020 cudaOnly 0 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_17x15_cam1_sh0: active both 870 cudaOnly 152 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_33x32_cam0_sh3: active both 979 cudaOnly 0 appleOnly 17; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_33x32_cam1_sh0: active both 868 cudaOnly 135 appleOnly 7; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_64x48_cam0_sh3: active both 891 cudaOnly 0 appleOnly 22; tiles identical 0/12 sameSet 0; pixel color equal 0/9216 T equal 0/3072
+n1024_64x48_cam1_sh0: active both 802 cudaOnly 13 appleOnly 17; tiles identical 0/12 sameSet 0; pixel color equal 3/9216 T equal 3/3072
+edge_n8_17x15_cam0_sh3: active both 2 cudaOnly 1 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+report: "/Users/ben/work/lichtfeld-local-build-fg/training/comparison-reports/fastgs-forward-cuda-1790024958726.json"
+FastGS forward actual-CUDA comparison: 314636 words compared, 89980 equal, 224656 differing
+  activity: 2/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.alpha: 2522/26553 equal, max 1005752832 ulp, within1 704, within4 2188, nonfinite 0
+  blend.color: 2782/79659 equal, max 1040356002 ulp, within1 2253, within4 5432, nonfinite 0
+  blend.contributions: 1040/26553 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.depth_weighted_sum: 1027/26553 equal, max 1025108534 ulp, within1 766, within4 1827, nonfinite 0
+  blend.transmittance: 1743/26553 equal, max 70318486 ulp, within1 1446, within4 2993, nonfinite 0
+  instances.tile_count: 12/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  instances.tile_sequence: 3/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_blend_clamped: 10255/21417 equal, max 15100 ulp, within1 6525, within4 10444, nonfinite 0
+  projection.color_raw: 9879/21417 equal, max 1053840060 ulp, within1 6525, within4 10444, nonfinite 0
+  projection.conic: 2891/21417 equal, max 1197325018 ulp, within1 4798, within4 13148, nonfinite 0
+  projection.depth: 7118/7139 equal, max 2 ulp, within1 13, within4 21, nonfinite 0
+  projection.mean2d: 11632/14278 equal, max 5120 ulp, within1 1570, within4 2123, nonfinite 0
+  projection.opacity: 5075/7139 equal, max 4 ulp, within1 1733, within4 2064, nonfinite 0
+  projection.tile_box: 27733/28556 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tiles_touched: 6266/7139 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 54: mac_fastgs_forward_cuda_fastgs
+54/76 Test #54: mac_fastgs_forward_cuda_fastgs ........***Failed    1.17 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+Projection variant: fastgs_forward (ported pinned pipeline, sm_75 tables)
+sm_75 table rcp c40838144613...
+sm_75 table sqrt_even dc6925bfdd56...
+sm_75 table sqrt_odd ffc55416e158...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+sm_75 table lg2 7fd9be9a924e...
+n64_17x15_cam0_sh0: instances 93/93; touched 128/128 sorted 94/94 image 766/766 T 513/513
+n64_17x15_cam1_sh3: instances 91/91; touched 128/128 sorted 92/92 image 766/766 T 513/513
+n64_33x32_cam0_sh0: instances 146/146; touched 128/128 sorted 147/147 image 3169/3169 T 1537/1537
+n64_33x32_cam1_sh3: instances 158/158; touched 128/128 sorted 159/159 image 3070/3169 T 1514/1537
+n64_64x48_cam0_sh0: instances 157/157; touched 128/128 sorted 158/158 image 9217/9217 T 3073/3073
+n64_64x48_cam1_sh3: instances 129/129; touched 128/128 sorted 130/130 image 9217/9217 T 3073/3073
+n257_17x15_cam0_sh3: instances 379/379; touched 514/514 sorted 380/380 image 766/766 T 513/513
+n257_17x15_cam1_sh3: instances 394/394; touched 514/514 sorted 395/395 image 766/766 T 513/513
+n257_33x32_cam0_sh3: instances 617/617; touched 514/514 sorted 618/618 image 3169/3169 T 1537/1537
+n257_33x32_cam1_sh3: instances 585/585; touched 514/514 sorted 586/586 image 3118/3169 T 1495/1537
+n257_64x48_cam0_sh3: instances 590/590; touched 514/514 sorted 591/591 image 9217/9217 T 3073/3073
+n257_64x48_cam1_sh3: instances 569/569; touched 514/514 sorted 570/570 image 9217/9217 T 3073/3073
+n1024_17x15_cam0_sh3: instances 1517/1517; touched 2048/2048 sorted 1518/1518 image 766/766 T 513/513
+n1024_17x15_cam1_sh0: instances 1590/1590; touched 2048/2048 sorted 1591/1591 image 766/766 T 513/513
+n1024_33x32_cam0_sh3: instances 2437/2437; touched 2048/2048 sorted 2438/2438 image 3169/3169 T 1537/1537
+n1024_33x32_cam1_sh0: instances 2432/2432; touched 2048/2048 sorted 2433/2433 image 3132/3169 T 1507/1537
+n1024_64x48_cam0_sh3: instances 2214/2214; touched 2048/2048 sorted 2215/2215 image 9217/9217 T 3073/3073
+n1024_64x48_cam1_sh0: instances 2109/2109; touched 2048/2048 sorted 2110/2110 image 9217/9217 T 3041/3073
+edge_n8_17x15_cam0_sh3: instances 5/5; touched 16/16 sorted 6/6 image 766/766 T 513/513
+report: "/Users/ben/work/lichtfeld-local-build-fg/training/comparison-reports/fastgs-forward-cuda-1790024959894.json"
+FastGS forward actual-CUDA comparison: 608208 words compared, 607486 equal, 722 differing
+  blend_on_cuda_inputs.alpha: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.depth_map: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.final_transmittance: 31251/31251 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.image: 79678/79678 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.n_contributions: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.alpha: 26561/26572 equal, max 4 ulp, within1 9, within4 11, nonfinite 0
+  fastgs.color: 32331/32331 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.conic_opacity: 31997/32331 equal, max 24 ulp, within1 189, within4 302, nonfinite 0
+  fastgs.depth_keys: 8097/8097 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.depth_map: 26509/26572 equal, max 3 ulp, within1 60, within4 63, nonfinite 0
+  fastgs.depths: 8097/8097 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.final_transmittance: 31124/31251 equal, max 4 ulp, within1 61, within4 127, nonfinite 0
+  fastgs.image: 79491/79678 equal, max 3 ulp, within1 162, within4 187, nonfinite 0
+  fastgs.instance_indices: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.instance_keys: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.mean2d_bbox: 32331/32331 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.n_contributions: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.n_touched_tiles: 16156/16156 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.offsets: 16156/16156 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.screen_bounds: 16175/16175 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.sorted_indices: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.sorted_keys: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.tile_ranges: 263/263 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.depth_bits: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.key_end_bit: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.n_instances: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 55: mac_fastgs_forward_cuda_sm75
+55/76 Test #55: mac_fastgs_forward_cuda_sm75 ..........***Failed    0.60 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 table rcp c40838144613...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+Projection variant: projection_forward_fastgs_sm75 (pinned FastGS arithmetic, sm_75 tables)
+n64_17x15_cam0_sh0: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 2/255
+n64_17x15_cam1_sh3: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 6/255
+n64_33x32_cam0_sh0: active both 61 cudaOnly 0 appleOnly 2; tiles identical 0/6 sameSet 2; pixel color equal 305/3168 T equal 190/1056
+n64_33x32_cam1_sh3: active both 63 cudaOnly 0 appleOnly 1; tiles identical 0/6 sameSet 0; pixel color equal 190/3168 T equal 189/1056
+n64_64x48_cam0_sh0: active both 60 cudaOnly 0 appleOnly 1; tiles identical 0/12 sameSet 4; pixel color equal 1906/9216 T equal 1176/3072
+n64_64x48_cam1_sh3: active both 57 cudaOnly 0 appleOnly 1; tiles identical 3/12 sameSet 4; pixel color equal 3524/9216 T equal 1796/3072
+n257_17x15_cam0_sh3: active both 257 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 0/255
+n257_17x15_cam1_sh3: active both 256 cudaOnly 0 appleOnly 1; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n257_33x32_cam0_sh3: active both 244 cudaOnly 0 appleOnly 3; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 1/1056
+n257_33x32_cam1_sh3: active both 251 cudaOnly 0 appleOnly 4; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 15/1056
+n257_64x48_cam0_sh3: active both 221 cudaOnly 0 appleOnly 4; tiles identical 0/12 sameSet 0; pixel color equal 84/9216 T equal 123/3072
+n257_64x48_cam1_sh3: active both 212 cudaOnly 0 appleOnly 5; tiles identical 0/12 sameSet 0; pixel color equal 534/9216 T equal 326/3072
+n1024_17x15_cam0_sh3: active both 1020 cudaOnly 0 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_17x15_cam1_sh0: active both 1022 cudaOnly 0 appleOnly 2; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_33x32_cam0_sh3: active both 979 cudaOnly 0 appleOnly 17; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_33x32_cam1_sh0: active both 1003 cudaOnly 0 appleOnly 7; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_64x48_cam0_sh3: active both 891 cudaOnly 0 appleOnly 22; tiles identical 0/12 sameSet 0; pixel color equal 0/9216 T equal 0/3072
+n1024_64x48_cam1_sh0: active both 815 cudaOnly 0 appleOnly 19; tiles identical 0/12 sameSet 0; pixel color equal 7/9216 T equal 20/3072
+edge_n8_17x15_cam0_sh3: active both 2 cudaOnly 1 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+report: "/Users/ben/work/lichtfeld-local-build-fg/training/comparison-reports/fastgs-forward-cuda-1790024960499.json"
+FastGS forward actual-CUDA comparison: 321890 words compared, 152348 equal, 169542 differing
+  activity: 3/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.alpha: 4785/26553 equal, max 1005752832 ulp, within1 585, within4 1169, nonfinite 0
+  blend.color: 6550/79659 equal, max 1041244863 ulp, within1 4272, within4 5354, nonfinite 0
+  blend.contributions: 1209/26553 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.depth_weighted_sum: 2341/26553 equal, max 1025108526 ulp, within1 1328, within4 1644, nonfinite 0
+  blend.transmittance: 3844/26553 equal, max 70318487 ulp, within1 1152, within4 1965, nonfinite 0
+  instances.tile_count: 12/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  instances.tile_sequence: 3/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_blend_clamped: 22626/22626 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_raw: 22626/22626 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.conic: 22292/22626 equal, max 24 ulp, within1 189, within4 302, nonfinite 0
+  projection.depth: 7542/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.mean2d: 15084/15084 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.opacity: 7542/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tile_box: 29282/30168 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tiles_touched: 6607/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 56: mac_mcmc_cpu
+56/76 Test #56: mac_mcmc_cpu ..........................   Passed    0.03 sec
+      Start 57: mac_mcmc
+57/76 Test #57: mac_mcmc ..............................   Passed    0.49 sec
+      Start 58: mac_mcmc_cuda
+58/76 Test #58: mac_mcmc_cuda .........................***Failed    0.25 sec
+PASS cpu rng: Philox KAT, curand layout, seed hash, uniform/normal conversions
+  binomial table max relative error vs long double: 6.01481e-07
+  relocation CPU model vs long double Eq. 9: opacity max rel 4.88776e-06, scale max rel 4.91631e-06 (worst ratio 4, float alternating series as pinned)
+PASS cpu relocation: coefficient table, Eq. 9 model, identity, post-processing
+  cumsum order sensitivity: 623/1000 prefix values differ between sequential and tree order; 0/5000 samples land elsewhere
+PASS cpu sampling: multinomial, ratios, targets, capacity
+PASS cpu cli
+PASS cpu lfkp: mcmc capacity fields round trip, refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL mac_mcmc_cuda_fixture.hpp absent: the actual-CUDA oracle has not produced a fixture (cuda-reference qualification gate)
+
+      Start 59: mac_lfkp_cpu
+59/76 Test #59: mac_lfkp_cpu ..........................   Passed    0.03 sec
+      Start 60: mac_lfkp_inspector_roundtrip
+60/76 Test #60: mac_lfkp_inspector_roundtrip ..........   Passed    1.52 sec
+      Start 61: mac_quantized_optimizer_cpu
+61/76 Test #61: mac_quantized_optimizer_cpu ...........   Passed    0.02 sec
+      Start 62: mac_quantized_optimizer
+62/76 Test #62: mac_quantized_optimizer ...............   Passed    0.77 sec
+      Start 63: mac_fastgs_backward_cuda_fastgs
+63/76 Test #63: mac_fastgs_backward_cuda_fastgs .......   Passed   44.05 sec
+      Start 64: mac_fastgs_normal_cuda_fastgs
+64/76 Test #64: mac_fastgs_normal_cuda_fastgs .........   Passed   54.06 sec
+      Start 65: mac_fastgs_trainer
+65/76 Test #65: mac_fastgs_trainer ....................   Passed   24.76 sec
+      Start 66: mac_normal_trainer_wiring_cpu
+66/76 Test #66: mac_normal_trainer_wiring_cpu .........   Passed    0.02 sec
+      Start 67: mac_normal_trainer_wiring
+67/76 Test #67: mac_normal_trainer_wiring .............   Passed    0.41 sec
+      Start 68: mac_normal_flatten_cpu
+68/76 Test #68: mac_normal_flatten_cpu ................   Passed    0.02 sec
+      Start 69: mac_normal_flatten
+69/76 Test #69: mac_normal_flatten ....................   Passed    0.52 sec
+      Start 70: mac_ssi_anchor_cpu
+70/76 Test #70: mac_ssi_anchor_cpu ....................   Passed    0.12 sec
+      Start 71: mac_ssi_anchor
+71/76 Test #71: mac_ssi_anchor ........................   Passed    0.43 sec
+      Start 72: mac_primitive_normal_cpu
+72/76 Test #72: mac_primitive_normal_cpu ..............   Passed    0.02 sec
+      Start 73: mac_primitive_normal
+73/76 Test #73: mac_primitive_normal ..................   Passed    1.54 sec
+      Start 74: mac_primitive_normal_cuda
+74/76 Test #74: mac_primitive_normal_cuda .............   Passed    2.12 sec
+      Start 75: mac_primitive_normal_fixture_cpu
+75/76 Test #75: mac_primitive_normal_fixture_cpu ......   Passed    0.12 sec
+      Start 76: mac_comparison_report_harness_cpu
+76/76 Test #76: mac_comparison_report_harness_cpu .....   Passed    1.65 sec
+
+88% tests passed, 9 tests failed out of 76
+
+Label Time Summary:
+component                       =   3.10 sec*proc (2 tests)
+cuda-reference                  = 106.69 sec*proc (11 tests)
+cuda-reference qualification    =   0.25 sec*proc (1 test)
+qualification                   = 128.35 sec*proc (10 tests)
+
+Total Test time (real) = 201.27 sec
+
+The following tests FAILED:
+	 47 - mac_normal_consistency (Failed)
+	 48 - mac_normal_consistency_precise (Failed)
+	 50 - mac_normal_prior_depth (Failed)
+	 51 - mac_normal_prior_depth_precise (Failed)
+	 52 - mac_normal_consistency_cuda (Failed)              cuda-reference qualification
+	 53 - mac_fastgs_forward_cuda (Failed)                  cuda-reference qualification
+	 54 - mac_fastgs_forward_cuda_fastgs (Failed)           cuda-reference qualification
+	 55 - mac_fastgs_forward_cuda_sm75 (Failed)             cuda-reference qualification
+	 58 - mac_mcmc_cuda (Failed)                            cuda-reference qualification
+Errors while running CTest

@@ -1,0 +1,10 @@
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+    Start 62: mac_fastgs_trainer
+1/1 Test #62: mac_fastgs_trainer ...............   Passed   26.41 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+qualification    =  26.41 sec*proc (1 test)
+
+Total Test time (real) =  26.41 sec

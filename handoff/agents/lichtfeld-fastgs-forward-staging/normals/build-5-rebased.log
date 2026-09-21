@@ -1,0 +1,28 @@
+   12 | #include "mac_fastgs_normal_cuda_fixture.hpp"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+[62/114] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/fastgs_trainer.cpp.o
+[63/114] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_forward_cuda_test.dir/tests/mac_fastgs_forward_cuda_test.cpp.o
+[64/114] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/quantized_optimizer.cpp.o
+[65/114] Building CXX object CMakeFiles/lichtfeld_mac_lfkp_test.dir/tests/mac_lfkp_test.cpp.o
+[66/114] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/mcmc_strategy.cpp.o
+[67/114] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_backward_cuda_test.dir/tests/mac_fastgs_backward_cuda_test.cpp.o
+[68/114] Building CXX object CMakeFiles/lichtfeld_mac_mcmc_test.dir/tests/mac_mcmc_test.cpp.o
+[69/114] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/lfkp.cpp.o
+[70/114] Building CXX object CMakeFiles/lichtfeld_mac_quantized_optimizer_test.dir/tests/mac_quantized_optimizer_test.cpp.o
+[71/114] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_trainer_check.dir/tests/mac_fastgs_trainer_check.cpp.o
+[72/114] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+ninja: build stopped: subcommand failed.
+BUILD_RC=1
+
+67% tests passed, 1 tests failed out of 3
+
+Label Time Summary:
+cuda-reference    =  43.22 sec*proc (1 test)
+qualification     =  65.62 sec*proc (2 tests)
+
+Total Test time (real) =  83.57 sec
+
+The following tests FAILED:
+	 13 - mac_training_cli (Failed)
+Errors while running CTest

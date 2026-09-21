@@ -1,0 +1,12 @@
+BUILD_RC=0
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+    Start 64: mac_fastgs_normal_cuda_fastgs
+1/1 Test #64: mac_fastgs_normal_cuda_fastgs ....   Passed   53.56 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+cuda-reference    =  53.56 sec*proc (1 test)
+qualification     =  53.56 sec*proc (1 test)
+
+Total Test time (real) =  53.56 sec
