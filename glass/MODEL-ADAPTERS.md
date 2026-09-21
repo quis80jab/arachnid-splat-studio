@@ -3,6 +3,7 @@
 ```sh
 ~/.venvs/crackseg/bin/python -B tools/model_node_runtime.py --request /absolute/request.json
 # Use ~/.venvs/depth-anything/bin/python for adapter=depth-anything.
+# Use ~/.venvs/rfdetr/bin/python (SPLAT_STUDIO_RFDETR_PYTHON) for RF-DETR checkpoints.
 ```
 
 The Node service in `model-node-service.mjs` calls this runtime after decoding
@@ -27,7 +28,7 @@ The shared request is unchanged:
 }
 ```
 
-`adapter`: `auto`, `depth-anything`, `onnx`. `device`: `auto`, `cpu`, `mps`,
+`adapter`: `auto`, `depth-anything`, `onnx`, `rfdetr`. `device`: `auto`, `cpu`, `mps`,
 `cuda`, or a CUDA index where supported. The Node service chooses Python.
 `frames` order and keys are preserved exactly. Every frame is required.
 `outDir` may be absent or an **existing empty directory**. Nonempty destinations,
@@ -99,6 +100,8 @@ rotation. Model-specific resizes are reported.
 | `auto`: recognized SegFormer | `overlay`, `labels`, `confidence`, `json` | `overlay` |
 | `auto`: YOLO segmentation | `overlay`, `labels`, `confidence`, `json` | `overlay` |
 | `auto`: YOLO detection/classification/pose | `overlay`, `json` | `overlay` |
+| `auto` / `rfdetr`: RF-DETR segmentation variant | `overlay`, `labels`, `confidence`, `json` | `overlay` |
+| `auto` / `rfdetr`: RF-DETR detection variant | `overlay`, `json` | `overlay` |
 | `depth-anything`: `da3-small` | `depth`, `overlay`, `json`, `confidence` when returned | `depth` |
 | `onnx`: `segmentation` | `overlay`, `labels`, `confidence`, `json` | `overlay` |
 | `onnx`: `depth` | `depth`, `overlay`, `json` | `depth` |
@@ -175,6 +178,123 @@ float bytes, without PNG quantization. Confidence-only requests fail if the mode
 does not return confidence. `preview` remains depth false color, explicitly
 described in the confidence result report.
 
+### RF-DETR training checkpoints
+
+Request `adapter:"rfdetr"` (or `auto`) with a `.pth`/`.pt` written by the
+`rfdetr` package's PyTorch-Lightning training stack (rfdetr >= 1.7). The Node
+service runs these in a dedicated interpreter, `SPLAT_STUDIO_RFDETR_PYTHON`,
+default `~/.venvs/rfdetr/bin/python`, chosen when the node adapter is `rfdetr`
+or when the registry probe of the selected weights reported `framework:"rfdetr"`.
+The verified `crackseg` interpreter is not modified (its `pip freeze` digest and
+site-packages mtime were rechecked after this work).
+
+Recognition uses the checkpoint's own keys, never the filename: a top-level
+mapping with string `rfdetr_version` and `model_name`. `auto` reaches this check
+only after the SegFormer and static Ultralytics checks decline. Anything else
+keeps the existing "explicit architecture adapter" refusal, and `adapter:"rfdetr"`
+on a non-container refuses with "Not an RF-DETR checkpoint".
+
+Loading policy (`model.safeLoad`, policy `rfdetr-lightning-container/v1`):
+`torch.serialization.get_unsafe_globals_in_checkpoint` must report **nothing**.
+Supported containers hold tensors, dicts, lists and scalars only (the local
+example, including its Lightning `loops`/`callbacks` dicts and dict `args`,
+needs no globals). No class is ever added to the allow-list, so
+`compatibilityGlobals` is always `[]`; a container that references any global,
+including the legacy `argparse.Namespace` args of pre-Lightning rfdetr files, is
+refused by the static scan before anything is unpickled. `weights_only=True`
+stays enabled everywhere. rfdetr's own loader is then handed a byte-identical
+private copy named `checkpoint.pth` (so its download/MD5 registry lookups stay
+inert) with `trust_checkpoint=False`; because the bytes were already verified to
+need no globals, its strict first attempt succeeds and its scoped-namespace retry
+and trusted-pickle fallback are never reached.
+
+Construction is rfdetr's own: `RFDETR.from_checkpoint` resolves the variant class
+from `model_name` (which must be exported by `rfdetr.variants`; plus-only
+detection XLarge/2XLarge classes need `rfdetr_plus` and refuse with rfdetr's
+message), infers the class count from the `class_embed` head and keypoint schema
+from `_kp_active_mask`, and builds the network with the variant's configuration.
+The adapter additionally passes `positional_encoding_size` taken from the
+checkpoint's own backbone position-embedding tensor when it is a square grid, so
+the trained grid is loaded as-is instead of being resampled to the variant
+default. The network weights are then compared tensor-by-tensor with the
+checkpoint's `model` mapping (EMA weights when `best_total_source` is `ema`;
+`state_dict` with the `model.` prefix stripped is the fallback): every key must
+be present on both sides and every tensor must be exactly equal, otherwise the
+load is refused as inexact. `model.stateDict`, `weightsKey`, `weightsSource`,
+`checkpointGlobalStep`, `lightningVersion`, `version` (checkpoint) and
+`rfdetrVersion` (installed) are reported. Class names come from
+`args.class_names` when their count matches the head, else `class 0..N-1`
+(`classNamesSource` says which). Keypoint variants are refused.
+
+Task is `segment` when the variant has a segmentation head, else `detect`.
+`imgsz` rounds down to a multiple of `patch_size * num_windows` (24 for the
+segmentation variants; 512 becomes 504) and must stay >= 96; the checkpoint's
+`nativeResolution` and the effective `processResolution` are both reported, and
+results depend on that choice. Inference is rfdetr's `predict` (RGB, bilinear
+resize without antialias, ImageNet normalization, masks and boxes mapped back to
+native size by rfdetr). rfdetr keeps detections with score **>** confidence
+among its top `num_select` (query, class) pairs, so one query may yield several
+class instances and `detectionsMayBeCapped` is true at `num_select`. Rows whose
+class index is rfdetr's no-object slot are dropped and counted
+(`backgroundSlotDropped`); boxes are clipped to the image and counted
+(`boxesClipped`). Segmentation rasters reuse the YOLO instance conventions:
+highest confidence wins overlap, ties keep first, label 255 means no prediction,
+confidence is the instance score (`round(score*255)`, at least 1 when accepted).
+JSON carries `predictions` (name, class, confidence, native `box`, `maskPixels`)
+and, for segmentation, references the merged labels/confidence PNG sidecars in
+`report.assets`; per-instance masks are not stored. Detection variants draw
+boxes with the Pillow bundled font and never produce rasters. `device:auto`
+selects MPS when available, else CPU; `cpu` and `mps` are supported.
+
+The probe is honest about interpreters. Under the default interpreter (no
+`rfdetr` package) `probe_checkpoint` returns a structured handoff:
+`ok:false, supported:false, framework:"rfdetr", requiresInterpreter:"rfdetr"`,
+with architecture, version, task (by the presence of `segmentation_head.*`
+tensors) and classes read from the container. `segmentation-models.mjs` then
+re-probes with the RF-DETR interpreter (or reports its absence). RF-DETR models
+are never `selectable` in the YOLO/SegFormer segmentation picker; their card says
+to use a model node, and the external app's registry cache receives
+`supported:false` while the Glass-only cache keeps the capability, as for
+SegFormer.
+
+Installed in `~/.venvs/rfdetr` (uv CPython 3.12.13, the same build as
+`crackseg`): `rfdetr 1.10.1`, `torch 2.13.0`, `torchvision 0.28.0`,
+`transformers 5.17.0`, `supervision 0.30.4`, `numpy 2.5.3`, `pillow 12.3.0`,
+`scipy 1.18.1`; plus `ultralytics 8.4.135`, `onnx 1.22.0`, `onnxruntime 1.30.0`
+and `pytest 9.1.1` so the complete runtime suite runs there too. No `rfdetr_plus`.
+
+Verified on 2026-09-21 with `/Users/ben/Downloads/checkpoint_best_total.pth`
+(SHA-256 `aa50f5de397f3b08d082a8e94de55fa6a42433f74d24adcbf7df72f271e64c00`,
+rfdetr 1.10.1, `RFDETRSeg2XLarge`, Lightning 2.6.6, global step 33600, EMA
+`model` weights, 601 tensors all exactly equal after loading, trained positional
+grid 106 vs variant default 64, classes `bolt`, `rivet`, `screw` from
+`args.class_names`): the crackseg probe returns the handoff card and the rfdetr
+probe returns `ok:true, supported:true, task:"segment"`. Two real 1280x720 RGB
+frames from `labeler-pwa/images` (rig-orin-01 captures) at imgsz 768,
+confidence 0.25: `json` output on `auto` -> MPS completed in 6.91 s including
+model load (1 and 3 instances; labels/confidence sidecars written); `overlay`
+output on CPU completed in 16.43 s. Those numbers are timing evidence only;
+nothing here evaluates the model's accuracy, and the user's checkpoint classes
+are known solely because the checkpoint says so. The registry route was also
+exercised end to end on a private Studio server (port 8799, scratch model roots,
+never the live 8798 instance): `POST /api/segmentation/models/upload` answered
+201 in 9.1 s with `framework:"rfdetr", supported:true, task:"segment",
+selectable:false`, `POST /api/segmentation/models/probe` re-validated it, and
+the Glass probe cache recorded the capability while the external registry copy
+was marked unsupported for the legacy app.
+
+Automated tests use synthetic containers and an rfdetr package double (variant
+lookup, `from_checkpoint`, `predict`); no real weights are loaded in the suite.
+They cover auto recognition by container keys, the no-globals policy (unlisted
+callable and namespace args refused before unpickling; filename ignored), the
+handoff card and CLI protocol, exact-weight verification (inexact and missing
+tensors refused), imgsz rounding, background-slot dropping, box clipping,
+highest-confidence-wins rasters, JSON/labels/confidence artifacts, detection
+variants, and keypoint/unknown-variant refusals. Not verified: real RF-DETR
+detection or keypoint checkpoints, plus-only variants, CUDA, and the service's
+MCAP weave with an RF-DETR node (the Node service tests use the fixture runtime;
+interpreter selection for `rfdetr` is unit-tested).
+
 ### Generic ONNX
 
 Use `adapter:"onnx"` with `.onnx` weights (`auto` also recognizes the suffix).
@@ -244,6 +364,8 @@ Tests use synthetic logits/tensors and small CPU ONNX graphs only. SegFormer and
 DA3 loader reuse are tested with synthetic model doubles; no user weights or
 captures are inferred in the automated suite. The parent owns the full service
 and MCAP smoke flow.
+Validation on 2026-09-21 after the RF-DETR adapter: **108 passed** with the
+crackseg interpreter and **108 passed** with the rfdetr interpreter (same file).
 Validation on 2026-09-10: **86 passed in 3.18s** with the crackseg interpreter,
 including scoped training-type compatibility, refusal of an unlisted callable,
 and an assertion that every tested load retains `weights_only=True`.

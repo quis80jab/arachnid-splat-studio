@@ -1,12 +1,13 @@
 export const MODEL_OUTPUTS = {
   auto: [['overlay','Annotated image'],['labels','Class labels'],['confidence','Confidence mask'],['json','Predictions · JSON']],
   'depth-anything': [['depth','Relative depth · float32']],
+  rfdetr: [['overlay','Annotated image'],['labels','Class labels'],['confidence','Confidence mask'],['json','Predictions · JSON']],
   onnx: [['overlay','Image / segmentation overlay'],['labels','Class labels'],['confidence','Confidence mask'],['depth','Relative depth · float32'],['json','Tensor / predictions · JSON']],
 };
 export function availableModelOutputs(adapter,{task,onnxTask}={}){
   const all=MODEL_OUTPUTS[adapter]||[];
   const allowed=adapter==='onnx'?{segmentation:['overlay','labels','confidence','json'],depth:['depth','overlay','json'],image:['overlay','json'],tensor:['json']}[onnxTask]
-    :adapter==='auto'&&['detect','classify','pose','obb'].includes(task)?['overlay','json']:null;
+    :['auto','rfdetr'].includes(adapter)&&['detect','classify','pose','obb'].includes(task)?['overlay','json']:null;
   return allowed?all.filter(([id])=>allowed.includes(id)):all;
 }
 export function modelNodeDefaults(captureId, topic, id) {

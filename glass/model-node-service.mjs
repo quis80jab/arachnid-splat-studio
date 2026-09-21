@@ -53,7 +53,7 @@ function specFrom(raw) {
     stride: raw.stride ?? 1, startSec: raw.startSec ?? 0, durationSec: raw.durationSec ?? 0, maxFrames: raw.maxFrames ?? 0,
     device: raw.device ?? 'auto', onnx: clone(raw.onnx ?? {})};
   if (!spec.topic.startsWith('/') || !/^\/[A-Za-z0-9_/-]+$/.test(string(spec.outputTopic, 'output topic'))) throw fail('Output topic must be an absolute topic containing letters, numbers, underscores, slashes or hyphens', 400);
-  if (!['auto', 'depth-anything', 'onnx'].includes(spec.adapter) || !['overlay', 'labels', 'confidence', 'depth', 'json'].includes(spec.output) || !['auto', 'cpu', 'mps'].includes(spec.device)) throw fail('Unsupported adapter, output or device', 400);
+  if (!['auto', 'depth-anything', 'onnx', 'rfdetr'].includes(spec.adapter) || !['overlay', 'labels', 'confidence', 'depth', 'json'].includes(spec.output) || !['auto', 'cpu', 'mps'].includes(spec.device)) throw fail('Unsupported adapter, output or device', 400);
   if (typeof spec.confidence !== 'number' || !Number.isFinite(spec.confidence) || spec.confidence < 0 || spec.confidence > 1) throw fail('Confidence must be between zero and one', 400);
   if (!Number.isSafeInteger(spec.imgsz) || spec.imgsz < 32 || spec.imgsz > 2048 || !Number.isSafeInteger(spec.stride) || spec.stride < 1 || !Number.isSafeInteger(spec.maxFrames) || spec.maxFrames < 0) throw fail('Invalid image size, stride or frame limit (zero means the whole topic)', 400);
   modelNodeWindow('0', spec.startSec, spec.durationSec);
@@ -407,7 +407,9 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
           frames: inputs.map(frame => ({key: frame.key, input: path.join(dir, frame.input)})), outDir: path.join(dir, 'prediction'), onnx: spec.onnx};
         writeJson(path.join(dir, 'request.json'), request); persist(job);
         const isDepth = weights.builtin;
-        const python = isDepth ? env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs/depth-anything/bin/python') : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
+        // RF-DETR checkpoints (explicit adapter, or auto with a registry probe that recognized one) need their own interpreter.
+        const isRfdetr = !isDepth && (spec.adapter === 'rfdetr' || weights.probe?.framework === 'rfdetr');
+        const python = isDepth ? env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs/depth-anything/bin/python') : isRfdetr ? env.SPLAT_STUDIO_RFDETR_PYTHON || path.join(os.homedir(), '.venvs/rfdetr/bin/python') : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
         job.stage = 'Running model'; job.completed = 0; job.total = inputs.length;
         await command(python, [TOOL, '--request', path.join(dir, 'request.json')]).catch(error => {
           if (typeof error?.message === 'string') error.message = error.message.replace(/^Depth tool/, 'Model runtime').replace(/^Depth study/, 'Model runtime');
