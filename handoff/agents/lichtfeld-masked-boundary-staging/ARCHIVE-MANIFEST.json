@@ -2,13 +2,13 @@
   "schema": 1,
   "archived": "2026-09-21",
   "source_root": "/Users/ben/work/lichtfeld-masked-boundary-staging",
-  "policy": "Continuation coordinator staging: scripts, findings, run/report JSON <= 512 KiB. Executable, object file and the 1.9 MB runs.json remain local (regenerable from archived inputs).",
+  "policy": "Continuation coordinator staging: scripts, findings, run/report/request JSON <= 512 KiB. Executable, object file and the 1.9 MB runs.json remain local (regenerable from archived inputs).",
   "files": [
     {
       "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/FINDINGS-20260921.md",
       "path": "handoff/agents/lichtfeld-masked-boundary-staging/FINDINGS-20260921.md",
-      "bytes": 5308,
-      "sha256": "3e2f0110cc357a40d05429a64bc01b3b4d4fea7fc3bd6f513b4d2a326068e5c9"
+      "bytes": 6582,
+      "sha256": "8c01305c87fbc8601c8fb39522ac0cb8219b9bb7ba3ee30c45f77a0cd1acf172"
     },
     {
       "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/boundary_diagnostic.cpp",
@@ -45,6 +45,66 @@
       "path": "handoff/agents/lichtfeld-masked-boundary-staging/evidence-v1-schema-bug-duplicate-keys/run.json",
       "bytes": 3560,
       "sha256": "07ffcaa6c743d8f4d76e32bf47c07b8fd4dc81a7eb2d34ff7fb845dc0b65f935"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/run_post_gpu_inspection.py",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/run_post_gpu_inspection.py",
+      "bytes": 5614,
+      "sha256": "be1b4a9c6f56071ab7816625a113fa2c7f23db0f9f2fdf58de9318e413edd648"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-flags-refusal.request.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-flags-refusal.request.json",
+      "bytes": 2877,
+      "sha256": "2104ee9d2b3c447ed10d256b2b5ac78491fcb1365cc1d3d81ebe7cd886541800"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-flags-refusal.result.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-flags-refusal.result.json",
+      "bytes": 830,
+      "sha256": "6ba3894f0fe7d5e21036a482ea78d179f7f0378b5dbcb8430b736d1cc54a32dc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-kind-refusal.request.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-kind-refusal.request.json",
+      "bytes": 2760,
+      "sha256": "f9f4237103682cf914b1a890a5ea206f6afe4a75620302b4321174e843eadead"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-kind-refusal.result.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/masked-kind-refusal.result.json",
+      "bytes": 808,
+      "sha256": "5e6a571a38d3070fe12221f8107d5fc899b55627d8a4ad577979e3cd616b0bbf"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/summary.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/summary.json",
+      "bytes": 1220,
+      "sha256": "dc2f7c95d7b45537fdb1d9faa2f70736b2b3d2ba2bb2bbc43ed5c83fe256e9a1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-real-inspection.request.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-real-inspection.request.json",
+      "bytes": 2779,
+      "sha256": "f08a9bd89e1e475bc66fc8171e53652141fd6741f75e453d7eea311aa160a664"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-real-inspection.result.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-real-inspection.result.json",
+      "bytes": 5870,
+      "sha256": "91bb06ad5af7c06d0242167474ef509812e24cc862408dcc71b8edf9f846977f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-recipe-mismatch.request.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-recipe-mismatch.request.json",
+      "bytes": 2779,
+      "sha256": "8baf3ce36728d585df7bf439667765a7412df3ebd2b73822d76fa2905ea8259f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-recipe-mismatch.result.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/inspection-v1/evidence-v1/unmasked-recipe-mismatch.result.json",
+      "bytes": 833,
+      "sha256": "713ae104d48295191b5ce9637311ff90e672837d885012967134bc92f74ce47f"
     }
   ],
   "omitted_preserved_locally": [

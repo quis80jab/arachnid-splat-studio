@@ -42,8 +42,23 @@ diagnostic and the 1.9 MB `runs.json` stay local, see each
   linker for Homebrew `clang++` on this PATH (`-ld_classic` rejected, MacOSX26
   `.tbd` unreadable); `-fuse-ld=/usr/bin/ld` works. Check PATH before any
   native rebuild.
-- Studio resume admission (item 1 of "Other unfinished work") was scoped but
-  not implemented in this record; see the native ledger for any later update.
+- **Masked CLI, the four skipped post-GPU inspection checks:** executed CPU-only
+  on the genuine artifacts with the unchanged binary (`inspection-v1/` in the
+  masked-boundary staging): two masked refusals, one complete audited real
+  inspection, one recipe-mismatch refusal, 4/4.
+- **Studio resume admission (item 1 of "Other unfinished work"):** a read-only
+  admission DRY RUN now exists in `glass/` (`apple-training-resume-admission.mjs`,
+  `describeResume(id,{totalIterations})`, `APPLE-RESUME-ADMISSION-HANDOFF.md`),
+  the first production use of the policy/IO/inspector modules. `start()` now
+  persists `budgetMiB`. It stages nothing, spawns no training, adds no HTTP
+  route and flips no flag; legacy jobs refuse with stable codes. **The live
+  directory was not touched**: `glass/` is ahead of `/Users/ben/work/splat-glass-mockup`
+  by `apple-training.mjs`, the new module, its test and the handoff note;
+  copy them under an idle check before any refresh.
+- **Accumulation capture plan:** `capture-plan-v1.json` in the accumulation
+  staging enumerates the complete-term capture (1,557 cases, ≈3,340 launches
+  per repeat); it exceeds the v4 256-case bound, so it is seven requests or a
+  reviewed bound change. Not sealed, not executed.
 
 ## Prompt to give the next agent
 

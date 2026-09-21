@@ -8,6 +8,7 @@ import {fileSignature} from './server-history.mjs';
 import {captureAppleTrainingSource} from './apple-training-source-provenance.mjs';
 import {captureAppleTrainingRuntime} from './apple-training-runtime-provenance.mjs';
 import {acquireAppleTrainingLease} from './apple-training-launch-lease.mjs';
+import {describeAppleResumeAdmission} from './apple-training-resume-admission.mjs';
 
 const PIN='02f40876803a2cfb78c9602be2dc05a4e433280f', LIMIT=32768;
 const fail=(message,statusCode=422)=>Object.assign(Error(message),{statusCode,code:'APPLE_TRAINING'});
@@ -245,6 +246,7 @@ export function createAppleTraining({workRoot,validatedTraining,
       const state={id:s.id,runId:s.runId,iterations:s.iterations,status:s.status,createdAt:new Date(s.createdAt).toISOString(),experimental:true,productionTraining:false,fullTrainingParity:false,artifactVerified:false,qualitySummary:null};
       for(const key of ['finishedAt','buildIdentity','error'])if(typeof s[key]==='string')state[key]=s[key].slice(0,key==='error'?1024:80);
       if(Number.isInteger(s.exitCode)||s.exitCode===null)state.exitCode=s.exitCode;
+      if(Number.isInteger(s.budgetMiB)&&s.budgetMiB>=64&&s.budgetMiB<=24576)state.budgetMiB=s.budgetMiB;
       if(s.interrupted===true)state.interrupted=true;
       const iteration=Number.isInteger(s.progress?.iteration)&&s.progress.iteration>=0&&s.progress.iteration<=s.iterations?s.progress.iteration:0;
       const job={dir,iterations:s.iterations,tail:typeof s.tail==='string'?s.tail.slice(-LIMIT):'',progress:{iteration,total:s.iterations},state};
@@ -487,7 +489,7 @@ export function createAppleTraining({workRoot,validatedTraining,
     const lease=acquireAppleTrainingLease({jobsRoot:root,id});let job;
     try{
       lease.assertHeld();fs.mkdirSync(dir,{mode:0o700});
-      job={dir,lease,iterations,controller:new AbortController(),tail:'',progress:{iteration:0,total:iterations},state:{id,runId,status:'validating',experimental:true,productionTraining:false,fullTrainingParity:false,artifactVerified:false,qualitySummary:null,iterations,config,createdAt:new Date().toISOString()}};
+      job={dir,lease,iterations,controller:new AbortController(),tail:'',progress:{iteration:0,total:iterations},state:{id,runId,status:'validating',experimental:true,productionTraining:false,fullTrainingParity:false,artifactVerified:false,qualitySummary:null,iterations,config,budgetMiB,createdAt:new Date().toISOString()}};
       persist(job);lease.assertHeld();
     }catch(e){try{lease.release()}catch{e.leaseRecoveryRequired=true}throw e}
     jobs.set(id,job);active=job;
@@ -495,6 +497,40 @@ export function createAppleTraining({workRoot,validatedTraining,
       try{lease.assertHeld()}catch(e){job.leaseFailure=e;job.controller.abort(e);job.child?.stop(e)}
     },250);job.leaseWatch.unref();
     job.done=run(job);return get(id);
+  }
+  // Read-only resume admission DRY RUN: fresh capability/runtime/source
+  // observations plus one CPU-only native inspection through the unchanged
+  // policy. Never stages, spawns training, records a job or takes the launch
+  // lease; refuses while any job or another description is active.
+  let describing=false;
+  async function describeResume(id,request) {
+    live();ensureRestored();if(!jobID(id))throw fail('Invalid Apple training job id');
+    const job=jobs.get(id);if(!job)throw fail('Unknown Apple training job',404);
+    if(!request||typeof request!=='object'||Array.isArray(request)||!isDeepStrictEqual(Object.keys(request),['totalIterations'])||!Number.isInteger(request.totalIterations)||request.totalIterations<1||request.totalIterations>1000)throw fail('Resume description accepts only {totalIterations:1..1000}');
+    if(active||describing||job.child)throw fail('Apple training or another resume description is active',409);
+    describing=true;
+    try{
+      const state=get(id);
+      if(!terminal(state.status))throw fail('Only terminal jobs can be described for resume',409);
+      const root=directory(job),context=await capabilityContext();
+      const real=fs.realpathSync(context.binary),binaryIdentity=proofSync(real);
+      let runtime=null;
+      if(context.caps.runtimeFileInventory==='apple-runtime-files-v1'){
+        const inventory=await execute(context.binary,['--runtime-files-json'],{timeout:probeTimeoutMs,collect:true});live();
+        if(inventory.code!==0||fileSignature(context.binary)!==context.signature)throw fail('Native runtime inventory failed or executable changed',503);
+        let descriptor;try{descriptor=JSON.parse(inventory.stdout)}catch{throw fail('Native runtime inventory is not JSON',503)}
+        runtime=(await captureAppleTrainingRuntime({descriptor,binary:real,buildIdentity:context.caps.buildIdentity,runId:state.runId})).record;live();
+      }
+      const source=await resolveTraining(state.runId);live();
+      const manifest=jsonFile(job.dir,'prepared/dataset.json');
+      const scratch=path.join(root,'.resume-inspection');
+      if(!fs.existsSync(scratch))fs.mkdirSync(scratch,{mode:0o700});
+      if(fs.lstatSync(scratch).isSymbolicLink()||fs.realpathSync(scratch)!==scratch)throw fail('Resume inspection scratch root changed');
+      return await describeAppleResumeAdmission({jobsRoot:root,job:{id,dir:job.dir,state,progress:job.progress},budgetMiB:state.budgetMiB,binary:real,
+        binaryIdentity:{bytes:binaryIdentity.bytes,sha256:binaryIdentity.sha256},manifestIdentity:{bytes:manifest.bytes.length,sha256:sha(manifest.bytes)},
+        capabilities:context.caps,runtime,approvedSource:{root:source.dataset,seed:source.verified},captureSource:captureAppleTrainingSource,
+        scratchRoot:scratch,spawnImpl,killGroup:(pid,signal)=>killImpl(-pid,signal)},{parentId:id,totalIterations:request.totalIterations});
+    }finally{describing=false}
   }
   function cancel(id) {ensureRestored();const job=jobs.get(id);if(!job)throw fail('Unknown Apple training job',404);if(!terminal(job.state.status)){job.cancelRequested=true;job.state.status='cancelling';job.controller?.abort(Error('Apple training cancelled'));job.child?.stop()}return get(id)}
   async function persistAll() {for(const job of jobs.values()){get(job.state.id);persist(job)}}
@@ -512,5 +548,5 @@ export function createAppleTraining({workRoot,validatedTraining,
   // Studio's recording, graph and viewers usable; retry restoration when the
   // cooperating owner has released its reservation, never steal it on startup.
   try{ensureRestored()}catch(e){if(e.code!=='APPLE_LEASE_BUSY')throw e}
-  return {capabilities,depthCapabilities,start,get,list,cancel,persistAll,dispose};
+  return {capabilities,depthCapabilities,start,get,list,cancel,describeResume,persistAll,dispose};
 }

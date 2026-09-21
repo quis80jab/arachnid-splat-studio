@@ -2,13 +2,25 @@
   "schema": 1,
   "archived": "2026-09-21",
   "source_root": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging",
-  "policy": "Continuation coordinator staging: scripts, findings, run/report JSON <= 512 KiB. Executable, object file and the 1.9 MB runs.json remain local (regenerable from archived inputs).",
+  "policy": "Continuation coordinator staging: scripts, findings, run/report/request JSON <= 512 KiB. Executable, object file and the 1.9 MB runs.json remain local (regenerable from archived inputs).",
   "files": [
     {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/FINDINGS-20260921.md",
       "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/FINDINGS-20260921.md",
-      "bytes": 6404,
-      "sha256": "c3ce446c514a03994120ae32c37e9f07f3b94eba5c8d3c244e16d91d4d6d3522"
+      "bytes": 7125,
+      "sha256": "b4789df307baa7d620af343f4483cd8e21ba55bf2d4fc6ef8194f0852a3f6b2b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-plan-v1-receivers.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-plan-v1-receivers.json",
+      "bytes": 17852,
+      "sha256": "884d24c2d8f7fde49285f4cbeb03df5e69d9ee0dace0cdb347aa84e265490467"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-plan-v1.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-plan-v1.json",
+      "bytes": 21376,
+      "sha256": "e4fecbe83bcf83c3c7e8d95079357ee321e9ec6b41a9355a5cec74bc9e18f4fe"
     },
     {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/cross_run_consistency.py",
