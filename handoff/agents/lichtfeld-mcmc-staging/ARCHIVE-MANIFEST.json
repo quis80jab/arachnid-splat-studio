@@ -2,7 +2,7 @@
  "schema": 1,
  "archived": "2026-09-21",
  "source_root": "/Users/ben/work/lichtfeld-mcmc-staging",
- "policy": "Coordinator archive of the C08 mcmc worker staging: findings, run reports and logs <= 512 KiB; PLYs/checkpoints (686 MB) stay local; see omitted.",
+ "policy": "Coordinator archive of the C08 worker staging (lichtfeld-mcmc-staging): findings, oracle evidence, run reports and logs <= 512 KiB; PLYs/checkpoints stay local; see omitted.",
  "omitted_preserved_locally": [
   {
    "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
@@ -22,10 +22,22 @@
  ],
  "files": [
   {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/GRANTS.jsonl",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/GRANTS.jsonl",
+   "bytes": 469,
+   "sha256": "fa828e5b55fc24e57a61f35196f2ae28fe05b769b5930a3037e01d7f544a4a66"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/oracle-rerun.sh",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/oracle-rerun.sh",
+   "bytes": 897,
+   "sha256": "a3cfd0286ed2e9c7b8459859d5b45ee187227d30f6e7f8969b013f1354836e6f"
+  },
+  {
    "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/FINDINGS-20260921.md",
    "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/FINDINGS-20260921.md",
-   "bytes": 4753,
-   "sha256": "60d570b9d77a748c3d543c318114af93b6d2efe66e61ca0e7e9038296ab6e763"
+   "bytes": 6270,
+   "sha256": "41b1b5587d86f481cff5a7134c87705b770d3bbb31374b1d72003e13bcd8cbac"
   },
   {
    "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/build-full.log",
@@ -62,6 +74,12 @@
    "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/mcmc500.log",
    "bytes": 35152,
    "sha256": "9ce0ba725f51a1eccc7bcbc2dd8090793ed03054ef32c093577baceeec5fd895"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/test-mcmc-cuda-fixture.log",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/test-mcmc-cuda-fixture.log",
+   "bytes": 1059,
+   "sha256": "7c657310dc0e145a1a9be7e2c36adc5b05aaecd2478507c432521c6f47a8aa42"
   },
   {
    "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/test-mcmc.log",
@@ -128,6 +146,36 @@
    "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/oracle/summary.json",
    "bytes": 418,
    "sha256": "e14824cedaa938a9892ac567550019bc36dd64fbc767ad48a25205ccbf83b6d3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/authored-worker.py",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/authored-worker.py",
+   "bytes": 15809,
+   "sha256": "df1ecd4c5bb517e1bfaae0a896f1f138ae588696276fd65b3ce619c1b3f4c8e3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/extracted.cu",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/extracted.cu",
+   "bytes": 8709,
+   "sha256": "d43c15d293cdf86290cb006e9bac8f6ada5e7ce1aaa4243bacbb4a2981b74d89"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/fixtures.json",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/fixtures.json",
+   "bytes": 343799,
+   "sha256": "f8370ad34b77b45085bc85829194bf30bf1876daa5c1f79a4a7e74176e8e2487"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/preflight.json",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/preflight.json",
+   "bytes": 4519,
+   "sha256": "5e15148047029a00f86ae67cfb92b2107be97884402da16b53e907492db62449"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/summary.json",
+   "path": "handoff/agents/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/summary.json",
+   "bytes": 1177,
+   "sha256": "768daa1b559fa0e632f826069048482619399aca1e4792e735b42f3cd9cee1d3"
   }
  ],
  "omitted": [
@@ -160,6 +208,21 @@
    "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle/request.json",
    "reason": "generated payload, media, binary or non-source asset",
    "bytes": 726127
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-actual/request.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 726127
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-rerun/attempt-1.stderr",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 872
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mcmc-staging/evidence-v1/oracle-rerun/attempt-1.stdout",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 0
   }
  ]
 }

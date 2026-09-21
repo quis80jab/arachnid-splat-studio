@@ -1,0 +1,13 @@
+PASS cpu parameters: defaults, parse, windows, refusals
+PASS cpu bounds
+PASS cpu gumbel
+PASS cpu models: LAS split, decay, noise
+PASS cpu lfkp: mrnf v3 round trip and refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS gpu rng
+  decay GPU vs CPU: 782/1200 bit-equal, max rel 3.22185e-07
+  noise GPU vs CPU: 819/900 bit-equal, max |diff|/|delta| 2.40541e-06
+PASS gpu kernels: decay, noise, prune remap, LAS split fill/append remaps
+PASS gpu compaction
+PASS gpu windows: five refinement windows, deterministic, LR decays, bounds cadence
+PASS mrnf: 4541 checks

@@ -1,0 +1,124 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-mrnf-staging",
+ "policy": "Coordinator archive of the C08 worker staging (lichtfeld-mrnf-staging): findings, oracle evidence, run reports and logs <= 512 KiB; PLYs/checkpoints stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/oracle-run.sh",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/oracle-run.sh",
+   "bytes": 753,
+   "sha256": "ae658dd0656004923f17768fe172d0c44dda0470fc0d68c84178d84d899d1749"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/oracle-slow-poll.sh",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/oracle-slow-poll.sh",
+   "bytes": 1160,
+   "sha256": "7efcd4606ecfd54d50100ab9c8ee260eead54d120edbef8eecb2547abfdc5fce"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/FINDINGS-20260921.md",
+   "bytes": 4597,
+   "sha256": "c55e3f993228f2f5b34578aa782e4fb7b2c79af0db8c9c9cf0b37648de90c698"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/build-full.log",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/build-full.log",
+   "bytes": 193,
+   "sha256": "89d302da1c067e4657ef183f05b599d554128a077e123ef46f8fb158155c9456"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/build.log",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/build.log",
+   "bytes": 6104,
+   "sha256": "2b17edf80e3ba8d5b719ba0d204a877a8c7ce60ce67c4cea92a3b46b546c009c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/cli-mrnf.log",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/cli-mrnf.log",
+   "bytes": 98,
+   "sha256": "5dde8bf0957039815ecfba2bbc391531ee2475352d563d84882be4a4bf9d5af6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/ctest-full-prefixture.log",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/ctest-full-prefixture.log",
+   "bytes": 50100,
+   "sha256": "8c4cf491f06974b7131de38ca192fd7cfc343052ed67b3e6405f036df6dc277e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/mrnf500.log",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/mrnf500.log",
+   "bytes": 44431,
+   "sha256": "ba655b0928570209a95d585988b223ec3bc55e3df3ea2c7ad4694dffc921d6f4"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/test-mrnf.log",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/test-mrnf.log",
+   "bytes": 561,
+   "sha256": "e398aea05bea551c041f2b7af58b5353ef3d7d10ab368829c17cfc6129fce22f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/mrnf500/capabilities.json",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/mrnf500/capabilities.json",
+   "bytes": 3569,
+   "sha256": "cbc5c5a6a34d331be3daf93334048866a98e734c722719888c4ca3ffb9cb3a5e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/mrnf500/report.json",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/mrnf500/report.json",
+   "bytes": 7448,
+   "sha256": "c50d2fb51782bb6a2d9beda3facd5bc883d7cca7d2bac9a9bab77102a2ad73d9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/oracle/attempts.log",
+   "path": "handoff/agents/lichtfeld-mrnf-staging/evidence-v1/oracle/attempts.log",
+   "bytes": 211,
+   "sha256": "4de713bcbb9404de20d9c32f330dd13baabcf3cec182b61224a25162f0e9ae9a"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 462
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/mrnf500/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 231624608
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/mrnf500/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 143461910
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/oracle/attempt-1.stderr",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 0
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-mrnf-staging/evidence-v1/oracle/attempt-1.stdout",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 0
+  }
+ ]
+}

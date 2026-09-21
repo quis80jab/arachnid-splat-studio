@@ -1,0 +1,13 @@
+PASS cpu rng: Philox KAT, curand layout, seed hash, uniform/normal conversions
+  binomial table max relative error vs long double: 6.01481e-07
+  relocation CPU model vs long double Eq. 9: opacity max rel 4.88776e-06, scale max rel 4.91631e-06 (worst ratio 4, float alternating series as pinned)
+PASS cpu relocation: coefficient table, Eq. 9 model, identity, post-processing
+  cumsum order sensitivity: 623/1000 prefix values differ between sequential and tree order; 0/5000 samples land elsewhere
+PASS cpu sampling: multinomial, ratios, targets, capacity
+PASS cpu cli
+PASS cpu lfkp: mcmc capacity fields round trip, refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+  relocation Apple vs actual CUDA: opacity max rel 2.17616e-05 (1116/2048 bit-equal), scales max rel 2.01796e-05 (1296/6144 bit-equal)
+  noise transform Apple vs actual CUDA (same noise values): displacement max rel 1.39144e-05 (3026/3072 means bit-equal)
+PASS gpu cuda fixture: tools/training_parity/evidence/cuda-mcmc-20260921T200002279266Z/fixtures.json
+PASS mcmc cuda fixture: 6582 checks

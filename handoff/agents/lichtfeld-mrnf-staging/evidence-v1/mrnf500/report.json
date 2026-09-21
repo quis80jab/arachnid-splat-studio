@@ -1,0 +1,279 @@
+{
+  "artifactVerified": true,
+  "bufferBudgetBytes": 2147483648,
+  "buildIdentity": "123b023b255f95fa7f46965cd18937162598a7f6f6c1e13ba213e7cf738a0dc9",
+  "checkpoint": "state.lfapple",
+  "checkpointFormat": "lfapple",
+  "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+  "depthMetrics": null,
+  "depthWeight": 0.0,
+  "device": "Apple M1 Pro",
+  "fullParity": false,
+  "gaussians": 578469,
+  "heldoutAfter": [
+    {
+      "frame": "0001.png",
+      "mse": 0.012152794748544693,
+      "psnr_db": 19.15323836938121,
+      "ssim": 0.6806657314300537
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.013010283932089806,
+      "psnr_db": 18.857132254373155,
+      "ssim": 0.677080899477005
+    }
+  ],
+  "heldoutBefore": [
+    {
+      "frame": "0001.png",
+      "mse": 0.02009350247681141,
+      "psnr_db": 16.969443552490986,
+      "ssim": 0.5587711930274963
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.013303253799676895,
+      "psnr_db": 18.760421233624523,
+      "ssim": 0.7102916836738586
+    }
+  ],
+  "initialGaussians": 500000,
+  "iteration": 500,
+  "loss": "l1",
+  "mrnf": {
+    "appendedTotal": 78469,
+    "bounds": {
+      "center": [
+        -3.773362159729004,
+        0.13784843683242798,
+        -13.07345962524414
+      ],
+      "extent": [
+        3.0887508392333984,
+        0.9365718960762024,
+        2.7663064002990723
+      ],
+      "maxExtent": 3.0887508392333984,
+      "medianSize": 5.5326128005981445,
+      "valid": true
+    },
+    "boundsPercentile": 0.800000011920929,
+    "boundsRecomputes": 1,
+    "capacity": 1000000,
+    "compactions": 0,
+    "cudaParityQualified": false,
+    "edgeMap": false,
+    "errorMap": false,
+    "freeRows": 0,
+    "growFraction": 0.07000000029802322,
+    "growUntilIter": 500,
+    "growthGradThreshold": 0.003000000026077032,
+    "maxCap": 1000000,
+    "meanGamma": 0.9908319449659865,
+    "meanLrUnscaled": 2.0185057955926055e-07,
+    "meansNoiseWeight": 50.0,
+    "name": "mrnf",
+    "noiseSteps": 499,
+    "opacityDecay": 0.004000000189989805,
+    "prunedTotal": 8696,
+    "refineEvery": 100,
+    "refinements": 4,
+    "reusedTotal": 8696,
+    "rng": "wall-clock-pinned",
+    "scaleDecay": 0.0020000000949949026,
+    "scaleGamma": 0.9993272817967419,
+    "scaleLrCurrent": 0.0050033657434544205,
+    "scoresActive": false,
+    "shNCapacityCells": 48000000,
+    "sourceCommit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "splitTotal": 87165,
+    "startRefine": 0,
+    "stopRefine": 500,
+    "windowsSinceBounds": 4
+  },
+  "optimizer": "joint-quantized",
+  "peakBufferBytes": 1022566352,
+  "quantizedOptimizer": {
+    "cudaParityQualified": false,
+    "fusedStepSizeFolding": true,
+    "gamma": 0.9908319448927676,
+    "globalLearningRate": 9.999999747378752e-06,
+    "groups": [
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1735407,
+        "layout": "contiguous",
+        "name": "xyz",
+        "packedWords": 1735407,
+        "stepCount": 499
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1735407,
+        "layout": "contiguous",
+        "name": "sh0",
+        "packedWords": 1735407,
+        "stepCount": 499
+      },
+      {
+        "attributes": 48,
+        "bits": 8,
+        "cells": 27767808,
+        "layout": "float4-swizzle-32",
+        "name": "shN",
+        "packedWords": 13883904,
+        "stepCount": 0
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1735407,
+        "layout": "contiguous",
+        "name": "scaling",
+        "packedWords": 1735407,
+        "stepCount": 499
+      },
+      {
+        "attributes": 4,
+        "bits": 16,
+        "cells": 2313876,
+        "layout": "contiguous",
+        "name": "rotation",
+        "packedWords": 2313876,
+        "stepCount": 499
+      },
+      {
+        "attributes": 1,
+        "bits": 16,
+        "cells": 578469,
+        "layout": "contiguous",
+        "name": "opacity",
+        "packedWords": 578469,
+        "stepCount": 499
+      }
+    ],
+    "kind": "joint-quantized",
+    "lastIterationSteps": false,
+    "learningRates": {
+      "opacity": 0.012000000104308128,
+      "rotation": 0.0020000000949949026,
+      "scaling": 0.0050033657434544205,
+      "sh0": 0.0020000000949949026,
+      "shN": 0.00010000000474974513,
+      "xyz": 1.1167611002777192e-06
+    },
+    "sceneScale": 0.5,
+    "shNActiveSlots": 12,
+    "shWarmupIterations": 1000,
+    "sourceCommit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "stepsApplied": 499,
+    "valueQuantization": "none-fp32"
+  },
+  "rasterizer": "vulkan-pinhole",
+  "refinement": {
+    "bounds_percentile": 0.800000011920929,
+    "cumsum": "n/a",
+    "freed_rows": "zero-quaternion-plus-apple-opacity-floor",
+    "grow_fraction": 0.07000000029802322,
+    "grow_until_iter": 500,
+    "growth_grad_threshold": 0.003000000026077032,
+    "max_cap": 1000000,
+    "means_lr": 1.9999999494757503e-05,
+    "means_lr_end": 2.0000000233721948e-07,
+    "means_noise_weight": 50.0,
+    "opacity_decay": 0.004000000189989805,
+    "opacity_lr": 0.012000000104308128,
+    "refine_every": 100,
+    "rng": "wall-clock-pinned",
+    "rotation_lr": 0.0020000000949949026,
+    "scale_decay": 0.0020000000949949026,
+    "scaling_lr": 0.007000000216066837,
+    "scaling_lr_end": 0.004999999888241291,
+    "scheduler": "created-not-stepped",
+    "schema": "apple-mrnf-v1",
+    "score": "grad2d-norm-plus-blending-weight-sum-no-error-map",
+    "shs_lr": 0.0020000000949949026,
+    "source_commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "start_refine": 0,
+    "stop_refine": 500,
+    "transcendentals": "ieee-not-sm75-fast-math",
+    "use_edge_map": false,
+    "use_error_map": false
+  },
+  "refinementWindows": 4,
+  "regularization": {
+    "opacityWeight": 0.0,
+    "parameterization": "activated-mean-raw-gradient",
+    "scaleWeight": 0.0
+  },
+  "seconds": 185.265828667,
+  "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+  "ssimWeight": 0.0,
+  "status": "experimental-complete",
+  "strategy": "mrnf",
+  "topologyChanges": 4,
+  "topologyEvents": [
+    {
+      "after": 519345,
+      "appended": 19345,
+      "before": 500000,
+      "boundsRecomputed": false,
+      "compacted": 0,
+      "iteration": 100,
+      "pruned": 368,
+      "reused": 368,
+      "seedCap": 104089495810000,
+      "seedGrow": 104089370305333,
+      "split": 19713,
+      "stage": "mrnf-refine"
+    },
+    {
+      "after": 537487,
+      "appended": 18142,
+      "before": 519345,
+      "boundsRecomputed": false,
+      "compacted": 0,
+      "iteration": 200,
+      "pruned": 2965,
+      "reused": 2965,
+      "seedCap": 104127377991125,
+      "seedGrow": 104127232786750,
+      "split": 21107,
+      "stage": "mrnf-refine"
+    },
+    {
+      "after": 556965,
+      "appended": 19478,
+      "before": 537487,
+      "boundsRecomputed": false,
+      "compacted": 0,
+      "iteration": 300,
+      "pruned": 2962,
+      "reused": 2962,
+      "seedCap": 104162584489625,
+      "seedGrow": 104162454938458,
+      "split": 22440,
+      "stage": "mrnf-refine"
+    },
+    {
+      "after": 578469,
+      "appended": 21504,
+      "before": 556965,
+      "boundsRecomputed": false,
+      "compacted": 0,
+      "iteration": 400,
+      "pruned": 2401,
+      "reused": 2401,
+      "seedCap": 104197950809625,
+      "seedGrow": 104197714884583,
+      "split": 23905,
+      "stage": "mrnf-refine"
+    }
+  ],
+  "topologyEventsTruncated": false,
+  "totalPruned": 0,
+  "totalSplit": 78469
+}

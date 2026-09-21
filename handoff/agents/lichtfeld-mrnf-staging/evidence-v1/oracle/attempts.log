@@ -1,0 +1,2 @@
+attempt 1 (fast loop) stopped by the worker before any preflight: coordinator reports an interactive user on scanstation2 Mon Sep 21 17:03:49 EDT 2026
+slow poll 1 lock held by 19119 Mon Sep 21 17:03:50 EDT 2026

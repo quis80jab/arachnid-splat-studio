@@ -1,0 +1,30 @@
+{
+  "status": "bounded_cuda_mcmc_oracle_validated",
+  "fixture_path": "tools/training_parity/evidence/cuda-mcmc-20260921T200002279266Z/fixtures.json",
+  "fixture_sha256": "f8370ad34b77b45085bc85829194bf30bf1876daa5c1f79a4a7e74176e8e2487",
+  "repeat_equal": true,
+  "source_sha256": "d43c15d293cdf86290cb006e9bac8f6ada5e7ce1aaa4243bacbb4a2981b74d89",
+  "audit": {
+    "relocation_opacity": {
+      "max_relative": 1.755371436595984e-05,
+      "bit_equal": 1317,
+      "total": 2048
+    },
+    "relocation_scale": {
+      "max_relative": 1.658315109508779e-05,
+      "bit_equal": 1379,
+      "total": 6144
+    },
+    "noise_displacement": {
+      "max_relative": 1.3914592232874616e-05,
+      "bit_equal": 3026,
+      "total": 3072
+    },
+    "finite": true,
+    "authority": "IEEE float32 Python models of the pinned formulas (math.pow/exp/log/sin/cos); actual CUDA runs sm_75 --use_fast_math MUFU approximations, so relative envelopes, not bit equality, are the audit",
+    "passed": true
+  },
+  "audited_offline_from_saved_runs": true,
+  "header_path": "tests/mac_mcmc_cuda_fixture.hpp",
+  "header_sha256": "b025160eb3b7f0181a13b4fe07e25e26c9920d43ca467bf3605fad69dc60f438"
+}
