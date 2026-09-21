@@ -1,0 +1,19 @@
+{
+  "chunks": 16,
+  "chunks_complete": 16,
+  "rows": 2028,
+  "depth_rows": 1014,
+  "depth_rows_apple_outside_bound": 1014,
+  "fresh_cuda_reachable_all": true,
+  "fresh_cuda_unreachable": 0,
+  "original_cuda_unreachable": 0,
+  "local_terms_all_bit_equal": false,
+  "local_terms_not_bit_equal": 4,
+  "apple_reachable": 2028,
+  "fresh_equals_original_both": 2028,
+  "raw_local_model_differences": 8,
+  "baseline_outside_bound": 18,
+  "repeat_raw_differences": 18,
+  "authority": "Actual isolated CUDA words from 16 separately admitted chunks; CPU fold in binary32; no scheduler proof",
+  "scheduler_proof": false
+}

@@ -1,0 +1,1111 @@
+[
+  {
+    "case": "small_cy_bits_981668463__isolated_0",
+    "center": 0,
+    "modeled_active": false,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "1": 0,
+      "12": 0
+    },
+    "predicted_isolated_alpha": {
+      "1": 0,
+      "12": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_8",
+    "center": 8,
+    "modeled_active": false,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "7": 0,
+      "9": 0,
+      "20": 0
+    },
+    "predicted_isolated_alpha": {
+      "7": 0,
+      "9": 0,
+      "20": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_9",
+    "center": 9,
+    "modeled_active": false,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "8": 0,
+      "10": 0,
+      "21": 0
+    },
+    "predicted_isolated_alpha": {
+      "8": 0,
+      "10": 0,
+      "21": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_19",
+    "center": 19,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "7": 873008382,
+      "18": 1141564303,
+      "20": 3289047951,
+      "31": 3020492030
+    },
+    "predicted_isolated_alpha": {
+      "7": 2853156168,
+      "18": 3121717941,
+      "20": 974234293,
+      "31": 705672520
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_20",
+    "center": 20,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "8": 873008381,
+      "19": 1141564302,
+      "21": 3289047950,
+      "32": 3020492029
+    },
+    "predicted_isolated_alpha": {
+      "8": 2853156167,
+      "19": 3121717940,
+      "21": 974234292,
+      "32": 705672519
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_21",
+    "center": 21,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "9": 873008383,
+      "20": 1141564304,
+      "22": 3289047952,
+      "33": 3020492031
+    },
+    "predicted_isolated_alpha": {
+      "9": 2853156169,
+      "20": 3121717942,
+      "22": 974234294,
+      "33": 705672521
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_22",
+    "center": 22,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "10": 873008380,
+      "21": 1141564301,
+      "23": 3289047949,
+      "34": 3020492028
+    },
+    "predicted_isolated_alpha": {
+      "10": 2853156166,
+      "21": 3121717938,
+      "23": 974234290,
+      "34": 705672518
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_32",
+    "center": 32,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "20": 939334825,
+      "31": 1141564302,
+      "33": 3289047950,
+      "44": 3086818473
+    },
+    "predicted_isolated_alpha": {
+      "20": 2919543836,
+      "31": 3121717940,
+      "33": 974234292,
+      "44": 772060188
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_981668463__isolated_33",
+    "center": 33,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "21": 939334829,
+      "32": 1141564304,
+      "34": 3289047952,
+      "45": 3086818477
+    },
+    "predicted_isolated_alpha": {
+      "21": 2919543839,
+      "32": 3121717942,
+      "34": 974234294,
+      "45": 772060191
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_0",
+    "center": 0,
+    "modeled_active": false,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "1": 0,
+      "12": 0
+    },
+    "predicted_isolated_alpha": {
+      "1": 0,
+      "12": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_14",
+    "center": 14,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "2": 0,
+      "13": 1141564303,
+      "15": 3289047951,
+      "26": 0
+    },
+    "predicted_isolated_alpha": {
+      "2": 0,
+      "13": 3121717941,
+      "15": 974234293,
+      "26": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_15",
+    "center": 15,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "3": 0,
+      "14": 1141564303,
+      "16": 3289047951,
+      "27": 0
+    },
+    "predicted_isolated_alpha": {
+      "3": 0,
+      "14": 3121717941,
+      "16": 974234293,
+      "27": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_16",
+    "center": 16,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "4": 0,
+      "15": 1141564303,
+      "17": 3289047951,
+      "28": 0
+    },
+    "predicted_isolated_alpha": {
+      "4": 0,
+      "15": 3121717941,
+      "17": 974234293,
+      "28": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_17",
+    "center": 17,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "5": 0,
+      "16": 1141564304,
+      "18": 3289047952,
+      "29": 0
+    },
+    "predicted_isolated_alpha": {
+      "5": 0,
+      "16": 3121717942,
+      "18": 974234294,
+      "29": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_18",
+    "center": 18,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "6": 0,
+      "17": 1141564303,
+      "19": 3289047951,
+      "30": 0
+    },
+    "predicted_isolated_alpha": {
+      "6": 0,
+      "17": 3121717941,
+      "19": 974234293,
+      "30": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_19",
+    "center": 19,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "7": 0,
+      "18": 1141564303,
+      "20": 3289047951,
+      "31": 0
+    },
+    "predicted_isolated_alpha": {
+      "7": 0,
+      "18": 3121717941,
+      "20": 974234293,
+      "31": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_20",
+    "center": 20,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "8": 0,
+      "19": 1141564302,
+      "21": 3289047950,
+      "32": 0
+    },
+    "predicted_isolated_alpha": {
+      "8": 0,
+      "19": 3121717940,
+      "21": 974234292,
+      "32": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_25",
+    "center": 25,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "13": 0,
+      "24": 1141564303,
+      "26": 3289047951,
+      "37": 0
+    },
+    "predicted_isolated_alpha": {
+      "13": 0,
+      "24": 3121717941,
+      "26": 974234293,
+      "37": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_26",
+    "center": 26,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "14": 0,
+      "25": 1141564303,
+      "27": 3289047951,
+      "38": 0
+    },
+    "predicted_isolated_alpha": {
+      "14": 0,
+      "25": 3121717941,
+      "27": 974234293,
+      "38": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_27",
+    "center": 27,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "15": 0,
+      "26": 1141564303,
+      "28": 3289047951,
+      "39": 0
+    },
+    "predicted_isolated_alpha": {
+      "15": 0,
+      "26": 3121717941,
+      "28": 974234293,
+      "39": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_28",
+    "center": 28,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "16": 0,
+      "27": 1141564303,
+      "29": 3289047951,
+      "40": 0
+    },
+    "predicted_isolated_alpha": {
+      "16": 0,
+      "27": 3121717941,
+      "29": 974234293,
+      "40": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_29",
+    "center": 29,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "17": 0,
+      "28": 1141564304,
+      "30": 3289047952,
+      "41": 0
+    },
+    "predicted_isolated_alpha": {
+      "17": 0,
+      "28": 3121717942,
+      "30": 974234294,
+      "41": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_30",
+    "center": 30,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "18": 0,
+      "29": 1141564303,
+      "31": 3289047951,
+      "42": 0
+    },
+    "predicted_isolated_alpha": {
+      "18": 0,
+      "29": 3121717941,
+      "31": 974234293,
+      "42": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_31",
+    "center": 31,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "19": 0,
+      "30": 1141564303,
+      "32": 3289047951,
+      "43": 0
+    },
+    "predicted_isolated_alpha": {
+      "19": 0,
+      "30": 3121717941,
+      "32": 974234293,
+      "43": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_32",
+    "center": 32,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "20": 0,
+      "31": 1141564302,
+      "33": 3289047950,
+      "44": 0
+    },
+    "predicted_isolated_alpha": {
+      "20": 0,
+      "31": 3121717940,
+      "33": 974234292,
+      "44": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_33",
+    "center": 33,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "21": 0,
+      "32": 1141564304,
+      "34": 3289047952,
+      "45": 0
+    },
+    "predicted_isolated_alpha": {
+      "21": 0,
+      "32": 3121717942,
+      "34": 974234294,
+      "45": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_38",
+    "center": 38,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "26": 939816044,
+      "37": 1141564303,
+      "39": 3289047951,
+      "50": 3087299692
+    },
+    "predicted_isolated_alpha": {
+      "26": 2919949199,
+      "37": 3121717941,
+      "39": 974234293,
+      "50": 772465551
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_39",
+    "center": 39,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "27": 939816044,
+      "38": 1141564303,
+      "40": 3289047951,
+      "51": 3087299692
+    },
+    "predicted_isolated_alpha": {
+      "27": 2919949199,
+      "38": 3121717941,
+      "40": 974234293,
+      "51": 772465551
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_40",
+    "center": 40,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "28": 939816044,
+      "39": 1141564303,
+      "41": 3289047951,
+      "52": 3087299692
+    },
+    "predicted_isolated_alpha": {
+      "28": 2919949199,
+      "39": 3121717941,
+      "41": 974234293,
+      "52": 772465551
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_41",
+    "center": 41,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "29": 939816045,
+      "40": 1141564304,
+      "42": 3289047952,
+      "53": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "29": 2919949200,
+      "40": 3121717942,
+      "42": 974234294,
+      "53": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_42",
+    "center": 42,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "30": 939816044,
+      "41": 1141564303,
+      "43": 3289047951,
+      "54": 3087299692
+    },
+    "predicted_isolated_alpha": {
+      "30": 2919949199,
+      "41": 3121717941,
+      "43": 974234293,
+      "54": 772465551
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_43",
+    "center": 43,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "31": 939816044,
+      "42": 1141564303,
+      "44": 3289047951,
+      "55": 3087299692
+    },
+    "predicted_isolated_alpha": {
+      "31": 2919949199,
+      "42": 3121717941,
+      "44": 974234293,
+      "55": 772465551
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_44",
+    "center": 44,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "32": 939816043,
+      "43": 1141564302,
+      "45": 3289047950,
+      "56": 3087299691
+    },
+    "predicted_isolated_alpha": {
+      "32": 2919949198,
+      "43": 3121717940,
+      "45": 974234292,
+      "56": 772465550
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_86",
+    "center": 86,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "74": 939816045,
+      "85": 1141564303,
+      "87": 3289047951,
+      "98": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "74": 2919949200,
+      "85": 3121717941,
+      "87": 974234293,
+      "98": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_87",
+    "center": 87,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "75": 939816045,
+      "86": 1141564303,
+      "88": 3289047951,
+      "99": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "75": 2919949200,
+      "86": 3121717941,
+      "88": 974234293,
+      "99": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_88",
+    "center": 88,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "76": 939816045,
+      "87": 1141564303,
+      "89": 3289047951,
+      "100": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "76": 2919949200,
+      "87": 3121717941,
+      "89": 974234293,
+      "100": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_89",
+    "center": 89,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "77": 939816045,
+      "88": 1141564303,
+      "90": 3289047951,
+      "101": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "77": 2919949200,
+      "88": 3121717941,
+      "90": 974234293,
+      "101": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_90",
+    "center": 90,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "78": 939816045,
+      "89": 1141564303,
+      "91": 3289047951,
+      "102": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "78": 2919949200,
+      "89": 3121717941,
+      "91": 974234293,
+      "102": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_91",
+    "center": 91,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "79": 939816045,
+      "90": 1141564303,
+      "92": 3289047951,
+      "103": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "79": 2919949200,
+      "90": 3121717941,
+      "92": 974234293,
+      "103": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_92",
+    "center": 92,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "80": 939816044,
+      "91": 1141564302,
+      "93": 3289047950,
+      "104": 3087299692
+    },
+    "predicted_isolated_alpha": {
+      "80": 2919949199,
+      "91": 3121717940,
+      "93": 974234292,
+      "104": 772465551
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_93",
+    "center": 93,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "81": 939816045,
+      "92": 1141564303,
+      "94": 3289047951,
+      "105": 3087299693
+    },
+    "predicted_isolated_alpha": {
+      "81": 2919949200,
+      "92": 3121717941,
+      "94": 974234293,
+      "105": 772465552
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_97",
+    "center": 97,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "85": 0,
+      "96": 1141564303,
+      "98": 3289047951,
+      "109": 0
+    },
+    "predicted_isolated_alpha": {
+      "85": 0,
+      "96": 3121717941,
+      "98": 974234293,
+      "109": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_98",
+    "center": 98,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "86": 0,
+      "97": 1141564303,
+      "99": 3289047951,
+      "110": 0
+    },
+    "predicted_isolated_alpha": {
+      "86": 0,
+      "97": 3121717941,
+      "99": 974234293,
+      "110": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_99",
+    "center": 99,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "87": 0,
+      "98": 1141564303,
+      "100": 3289047951,
+      "111": 0
+    },
+    "predicted_isolated_alpha": {
+      "87": 0,
+      "98": 3121717941,
+      "100": 974234293,
+      "111": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_100",
+    "center": 100,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "88": 0,
+      "99": 1141564303,
+      "101": 3289047951,
+      "112": 0
+    },
+    "predicted_isolated_alpha": {
+      "88": 0,
+      "99": 3121717941,
+      "101": 974234293,
+      "112": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_101",
+    "center": 101,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "89": 0,
+      "100": 1141564303,
+      "102": 3289047951,
+      "113": 0
+    },
+    "predicted_isolated_alpha": {
+      "89": 0,
+      "100": 3121717941,
+      "102": 974234293,
+      "113": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_102",
+    "center": 102,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "90": 0,
+      "101": 1141564303,
+      "103": 3289047951,
+      "114": 0
+    },
+    "predicted_isolated_alpha": {
+      "90": 0,
+      "101": 3121717941,
+      "103": 974234293,
+      "114": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_103",
+    "center": 103,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "91": 0,
+      "102": 1141564303,
+      "104": 3289047951,
+      "115": 0
+    },
+    "predicted_isolated_alpha": {
+      "91": 0,
+      "102": 3121717941,
+      "104": 974234293,
+      "115": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_104",
+    "center": 104,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "92": 0,
+      "103": 1141564302,
+      "105": 3289047950,
+      "116": 0
+    },
+    "predicted_isolated_alpha": {
+      "92": 0,
+      "103": 3121717940,
+      "105": 974234292,
+      "116": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_105",
+    "center": 105,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "93": 0,
+      "104": 1141564303,
+      "106": 3289047951,
+      "117": 0
+    },
+    "predicted_isolated_alpha": {
+      "93": 0,
+      "104": 3121717941,
+      "106": 974234293,
+      "117": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_106",
+    "center": 106,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "94": 0,
+      "105": 1141564301,
+      "107": 3289047949,
+      "118": 0
+    },
+    "predicted_isolated_alpha": {
+      "94": 0,
+      "105": 3121717938,
+      "107": 974234290,
+      "118": 0
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_110",
+    "center": 110,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "98": 952544930,
+      "109": 1141564303,
+      "111": 3289047951,
+      "122": 3100028578
+    },
+    "predicted_isolated_alpha": {
+      "98": 2932888918,
+      "109": 3121717941,
+      "111": 974234293,
+      "122": 785405270
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_111",
+    "center": 111,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "99": 952544930,
+      "110": 1141564303,
+      "112": 3289047951,
+      "123": 3100028578
+    },
+    "predicted_isolated_alpha": {
+      "99": 2932888918,
+      "110": 3121717941,
+      "112": 974234293,
+      "123": 785405270
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_112",
+    "center": 112,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "100": 952544930,
+      "111": 1141564303,
+      "113": 3289047951,
+      "124": 3100028578
+    },
+    "predicted_isolated_alpha": {
+      "100": 2932888918,
+      "111": 3121717941,
+      "113": 974234293,
+      "124": 785405270
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_113",
+    "center": 113,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "101": 952544932,
+      "112": 1141564304,
+      "114": 3289047952,
+      "125": 3100028580
+    },
+    "predicted_isolated_alpha": {
+      "101": 2932888920,
+      "112": 3121717942,
+      "114": 974234294,
+      "125": 785405272
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_114",
+    "center": 114,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "102": 952544930,
+      "113": 1141564303,
+      "115": 3289047951,
+      "126": 3100028578
+    },
+    "predicted_isolated_alpha": {
+      "102": 2932888918,
+      "113": 3121717941,
+      "115": 974234293,
+      "126": 785405270
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_115",
+    "center": 115,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "103": 952544930,
+      "114": 1141564303,
+      "116": 3289047951,
+      "127": 3100028578
+    },
+    "predicted_isolated_alpha": {
+      "103": 2932888918,
+      "114": 3121717941,
+      "116": 974234293,
+      "127": 785405270
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_116",
+    "center": 116,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "104": 952544928,
+      "115": 1141564302,
+      "117": 3289047950,
+      "128": 3100028576
+    },
+    "predicted_isolated_alpha": {
+      "104": 2932888916,
+      "115": 3121717940,
+      "117": 974234292,
+      "128": 785405268
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  },
+  {
+    "case": "small_cy_bits_1056964608__isolated_117",
+    "center": 117,
+    "modeled_active": true,
+    "cpu_model_only": true,
+    "predicted_isolated_depth": {
+      "105": 952544932,
+      "116": 1141564304,
+      "118": 3289047952,
+      "129": 3100028580
+    },
+    "predicted_isolated_alpha": {
+      "105": 2932888920,
+      "116": 3121717942,
+      "118": 974234294,
+      "129": 785405272
+    },
+    "output_semantics": "Source atomicAdd result with +0 seed, not raw pre-atomic register; no concurrent writer at a receiver"
+  }
+]

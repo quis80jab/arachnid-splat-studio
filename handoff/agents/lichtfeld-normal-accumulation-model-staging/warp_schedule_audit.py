@@ -96,6 +96,7 @@ def within(a_word, b_word, atol, rtol):
 class Row:
     def __init__(self, raw, width, height):
         self.raw = raw
+        self.width, self.height = width, height
         self.case = raw['case']
         self.field = raw['field']
         self.repeat = raw['repeat']
@@ -208,14 +209,17 @@ def hypothesis_C(rows, warps):
 
 
 def main():
-    rows_raw = json.loads(ROWS.read_text())
+    rows_path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROWS
+    out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / 'evidence-v1'
+    rows_raw = json.loads(rows_path.read_text())
     request = json.loads(REQUEST.read_text())
     inputs = {c['name']: c for c in request['inputs']}
     policy = request['analysis_policy']['primary_policy']['primary']['tolerances']
     rows = []
     for raw in rows_raw:
-        geom = inputs[raw['case']]
-        rows.append(Row(raw, geom['width'], geom['height']))
+        width = raw.get('width') or inputs[raw['case']]['width']
+        height = raw.get('height') or inputs[raw['case']]['height']
+        rows.append(Row(raw, width, height))
 
     # Self-checks against the frozen analysis: direction order reproduces Apple,
     # every CUDA word is reachable by some permutation of its own terms.
@@ -243,9 +247,9 @@ def main():
         c_all += bool(hC['satisfiable'])
         report['%s/repeat-%d' % key] = dict(
             case=key[0], repeat=key[1], receivers=[r.receiver for r in grp], fields=[r.field for r in grp],
-            width=inputs[key[0]]['width'], height=inputs[key[0]]['height'],
-            pixels=inputs[key[0]]['width'] * inputs[key[0]]['height'],
-            blocks=min((inputs[key[0]]['width'] * inputs[key[0]]['height'] + THREADS - 1) // THREADS, MAX_BLOCKS),
+            width=grp[0].width, height=grp[0].height,
+            pixels=grp[0].width * grp[0].height,
+            blocks=min((grp[0].width * grp[0].height + THREADS - 1) // THREADS, MAX_BLOCKS),
             warps_present=[list(w) for w in warps],
             per_row=[dict(receiver=r.receiver, field=r.field, events=[list(e) for e in r.events],
                           exact_permutations=[[list(e) for e in p] for p in sorted(r.exact)],
@@ -268,11 +272,11 @@ def main():
         gpu_or_remote_executed=False, source_or_tolerance_edits=False,
         unchanged_bounds=policy,
         scope='If H_C is unsatisfiable for any run, per-warp program order plus some warp interleaving cannot explain that run and the model is falsified. If satisfiable everywhere, the model is consistent with the samples but not proven; a fitted timeline is not a production ordering.')
-    out = HERE / 'evidence-v1'
+    out = out_dir
     out.mkdir(exist_ok=False)
     (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     (out / 'runs.json').write_text(json.dumps(report, indent=2) + '\n')
-    manifest = dict(inputs={str(p): sha(p) for p in (Path(__file__), ROWS, REQUEST)},
+    manifest = dict(inputs={str(p): sha(p) for p in (Path(__file__), rows_path, REQUEST)},
                     files={p.name: sha(p) for p in out.iterdir() if p.is_file()})
     (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps(summary, indent=2))

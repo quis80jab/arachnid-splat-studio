@@ -1,0 +1,50 @@
+{
+  "authority": "CPU-only offline audit of actual isolated CUDA output words against the pinned kernel launch geometry; hypotheses about atomic arrival order, not a scheduler observation",
+  "pinned_ref": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "kernel": "src/training/kernels/normal_consistency_loss.cu consistency_grad_kernel",
+  "launch_geometry": {
+    "threads_per_block": 256,
+    "max_blocks": 1024,
+    "warp": 32,
+    "scatter_program_order": [
+      "idx+1",
+      "idx-1",
+      "idx+width",
+      "idx-width"
+    ]
+  },
+  "rows": 2028,
+  "runs": 64,
+  "self_check_direction_order_equals_apple_rows": 2028,
+  "self_check_cuda_word_reachable_by_own_terms_rows": 2028,
+  "H_B_instruction_major_equals_fixed_direction_order": true,
+  "H_B_matches_all_rows": false,
+  "runs_with_a_sequential_warp_order_matching_all_rows": 64,
+  "runs_with_a_general_interleaving_matching_all_rows": 64,
+  "dfs_node_budget": 5000000,
+  "gpu_or_remote_executed": false,
+  "source_or_tolerance_edits": false,
+  "unchanged_bounds": {
+    "alpha": [
+      1e-06,
+      0.0001
+    ],
+    "depth": [
+      5e-07,
+      0.0001
+    ],
+    "diagnostics": [
+      4e-06,
+      1e-05
+    ],
+    "loss": [
+      3e-06,
+      0.0001
+    ],
+    "normal": [
+      3e-07,
+      6e-05
+    ]
+  },
+  "scope": "If H_C is unsatisfiable for any run, per-warp program order plus some warp interleaving cannot explain that run and the model is falsified. If satisfiable everywhere, the model is consistent with the samples but not proven; a fitted timeline is not a production ordering."
+}

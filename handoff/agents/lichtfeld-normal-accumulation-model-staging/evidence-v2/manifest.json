@@ -1,0 +1,29 @@
+{
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/analyze_v5.py": "5bd3a61b64d2b36244f377aea11dafb68efff09fb5b22f485b4a681c6089ac71",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/inline-atomic-v3/prepared-v1/attempt/inline_atomic-repeat-1.json": "e84b93e0e56fcb7d2b5072bbc2077a084034d9961567a1344637fa0d10c4289a",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-1.json": "127c52b43c23243ba3ea8aa6383d477158ea6f0425af8f12a959fa68a0604c01",
+    "/Users/ben/work/lichtfeld-normal-consistency-cuda-staging/evidence/20260921T014159930094Z/run-2.json": "867ded58d720d8ca00f3301588b3a0b4cce039116902f9f243e0e6ff16ca9c7e",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/request.json": "d7617c9fb2bfc59216f12af2305cbd4486aad9ac72de4e0b445648c1e2c50319",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/request.json": "74a40309017d48f458a424df8e99ad7822a9ef1f6ec31c4a0e2a06bde371bf00",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/request.json": "befc0c7392562414b5ebea7139e84021fc273b3b1ae212d45975a9ed3083ff02",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/request.json": "9c98e77300098177feea127801f0928450bdcdcf62baae80e35b2cfd0036416b",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/request.json": "998985570ca452409d914ea899a0f1db3332f08db87e4177ac739e2c531e6dbf",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/request.json": "a73e732fbbe58384e98f36e4b5f424345bfb3df91e3745723d7ea3980e57debd",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/request.json": "cde646bb0e627daa86d1952bbd79c7c157ed4cb55e65eec001eb17e9b27496b9",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/request.json": "596fc8721c3c45b48789e9b1148d1571b437817d2d07bd94a7efc5bc5159f9fe",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/request.json": "a49a6fa65606996f023427292d1daa2065e4785b5745c0275ac9a96cc5ed2b86",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/request.json": "1da5e9c872ae6b149a97489caa5b1063f8efa5cd1c338c92e7a5c40f3127485f",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/request.json": "9e2aae4b77672a9eb1c53a720f1dc9431d090911f9f6f020de91a0e9d01317c7",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/request.json": "d66832c2126844f180a4b09d433a86ddec47fad8d0d6feb85598ead7358790a0",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/request.json": "0471bd399778ac0a87e36665d00898a8e1effea4df701d6942aa85c1b76e9821",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/request.json": "b8f5bedd082f2bde9150403e821768641ffb7ba3b650512910547a0b0d028523",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/request.json": "ab863b8756ec8c5c7bced3777c04c0f8bc5685a40500d4bf568c5dee92eacad8",
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/request.json": "b979be17cd89c1568d7feb4a8b672ae24d9c2b957f5c9e5e9f481fb07fbd1292"
+  },
+  "files": {
+    "summary.json": "7a3cc1526a21c5ace63975841ebe41d829fb78adda1370af11aa6f54e9954d68",
+    "actual-term-recombinations-complete.json": "b0f2d615b9e6e0f740bbb36907be3de07ef8f821ae780f2bc5850e9aebd6cbef",
+    "chunk-status.json": "c2a91a46276bc9017ba1f385959883852dda374f31d38c62f7944a91fda32c3b"
+  }
+}

@@ -2,13 +2,13 @@
   "schema": 1,
   "archived": "2026-09-21",
   "source_root": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging",
-  "policy": "Continuation coordinator staging: scripts, findings, run/report/request JSON <= 512 KiB. Executable, object file and the 1.9 MB runs.json remain local (regenerable from archived inputs).",
+  "policy": "Coordinator staging: scripts, findings, request/run/report JSON <= 512 KiB. Executables, object files, the 32 MiB reciprocal table (zlib 10 MB) and multi-MB analysis arrays stay local; see omitted_preserved_locally.",
   "files": [
     {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/FINDINGS-20260921.md",
       "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/FINDINGS-20260921.md",
-      "bytes": 7125,
-      "sha256": "b4789df307baa7d620af343f4483cd8e21ba55bf2d4fc6ef8194f0852a3f6b2b"
+      "bytes": 10028,
+      "sha256": "08d53147bc7b3dd6fcc4fd3f61a8439c77146def75fb4df158873ad71c9849cf"
     },
     {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-plan-v1-receivers.json",
@@ -25,14 +25,2360 @@
     {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/cross_run_consistency.py",
       "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/cross_run_consistency.py",
-      "bytes": 5636,
-      "sha256": "ef50934019c39f0dbd6f5607e99bf6b607161284d061ee3649314e061dbe6d7c"
+      "bytes": 5855,
+      "sha256": "530232c6dcbe2d13772e814786f81a76cbfc50e8f6c112c503f1685d9bd5c7d7"
     },
     {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/warp_schedule_audit.py",
       "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/warp_schedule_audit.py",
-      "bytes": 12481,
-      "sha256": "07028147db08d3b479a9e22a4fd8bca812260b9ab89215e298bfec9cdd0d028c"
+      "bytes": 12686,
+      "sha256": "ee1e626e6f23554544b1c4287268aa2e138f2e2b444a73df82e0d1f5ef2f5d52"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/GRANTS.jsonl",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/GRANTS.jsonl",
+      "bytes": 4408,
+      "sha256": "6f0aa9dad8adb9e6877bb2790cb838cd308304d8840ba5415e940d4a9bdd347e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/PREPARED-CHUNKS.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/PREPARED-CHUNKS.json",
+      "bytes": 12342,
+      "sha256": "b93632ddcbadcd44cc23095ed4e88c9585953e162078c0eccabefe9c3e5b384d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/analyze_v5.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/analyze_v5.py",
+      "bytes": 6713,
+      "sha256": "5bd3a61b64d2b36244f377aea11dafb68efff09fb5b22f485b4a681c6089ac71"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/capture_controller_v5.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/capture_controller_v5.py",
+      "bytes": 6898,
+      "sha256": "0e8af4d1b5a5024d2a7d126f0aed4bb5c49758e9ce096d8e6f50ad51f66d09ea"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepare_v5.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepare_v5.py",
+      "bytes": 10278,
+      "sha256": "3af249b3e10f2dec1c7a1e1ba5525bce49ff72b3ebdf8504c2573b279cfff993"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-00/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-00/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56997,
+      "sha256": "81f02d7133861d48b88c09e20a3721fc0ab7b4658c2f6aa10a5ea0d02e9adb05"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-00/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-00/manifest.json",
+      "bytes": 221,
+      "sha256": "13143a6f153e5d288fb2885b7748411cc5fee6cab60e66b80aa13d8d42d8879b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-01/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-01/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57285,
+      "sha256": "26e5e140cc48ddeaa7083d4cfbd84014be90f88fcc056aac6705479e6b91e1bd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-01/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-01/manifest.json",
+      "bytes": 221,
+      "sha256": "3e6d85d2bc3ec45d78e38488a11cac4551ed8a93d17ab9d1946ade7bef78b243"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-02/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-02/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56835,
+      "sha256": "aa0cfe3e4e4d606904ea111382010564d020408e36102cd7769aa3d07d0d0dfd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-02/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-02/manifest.json",
+      "bytes": 221,
+      "sha256": "aebd025b577cbca0e6de452bdecb440b0b50b2f25a03d67f6815efebf847c6c0"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-03/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-03/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57105,
+      "sha256": "10fe0e1cdbd76a7342d7bfa794e052b6276e87b524cf932897aa687613de777c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-03/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-03/manifest.json",
+      "bytes": 221,
+      "sha256": "0c9e016111a8bd829d539dc55c41bc3a2d9c86581a0174c8b04ecc55c3790fdc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-04/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-04/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56439,
+      "sha256": "95aec56d652a5e7ada5c47425e34028a7b2fd5e61589141880a29636c0979389"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-04/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-04/manifest.json",
+      "bytes": 221,
+      "sha256": "63204e1cd9bf5ee5063fcb6533d8a1abab4d79b73af089de7eeb7247b7723322"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-05/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-05/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57051,
+      "sha256": "a48a81d819e07c634e8432ccc8a1beca83bdec28d46e2499838107ee60e9af37"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-05/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-05/manifest.json",
+      "bytes": 221,
+      "sha256": "dab5328235c137eb25da0a92308d89a9eacad61eb4d094260d4c561f68f839e7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-06/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-06/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57159,
+      "sha256": "06b5cd92332005665c851b2d4806adf7141610d8b8027a712aafe97ac23ba713"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-06/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-06/manifest.json",
+      "bytes": 221,
+      "sha256": "87890762a4df67a107c758df0f380c03d6448db5124a8cc66e1fc4113581192d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-07/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-07/cpu-predictions-NOT-CUDA.json",
+      "bytes": 43151,
+      "sha256": "b06f85ca037eecacf11d87ca20d3600f54cb97e03a76f948024a4b93776a10b8"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-07/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-07/manifest.json",
+      "bytes": 221,
+      "sha256": "ced519d25ade99a834434a1cb6443a4147528dd107368a4535d7011d4e61be29"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-08/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-08/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57159,
+      "sha256": "de21396d7ff53d8d4d3bf34ff9d01dededa6d8ee890371db5139e4c0c2e35c3f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-08/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-08/manifest.json",
+      "bytes": 221,
+      "sha256": "ebf76819e403bee0d47d3d6d6989a2d690b38457ec522b3d542a52f5cba75255"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-09/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-09/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57105,
+      "sha256": "2b35b817ac6e3af8e70b1abcb236d328324735eee75ae9bb1cbb55e472d4ae4b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-09/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-09/manifest.json",
+      "bytes": 221,
+      "sha256": "7fffa6cb8c0f3ccb48488516484a2c056129988f7880a397bd83e99c3588e0f6"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-10/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-10/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57159,
+      "sha256": "28b9f051a4087c7216a7e44cda26fcc26e0d9f00a957e82b22455a027731f19a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-10/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-10/manifest.json",
+      "bytes": 221,
+      "sha256": "6859ab2bad27415c3c20621903d25e90cf75a21cc32a28d672f8522959cc53f0"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-11/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-11/cpu-predictions-NOT-CUDA.json",
+      "bytes": 30217,
+      "sha256": "0fbc9ac3857979f10734244e95105630c1b7515565cb3ea89e7210d2ebf4d53d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-11/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-11/manifest.json",
+      "bytes": 221,
+      "sha256": "e1f30f928da7945e747949e194d9ba7c3b14904a2e6ffcbc5d3465867fe12660"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-12/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-12/cpu-predictions-NOT-CUDA.json",
+      "bytes": 31233,
+      "sha256": "9acd17c675387db20c323c9a7f2bbadcca567c2d5a1d80185230cedd05a94b65"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-12/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-12/manifest.json",
+      "bytes": 221,
+      "sha256": "e2c1cb2b5325c330aea69860e362b637dfd78bf903063fe2af049e0223d9edcf"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-13/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-13/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57105,
+      "sha256": "520d4063543c1788804d041961455ee20f1473b6b4529b842157719cb8f005a9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-13/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-13/manifest.json",
+      "bytes": 221,
+      "sha256": "e252256a3c840a42c745fc25afdcf7d470545f937fda745e2acb76f38202db6a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-14/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-14/cpu-predictions-NOT-CUDA.json",
+      "bytes": 64567,
+      "sha256": "c6c6edd31c28b10dfecb558bc38b042996b09dc4cd07997676f8d4eeacfac2c9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-14/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-14/manifest.json",
+      "bytes": 221,
+      "sha256": "5c67a67028dd323bb5326feec631b9a3651af1be8e45604d3bdbc463d67ff580"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-15/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-15/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56457,
+      "sha256": "eed83be3fee568390c477f309886ab881afa3ff97a4f09b352b1ceb061678a8c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-15/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-15/manifest.json",
+      "bytes": 221,
+      "sha256": "41120e4d52961d3164c86b605b8187a8f011989b51bf3082d356167df84d571e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56997,
+      "sha256": "81f02d7133861d48b88c09e20a3721fc0ab7b4658c2f6aa10a5ea0d02e9adb05"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/manifest.json",
+      "bytes": 733,
+      "sha256": "3d69b959addc3553aba9633a949d7c4670290e77882d9a1dfe7294244344c307"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "f4f5ef99095e762232f322984fb244a2ee1bbcb8e69fd3d43e1d707cd0e634e6"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "a0ea7f56fdc691555898d6ea66751034a27421ebe47973e37f7ce1ef5418312d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "38e5877bcec9a37005c4efbc983f9198007bd8bbd74ec1081f80a8a0bcb72eba"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "83b250029f4173626978fdec4d0287c771640e847ca6d6f94d361ddd1ba08618"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "804f3c470ff55badc8c96dd8b82ec3127aafc37e0e7319d44b72edd061edd119"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "016ecf6cb79f54ce7f616107196a489ab86ccba2162800ad54dcbb353cdf2549"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/normalization-observations.json",
+      "bytes": 59990,
+      "sha256": "fd65a7e4fab1d750ae2235f2ed0e851bb5a4326172832957a099ef6d17f53411"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "b8e657362f99b407d530d98c6a238b48f28313c7a7702527b7ca65dd8f1ded07"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "5e122b2e4dd6019ccdb6b5f98df973d8ff2812ce1b2cefe6363203819d888de1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "069f5bb64be4c07f910409fa99f13fe5f79231e6348264e5ae9fda18bb859cb4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/transport.py",
+      "bytes": 1057416,
+      "sha256": "789863bf4ae34d541292ddd0f8364215967bf24f2013e5cae7b6d8e6c4fdb0d2"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57285,
+      "sha256": "26e5e140cc48ddeaa7083d4cfbd84014be90f88fcc056aac6705479e6b91e1bd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/manifest.json",
+      "bytes": 733,
+      "sha256": "0b6d59e1c147cdfa25fca3707b079dd5e8c98ab70afe5c15fa5728d9ad38a8e5"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "cf192cceed422fa30464c1d36611918e309f150759a2fd784d4d45a6e5a12cb7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "fad00cf8e8fd3d2b82907539d0727fab7cad1033845e23e3605cc7a4aa1193b4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "b4addc6acbbac7ce083c640877f561fe16465885add8d087766ecc58d3388c54"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "416c7d34ee07071622c561d279bbabf171495c3657c87d66ee400ce634daa0ed"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "155b66cd499a1ea159df96a90ba95bf7290c93a1351c936f747973db93f69a6c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "4a1eb0c2caf9ac87bb0665b24a4e07865cb5dbd6eeeb43d9674f80b2194ef33c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/normalization-observations.json",
+      "bytes": 61178,
+      "sha256": "620293d0700777f73f7e3b401b35ed85306c61d24ca98d131ff1abed3f76c6be"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "8a4161950453a79eceff53947a262936b1f8c7b601976e8497634f3a206af971"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "be390af440cc5fbbf5d066abf093cf16c935b68006a7f7f4c669559a3d5ebd9b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "46ba23eca9ea29b4d608a73af36a51955a6420aeed6863beaa1033f592a80192"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/transport.py",
+      "bytes": 1063983,
+      "sha256": "720d6b069843003b03ee8842ea57a9ac605edfd71765b8dc4c2691421778187e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56835,
+      "sha256": "aa0cfe3e4e4d606904ea111382010564d020408e36102cd7769aa3d07d0d0dfd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/manifest.json",
+      "bytes": 733,
+      "sha256": "e2de239bc99c958a4923c6966b036dabfc29ec23e62975b915943c9a1f80e470"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "4643dc0430b0c7932ce75899b7a92df03daf963b7b402ebcdf22a445fcf72783"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "df7975cb8d22efdebd9ce72970a77e09ace38f067a8c6da16d1371d333b7f832"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "337cfa21d118cdae753b5b5751c657a9bf5566593d9cbfadea5f3ad5b97c8bc8"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "6ec8696f6ca6acf1c04eb1ae36f704950231a73491ff9b058729dc3ea7fb101e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "63e759a6d320650895949ecaed2b5e12151c30404188cff3c5654109ac887432"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "8cb76ef6a6bda5fb2923411cd48ec28c46160fcaceebf923e90189f48e75b798"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/normalization-observations.json",
+      "bytes": 59666,
+      "sha256": "8c30fbcbf676cb364f6aa768e687fdf4d659c6df3c4fda43ccef63a096c02768"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "4b24f1a6abab499608bceaf643c46cd7b2b64d9dd82918dcc4d0890ddb51cbd2"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "57172fbce0dc7e186acc2ca30537cc2f60b52ff820b4621f8a77c5088c9e32a2"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "2c810d167a43167680a6e3b0d2dde8cb7b7425d04a7cbe264df175cfce3ae3da"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/transport.py",
+      "bytes": 1063185,
+      "sha256": "dd8af1c7dd489abbbf1d7992c02cf3cffa03ba5d0b94b68a9db6b406c3cf7aab"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57105,
+      "sha256": "10fe0e1cdbd76a7342d7bfa794e052b6276e87b524cf932897aa687613de777c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/manifest.json",
+      "bytes": 733,
+      "sha256": "b0bc900d8b940f9bdadc8b553bccc559a24cd78a605352f82de23579e8312d0c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "1dbf91aadafc71124241b91ee0e28d748c57da40a751471d88026aa1560b1287"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "6a5f953d0937ddefa8e5cb8edd179ac968dbd66bcffa87141f369b323f1b5fd1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "518b667471e563058fa687c8f6bfcec6e8c167631984b51c72328abeb52ed6e2"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "510beb58f41ca83cf6c156f1d46a754342d84a3ee9e04bef9438e7006cb4aefd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "32b1ea2a7f09391e6e7785c2390310f7b4ec443f61e4552d6e4630020e21f278"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "7716db133136af796c9b7e35fc041c8e817e40767c1800ff20e76ad8917e227f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/normalization-observations.json",
+      "bytes": 60206,
+      "sha256": "2ebc3badbe737894ab02ef5af4cc22e1fb75d9bcb45a41f1cca966084205b5d1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "50a0a5026c28cacb178dfde0280b4f852a938746d48ddefb72e5ab653780c697"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "2dcd08881bfd74a8898beb9342b6944f85cbb25a39459e641a5701009a407c82"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "c3f27f1c627f1423e9ba9e30faa555dce0a23a7b84b4478575c3d06c8a8601ad"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/transport.py",
+      "bytes": 1063470,
+      "sha256": "c25ad3b6598eaaf0a1ee3269844a15630803c07b9ce174373579b73e6f274d60"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56439,
+      "sha256": "95aec56d652a5e7ada5c47425e34028a7b2fd5e61589141880a29636c0979389"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/manifest.json",
+      "bytes": 733,
+      "sha256": "b63b91b3c09aa12416e556a6b1baf09d5b0b5c4c36f66de422a0facebcd86972"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "8a4f040429fe613edfb9b5ac8dcc293faa319535075dfbc937c9a3467fce40c4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "19063281ac21fe46ad0d62d61dc06757cb18aa7e7b5dcc135b64a6527ba03445"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "5d45296d8acb8b62faaf951c0d81ac210b9abff51628d1a3ef72be4d7421f654"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "e047098d9f99f2f9322ff0b3d413790880b7d7b066f5caca8e4eb2e44fd3782e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "c5e6ab596f7f2a454915c06f4ef0e5892d5cb1a809d7064c128d05a6207f1b8b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "c6b44adccedb5d3fbbcaf07601a21ad4d8748614dd1f20797da0cb4876de5785"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/normalization-observations.json",
+      "bytes": 60098,
+      "sha256": "c88ff0db306994232bc571735b39c688129a269acfeaa4c572e8de5e91cd569c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "887a1760745a0882b834c8d8d61db8abcef524aac486480fd6fe6df7d8e4f4f8"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "b734c5a880bfb9cabbcc64a1606c449954941cb7dcec873a06c769aa56e38c58"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "512584c474a2f6d3b6957b56e2115e79b6ecc62e779efd003d3fb2fd5c234724"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/transport.py",
+      "bytes": 1063413,
+      "sha256": "f5e8ddc468d17509358ffeef379e27ff2398376b427162a9b946d5e1e5bdb135"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57051,
+      "sha256": "a48a81d819e07c634e8432ccc8a1beca83bdec28d46e2499838107ee60e9af37"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/manifest.json",
+      "bytes": 733,
+      "sha256": "e2c3d2dce2039719fd7c15cc5bd3264f6912419c95be7c2d25ff559eaada39e1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "c2ceae62343a9b5986353f9c194bb99f0fb20dd81d9155040725d38c90ca02ce"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "507acd5cd7c7c96c89520cc07d701f3c51fed6c6cd25093ec9785a647c2e9262"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "b68b084d946cb1e763cfd926dcd6637f43af2d6f94b8fa84c3f4c029d5d2c3c0"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "cb4a21e07b4afbee50bac2510ab56e1ee557d3b30d01a4a876ea97306bf19033"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "380b45fe0ae56237503163afe9a9e6a5f456807d247198b2daad8626be276c42"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "4301359b4dcbdfedd6c0389c54eac66eac1bb79cf325df433e8234da779e0692"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/normalization-observations.json",
+      "bytes": 60098,
+      "sha256": "921f7d47e144c0942b39773c9345ba4b4071164c15830f7e6aaff8d58c333b51"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "ee3b6c7c4472fb184b080d121a4be04885af3d2ecd56ec61095f744824614633"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "00ad455ec140434bb6298416ed3a04ac592567eb141251e7364ec1cdacc6a686"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "d4101898e8d1f6f4c67432c88c7647670e9132253299f4f53e4077f3a8d9a69c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/transport.py",
+      "bytes": 1063413,
+      "sha256": "ca8aab43bc9ec9240f124762e88102bfacb73e6909b4057713bf68c2c83b87cd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57159,
+      "sha256": "06b5cd92332005665c851b2d4806adf7141610d8b8027a712aafe97ac23ba713"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/manifest.json",
+      "bytes": 733,
+      "sha256": "d1741d63f5e92d5be2c2e3715e78835bf19726bfed30d3d1d72f7a2d9b4bc90e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "302db29cbe7051904af44751abf94ab587bae5fe8e9c62d98fe2fc94614461f6"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "e78906d0033378ca2dd57f087f0171c591e6fd65c5770cc99b42f594d5afa968"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "a94b881d05a69ac211936088ba2c762f650f50d3fcf4634d30845eb88ec69951"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "e486b9b5937502b86c1784d195b3812eda1448ff123afaa7aa155fb2f205cbea"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "192709af7a027be629d126e6b2a5026f7bb26500bf2a51cec2e45a4347b94004"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "b6fb8d009b17f4e069f363b03cb1b3eb5cfd2eff0c19c4e13024586618be07cd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/normalization-observations.json",
+      "bytes": 60314,
+      "sha256": "0cda18288c5cffbc391b82eff927fa94c2b3ab8441c2df2bfeb71f066200b76f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "60647192711a65759188cf2d4ee88bcee092b386e31518b80eb7654e65e13b17"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "ecd5f4ba628a5487d36c48d92c6ca4f6b645a79379252a172b8fff28ab89ffbc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "d5e44647278726b1dd9de278822f26394db637c8f1b034d27c1959d09cf8218a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/transport.py",
+      "bytes": 1063527,
+      "sha256": "13ec1490cfa3ef4112a27360e83b1eb6dc37ea561869a2413bc5e617be8532f3"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/cpu-predictions-NOT-CUDA.json",
+      "bytes": 43151,
+      "sha256": "b06f85ca037eecacf11d87ca20d3600f54cb97e03a76f948024a4b93776a10b8"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/manifest.json",
+      "bytes": 733,
+      "sha256": "83418ca089ddda712434ddda5fe5bd5a7e36201756315ade54b7ab2d51faf00e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/preparation-summary.json",
+      "bytes": 623,
+      "sha256": "907ee9736ced93fd893a170b391313fb7fdbea74a09039f65168a05fef9600dc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "fe9815fa929088b4b12773e78cbac19127d0f6f14e820460790a1c8647bc69fc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "8411bf29b7a20a6082efc617e1a70c077dc82299cfbda8abe8c1d36dd540cf3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "53c06f4ebe5156141beae76cbdd6537640406ba9140ee67acccb8b4265cacef1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "ddcc88732e77d093ba1a6639c8441820b4cb57826407f52e41ac1a392810b08d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "7622c7f2e70bda40df53c69535fe6cc465349ea2a008ecfa36f8dfbce4d242b3"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/normalization-observations.json",
+      "bytes": 45776,
+      "sha256": "727617a4e77bbc89427feca095dbf9f042bef65ab93e346544a5fa2794f6d8b1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "7583ab77df6fa065397889c48f62a10b0c5ee72e095b179e207d0a12c103832a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "533cf5d77d9be43a75e7c011ab0f905c68d719a9235ccb50a5404a45d2747ffd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "9467f31e86f0d1f9953998275a9c40b1f11ec460a22a3c3f580c1717063708b4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/transport.py",
+      "bytes": 837737,
+      "sha256": "48e799b74a397ede7f339c9232c86e3d69b919b52851059fa051cf767289a637"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57159,
+      "sha256": "de21396d7ff53d8d4d3bf34ff9d01dededa6d8ee890371db5139e4c0c2e35c3f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/manifest.json",
+      "bytes": 733,
+      "sha256": "a4a953ab0ff26c0c9d6c71ac05630368b52811d13de91b0645ecafd9880c4eaf"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "daeba887712d966e4861fb589fa7c4f6e6967c55c1439fb7c3471e2429769f9e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "413f427586be6a9c66c93807d8b4283bd891475799d1d63dfdfbadff43e73a52"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "38a4b82417566154397aecbc30d390d85a5343c78de76fb49f83e9fb0037c2e2"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "e514fa3b2b482f185108a6d249d96c48654acb41e97e19612f6a4c4c3e4c79ac"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "6e2005125a07b9bf7395a534cece03aa6bf1e7c0eaf593cc51185f278bf94dc4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "7493dbee53e135970b6b09898017a0ab3be0b769f1e382c5c6b6589f95a91223"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/normalization-observations.json",
+      "bytes": 60314,
+      "sha256": "57cd276c83ad999b5009de1620801d1ad1e6d2e5c50b796145e876ac99dbec70"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "c736fb2e12ca798f608d8aaf1ca2c6a0a00b35c2e7d0f2c5f2ea7eb70d2660a3"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "a4771763e2f712bccc464775f16f7ee072149d7b9aa181fbe2ba575da31fbcd7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "8cfc86ebebe384ee2b6e9877a1fb066e5d9edddbb667606ff178365da2042592"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/transport.py",
+      "bytes": 1063527,
+      "sha256": "119698e74b040494eaa75eecc4d7741989bcb4e11e3768848da9593cb0ad087e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57105,
+      "sha256": "2b35b817ac6e3af8e70b1abcb236d328324735eee75ae9bb1cbb55e472d4ae4b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/manifest.json",
+      "bytes": 733,
+      "sha256": "776f7644a043bed53a1f96d5f4c34ef917b0ee8852c0ebfd3cce43b655e8bf65"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "e55c12a9496f8eec97456dbc62c7ae16b23a9870c80d93afa8ba59c22592b5c7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "3120f732f4dc0f36b87144a08cc61d5c4f2c952916558ccc66769e63cd10a31c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "e6b3b2d4ccd5ee7151c6520354eaff5129285e95aa5281a5378e930d44f5cecc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "b50d24da195d2b09c44deee80759cff558468456f61573bea637079662d6c527"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "bb21253888f1c1b994867011fd2d9102ee6d8843792e278ad7856edf1628a460"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "8e8ca0f9c2d3b09663371f2307747ebe1047a60d6f81b5a5680dd2d21a238e92"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/normalization-observations.json",
+      "bytes": 60206,
+      "sha256": "d6560b319fc85b6b612bf866d45019e70b62537cd08be29f2e934441df191134"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/preflight-response.txt",
+      "bytes": 3488,
+      "sha256": "6fcf881e5d3ed4b41b9f83c8eac4fce5acd1a3ec31fbada906c102c1ee33eb5e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/preflight.json",
+      "bytes": 3343,
+      "sha256": "117afb2aeaae4aa366cd3278537f98ed427905ad1b73e10535d2bb43de852e76"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "aafc270f4f9458c01cc3de3558da8955d5bce5a32f1f8b239615de48b4e3f96e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/transport.py",
+      "bytes": 1063910,
+      "sha256": "70a49d29c20b942d89e7d7f61569e2e0b6eee7d55a956c9c7810230846df4d8f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57159,
+      "sha256": "28b9f051a4087c7216a7e44cda26fcc26e0d9f00a957e82b22455a027731f19a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/manifest.json",
+      "bytes": 733,
+      "sha256": "f7a3ce08206371958f0f512198df836e8b427211ecd472669da46d1ecf3ef7b4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/preparation-summary.json",
+      "bytes": 625,
+      "sha256": "62c47afb04c31cfbc874c19a5cb1922ed0f6df352315ea84d1734d488f0066c0"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "d8779b0dc299926ef20c843355118f8c9e9cdd87ec6cd2c0589687c7b4c506eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "26f24a758d5d59e256b7081f1c21ca46a0f2bdea05c74f60e9b6fd2773957cbe"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "bc8f14e939ac580339dc92fcc5eb3e03ca6293e74fd12134d7c36cc42eb61bab"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "1b95dbca036142f422386eba84ebefacfee217cfe5c9c63bb74e9163b8867e68"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "7f4f52ce0924cef32fa399fda0f2f11ffd71ae9136279003da9d51a0a732305a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/normalization-observations.json",
+      "bytes": 60314,
+      "sha256": "b8859249b808e2e543cfabfcd2119bc83582ec3eff362d17d107c616b6f0be6b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "9da0016b56bb67151f6d36e2c320cb402f45a9224d9470081c83119fcd1c545e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "0cc146b9443a54b04e902ccbe3f3fbb602c6d3f59773c7a556a7a22a73ad2893"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "12fa59c2e54a60f0541ae115593666bc6cb257f586fb6decebd68dc26d141638"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/transport.py",
+      "bytes": 1064518,
+      "sha256": "69f852ff6f120f3ad0fb15d077bc57de3578758b788babe0e044060a6788af72"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/cpu-predictions-NOT-CUDA.json",
+      "bytes": 30217,
+      "sha256": "0fbc9ac3857979f10734244e95105630c1b7515565cb3ea89e7210d2ebf4d53d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/manifest.json",
+      "bytes": 733,
+      "sha256": "4ad8242b8f17547aac688e1cf19ef3f88fbe98c18e3d77a492fdc1260c9d4aec"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "58aa46b849329ba9b89e7df4a6371a6400eef9cdfe2a91e178f087d8daadb96a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/request.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/request.json",
+      "bytes": 522387,
+      "sha256": "d66832c2126844f180a4b09d433a86ddec47fad8d0d6feb85598ead7358790a0"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "11776a740c5220beb75190a408e34e5e2666cb8365c7ea9d1669ec2a3f940041"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "326d6ba2b38630394dd1b7b6b927596c554b084156d62fd0921007b8daf38185"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "26f9fb994c89565c3cb4fb98ec69b84317718bbab7d59b805bcf8f8ff948a23a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "47534e81160facd8cff224bc800a50cf053aaa5823c0ca1cad3669a0bb80e17f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "b01c592ef810c8f74f8a8489312ab594e6ffd1217e202784f69ead7492e3a074"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/normalization-observations.json",
+      "bytes": 32928,
+      "sha256": "f5e735a107131810d9fcbc42fd4b4b530758c49422c2bd9721840fb2085bee13"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "23896e66c5d65b43c18b49edf1e18a3bb8a278d514324c219d8c6f174784073e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "61f06a4ee1e08b3c22fc1ee32ca27ff8383faa5b7b722e4e21e34587a2f87adf"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/request.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/request.json",
+      "bytes": 522387,
+      "sha256": "d66832c2126844f180a4b09d433a86ddec47fad8d0d6feb85598ead7358790a0"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "92b56d8d25bf8191ce79893f85a34195e01ad5ebf67a6c043286b04add342374"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/transport.py",
+      "bytes": 638617,
+      "sha256": "87fb49ba03c30b6e7261172339a5c5b195bceacb578549618738a21e54bd3c0a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/cpu-predictions-NOT-CUDA.json",
+      "bytes": 31233,
+      "sha256": "9acd17c675387db20c323c9a7f2bbadcca567c2d5a1d80185230cedd05a94b65"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/manifest.json",
+      "bytes": 733,
+      "sha256": "4f634ac4da572de18373ac956bc34628d396029e5914232c4d75da78aa712e29"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/preparation-summary.json",
+      "bytes": 624,
+      "sha256": "47c25a829ff5f10d84696702d4b746d088fa5d4d46ee7f09d9470dee0d86146d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/baseline-differences.json",
+      "bytes": 3116,
+      "sha256": "baffc780a24165bfa83405788851a3de1a2a7f5f373d74c1857c5d97cb8f179a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "736379a74b66fc902b04cef8750a5d680bc568364ad1054184cba4ecf53f352a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "4e03b59c5077a248c8a9c2b7d0fd98f7319d0d86530c9eb11929659b161fed6a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "67c98949e21b55b426042ca1eca988f220d943760d29593b80f1eb78d144fa4e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "77de0a2626f114ff309eb578f2dbb7475696277bf114ebfebb7bb515fcb86ce4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "fba67a12b3c3887829eebd9f928ec3d202a69f5987ca25dd4ed2599064449b83"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/normalization-observations.json",
+      "bytes": 33500,
+      "sha256": "f3b5698e266edf5d48a3689075a9fbc0ae8c770b79ea5d511590720e13af5db2"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "25408b6ab4655d971e8ecbf22dd91b1b31132f86e5033ecf6b0f6028719bf3c9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "4979f1aa6d16e369bf233dd9741a4db1483fb5791e3ae2ef65a98d271e7effcf"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/repeat-differences.json",
+      "bytes": 2072,
+      "sha256": "2ba6bd29991603de521f0b87fc1fda9b23c16e23a70037b8df67fe22c867c3a9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/summary.json",
+      "bytes": 753,
+      "sha256": "14db960dd9c7a1c6bb77619e62a9c0e9f4cf45208b7986dae67bde703b354136"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/transport.py",
+      "bytes": 646859,
+      "sha256": "d10647b49a0acbe3de295ace8cdf1ea38e3e3787c722b3aa7c4d2e2beac380e3"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/cpu-predictions-NOT-CUDA.json",
+      "bytes": 57105,
+      "sha256": "520d4063543c1788804d041961455ee20f1473b6b4529b842157719cb8f005a9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/manifest.json",
+      "bytes": 733,
+      "sha256": "9bb9554793fc1138cd9470216e3a3701c979faff0a1e874924cf5482a23255b9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/preparation-summary.json",
+      "bytes": 625,
+      "sha256": "6ea4471326d97c3e0bb62ee539dbbc6266c98d0c50522ca24b901f0ca025403f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "004ea6db4457a9416683b310d86333417cf943719b43d37df039cfae3b33a875"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "1fad9b307f4b11454e213db11c7c591db4523ea04edf170c19d84c70d9280ff6"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "f89cefa780cae89e638ffc525374a8d3fd1134c13174736915ff95e88540d405"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "dd0f10ca9e5f72dbc5f184474bb6db332a4b9857cda1952d94a22e1b5c4f2e33"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/local-model-differences.json",
+      "bytes": 2006,
+      "sha256": "cfc98259a750af14186ebdd20924d648c42838d8893b1a02cea3d92aa21a24e4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "f873f307f1187392bae97325b47979e6d2405d00d26a57b8aa30b519fef8398b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/normalization-observations.json",
+      "bytes": 64094,
+      "sha256": "25960bcf47aa1271aa7adb043f67814fc6ca0438f582ddee8a5d713c5fcac5ae"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/preflight-response.txt",
+      "bytes": 3501,
+      "sha256": "585188c843c04fedaa99aee1ee7b1f32443dbfcee5fd38ca6395aa738ede9e47"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/preflight.json",
+      "bytes": 3356,
+      "sha256": "3a4919569bc2900322435c7c5fb7c7da2c9479f779572a50776895c90f84e967"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "2d07c8185ca716456d129600c8bc81c86f1b27fced2b6446e3801d85e252a00f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/transport.py",
+      "bytes": 1063489,
+      "sha256": "f824a6e16565b1bf0b9dcfe255825acb540eaf09339e3ad5d3f79c31e94707ce"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/cpu-predictions-NOT-CUDA.json",
+      "bytes": 64567,
+      "sha256": "c6c6edd31c28b10dfecb558bc38b042996b09dc4cd07997676f8d4eeacfac2c9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/manifest.json",
+      "bytes": 733,
+      "sha256": "83547570b38bb46036622170e37eb5e05b6de7a97d650c3900c869ebf80712dd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/preparation-summary.json",
+      "bytes": 625,
+      "sha256": "f4dc9596e2efbbfbfc81ab5e3ab29938d4baaa3ec2dbfa09aafeb2270ba04893"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "f5d9bd47735086be112932d5eedb83e4418e63fdb1155e8b46cc73676ffa8e93"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "bcc24c4940b2f294d0b1e606339aba1c86d6c340921bc2523adc887ed8d1227a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "d43268382ec230bd226e029955b5d91d7f48846446be6f8ef4670bcecad8f3a2"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "6a1b6c7bdd041ecab53882dce10569bc061164932e0af686b20de8889583c17e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "202eb568c82e8a04f4f282b556260a4d66a2e5e746407a56e9179a3cd5483eab"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/normalization-observations.json",
+      "bytes": 69962,
+      "sha256": "57d9c59301e410e303b8f7d72af69ee471b239b329457e74e22bafdb5af1f813"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "db99345be87985fc040b4932cd5038f494edcfda2ab170aab8ed3a7eae9958f4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "779905e3d84f8c303d1dbadac1190da05277bb872bc7a4ea3e7928ce7a62598d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "9ad6324fe6b593ad84236a3b587f07b5c6b09eef54e3db550c5b026a2e9b73d0"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/transport.py",
+      "bytes": 1185016,
+      "sha256": "96d46785bd47bb49cef0e811bcbfa9e0b0311da886b99bfaa38ca7929a47f339"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/authored-bootstrap.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/authored-bootstrap.py",
+      "bytes": 1986,
+      "sha256": "1830bcb7835932a29d6b9690e176d6c55a4933057153ddbf93e7ec3389026703"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/authored-worker.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/authored-worker.py",
+      "bytes": 20633,
+      "sha256": "a4ab20659fe0e45095b84dcd1901efae0f67beeec7c7581b308fb06515d17f3a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/cpu-predictions-NOT-CUDA.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/cpu-predictions-NOT-CUDA.json",
+      "bytes": 56457,
+      "sha256": "eed83be3fee568390c477f309886ab881afa3ff97a4f09b352b1ceb061678a8c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/extracted.cu",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/extracted.cu",
+      "bytes": 18379,
+      "sha256": "bef03b280ad9cb42e277c1160ef3d91fefd55233fc8c922efb180d40765cb25c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/manifest.json",
+      "bytes": 733,
+      "sha256": "007d4dbde7aafc3685ae0d52ca96854e4323a813b47f910f73d01112e5855c2e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/preparation-summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/preparation-summary.json",
+      "bytes": 625,
+      "sha256": "2f2115fdfb8cc168b1d1af73428dbe373d46624a42aa7be4775e7b4570542da3"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/source-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/source-provenance.json",
+      "bytes": 55588,
+      "sha256": "2d553cee656f601d1aa71bcd516cc71f33a522b053ada870658468d68bbb1406"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/baseline-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/baseline-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/claim.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/claim.json",
+      "bytes": 150,
+      "sha256": "89ac0907cc0c320d8ec348cc805cfc4a49cc1dccbb80bb70acf8e2e356bdabc7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/compiled.ptx",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/compiled.ptx",
+      "bytes": 139842,
+      "sha256": "9bba949472563a54a003def0b0edd7ef4bd61db250bb85ad00042987106fe5ea"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/compiler-provenance.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/compiler-provenance.json",
+      "bytes": 1156,
+      "sha256": "3ee1f6cb7a46e54696947eac096b13042cad07a7912f7ae99c4b07d775933fd7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/compiler.log",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/compiler.log",
+      "bytes": 684,
+      "sha256": "bfaacea4ca6c390f7a3ac892f18a00195a02e85b1af694faf1f5f1ddc93af2eb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/gpu-slot-release.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/gpu-slot-release.json",
+      "bytes": 237,
+      "sha256": "2a604422b6e11f277e8d1fe69f8cd310449d56ba3653c09c186c875ee20bec1e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/local-model-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/local-model-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/manifest.json",
+      "bytes": 1675,
+      "sha256": "48fa9eaa9e139ee5c3887a5073a8e2eef0c9fa91a62f7640c6632b3a2a8b34bb"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/normalization-observations.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/normalization-observations.json",
+      "bytes": 60854,
+      "sha256": "ae4e9800612b88282fa81d14b0ccc63d2583a3b1eff655e8fe05e425c09ed415"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/preflight-response.txt",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/preflight-response.txt",
+      "bytes": 3502,
+      "sha256": "96cba11ad8cdd8708df565b7edc64a5ec85b2c8dfbd2aa7a78654eabc1bf2a44"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/preflight.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/preflight.json",
+      "bytes": 3357,
+      "sha256": "54c6b51132dfaad92c8e754ccb0e767acd59093f396f8aa9d603605111d17332"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/repeat-differences.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/repeat-differences.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/summary.json",
+      "bytes": 750,
+      "sha256": "68abb9896b58a783b296aadc5ef830a2574dafb77843f965bf5c3691fcbcd6a7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/transport.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/transport.py",
+      "bytes": 1062796,
+      "sha256": "a6a0b351730ac1836fb833fc7f109eebeeb20e0c7ee5e3a6acbcf192dbe5a49b"
     },
     {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v1/cross-run-and-spread.json",
@@ -51,13 +2397,688 @@
       "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v1/summary.json",
       "bytes": 1557,
       "sha256": "05e5ea1969bb71f611add9243f3c56357673e4212bdfe8efdea0d85f76d75d2f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/chunk-status.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v2/chunk-status.json",
+      "bytes": 7790,
+      "sha256": "c2a91a46276bc9017ba1f385959883852dda374f31d38c62f7944a91fda32c3b"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v2/manifest.json",
+      "bytes": 3929,
+      "sha256": "f417cc37da4f6cfbb5ccfb824002ab9c3e72c942aa720dad6ab0f9856d22918c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v2/summary.json",
+      "bytes": 612,
+      "sha256": "7a3cc1526a21c5ace63975841ebe41d829fb78adda1370af11aa6f54e9954d68"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/warp-audit/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v2/warp-audit/manifest.json",
+      "bytes": 681,
+      "sha256": "88525e3ec5bfc1d8ea2016474ac1da865c4c41f22e3c46270f0ff15f8bd1ad8f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/warp-audit/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v2/warp-audit/summary.json",
+      "bytes": 1563,
+      "sha256": "595c8881701c8fa40eb283859df691648216cd47ccb7ece4b6c347b5c833c285"
     }
   ],
   "omitted_preserved_locally": [
     {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-00/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2278561
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-01/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2285128
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-02/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2284330
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-03/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2284615
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-04/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2284558
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-05/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2284558
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-06/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2284672
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-07/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1750198
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-08/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2284672
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-09/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2285055
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-10/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2285663
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-11/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1277996
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-12/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1298116
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-13/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2284634
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-14/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2572373
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/offline-v5/chunk-15/workload-design.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2283941
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 867375
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4673764
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5522252
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 867375
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2157877
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-00/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2157877
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873942
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4699007
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5547495
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873942
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2169900
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-01/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2169900
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873144
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4697149
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5545637
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873144
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2169742
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-02/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2169742
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873429
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4698264
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5546752
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873429
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170017
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-03/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170017
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873372
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4695596
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5544084
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873372
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2168738
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-04/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2168738
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873372
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4698044
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5546532
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873372
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2169962
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-05/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2169962
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873486
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4698482
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5546970
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873486
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170072
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-06/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170072
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 686860
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 3685019
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4332995
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 686860
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1666188
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-07/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1666188
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873486
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4698472
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5546960
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873486
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170072
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-08/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170072
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873869
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4699152
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5547640
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873869
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170457
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-09/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170457
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 874477
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4700462
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5548950
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 874477
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2171062
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-10/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2171062
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2786861
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 3257461
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1219641
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-11/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1219641
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 529122
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2826891
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 3305203
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 529122
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1239533
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-12/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1239533
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873448
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4702732
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5551220
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 873448
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2172243
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-13/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2172243
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 973887
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5245994
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 6202450
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 973887
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2442353
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-14/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2442353
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 872755
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/compiled.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 104936
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/raw-remote-result.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4697720
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/remote-response.txt",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 5546208
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/request.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 872755
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/run-1.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170405
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/capture-v5/prepared-v5/chunk-15/attempt/run-2.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 2170405
+    },
+    {
       "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v1/runs.json",
       "reason": "generated payload, media, binary or non-source asset",
       "bytes": 1894475
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/actual-term-recombinations-complete.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 4696151
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/cross-run-and-spread-complete.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1348180
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v2/warp-audit/runs.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 9434963
     }
   ]
 }

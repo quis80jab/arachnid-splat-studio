@@ -1,0 +1,1 @@
+{"granted_by": "continuation coordinator (Claude Code session)", "granted_at_utc": "2026-09-21T07:54:58.663457+00:00", "request_sha256": "766c53f5f4876c8c86c83cfe34c34172fb540e0b3914b1adc334e62bc442bf0f", "preflight": {"driver": "610.88", "name": "NVIDIA GeForce RTX 2080", "total_mib": 8192, "used_mib": 21, "utilization_percent": 0}}

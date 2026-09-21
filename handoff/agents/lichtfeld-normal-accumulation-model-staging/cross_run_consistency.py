@@ -43,8 +43,12 @@ def fold(seed, terms):
 
 
 def main():
-    runs = json.loads((HERE / 'evidence-v1/runs.json').read_text())
-    rows = json.loads(ROWS.read_text())
+    import sys
+    runs_path = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / 'evidence-v1/runs.json'
+    rows_path = Path(sys.argv[2]) if len(sys.argv) > 2 else ROWS
+    out_path = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE / 'evidence-v1/cross-run-and-spread.json'
+    runs = json.loads(runs_path.read_text())
+    rows = json.loads(rows_path.read_text())
     request = json.loads(REQUEST.read_text())
     policy = request['analysis_policy']['primary_policy']['primary']['tolerances']
 
@@ -98,7 +102,7 @@ def main():
         max_cancellation_ratio=max(s['cancellation_ratio'] for s in spread if s['cancellation_ratio']),
         alpha_rows_outside_bound=sum(1 for s in spread if s['field'] == 'alpha' and not s['apple_within_bound']),
         note='reachable set = folds of the bit-identical isolated CUDA terms in every addition order; the frozen bound is the unchanged primary policy')
-    (HERE / 'evidence-v1/cross-run-and-spread.json').write_text(json.dumps(dict(summary=summary, spread=spread), indent=2) + '\n')
+    out_path.write_text(json.dumps(dict(summary=summary, spread=spread), indent=2) + '\n')
     print(json.dumps(summary, indent=2))
     for s in depth_fail[:8]:
         print(s['case'], s['receiver'], 'reachable', s['distinct_reachable_values'], 'span/bound %.1f' % s['span_over_bound'], 'cancel %.0f' % s['cancellation_ratio'], 'within', s['reachable_values_within_bound'])

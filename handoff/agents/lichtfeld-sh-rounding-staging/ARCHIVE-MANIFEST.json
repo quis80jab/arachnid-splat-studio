@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "archived": "2026-09-21",
+  "source_root": "/Users/ben/work/lichtfeld-sh-rounding-staging",
+  "policy": "Coordinator staging: scripts, findings, request/run/report JSON <= 512 KiB. Executables, object files, the 32 MiB reciprocal table (zlib 10 MB) and multi-MB analysis arrays stay local; see omitted_preserved_locally.",
+  "files": [
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/FINDINGS-20260921.md",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/FINDINGS-20260921.md",
+      "bytes": 4088,
+      "sha256": "df152e28adcea708de5749ce2a567099916e38717952332329da3e9efd334a3d"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/model_sh_encode.py",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/model_sh_encode.py",
+      "bytes": 2519,
+      "sha256": "2755c4e4acb636837751e359077dc8d2b864fc08a5d36ed1e6c6d09426239055"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/model_sh_encode_table.py",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/model_sh_encode_table.py",
+      "bytes": 3322,
+      "sha256": "8a5b216e2ed6d027634017147d176f0e9c27c1186dad540bfbf47b3c5e151635"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/GRANTS.jsonl",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/GRANTS.jsonl",
+      "bytes": 336,
+      "sha256": "6829ad9d15d376dc702851b36e39f820c340971286c6b9453e759c3de396e37c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/bootstrap.py",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/bootstrap.py",
+      "bytes": 1286,
+      "sha256": "6c0719151c058d5ecaa26a4af5142e6550508794710a4182331ef4a172119552"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/probe.cu",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/probe.cu",
+      "bytes": 3743,
+      "sha256": "d0d89aa89d144f73458d3867687742e7a7f29101e391b1633c6c687ab9ea32de"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/request.json",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/request.json",
+      "bytes": 7027,
+      "sha256": "766c53f5f4876c8c86c83cfe34c34172fb540e0b3914b1adc334e62bc442bf0f"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/run_capture.py",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/run_capture.py",
+      "bytes": 2747,
+      "sha256": "d942ea40c2875ceec5619306de0a869aea6531309cbd349a254eeee6bc52bb70"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/windows_ui_admission.py",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/windows_ui_admission.py",
+      "bytes": 9946,
+      "sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/worker.py",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/worker.py",
+      "bytes": 14799,
+      "sha256": "8170574391536b78ff3f7d4df7d6abe989b927616cac58fd0ec055cda51fa91c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/preflight.txt",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/attempt/preflight.txt",
+      "bytes": 3502,
+      "sha256": "633d74f84ac1ed8b00df5c96b25f8577b0307bf348e217b169a4b891677029dc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.ptx",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.ptx",
+      "bytes": 9452,
+      "sha256": "1fa4958f0562ff95ce79c0de0c1c4f8e0efca95098b96baf3a43cc22c9a9498a"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stderr.txt",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/summary.json",
+      "path": "handoff/agents/lichtfeld-sh-rounding-staging/rcp-capture/attempt/summary.json",
+      "bytes": 5999,
+      "sha256": "a6e9f93bb4f379c91e77809ebea68af217c87109ea6d3d219cc27afee5dab6c0"
+    }
+  ],
+  "omitted_preserved_locally": [
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 9448
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 33554432
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 13331247
+    }
+  ]
+}

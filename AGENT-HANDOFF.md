@@ -60,6 +60,39 @@ diagnostic and the 1.9 MB `runs.json` stay local, see each
   per repeat); it exceeds the v4 256-case bound, so it is seven requests or a
   reviewed bound change. Not sealed, not executed.
 
+## Studio feature team — 2026-09-21 (coordinator record)
+
+Ben asked for five Studio features by a team of agents. Six workers ran in
+their own git worktrees with disjoint file ownership; the coordinator merged
+them on `claude/studio-integration` (worker branches `claude/studio-rfdetr`,
+`-slam`, `-wizard`, `-thumbs`, `-thermal`, `-resume` are pushed unmerged for
+review). Integrated suite: **1,556 pass, 0 fail, 6 fixture skips** with the
+real `scan-mobile.bag` present; Python adapters **124 passed** in both the
+`crackseg` and the new `rfdetr` venv. A merged-server smoke on a spare port
+returned every route and a real S3 thumbnail before deployment.
+
+| Feature | Result | Doc |
+| --- | --- | --- |
+| NN model upload: `.pth` (RF-DETR) | `checkpoint_best_total.pth` (RF-DETR Seg2XLarge, rfdetr 1.10.1, classes bolt/rivet/screw) probes and runs; new `~/.venvs/rfdetr`; strict `weights_only` loading, 601/601 tensors; CLI verified on real rig frames (MPS 6.9 s incl. load). Detection/keypoint variants and CUDA unverified. | `glass/MODEL-ADAPTERS.md` |
+| SLAM bag accumulation | Root causes: the rail never accumulated (replace-only render) and iPad bags' 21:1 depth/pose decimation was refused. New `native-timestamp` pairing with physical-adjacency proof; voxel-budgeted accumulator with Accumulate/Pause/Clear; iPad `scan-mobile.bag` 105/105 posed frames, 336,588 pts. Rig/drone D455 bags have no pose stream and are refused honestly. | `glass/SLAM-ACCUMULATION.md` |
+| Custom node wizard | 5-step wizard, Python-adapter/ONNX/"Draft with Claude" (server-side, needs `ANTHROPIC_API_KEY`, unexercised), bounded dry run, persisted types, instances run through the model-node service; real "Invert RGB" node verified end to end on the tank MCAP and woven. | `glass/CUSTOM-NODES.md` |
+| S3 bag thumbnails | Bounded range reads (~7 MB, 8 GETs per bag), cached PNGs, Sources cards; all rig/iPad bags decode; MCAP-named `.bag` and uniform synthetic bags reported honestly. | `bag-thumbnail.mjs`, `source-thumbnail.js` |
+| Thermal sidecar | `thermal.bin` is the Orin capture node's `ATH1` container (`"ATH1"` + `[f64 ms][u32 len][JPEG]`, 256×192 grayscale AGC, not radiometric), confirmed against the writer on the rig; auto-attached on import, `/thermal/image` topic, PRE false colour, NN input, woven to the canonical JSON thermal channel with exact stamps, reopened. | `glass/THERMAL-SIDECAR.md` |
+| Apple resume launch (C14/C15) | `resume(id,{totalIterations})`, route, UI confirm; real same-build stop/resume on the Apple GPU (cancel at 3 → resume to 6 → complete; PSNR equal to 1e-6, rotation max Δ 1.5e-4). Depth continuations refused; CUDA transfer still false. | `glass/APPLE-RESUME-LAUNCH-HANDOFF.md` |
+
+Shared-file changes were combined by hand at merge: the server's origin check
+now accepts the configured `PORT` or its own host (every worker needed a spare
+port), thumbnails and the custom-node runner both wire into `server.mjs`, and
+bag topics are weavable. **Incident:** one worker killed the live server with a
+pattern `pkill` while restarting its own instance and restarted it within a
+minute (workspace intact, catalog 106, workspaces 8); workers were told to stop
+only their own PIDs. **Live deployment:** the integrated `glass/` was copied
+into `/Users/ben/work/splat-glass-mockup` by `deploy-live.sh` (idle admission,
+per-file backup under `workspace/backups/integration-<stamp>/`, graceful
+restart, workspace-document hash check); see the deploy log in the live
+`workspace/`. The live directory and `glass/` on the integration branch are now
+the same source; the handoff branch keeps the earlier archive.
+
 ## Prompt to give the next agent
 
 > Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,

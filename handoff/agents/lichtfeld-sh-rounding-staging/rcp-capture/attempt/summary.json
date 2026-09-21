@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "reference_kind": "extracted_pinned_cuda_kernels_nvrtc",
+  "pinned_ref": "none: authored hardware probe, not pinned LichtFeld math",
+  "captured_at_utc": "2026-09-21T07:54:59.600415+00:00",
+  "host": {
+    "machine": "SCANSTATION2",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "python_executable": "C:\\Users\\VFL\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+    "os": "Windows-10-10.0.19045-SP0",
+    "driver": {
+      "path": "C:\\Windows\\System32\\nvcuda.dll",
+      "sha256": "3fe38dc3b7eb45f4c364d87df01dbf1c224c5ffd96b542cea8c0dca215330b84",
+      "api_version": 13030,
+      "device_ordinal": 0,
+      "device_name": "NVIDIA GeForce RTX 2080",
+      "compute_capability": [
+        7,
+        5
+      ]
+    }
+  },
+  "scratch": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-rcp-probe-20260921T075458662159Z",
+  "packages": [
+    {
+      "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-rcp-probe-20260921T075458662159Z\\nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+      "author": "Nvidia CUDA Installer Team",
+      "author_email": "compute_installer@nvidia.com",
+      "cache_used": true,
+      "filename": "nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+      "metadata_sha256": "5404b710ff4b2bea9098ccb0a4347500fdbcfa8c457961e9e9893fc65ee9ae18",
+      "metadata_url": "https://pypi.org/pypi/nvidia-cuda-nvrtc-cu12/12.8.93/json",
+      "name": "nvidia-cuda-nvrtc-cu12",
+      "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+      "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+      "sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+      "size": 73586838,
+      "url": "https://files.pythonhosted.org/packages/45/51/52a3d84baa2136cc8df15500ad731d74d3a1114d4c123e043cb608d4a32b/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-win_amd64.whl",
+      "verified_sha256": "7a4b6b2904850fe78e0bd179c4b655c404d4bb799ef03ddc60804247099ae909",
+      "version": "12.8.93",
+      "wheel_metadata": {
+        "Name": "nvidia-cuda-nvrtc-cu12",
+        "Version": "12.8.93",
+        "Author": "Nvidia CUDA Installer Team",
+        "Author-email": "compute_installer@nvidia.com"
+      }
+    },
+    {
+      "archive": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-rcp-probe-20260921T075458662159Z\\nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+      "author": "Nvidia CUDA Installer Team",
+      "author_email": "compute_installer@nvidia.com",
+      "cache_used": true,
+      "filename": "nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+      "metadata_sha256": "c744f37747722fc1bfd2a2ed3af3fd064cc0cabf5f9edbd7bc8e0d2b67c9144a",
+      "metadata_url": "https://pypi.org/pypi/nvidia-cuda-cccl-cu12/12.8.90/json",
+      "name": "nvidia-cuda-cccl-cu12",
+      "publisher_homepage": "https://developer.nvidia.com/cuda-zone",
+      "publisher_verification": "PyPI release metadata and nvidia maintainer page; pinned published SHA256; no signed publisher attestation claimed",
+      "sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+      "size": 2938943,
+      "url": "https://files.pythonhosted.org/packages/9e/26/2ff0322bee20945d2009b49de51149acb18308097481cd239d7fb0fb5913/nvidia_cuda_cccl_cu12-12.8.90-py3-none-win_amd64.whl",
+      "verified_sha256": "33c87915430299b024f5c1426e757dd24ba497094caae7a6c3398b81d921e3ec",
+      "version": "12.8.90",
+      "wheel_metadata": {
+        "Name": "nvidia-cuda-cccl-cu12",
+        "Version": "12.8.90",
+        "Author": "Nvidia CUDA Installer Team",
+        "Author-email": "compute_installer@nvidia.com"
+      }
+    }
+  ],
+  "cases": [],
+  "status": "actual_cuda_executed_pending_local_audit",
+  "stage": "complete",
+  "downloaded_bytes_this_run": 0,
+  "probe": "sm75-fast-math-rcp-table-v1",
+  "table_entries": 8388608,
+  "table_sha256": "c408381446132e07fa5581e930dc33fb790bea7ec4276ef3621e322df2492a55",
+  "table_zlib_bytes": 9975257,
+  "checks": {
+    "div_pairs": 4194304,
+    "div_ne_mul_rcp": 0,
+    "div_ne_mul_rcp_first_a": 0,
+    "div_ne_mul_rcp_first_b": 0,
+    "scale_pairs": 4194304,
+    "rcp_ne_scaled_table": 0,
+    "rcp_scaled_first_x": 0,
+    "encode_pairs": 4194304,
+    "encode_ne_model": 0,
+    "encode_first_v": 0,
+    "encode_first_lo": 0,
+    "encode_first_hi": 0
+  },
+  "seconds": 4.754419999997481,
+  "not_validated": [
+    "Not pinned math: an authored probe of sm_75 fast-math reciprocal/division under the oracle's exact NVRTC 12.8 options",
+    "Table is one GPU model (RTX 2080, driver as recorded); other GPUs may differ",
+    "No Apple execution"
+  ],
+  "build": {
+    "dlls": [
+      {
+        "path": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-rcp-probe-20260921T075458662159Z\\dependencies\\nvidia\\cuda_nvrtc\\bin\\nvrtc64_120_0.dll",
+        "sha256": "02d2d7ef4690bf1a55dda1d3ac94c86ce8d16920071c87bcd3e70e94ef346e93",
+        "bytes": 86728192
+      },
+      {
+        "path": "C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-rcp-probe-20260921T075458662159Z\\dependencies\\nvidia\\cuda_nvrtc\\bin\\nvrtc-builtins64_128.dll",
+        "sha256": "a7afa2a40cbd3f922a33d8bf71c13cb26ca707c7016a9bc5fcde36759ba668f5",
+        "bytes": 6356480
+      }
+    ],
+    "nvrtc_version": [
+      12,
+      8
+    ],
+    "options": [
+      "--std=c++20",
+      "--gpu-architecture=sm_75",
+      "--use_fast_math",
+      "--include-path=C:\\Users\\VFL\\AppData\\Local\\Temp\\lfs-cuda-rcp-probe-20260921T075458662159Z\\dependencies\\nvidia\\cuda_cccl\\include"
+    ],
+    "compiler_log": "",
+    "lowered_names": {
+      "div_composition_check": "div_composition_check",
+      "encode_expression_check": "encode_expression_check",
+      "rcp_scaling_check": "rcp_scaling_check",
+      "rcp_table": "rcp_table"
+    }
+  },
+  "table_file": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32"
+}
