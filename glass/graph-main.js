@@ -13,6 +13,7 @@ import {renderSourceProblem} from './source-access-ui.js';
 import {uploadCaptureFile} from './capture-upload.js';
 import {importCloudCapture,mountImportProgress} from './import-progress.js';
 import {sourceKey,normalizeLibrary,rememberItems,toggleFavorite,createFolder,moveItems,itemsInCollection,selectionAfterClick} from './library-state.js';
+import {renderSourceThumbnail} from './source-thumbnail.js';
 const space=document.querySelector('#space'),plane=document.querySelector('#graph-plane');
 mountReconstructionWorkerIndicator(document.querySelector('header'));
 const edges=document.createElementNS('http://www.w3.org/2000/svg','svg');edges.id='edges';plane.prepend(edges);
@@ -109,7 +110,7 @@ function sourceRow(item){
  const name=document.createElement('b');name.textContent=item.name||item.id;name.title=name.textContent;
  const kind=document.createElement('span');kind.className='source-file-kind';kind.textContent=String(item.kind||item.sourceType||'file').toUpperCase();
  const detail=document.createElement('small');const size=Number.isFinite(item.bytes)?` · ${(item.bytes/1048576).toFixed(1)} MB`:'';detail.textContent=`${item.source||item.detail||item.provider||'capture'}${size}`;
- detail.title=detail.textContent;main.title=`${name.textContent}\n${detail.textContent}`;main.append(kind,name,detail);row.append(select,main);
+ detail.title=detail.textContent;main.title=`${name.textContent}\n${detail.textContent}`;const thumb=renderSourceThumbnail(item);if(thumb)main.append(thumb);main.append(kind,name,detail);row.append(select,main);
  const actions=document.createElement('div');actions.className='source-actions';
  if(item.kind!=='folder'){const open=document.createElement('button');open.className='source-open';open.textContent='＋';open.title=canOpen(item)||item.kind==='topic'?'Import into workspace':'Add to Weave';open.setAttribute('aria-label',`${canOpen(item)||item.kind==='topic'?'Import':'Add to Weave:'} ${item.name||item.id}`);open.onclick=async e=>{e.stopPropagation();open.disabled=true;try{await dropSources([item],'flow')}catch(error){sourceStatus(error.message,'error')}finally{open.disabled=false}};actions.append(open)}
  const star=document.createElement('button');star.className='source-star';star.textContent=libraryState.favorites.includes(key)?'★':'☆';star.setAttribute('aria-label',`${libraryState.favorites.includes(key)?'Remove from':'Add to'} favorites`);star.onclick=async e=>{e.stopPropagation();try{libraryState=toggleFavorite(libraryState,item);await saveLibrary();await loadSources()}catch(error){sourceStatus(error.message,'error')}};if(item.kind!=='folder')actions.append(star);row.append(actions);
