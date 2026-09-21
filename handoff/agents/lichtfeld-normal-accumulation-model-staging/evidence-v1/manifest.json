@@ -1,0 +1,11 @@
+{
+  "inputs": {
+    "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/warp_schedule_audit.py": "07028147db08d3b479a9e22a4fd8bca812260b9ab89215e298bfec9cdd0d028c",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/analysis-v2/actual-term-recombinations.json": "48737be2de092c17a4480786d65460ed631ee6e0fde24540de9e92ebe616ca44",
+    "/Users/ben/work/lichtfeld-normal-consistency-rounding-staging/cuda-contributions-v4/prepared-v4/request.json": "6e732dd40f7de4d7db5a60b812e1641543d01cd669d67c31a58faf0a1b246871"
+  },
+  "files": {
+    "summary.json": "05e5ea1969bb71f611add9243f3c56357673e4212bdfe8efdea0d85f76d75d2f",
+    "runs.json": "8b014710f6e2d517d1e0cecefcd6b2007defcb0e8f4817c44d28aeed0ad05538"
+  }
+}

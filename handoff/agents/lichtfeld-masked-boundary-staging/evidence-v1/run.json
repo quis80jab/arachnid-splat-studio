@@ -1,0 +1,83 @@
+{
+  "schema": "apple-masked-boundary-run-v1",
+  "argv": [
+    "/Users/ben/work/lichtfeld-masked-boundary-staging/boundary_diagnostic",
+    "--inputs",
+    "/Users/ben/work/lichtfeld-masked-cli-staging/integration-verification-v1/prepared/20260921T060504084846Z-67955765/inputs",
+    "--report",
+    "/Users/ben/work/lichtfeld-masked-boundary-staging/evidence-v1/report.json",
+    "--budget-mib",
+    "256"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "wall_seconds": 0.6583187580108643,
+  "wall_limit_seconds": 12.0,
+  "child_max_rss_bytes": 43319296,
+  "stdout": "boundary diagnostic wrote \"/Users/ben/work/lichtfeld-masked-boundary-staging/evidence-v1/report.json\" in 0.310845 s on Apple M1 Pro\n",
+  "stderr": "Vulkan device: Apple M1 Pro, subgroup=32\n",
+  "binary": {
+    "path": "/Users/ben/work/lichtfeld-masked-boundary-staging/boundary_diagnostic",
+    "bytes": 1555184,
+    "sha256": "f1e43d466deab2ac08359401b20b7444d2ff65a4f54b5d4b60dc09bbf36fe70d"
+  },
+  "source_sha256": "f267af1ae80b7cc8b634e233f5f0add2cb48ef9d2d30866e2944a689acc029cd",
+  "linked_static_libraries": {
+    "liblfs_vulkan_training.a": "61449b8c9132876646078a142ca6ca0adf6044b1db16317e4602b9449adcc67c",
+    "liblfs_mac_preview_host.a": "e1375b783962260c21bf8a08adb26e9c0ec6eae8d0182be7b5f97730da6ed0e6",
+    "liblfs_mac_preview_camera.a": "aee196588742476c82e7baf1b8daff34d74f9a70616e2b64e6ecd121a7cd84ab",
+    "liblfs_core.a": "f332f81671a9fc84b3c453653ccce8bcc83add8daf4a123e7f40df67210ff33e",
+    "liblfs_diagnostics.a": "11d3255a729bc6b444b30a49d7a26802c53b7ad4a0f8fbacccb7fe192d1f05a2",
+    "src/rendering/rasterizer/vulkan/liblfs_vulkan_rasterizer.a": "54cc52114a9d5ea5472bf7cd1fd560b46af27a4976ac4510b4aef713cea0beb9"
+  },
+  "build_identity_header": "#pragma once\n#define LFS_MAC_TRAINING_BUILD_ID \"8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61\"",
+  "inputs": {
+    "seed.ply": {
+      "bytes": 413,
+      "sha256": "225fd84aa816b65f01a33a68621603cbcc88b8100ad4efab7754a8108cdc99c4"
+    },
+    "gpu-none-float32/dataset.json": {
+      "bytes": 1084,
+      "sha256": "dc620b53f50b8e9ac12000bfef5d7b8ea2387da04248b5f5870f8adcd4d6b4d5"
+    },
+    "gpu-none-float32/0.rgb32": {
+      "bytes": 3060,
+      "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+    },
+    "gpu-none-float32/0.roi": {
+      "bytes": 1020,
+      "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+    },
+    "gpu-zero-alpha/0.rgb32": {
+      "bytes": 3060,
+      "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+    },
+    "gpu-zero-alpha/0.roi": {
+      "bytes": 1020,
+      "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+    },
+    "gpu-zero-alpha/0.mask": {
+      "bytes": 1020,
+      "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+    },
+    "gpu-zero-opacity/0.rgb32": {
+      "bytes": 3060,
+      "sha256": "5a850968171264be0d5518f7aad9fa8d2f0e00f363f2286a0ca9a2c328992151"
+    },
+    "gpu-zero-opacity/0.roi": {
+      "bytes": 1020,
+      "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+    },
+    "gpu-zero-opacity/0.mask": {
+      "bytes": 1020,
+      "sha256": "95bf9a477d1c3e8c4808f651ce440911cfe4389983c416b060f2badc45416d19"
+    }
+  },
+  "report": {
+    "path": "/Users/ben/work/lichtfeld-masked-boundary-staging/evidence-v1/report.json",
+    "exists": true,
+    "bytes": 253398,
+    "sha256": "a4269be4b19970eb4760124fc9235ff3e7ae2d388f88020d0e9d3b9254f2f8a4",
+    "within_limit": true
+  }
+}

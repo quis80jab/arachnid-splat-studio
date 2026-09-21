@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "archived": "2026-09-21",
+  "source_root": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging",
+  "policy": "Continuation coordinator staging: scripts, findings, run/report JSON <= 512 KiB. Executable, object file and the 1.9 MB runs.json remain local (regenerable from archived inputs).",
+  "files": [
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/FINDINGS-20260921.md",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/FINDINGS-20260921.md",
+      "bytes": 6404,
+      "sha256": "c3ce446c514a03994120ae32c37e9f07f3b94eba5c8d3c244e16d91d4d6d3522"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/cross_run_consistency.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/cross_run_consistency.py",
+      "bytes": 5636,
+      "sha256": "ef50934019c39f0dbd6f5607e99bf6b607161284d061ee3649314e061dbe6d7c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/warp_schedule_audit.py",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/warp_schedule_audit.py",
+      "bytes": 12481,
+      "sha256": "07028147db08d3b479a9e22a4fd8bca812260b9ab89215e298bfec9cdd0d028c"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v1/cross-run-and-spread.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v1/cross-run-and-spread.json",
+      "bytes": 346533,
+      "sha256": "a586f07f9e5f7189e120f8c5e5d066f6abc1aba4f495cc483dbf4270d302a1c1"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v1/manifest.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v1/manifest.json",
+      "bytes": 756,
+      "sha256": "90eeda19e36e27f6d5f7bd3dc60199e57093dd1c45c7fb5f45f01ef5b937fa65"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v1/summary.json",
+      "path": "handoff/agents/lichtfeld-normal-accumulation-model-staging/evidence-v1/summary.json",
+      "bytes": 1557,
+      "sha256": "05e5ea1969bb71f611add9243f3c56357673e4212bdfe8efdea0d85f76d75d2f"
+    }
+  ],
+  "omitted_preserved_locally": [
+    {
+      "source": "/Users/ben/work/lichtfeld-normal-accumulation-model-staging/evidence-v1/runs.json",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1894475
+    }
+  ]
+}

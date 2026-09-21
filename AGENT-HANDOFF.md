@@ -5,6 +5,46 @@ agent to continue, push everything.” This is a preservation checkpoint, **not 
 full-parity release**. Begin here instead of reconstructing the task from the
 August design corpus or old completion notifications.
 
+## Continuation record — 2026-09-21 (coordinator, after the freeze)
+
+A Claude Code session took ownership on 2026-09-21 after the idle checks
+below and completed both "next concrete work" diagnostics without changing
+any central source, test, tolerance, CLI, executable or live server file. The
+Codex heartbeat stays **PAUSED** (not owned by this session). Full write-ups:
+`handoff/agents/lichtfeld-normal-accumulation-model-staging/FINDINGS-20260921.md`
+and `handoff/agents/lichtfeld-masked-boundary-staging/FINDINGS-20260921.md`
+(local roots under `/Users/ben/work/` with the same names; the compiled
+diagnostic and the 1.9 MB `runs.json` stay local, see each
+`ARCHIVE-MANIFEST.json`). Native ledger: `docs/MAC-PARITY-LOOP.md` entry
+"continuation after the freeze".
+
+- **Normal consistency / CUDA accumulation:** a CPU-only audit against the
+  pinned kernel's launch geometry shows every sampled failing CUDA word is
+  reproduced exactly by a warp interleaving respecting per-warp program order
+  (14/14 runs; one warp order fits all ten 12×11 runs). For the failing depth
+  rows the reachable-value span is 6–31× the frozen bound and only CUDA's own
+  arrival order is inside it, so no deterministic Apple order can pass them;
+  all 1,048 remaining failures are that population. Not a scheduler proof; a
+  fitted order is not a production patch. Next: one sealed RTX 2080 request
+  capturing all contributing terms of the 17 failing receivers × 32 tiny cases,
+  then **Ben's decision** on the gate (keep failing-but-explained, split into
+  term parity + reachability, or fit the order — the last is discouraged).
+- **Masked CLI / zero-weight equivalence:** the proposed same-resident-state
+  boundary diagnostic was implemented and run (bounded, 0.31 s GPU). None,
+  AlphaConsistent(0) and Segment(0) are bit-identical in scalar and all 1,020
+  gradient words across routes and repeats; three backward calls with one
+  fixed adjoint differ at ≤3.5e-9 in xy/cov/xyz/rotation. The failed matrix is
+  explained by unordered raster-backward accumulation; no route defect; the
+  exact cross-process moment gate is misplaced. Next: re-cut that harness
+  control as a loss-boundary check; run the four skipped inspection checks on
+  the existing genuine artifacts (CPU only).
+- **Toolchain gotcha:** `/Users/ben/opt/anaconda3/bin/ld` shadows the system
+  linker for Homebrew `clang++` on this PATH (`-ld_classic` rejected, MacOSX26
+  `.tbd` unreadable); `-fuse-ld=/usr/bin/ld` works. Check PATH before any
+  native rebuild.
+- Studio resume admission (item 1 of "Other unfinished work") was scoped but
+  not implemented in this record; see the native ledger for any later update.
+
 ## Prompt to give the next agent
 
 > Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,
@@ -179,6 +219,9 @@ qualifying order**: best fails 8/88 comparisons; two receivers require disjoint
 order sets. This rules out that proposed generic fixed-order fix for the sampled
 criteria. It does not prove a GPU scheduler model.
 
+**Continuation 2026-09-21:** done; see the continuation record above. The
+paragraph below is the historical next step.
+
 Next: read `accumulation-order-v5/evidence-v1/counterexample.json` and the local
 word analysis, then design a source-supported accumulation diagnostic. The
 `source-dot-v5` preparation scripts were authored but **never executed or
@@ -203,6 +246,9 @@ Scene parameters/RNG/losses match. This invalidates the harness's assumed
 bitwise repeatability, but does not establish a new numerical bound or prove
 the route correct. No native route bug or fix is established. Four post-GPU
 inspection checks were not reached.
+
+**Continuation 2026-09-21:** implemented and run; see the continuation record
+above. The paragraph below is the historical proposal.
 
 Next: implement the proposed small **same-resident-state boundary diagnostic**:
 one 17×15 forward, repeated None/zero-alpha/zero-opacity loss captures, then

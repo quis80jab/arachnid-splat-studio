@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "archived": "2026-09-21",
+  "source_root": "/Users/ben/work/lichtfeld-masked-boundary-staging",
+  "policy": "Continuation coordinator staging: scripts, findings, run/report JSON <= 512 KiB. Executable, object file and the 1.9 MB runs.json remain local (regenerable from archived inputs).",
+  "files": [
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/FINDINGS-20260921.md",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/FINDINGS-20260921.md",
+      "bytes": 5308,
+      "sha256": "3e2f0110cc357a40d05429a64bc01b3b4d4fea7fc3bd6f513b4d2a326068e5c9"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/boundary_diagnostic.cpp",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/boundary_diagnostic.cpp",
+      "bytes": 15380,
+      "sha256": "f267af1ae80b7cc8b634e233f5f0add2cb48ef9d2d30866e2944a689acc029cd"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/run_bounded.py",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/run_bounded.py",
+      "bytes": 3690,
+      "sha256": "eca228c1ffffeef59fab92af0ca76771dea742bea663329ae2a453dc38d172f5"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/evidence-v1/report.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/evidence-v1/report.json",
+      "bytes": 253398,
+      "sha256": "a4269be4b19970eb4760124fc9235ff3e7ae2d388f88020d0e9d3b9254f2f8a4"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/evidence-v1/run.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/evidence-v1/run.json",
+      "bytes": 3561,
+      "sha256": "96d0e4a36214f4e259d5e6b5b52427f988c36c4950cb30c8b353eb933197055e"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/evidence-v1-schema-bug-duplicate-keys/report.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/evidence-v1-schema-bug-duplicate-keys/report.json",
+      "bytes": 102632,
+      "sha256": "7feb783f913011f0d8bdf20c22cb5f881f4c913a8725c0b2d6b2373ce2b2a4dc"
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/evidence-v1-schema-bug-duplicate-keys/run.json",
+      "path": "handoff/agents/lichtfeld-masked-boundary-staging/evidence-v1-schema-bug-duplicate-keys/run.json",
+      "bytes": 3560,
+      "sha256": "07ffcaa6c743d8f4d76e32bf47c07b8fd4dc81a7eb2d34ff7fb845dc0b65f935"
+    }
+  ],
+  "omitted_preserved_locally": [
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/boundary_diagnostic",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 1555184
+    },
+    {
+      "source": "/Users/ben/work/lichtfeld-masked-boundary-staging/boundary_diagnostic.o",
+      "reason": "generated payload, media, binary or non-source asset",
+      "bytes": 300224
+    }
+  ]
+}
