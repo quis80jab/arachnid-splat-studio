@@ -1,0 +1,49 @@
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 table rcp c40838144613...
+sm_75 table sqrt_even dc6925bfdd56...
+sm_75 table sqrt_odd ffc55416e158...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+sm_75 table lg2 7fd9be9a924e...
+n64_17x15_cam0_sh0: mean2d 87/129 conic 147/193 color 144/193 | probe mean 167/192 rot 168/256 scale 124/192 shN 0/0
+n64_17x15_cam1_sh3: mean2d 93/129 conic 149/193 color 151/193 | probe mean 177/192 rot 198/256 scale 146/192 shN 2515/2880
+n64_33x32_cam0_sh0: mean2d 78/129 conic 114/193 color 126/193 | probe mean 177/192 rot 161/256 scale 129/192 shN 0/0
+n64_33x32_cam1_sh3: mean2d 80/129 conic 129/193 color 129/193 | probe mean 161/192 rot 183/256 scale 145/192 shN 2376/2880
+n64_64x48_cam0_sh0: mean2d 76/129 conic 134/193 color 140/193 | probe mean 172/192 rot 181/256 scale 142/192 shN 0/0
+n64_64x48_cam1_sh3: mean2d 80/129 conic 154/193 color 141/193 | probe mean 173/192 rot 161/256 scale 129/192 shN 2575/2880
+n257_17x15_cam0_sh3: mean2d 428/515 conic 661/772 color 662/772 | probe mean 688/771 rot 825/1028 scale 641/771 shN 10394/11565
+n257_17x15_cam1_sh3: mean2d 412/515 conic 679/772 color 688/772 | probe mean 670/771 rot 796/1028 scale 617/771 shN 10070/11565
+n257_33x32_cam0_sh3: mean2d 301/515 conic 495/772 color 502/772 | probe mean 662/771 rot 775/1028 scale 609/771 shN 9808/11565
+n257_33x32_cam1_sh3: mean2d 339/515 conic 532/772 color 524/772 | probe mean 674/771 rot 707/1028 scale 532/771 shN 9884/11565
+n257_64x48_cam0_sh3: mean2d 335/515 conic 531/772 color 556/772 | probe mean 698/771 rot 719/1028 scale 566/771 shN 9928/11565
+n257_64x48_cam1_sh3: mean2d 339/515 conic 571/772 color 579/772 | probe mean 714/771 rot 754/1028 scale 591/771 shN 10087/11565
+n1024_17x15_cam0_sh3: mean2d 1962/2049 conic 2971/3073 color 2978/3073 | probe mean 2992/3072 rot 3873/4096 scale 2924/3072 shN 44711/46080
+n1024_17x15_cam1_sh0: mean2d 1873/2049 conic 2945/3073 color 2936/3073 | probe mean 2961/3072 rot 3661/4096 scale 2774/3072 shN 0/0
+n1024_33x32_cam0_sh3: mean2d 1738/2049 conic 2664/3073 color 2697/3073 | probe mean 2891/3072 rot 3471/4096 scale 2654/3072 shN 42903/46080
+n1024_33x32_cam1_sh0: mean2d 1598/2049 conic 2566/3073 color 2594/3073 | probe mean 2871/3072 rot 3266/4096 scale 2528/3072 shN 0/0
+n1024_64x48_cam0_sh3: mean2d 1335/2049 conic 2224/3073 color 2193/3073 | probe mean 2777/3072 rot 2844/4096 scale 2267/3072 shN 39631/46080
+n1024_64x48_cam1_sh0: mean2d 1432/2049 conic 2314/3073 color 2344/3073 | probe mean 2918/3072 rot 3021/4096 scale 2331/3072 shN 0/0
+edge_n8_17x15_cam0_sh3: mean2d 15/17 conic 22/25 color 21/25 | probe mean 23/24 rot 29/32 scale 23/24 shN 351/360
+report: "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-backward/fastgs-backward-cuda-1790015113546.json"
+FastGS backward actual-CUDA comparison: 772631 words compared, 643398 equal, 129233 differing; gated 378034/426753
+  blend_backward.grad_color: 20105/24253 equal, max 16384 ulp, within1 3174, within4 3963, nonfinite 0, canary-skipped 0, accumulation_order_3plus_partials 4072, cuda_repeat_inconsistent 41, matches_cuda_repeat2 35
+  blend_backward.grad_conic: 20002/24253 equal, max 288 ulp, within1 3119, within4 4008, nonfinite 0, canary-skipped 0, accumulation_order_3plus_partials 4185, cuda_repeat_inconsistent 42, matches_cuda_repeat2 24
+  blend_backward.grad_depth: 6694/8097 equal, max 928 ulp, within1 1008, within4 1312, nonfinite 0, canary-skipped 0, accumulation_order_3plus_partials 1376, cuda_repeat_inconsistent 13, matches_cuda_repeat2 14
+  blend_backward.grad_mean2d: 12601/16175 equal, max 10752 ulp, within1 2251, within4 3218, nonfinite 0, canary-skipped 0, accumulation_order_3plus_partials 3213, arithmetic 312, cuda_repeat_inconsistent 29, matches_cuda_repeat2 20
+  blend_backward.grad_opacity: 6700/8097 equal, max 4768 ulp, within1 1037, within4 1316, nonfinite 0, canary-skipped 0, accumulation_order_3plus_partials 1376, cuda_repeat_inconsistent 12, matches_cuda_repeat2 9
+  chained.densification_info: 14715/16156 equal, max 14 ulp, within1 1068, within4 1417, nonfinite 0, canary-skipped 0, arithmetic 1441
+  chained.mean: 18101/24234 equal, max 3584 ulp, within1 3038, within4 5302, nonfinite 0, canary-skipped 0, arithmetic 6032, cuda_repeat_inconsistent 71, matches_cuda_repeat2 30
+  chained.opacity: 6794/8078 equal, max 4734 ulp, within1 844, within4 1197, nonfinite 0, canary-skipped 0, arithmetic 1265, cuda_repeat_inconsistent 11, matches_cuda_repeat2 8
+  chained.rotation: 21927/32312 equal, max 16603683 ulp, within1 1763, within4 5623, nonfinite 0, canary-skipped 0, arithmetic 10221, cuda_repeat_inconsistent 122, matches_cuda_repeat2 42
+  chained.scale: 17358/24234 equal, max 5638 ulp, within1 1930, within4 5303, nonfinite 0, canary-skipped 0, arithmetic 6803, cuda_repeat_inconsistent 50, matches_cuda_repeat2 23
+  chained.sh0: 20323/24234 equal, max 18488 ulp, within1 2749, within4 3712, nonfinite 0, canary-skipped 0, arithmetic 3843, cuda_repeat_inconsistent 32, matches_cuda_repeat2 36
+  chained.shN: 166146/216630 equal, max 2691 ulp, within1 27593, within4 45833, nonfinite 0, canary-skipped 146880, arithmetic 49747, cuda_repeat_inconsistent 374, matches_cuda_repeat2 363
+  preprocess_backward.densification_info: 16156/16156 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.mean: 22566/24234 equal, max 1471 ulp, within1 995, within4 1480, nonfinite 0, canary-skipped 0, arithmetic 1639, cuda_repeat_inconsistent 24, matches_cuda_repeat2 5
+  preprocess_backward.opacity: 8078/8078 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.rotation: 25793/32312 equal, max 39291 ulp, within1 1043, within4 3588, nonfinite 0, canary-skipped 0, arithmetic 6447, cuda_repeat_inconsistent 63, matches_cuda_repeat2 9
+  preprocess_backward.scale: 19872/24234 equal, max 5638 ulp, within1 1041, within4 3556, nonfinite 0, canary-skipped 0, arithmetic 4328, cuda_repeat_inconsistent 29, matches_cuda_repeat2 5
+  preprocess_backward.sh0: 24234/24234 equal, max 0 ulp, within1 0, within4 0, nonfinite 0, canary-skipped 0
+  preprocess_backward.shN: 195233/216630 equal, max 316 ulp, within1 8605, within4 18783, nonfinite 0, canary-skipped 146880, arithmetic 21293, cuda_repeat_inconsistent 85, matches_cuda_repeat2 19

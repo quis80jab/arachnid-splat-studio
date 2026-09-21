@@ -1,0 +1,861 @@
+{
+  "status": "actual_cuda_executed_audit_failed",
+  "fixture_path": "tools/training_parity/evidence/cuda-fastgs-backward-20260921T180222108208Z/fixtures.json",
+  "fixture_sha256": "726f2cfb96e0906b63b34b61520ea72de932535db863e72e640d3fb98b696732",
+  "repeat_equal": false,
+  "repeat_sha256": [
+    "2e24fc1f64439164818459d425f7777170073212b1bf2e9ba1ceb7f2bb6d978a",
+    "3577a3de19c4664a74c7a2103014d48797190b6bb0b3d0996ce18e929690cd04"
+  ],
+  "full_cuda_app_parity": false,
+  "cases": 19,
+  "source_sha256": "d3b299197b491a83c37e0545c47e7db27a9469d63e3c3ae885869e937086cbd0",
+  "audits": [
+    {
+      "name": "n64_17x15_cam0_sh0",
+      "passed": false,
+      "errors": [
+        "probe row written"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "densification_info_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n64_17x15_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "densification_info_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n64_33x32_cam0_sh0",
+      "passed": false,
+      "errors": [
+        "grad_conic_bits zero for untouched primitive",
+        "invisible primitive probe gradients are zero",
+        "probe row written"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 2,
+          "max_ulp": 4
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 3,
+          "max_ulp": 16
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 7,
+          "max_ulp": 18
+        },
+        "densification_info_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n64_33x32_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 1,
+          "max_ulp": 1
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 1,
+          "max_ulp": 2
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 22,
+          "max_ulp": 11
+        },
+        "densification_info_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n64_64x48_cam0_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info repeat-inconsistent",
+        "grad_conic_bits zero for untouched primitive",
+        "invisible primitive probe gradients are zero",
+        "probe row written"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 12,
+          "max_ulp": 6
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 13,
+          "max_ulp": 2
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 6,
+          "max_ulp": 8
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 6,
+          "max_ulp": 1
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 10,
+          "max_ulp": 2
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 68,
+          "max_ulp": 897
+        },
+        "densification_info_bits": {
+          "words": 128,
+          "differing": 3,
+          "max_ulp": 3
+        }
+      }
+    },
+    {
+      "name": "n64_64x48_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 192,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "grad_depth_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 64,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 192,
+          "differing": 3,
+          "max_ulp": 2
+        },
+        "probe_grads_bits": {
+          "words": 3776,
+          "differing": 53,
+          "max_ulp": 19
+        },
+        "densification_info_bits": {
+          "words": 128,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n257_17x15_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "densification_info_bits": {
+          "words": 514,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n257_17x15_cam1_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "densification_info_bits": {
+          "words": 514,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info repeat-inconsistent",
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 4,
+          "max_ulp": 8
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 8,
+          "max_ulp": 8
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 3,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 7,
+          "max_ulp": 1
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 137,
+          "max_ulp": 248
+        },
+        "densification_info_bits": {
+          "words": 514,
+          "differing": 4,
+          "max_ulp": 2
+        }
+      }
+    },
+    {
+      "name": "n257_33x32_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info repeat-inconsistent",
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 1,
+          "max_ulp": 1
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 2,
+          "max_ulp": 4
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 41,
+          "max_ulp": 4
+        },
+        "densification_info_bits": {
+          "words": 514,
+          "differing": 1,
+          "max_ulp": 1
+        }
+      }
+    },
+    {
+      "name": "n257_64x48_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 2,
+          "max_ulp": 1
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 5,
+          "max_ulp": 4
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 4,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 1,
+          "max_ulp": 1
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 10,
+          "max_ulp": 1
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 173,
+          "max_ulp": 80
+        },
+        "densification_info_bits": {
+          "words": 514,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n257_64x48_cam1_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info repeat-inconsistent",
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 514,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "grad_conic_bits": {
+          "words": 771,
+          "differing": 3,
+          "max_ulp": 16
+        },
+        "grad_depth_bits": {
+          "words": 257,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 257,
+          "differing": 1,
+          "max_ulp": 1
+        },
+        "grad_color_bits": {
+          "words": 771,
+          "differing": 3,
+          "max_ulp": 1
+        },
+        "probe_grads_bits": {
+          "words": 15163,
+          "differing": 56,
+          "max_ulp": 16
+        },
+        "densification_info_bits": {
+          "words": 514,
+          "differing": 2,
+          "max_ulp": 1
+        }
+      }
+    },
+    {
+      "name": "n1024_17x15_cam0_sh3",
+      "passed": true,
+      "errors": [],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "densification_info_bits": {
+          "words": 2048,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n1024_17x15_cam1_sh0",
+      "passed": false,
+      "errors": [
+        "grad_conic_bits zero for untouched primitive",
+        "invisible primitive probe gradients are zero",
+        "probe row written"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "densification_info_bits": {
+          "words": 2048,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n1024_33x32_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 3,
+          "max_ulp": 2
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 48,
+          "max_ulp": 2
+        },
+        "densification_info_bits": {
+          "words": 2048,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    },
+    {
+      "name": "n1024_33x32_cam1_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info repeat-inconsistent",
+        "grad_conic_bits zero for untouched primitive",
+        "invisible primitive probe gradients are zero",
+        "probe row written"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 1,
+          "max_ulp": 2
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 2,
+          "max_ulp": 2
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 1,
+          "max_ulp": 1
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 13,
+          "max_ulp": 18
+        },
+        "densification_info_bits": {
+          "words": 2048,
+          "differing": 1,
+          "max_ulp": 2
+        }
+      }
+    },
+    {
+      "name": "n1024_64x48_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "densification_info repeat-inconsistent",
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 20,
+          "max_ulp": 8
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 26,
+          "max_ulp": 64
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 12,
+          "max_ulp": 8
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 12,
+          "max_ulp": 6
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 41,
+          "max_ulp": 64
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 777,
+          "max_ulp": 159
+        },
+        "densification_info_bits": {
+          "words": 2048,
+          "differing": 10,
+          "max_ulp": 4
+        }
+      }
+    },
+    {
+      "name": "n1024_64x48_cam1_sh0",
+      "passed": false,
+      "errors": [
+        "densification_info repeat-inconsistent",
+        "grad_conic_bits zero for untouched primitive",
+        "invisible primitive probe gradients are zero",
+        "probe row written"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 2048,
+          "differing": 15,
+          "max_ulp": 64
+        },
+        "grad_conic_bits": {
+          "words": 3072,
+          "differing": 31,
+          "max_ulp": 8
+        },
+        "grad_depth_bits": {
+          "words": 1024,
+          "differing": 10,
+          "max_ulp": 2
+        },
+        "grad_opacity_bits": {
+          "words": 1024,
+          "differing": 6,
+          "max_ulp": 2
+        },
+        "grad_color_bits": {
+          "words": 3072,
+          "differing": 26,
+          "max_ulp": 4
+        },
+        "probe_grads_bits": {
+          "words": 60416,
+          "differing": 154,
+          "max_ulp": 117
+        },
+        "densification_info_bits": {
+          "words": 2048,
+          "differing": 5,
+          "max_ulp": 1
+        }
+      }
+    },
+    {
+      "name": "edge_n8_17x15_cam0_sh3",
+      "passed": false,
+      "errors": [
+        "grad_conic_bits zero for untouched primitive"
+      ],
+      "repeat": {
+        "grad_mean2d_bits": {
+          "words": 16,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_conic_bits": {
+          "words": 24,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_depth_bits": {
+          "words": 8,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_opacity_bits": {
+          "words": 8,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "grad_color_bits": {
+          "words": 24,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "probe_grads_bits": {
+          "words": 472,
+          "differing": 0,
+          "max_ulp": 0
+        },
+        "densification_info_bits": {
+          "words": 16,
+          "differing": 0,
+          "max_ulp": 0
+        }
+      }
+    }
+  ],
+  "error": null
+}
