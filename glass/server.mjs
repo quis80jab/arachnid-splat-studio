@@ -28,7 +28,8 @@ import {createModelNodeService} from './model-node-service.mjs';
 import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
 import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs';
-const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace');
+import {createCustomNodeStore,createCustomNodeRunner,dryRunCustomNode,draftAdapterWithClaude,claudeDraftStatus,adapterTemplate,pythonFor,ADAPTER_CONTRACT,CUSTOM_LABEL} from './custom-nodes.mjs';
+const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace'),PORT=Number(process.env.PORT)||8798;
 fs.mkdirSync(WORK,{recursive:true});
 const workspaces=createWorkspaceStore({dir:path.join(WORK,'workspaces'),normalizeState:normalizeWorkspaceState});
 const {createSourceRegistry}=await import(pathToFileURL(path.join(APP,'lib/sources.mjs')));
@@ -72,7 +73,9 @@ function catalogKind(name){const ext=path.extname(name||'').toLowerCase();return
 for(const capture of catalog.values())if(path.extname(capture.path).toLowerCase()==='.bag')capture.kind='bag';
 // Bag thumbnails: bounded ranged reads through the presign broker; cached under workspace/thumbnails.
 const thumbnails=createThumbnailService({dir:path.join(WORK,'thumbnails'),registry,getCapture:id=>{try{return item(id)}catch{return null}},log:line=>console.log(line)});
-const modelNodeJobs=createModelNodeService({workRoot:WORK,models:segmentationModels,getCapture:item,env:sourceEnv,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
+// Custom node types (CUSTOM-NODES.md): `custom:<id>` model ids resolve to a validated user script and run through the same service.
+const customNodesRoot=path.join(WORK,'custom-nodes'),customNodes=createCustomNodeStore({dir:customNodesRoot}),customRunner=createCustomNodeRunner({store:customNodes,models:segmentationModels,env:sourceEnv});
+const modelNodeJobs=createModelNodeService({workRoot:WORK,models:customRunner.models,run:customRunner.run,getCapture:item,env:sourceEnv,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
 
 const depthRoot=path.join(WORK,'depth-studies'),depthControllers=new Map(),depthTasks=new Map();
 function depthStudyDir(id){if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Invalid study id');return path.join(depthRoot,id)}
@@ -199,7 +202,21 @@ async function handleRequest(req,res){try{
  if(lifecycle.stopping)return json(res,503,{error:'Server is shutting down; retry after restart'});
  // Module scripts send an Origin header; a Studio instance on a free port
  // (PORT=…) is still the local app: accept the configured port or its own host.
- if(req.headers.origin&&!new RegExp(`^http://(127\\.0\\.0\\.1|localhost):${Number(process.env.PORT)||8798}$`).test(req.headers.origin)&&req.headers.origin!==`http://${req.headers.host}`)return json(res,403,{error:'Local app requests only'});
+ if(req.headers.origin&&!new RegExp(`^http://(127\\.0\\.0\\.1|localhost):${PORT}$`).test(req.headers.origin)&&req.headers.origin!==`http://${req.headers.host}`)return json(res,403,{error:'Local app requests only'});
+ if(url.pathname==='/api/custom-nodes'&&req.method==='GET')return json(res,200,{types:customNodes.list(),claude:claudeDraftStatus(sourceEnv),runtime:{python:pythonFor(sourceEnv),exists:fs.existsSync(pythonFor(sourceEnv))},label:CUSTOM_LABEL});
+ if(url.pathname==='/api/custom-nodes'&&req.method==='POST')return json(res,201,customNodes.save(await body(req,2*1024**2)));
+ if(url.pathname==='/api/custom-nodes/contract'&&req.method==='GET'){const raw=url.searchParams.get('definition');return json(res,200,{contract:ADAPTER_CONTRACT,template:adapterTemplate(raw?JSON.parse(raw):{name:'Custom node'})})}
+ if(url.pathname==='/api/custom-nodes/dry-run'&&req.method==='POST'){
+  // Runs local user code: only from this Studio window, never cross-site.
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Run custom node dry runs from this Studio window'});
+  const spec=await body(req,2*1024**2);return json(res,200,await dryRunCustomNode({root:customNodesRoot,definition:spec.definition,script:spec.script,sample:spec.sample,models:segmentationModels,getCapture:item,env:sourceEnv}));
+ }
+ if(url.pathname==='/api/custom-nodes/draft'&&req.method==='POST'){
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Request drafts from this Studio window'});
+  const spec=await body(req,1024**2);return json(res,200,await draftAdapterWithClaude({definition:spec.definition,script:spec.script,notes:spec.notes,env:sourceEnv}));
+ }
+ if(/^\/api\/custom-nodes\/[a-z0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,customNodes.get(url.pathname.split('/')[3]));
+ if(/^\/api\/custom-nodes\/[a-z0-9-]+$/.test(url.pathname)&&req.method==='DELETE')return json(res,200,customNodes.remove(url.pathname.split('/')[3]));
  if(url.pathname==='/api/workspaces'&&req.method==='GET')return json(res,200,{workspaces:workspaces.list()});
  if(url.pathname==='/api/workspaces'&&req.method==='POST')return json(res,200,workspaces.save(await body(req,2*1024**2+4096)));
  if(/^\/api\/workspaces\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,workspaces.get(url.pathname.split('/')[3]));
@@ -383,4 +400,4 @@ const server=http.createServer((req,res)=>{lifecycle.track(handleRequest(req,res
 const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting()}});
 lifecycle.install();
 reconstructionJobs.reconcileInterrupted();
-server.listen(Number(process.env.PORT)||8798,'127.0.0.1',()=>console.log('Studio review + feed weave: http://127.0.0.1:8798'));
+server.listen(PORT,'127.0.0.1',()=>console.log(`Studio review + feed weave: http://127.0.0.1:${PORT}`));
