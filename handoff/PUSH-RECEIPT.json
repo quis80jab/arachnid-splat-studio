@@ -1,14 +1,14 @@
 {
-  "verified_at_utc": "2026-09-21T06:42:09.971385+00:00",
-  "note": "Verified source snapshot commits. This receipt is published in a following Studio commit; resolve the handoff branch for its latest receipt. All pushes are new branches, not force pushes.",
+  "verified_at_utc": "2026-09-21T07:07:38.931024+00:00",
+  "note": "Continuation receipt 2026-09-21: verified pushed revisions after the coordinator ledger/archive commits. All pushes are fast-forward branch updates, not force pushes. The Development worker branch is unchanged.",
   "repositories": [
     {
       "repository": "https://github.com/quis80jab/arachnid-lichtfeld",
       "local_checkout": "/Users/ben/dev/arachnid-lichtfeld",
       "remote": "arachnid",
       "branch": "codex/apple-training-handoff-20260921",
-      "source_snapshot_commit": "247526436e1f1069d9e2aa431d48bfeecc8cbf6e",
-      "verified_remote_commit": "247526436e1f1069d9e2aa431d48bfeecc8cbf6e"
+      "source_snapshot_commit": "219821d062de4d549db477570bee5082e63fd6cc",
+      "verified_remote_commit": "219821d062de4d549db477570bee5082e63fd6cc"
     },
     {
       "repository": "https://github.com/quis80jab/Development",
@@ -23,12 +23,20 @@
       "local_checkout": "/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/Development/arachnid-splat-studio",
       "remote": "origin",
       "branch": "codex/studio-apple-handoff-20260921",
-      "source_snapshot_commit": "36c25a45d2fa2c1f527c0eee712f977b5c7eadf2",
-      "verified_remote_commit": "36c25a45d2fa2c1f527c0eee712f977b5c7eadf2"
+      "source_snapshot_commit": "dd4843a2da06475c5e5393b2380be389506353d2",
+      "verified_remote_commit": "dd4843a2da06475c5e5393b2380be389506353d2"
     }
   ],
   "live_site_http_status": 200,
   "unchanged_native_executable_sha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
   "heartbeat": "PAUSED",
-  "workers": "closed"
+  "workers": "closed; two coordinator staging trees archived",
+  "continuation": {
+    "coordinator": "Claude Code session, Development worktree claude/agent-handoff-docs-9e8814",
+    "staged_diagnostics": [
+      "handoff/agents/lichtfeld-normal-accumulation-model-staging",
+      "handoff/agents/lichtfeld-masked-boundary-staging"
+    ],
+    "native_executable_sha256_unchanged": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d"
+  }
 }
