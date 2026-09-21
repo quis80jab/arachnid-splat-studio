@@ -1,0 +1,139 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-ordered-gather-staging",
+ "policy": "Coordinator archive of the C10 ordered-gather worker staging: findings, tools, comparison reports, audits, sweep and ctest log <= 512 KiB; larger term dumps stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/FINDINGS-20260921.md",
+   "bytes": 8632,
+   "sha256": "6df32fe137ec38928c7f5fb3cb8ba59772fbbfaf8fb0aa33721dad3f8d4ce480"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/arrival-order-audit-v1.json",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/arrival-order-audit-v1.json",
+   "bytes": 6177,
+   "sha256": "fcf72d9b73404878638cffa0185660fd8d0be88c06148a462ef0aa3dd5c3fbf1"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/ctest-full-ordered-gather-v1.log",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/ctest-full-ordered-gather-v1.log",
+   "bytes": 33838,
+   "sha256": "132d8027569148330c43066572a6a9b5a425f896d0d9a288af24355f844d95d0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/manifest.json",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/manifest.json",
+   "bytes": 1813,
+   "sha256": "4def553973e26b465eba29b5258b59759d05ffa5161f25a646460577690b8461"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-ordered-gather-v1.log",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-ordered-gather-v1.log",
+   "bytes": 6401,
+   "sha256": "46b46c271699bc5e440d4b6c7d048a345ef4b30e9c0afcfed739fd988c0442a3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-ordered-gather-v2.log",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-ordered-gather-v2.log",
+   "bytes": 5151,
+   "sha256": "b9bfcf6570d305ca933138d1c6ef36e75fe66fc1f8204f6e9fa76076f912d477"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-precise-control-v1.log",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-precise-control-v1.log",
+   "bytes": 6387,
+   "sha256": "370aa4eef895ea2ee1b143c9445ed2cdd87d22e1267500d27d66e8f4d4699c45"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/residue-classification-v1.json",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/residue-classification-v1.json",
+   "bytes": 9170,
+   "sha256": "2a646c8d6733799a02814b15e0cd086358f7f1cdfd89d5952dfeae021a879152"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/rule-eval-v1.json",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/evidence-v1/rule-eval-v1.json",
+   "bytes": 3244,
+   "sha256": "a7db70015cdcbd9bb692cbc430fe30b3608d12b09a54775a3b559538ca15edd4"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/tools/arrival_order_audit.py",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/tools/arrival_order_audit.py",
+   "bytes": 7857,
+   "sha256": "96410dbeeee009935f520ef22669be5c58d48b1021a5540cade71f24c9e973a6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/tools/nc_fm_model_dump.cpp",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/tools/nc_fm_model_dump.cpp",
+   "bytes": 19678,
+   "sha256": "8065faa2936954fea6dd583f59d95f32e08e36ce26034ae5230710c1a9447d34"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/tools/per_run_interleaving.py",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/tools/per_run_interleaving.py",
+   "bytes": 4803,
+   "sha256": "90c69b224f554638b966fdf8e4e8829c326ee69c96243b14402784c6527506c6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/tools/rule_eval.py",
+   "path": "handoff/agents/lichtfeld-ordered-gather-staging/tools/rule_eval.py",
+   "bytes": 2956,
+   "sha256": "d3dbf997510c45d659136909bba5cca6127922f21dc7cbc88bc48dc94c0a89e0"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/apple-terms-dump.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 3023514
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-ordered-gather-v1.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 2407724
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-ordered-gather-v2.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 2241170
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/nc-cuda-precise-control-v1.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 7086271
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/evidence-v1/per-run-interleaving-v1.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 708072
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/tools/__pycache__",
+   "reason": "dependency/cache/build directory or symlink"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ordered-gather-staging/tools/nc_fm_model_dump",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 272096
+  }
+ ]
+}

@@ -1,0 +1,898 @@
+[
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 1,
+  "application": 1,
+  "receiver": 68,
+  "apple": "0xbca40c3f",
+  "cuda": "0xbca42310",
+  "cuda_other_repeat": "0xbca42310",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f10",
+   "0x44130f11",
+   "0xb8525e8c",
+   "0xb78c3f08"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ },
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 1,
+  "application": 1,
+  "receiver": 69,
+  "apple": "0xbca50c3f",
+  "cuda": "0xbca52310",
+  "cuda_other_repeat": "0xbca52310",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f0e",
+   "0x44130f0d",
+   "0xb8525e8f",
+   "0xb78c3f0a"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ },
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 1,
+  "application": 1,
+  "receiver": 74,
+  "apple": "0xbca48c3f",
+  "cuda": "0xbca4692f",
+  "cuda_other_repeat": "0xbca4692f",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f10",
+   "0x44130f10",
+   "0xb78c3f0a",
+   "0xb8525e8e"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ },
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 1,
+  "application": 1,
+  "receiver": 75,
+  "apple": "0xbca48c3f",
+  "cuda": "0xbca4692f",
+  "cuda_other_repeat": "0xbca4692f",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f10",
+   "0x44130f10",
+   "0xb78c3f0a",
+   "0xb8525e8e"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ },
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 2,
+  "application": 1,
+  "receiver": 68,
+  "apple": "0xbca40c3f",
+  "cuda": "0xbca42310",
+  "cuda_other_repeat": "0xbca42310",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f10",
+   "0x44130f11",
+   "0xb8525e8c",
+   "0xb78c3f08"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ },
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 2,
+  "application": 1,
+  "receiver": 69,
+  "apple": "0xbca50c3f",
+  "cuda": "0xbca52310",
+  "cuda_other_repeat": "0xbca52310",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f0e",
+   "0x44130f0d",
+   "0xb8525e8f",
+   "0xb78c3f0a"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ },
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 2,
+  "application": 1,
+  "receiver": 74,
+  "apple": "0xbca48c3f",
+  "cuda": "0xbca4692f",
+  "cuda_other_repeat": "0xbca4692f",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f10",
+   "0x44130f10",
+   "0xb78c3f0a",
+   "0xb8525e8e"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ },
+ {
+  "case": "small_single_depth_65_-1",
+  "field": "depth",
+  "repeat": 2,
+  "application": 1,
+  "receiver": 75,
+  "apple": "0xbca48c3f",
+  "cuda": "0xbca4692f",
+  "cuda_other_repeat": "0xbca4692f",
+  "cuda_self_consistent": true,
+  "events": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "terms": [
+   "0xc4130f10",
+   "0x44130f10",
+   "0xb78c3f0a",
+   "0xb8525e8e"
+  ],
+  "orders_reaching_cuda": [
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  ],
+  "reachable": true,
+  "distinct_reachable_values": 4,
+  "note": "requires w1.i2 before warp 2 first pair; contradicts (2,1)<(1,2) forced by 530 receiver rows across the other 30 tiny cases"
+ }
+]
