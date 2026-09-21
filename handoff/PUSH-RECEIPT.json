@@ -1,63 +1,71 @@
 {
-  "verified_at_utc": "2026-09-21T08:16:59.813283+00:00",
-  "note": "Continuation receipt 2026-09-21: verified pushed revisions after the coordinator ledger/archive commits. All pushes are fast-forward branch updates, not force pushes. The Development worker branch is unchanged.",
-  "repositories": [
-    {
-      "repository": "https://github.com/quis80jab/arachnid-lichtfeld",
-      "local_checkout": "/Users/ben/dev/arachnid-lichtfeld",
-      "remote": "arachnid",
-      "branch": "codex/apple-training-handoff-20260921",
-      "source_snapshot_commit": "73fa792631769fd993a25fb37d74a8c1804be9f0",
-      "verified_remote_commit": "73fa792631769fd993a25fb37d74a8c1804be9f0"
-    },
-    {
-      "repository": "https://github.com/quis80jab/Development",
-      "local_checkout": "/Users/ben/work/splatstudio-build",
-      "remote": "origin",
-      "branch": "codex/splatstudio-worker-handoff-20260921",
-      "source_snapshot_commit": "b61f53b087fcae42deebafa2b161fa50b6ab8ad5",
-      "verified_remote_commit": "b61f53b087fcae42deebafa2b161fa50b6ab8ad5"
-    },
-    {
-      "repository": "https://github.com/quis80jab/arachnid-splat-studio",
-      "local_checkout": "/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/Development/arachnid-splat-studio",
-      "remote": "origin",
-      "branch": "codex/studio-apple-handoff-20260921",
-      "source_snapshot_commit": "c3e7f80b844f5892536a961d79dddeed06e81c8a",
-      "verified_remote_commit": "c3e7f80b844f5892536a961d79dddeed06e81c8a"
-    }
-  ],
-  "live_site_http_status": 200,
-  "unchanged_native_executable_sha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
-  "heartbeat": "PAUSED",
-  "workers": "closed; two coordinator staging trees archived",
-  "continuation": {
-    "coordinator": "Claude Code session, Development worktree claude/agent-handoff-docs-9e8814",
-    "staged_diagnostics": [
-      "handoff/agents/lichtfeld-normal-accumulation-model-staging",
-      "handoff/agents/lichtfeld-masked-boundary-staging"
-    ],
-    "native_executable_sha256_unchanged": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
-    "studio_resume_admission_dry_run": "glass/apple-training-resume-admission.mjs (live UI directory not updated)",
-    "archived_suite": "1474 pass, 0 fail, 6 private-data skips"
+ "verified_at_utc": "2026-09-21T08:50:09.284218+00:00",
+ "note": "Continuation receipt 2026-09-21 (CUDA-track closures): fast-math worker branch merged into the native handoff branch; Studio handoff records the SH/C10/C09 closures and archives the fast-math evidence. All pushes are fast-forward branch updates, not force pushes. The Development worker branch is unchanged. This receipt commit itself is one commit past the Studio revision listed here.",
+ "repositories": [
+  {
+   "repository": "https://github.com/quis80jab/arachnid-lichtfeld",
+   "local_checkout": "/Users/ben/dev/arachnid-lichtfeld",
+   "remote": "arachnid",
+   "branch": "codex/apple-training-handoff-20260921",
+   "source_snapshot_commit": "e169e7bf86efc62d3b92867a24d132f26a0991d5",
+   "verified_remote_commit": "e169e7bf86efc62d3b92867a24d132f26a0991d5"
   },
-  "studio_feature_team": {
-    "integration_branch": "claude/studio-integration @ e03f561e (pushed)",
-    "worker_branches": [
-      "claude/studio-rfdetr@cb882595",
-      "claude/studio-slam@7fa6bb07",
-      "claude/studio-wizard@db80573e",
-      "claude/studio-thumbs@fa38c476",
-      "claude/studio-thermal@25757fe3",
-      "claude/studio-resume@4a7d5a27"
-    ],
-    "integrated_suite": "1556 pass, 0 fail, 6 fixture skips; python 124 passed x2 venvs",
-    "live_deployment": "integration source copied into /Users/ben/work/splat-glass-mockup at 2026-09-21T08:14:20Z (backup under workspace/backups/integration-20260921T081420Z), server PID 24328, 8/8 workspace docs unchanged"
+  {
+   "repository": "https://github.com/quis80jab/Development",
+   "local_checkout": "/Users/ben/work/splatstudio-build",
+   "remote": "origin",
+   "branch": "codex/splatstudio-worker-handoff-20260921",
+   "source_snapshot_commit": "b61f53b087fcae42deebafa2b161fa50b6ab8ad5",
+   "verified_remote_commit": "b61f53b087fcae42deebafa2b161fa50b6ab8ad5"
   },
-  "cuda_track": {
-    "sh_q16_exact_gates": "closed on native branch (measured sm_75 reciprocal), CTest 56/59 on the -sh build root",
-    "complete_term_capture": "16 chunks, 2028 rows, all schedule-dependent",
-    "masked_cli_matrix": "passed under loss-boundary control (harness v2)",
-    "fast_math_normal_consistency": "in progress (worker branch claude/native-fastmath-normal)"
+  {
+   "repository": "https://github.com/quis80jab/arachnid-splat-studio",
+   "local_checkout": "/Users/ben/Library/Mobile Documents/com~apple~CloudDocs/ARACHNID/Development/arachnid-splat-studio",
+   "remote": "origin",
+   "branch": "codex/studio-apple-handoff-20260921",
+   "source_snapshot_commit": "c04c956a8536a2b0d9bfa3bc1bc4cb64d2bd90b0",
+   "verified_remote_commit": "c04c956a8536a2b0d9bfa3bc1bc4cb64d2bd90b0"
+  },
+  {
+   "repository": "https://github.com/quis80jab/arachnid-lichtfeld",
+   "local_checkout": "/Users/ben/dev/arachnid-lichtfeld",
+   "remote": "arachnid",
+   "branch": "claude/native-fastmath-normal",
+   "source_snapshot_commit": "61bf3b52d1f23a771a255556f2705ae70311edb0",
+   "verified_remote_commit": "61bf3b52d1f23a771a255556f2705ae70311edb0"
   }
+ ],
+ "live_site_http_status": 200,
+ "unchanged_native_executable_sha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+ "heartbeat": "PAUSED",
+ "workers": "closed; two coordinator staging trees archived",
+ "continuation": {
+  "coordinator": "Claude Code session, Development worktree claude/agent-handoff-docs-9e8814",
+  "staged_diagnostics": [
+   "handoff/agents/lichtfeld-normal-accumulation-model-staging",
+   "handoff/agents/lichtfeld-masked-boundary-staging"
+  ],
+  "native_executable_sha256_unchanged": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+  "studio_resume_admission_dry_run": "glass/apple-training-resume-admission.mjs (live UI directory not updated)",
+  "archived_suite": "1474 pass, 0 fail, 6 private-data skips"
+ },
+ "studio_feature_team": {
+  "integration_branch": "claude/studio-integration @ e03f561e (pushed)",
+  "worker_branches": [
+   "claude/studio-rfdetr@cb882595",
+   "claude/studio-slam@7fa6bb07",
+   "claude/studio-wizard@db80573e",
+   "claude/studio-thumbs@fa38c476",
+   "claude/studio-thermal@25757fe3",
+   "claude/studio-resume@4a7d5a27"
+  ],
+  "integrated_suite": "1556 pass, 0 fail, 6 fixture skips; python 124 passed x2 venvs",
+  "live_deployment": "integration source copied into /Users/ben/work/splat-glass-mockup at 2026-09-21T08:14:20Z (backup under workspace/backups/integration-20260921T081420Z), server PID 24328, 8/8 workspace docs unchanged"
+ },
+ "cuda_track": {
+  "sh_q16_exact_gates": "closed on native branch (measured sm_75 reciprocal), CTest 56/59 on the -sh build root",
+  "complete_term_capture": "16 chunks, 2028 rows, all schedule-dependent",
+  "masked_cli_matrix": "passed under loss-boundary control (harness v2)",
+  "fast_math_normal_consistency": "in progress (worker branch claude/native-fastmath-normal)"
+ }
 }
