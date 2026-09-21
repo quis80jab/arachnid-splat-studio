@@ -2,7 +2,7 @@
  "schema": 1,
  "archived": "2026-09-21",
  "source_root": "/Users/ben/work/lichtfeld-fastgs-forward-staging",
- "policy": "Coordinator archive of the C05 FastGS-forward oracle worker staging: grants, findings, probe/oracle sources, run and comparison JSON <= 512 KiB, build logs; large arrays and binaries stay local; see omitted.",
+ "policy": "Coordinator archive (re-walked after phase 2) of the C05 FastGS-forward worker staging: grants, findings, probe/oracle/fit sources, run and comparison JSON <= 512 KiB, build logs; large arrays and binaries stay local; see omitted.",
  "omitted_preserved_locally": [
   {
    "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
@@ -24,14 +24,20 @@
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/FINDINGS-20260921.md",
    "path": "handoff/agents/lichtfeld-fastgs-forward-staging/FINDINGS-20260921.md",
-   "bytes": 10699,
-   "sha256": "fe4648982128578b124226d499b81af1dbbf858ec5729abf0d2877420b2e3e8c"
+   "bytes": 12905,
+   "sha256": "0707f290eccea19ead931732173a42976863c5f59fab8edb22dc57c4dfbe6de3"
   },
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/GRANTS.jsonl",
    "path": "handoff/agents/lichtfeld-fastgs-forward-staging/GRANTS.jsonl",
    "bytes": 1497,
    "sha256": "7221aee5048bd379f471b4cf2ec8d29775058ac33f5ea8822d7e47ad6c72275a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-after-final-sm75.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-after-final-sm75.json",
+   "bytes": 129662,
+   "sha256": "f80b88db486d0a38fc3a09a1793f55581d62486308e9f5483ea6405679fa8224"
   },
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-after-v1.json",
@@ -56,6 +62,78 @@
    "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-before.json",
    "bytes": 154185,
    "sha256": "7253a65b433b53d7174818c73f6f906f13e5bf439f6b58eaf38b6f4ba16e5cdf"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-fastgs-final.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-fastgs-final.json",
+   "bytes": 153456,
+   "sha256": "7d85e94ce5544a2618ab612597c2ac983c60a0573f154589b96bea469676f4e0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-fastgs-v1.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-fastgs-v1.json",
+   "bytes": 143550,
+   "sha256": "5398a2a55075d508702d5a4e4ced1deedd34ef1b6357fa68189fc886e66851b3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/comparison-fastgs-v2.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/comparison-fastgs-v2.json",
+   "bytes": 172325,
+   "sha256": "74c1d20bc5603d261da7f6af539d4ad7017026bbaf3c79afabb9b29c15d950cc"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/cd3.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/cd3.log",
+   "bytes": 636,
+   "sha256": "61f5c724c5158315d69df5bc3264e78f6222fac6416eedfda409781c34277c0e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit.log",
+   "bytes": 5107,
+   "sha256": "095898ed8a14f52a279075731f707b07f9f38e85d0415c475f1e01f48d4afb22"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit.py",
+   "bytes": 6713,
+   "sha256": "8cb9edcbf58926c1082b8886300135b57a361a6c3db443df1598508f1c8b72ba"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit2.log",
+   "bytes": 5104,
+   "sha256": "fe289f21a750d5963377d580bd5c6083943ecdc3ecfeac01d804059dc490fe33"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd.log",
+   "bytes": 1252,
+   "sha256": "3efc793cc61578403b6732a16214343bcca056d226b537ed7c5592e0c272f859"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd.py",
+   "bytes": 7584,
+   "sha256": "39eb74e6a5419cf4d41b8a9f7ebb88836e58bc7f154ed618664de67064b524e9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd2.log",
+   "bytes": 1476,
+   "sha256": "6b7d932f8b413c6de5abf959c7a478cce3e79eeb3c310817cb6a27efc5e1ef5f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd2.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/conic_fit_cd2.py",
+   "bytes": 8283,
+   "sha256": "ebfba33317211e612615c4ca6493d5746730af45e27e43b13fa6c7eed0b0813c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/conic-fit/residual.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/conic-fit/residual.log",
+   "bytes": 590,
+   "sha256": "274136b44730cf3814ce3f20a653e3abf970d9bab55f1e9a497f4f41f495e4ce"
   },
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/ex2lg2-capture/GRANTS.jsonl",

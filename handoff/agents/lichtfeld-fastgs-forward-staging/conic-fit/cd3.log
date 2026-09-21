@@ -1,0 +1,15 @@
+active primitives 7543
+start 334
+jw 0 second 2224
+jw 0 none 2207
+jw 1 second 685
+jw 1 none 668
+jw 2 second 1074
+jw 2 none 849
+jw 3 second 763
+jw 3 none 726
+jw 4 second 2110
+jw 4 none 2117
+jw 5 second 938
+jw 5 none 750
+BEST 334 {'norm': 'add', 'rot': {'xxyy': 'first', 'xxzz': 'first', 'xyrz': 'first', 'xzry': 'first', 'yyzz': 'first', 'yzrx': 'first'}, 'jw': ['first', 'first', 'first', 'first', 'first', 'first'], 'det': 'first', 'tri': {'c11': 'a', 'c12': 'a', 'c13': 'a', 'c22': 'a', 'c23': 'a', 'c33': 'a', 'jwc1x': 'a', 'jwc1y': 'a', 'jwc1z': 'a', 'jwc2x': 'a', 'jwc2y': 'a', 'jwc2z': 'a', 'covx': 'a', 'covy': 'a', 'covz': 'a'}}

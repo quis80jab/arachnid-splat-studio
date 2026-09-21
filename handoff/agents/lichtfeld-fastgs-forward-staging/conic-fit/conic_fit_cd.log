@@ -1,0 +1,43 @@
+active primitives 7543
+start 3276
+rot xxyy second 4620
+rot xxyy none 4195
+rot xxzz second 5384
+rot xxzz none 4790
+rot xyrz second 7222
+rot xyrz none 5919
+rot xzry second 6283
+rot xzry none 5301
+rot yyzz second 5220
+rot yyzz none 4643
+rot yzrx second 6501
+rot yzrx none 5403
+norm fma_last 2060
+norm fma_first 1697
+norm add 334
+jw second 4660
+jw none 4489
+det second 5187
+det none 5220
+ROUND 1 best 334 {'norm': 'add', 'rot': {'xxyy': 'first', 'xxzz': 'first', 'xyrz': 'first', 'xzry': 'first', 'yyzz': 'first', 'yzrx': 'first'}, 'jw': 'first', 'det': 'first'}
+rot xxyy second 1908
+rot xxyy none 1399
+rot xxzz second 2824
+rot xxzz none 2052
+rot xyrz second 5004
+rot xyrz none 3464
+rot xzry second 3899
+rot xzry none 2701
+rot yyzz second 2728
+rot yyzz none 2016
+rot yzrx second 4063
+rot yzrx none 2924
+norm fma 3276
+norm fma_last 2060
+norm fma_first 1697
+jw second 4660
+jw none 4489
+det second 5187
+det none 5220
+ROUND 2 best 334 {'norm': 'add', 'rot': {'xxyy': 'first', 'xxzz': 'first', 'xyrz': 'first', 'xzry': 'first', 'yyzz': 'first', 'yzrx': 'first'}, 'jw': 'first', 'det': 'first'}
+BEST 334 {'norm': 'add', 'rot': {'xxyy': 'first', 'xxzz': 'first', 'xyrz': 'first', 'xzry': 'first', 'yyzz': 'first', 'yzrx': 'first'}, 'jw': 'first', 'det': 'first'}

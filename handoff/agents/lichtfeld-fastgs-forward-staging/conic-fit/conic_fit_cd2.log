@@ -1,0 +1,45 @@
+active primitives 7543
+start 334
+jw 0 second 2547
+jw 0 none 2501
+jw 1 second 2377
+jw 1 none 2360
+jw 2 second 1579
+jw 2 none 1214
+tri c11 b 2086
+tri c11 c 3403
+tri c12 b 2822
+tri c12 c 4101
+tri c13 b 1456
+tri c13 c 2093
+tri c22 b 2136
+tri c22 c 3408
+tri c23 b 1390
+tri c23 c 2026
+tri c33 b 720
+tri c33 c 1157
+tri jwc1x b 1861
+tri jwc1x c 3422
+tri jwc1y b 1309
+tri jwc1y c 2513
+tri jwc1z b 686
+tri jwc1z c 1514
+tri jwc2x b 355
+tri jwc2x c 373
+tri jwc2y b 1738
+tri jwc2y c 3502
+tri jwc2z b 407
+tri jwc2z c 669
+tri covx b 1784
+tri covx c 3489
+tri covy b 1482
+tri covy c 3480
+tri covz b 1805
+tri covz c 3666
+det second 5187
+det none 5220
+norm fma 3276
+norm fma_last 2060
+norm fma_first 1697
+ROUND 1 best 334 {'norm': 'add', 'rot': {'xxyy': 'first', 'xxzz': 'first', 'xyrz': 'first', 'xzry': 'first', 'yyzz': 'first', 'yzrx': 'first'}, 'jw': ['first', 'first', 'first'], 'det': 'first', 'tri': {'c11': 'a', 'c12': 'a', 'c13': 'a', 'c22': 'a', 'c23': 'a', 'c33': 'a', 'jwc1x': 'a', 'jwc1y': 'a', 'jwc1z': 'a', 'jwc2x': 'a', 'jwc2y': 'a', 'jwc2z': 'a', 'covx': 'a', 'covy': 'a', 'covz': 'a'}}
+BEST 334 {'norm': 'add', 'rot': {'xxyy': 'first', 'xxzz': 'first', 'xyrz': 'first', 'xzry': 'first', 'yyzz': 'first', 'yzrx': 'first'}, 'jw': ['first', 'first', 'first'], 'det': 'first', 'tri': {'c11': 'a', 'c12': 'a', 'c13': 'a', 'c22': 'a', 'c23': 'a', 'c33': 'a', 'jwc1x': 'a', 'jwc1y': 'a', 'jwc1z': 'a', 'jwc2x': 'a', 'jwc2y': 'a', 'jwc2z': 'a', 'covx': 'a', 'covy': 'a', 'covz': 'a'}}

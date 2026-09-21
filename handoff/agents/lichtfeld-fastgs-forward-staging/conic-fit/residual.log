@@ -1,0 +1,6 @@
+active primitives 7543
+total 334
+per case {'n64_33x32_cam1_sh3': 15, 'n257_33x32_cam1_sh3': 57, 'n1024_33x32_cam1_sh0': 256, 'n1024_64x48_cam1_sh0': 6}
+component {'y': 171, 'x': 98, 'z': 65}
+ulp histogram (capped 8) {1: 189, 2: 71, 3: 28, 4: 14, 5: 12, 6: 2, 7: 3, 8: 15}
+[('n64_33x32_cam1_sh3', 0, 'y', '0xbcb9956d', '0xbcb9956b', 2), ('n64_33x32_cam1_sh3', 3, 'x', '0x3e58e3ec', '0x3e58e3f1', 5), ('n64_33x32_cam1_sh3', 8, 'y', '0xbbe2b841', '0xbbe2b840', 1), ('n64_33x32_cam1_sh3', 14, 'y', '0x3c0cb267', '0x3c0cb26b', 4), ('n64_33x32_cam1_sh3', 22, 'y', '0xbd1db37a', '0xbd1db37c', 2)]
