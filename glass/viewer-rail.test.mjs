@@ -57,3 +57,22 @@ test('stale color and poses are excluded from the measured frame',async()=>{
 test('point bounds can fit translated geometry without changing it',()=>{
   const p=[[100,3,50],[102,5,54]],b=pointBounds(p);assert.deepEqual(b.center,[101,4,52]);assert.equal(pointBounds([]),null);
 });
+
+import {accumulationSummary,accumulationOptions,ACCUM_BUDGETS} from './viewer-rail-state.js';
+test('accumulation options fall back to the defaults for unknown values',()=>{
+  assert.deepEqual(accumulationOptions({budget:'800000',voxel:'0.05'}),{budget:800000,voxel:.05});
+  assert.deepEqual(accumulationOptions({budget:123,voxel:'x'}),{budget:400000,voxel:.02});
+  assert.deepEqual(accumulationOptions(),{budget:400000,voxel:.02});assert.ok(ACCUM_BUDGETS.includes(400000));
+});
+test('accumulation summary states frames, points, skips and drops honestly',()=>{
+  assert.equal(accumulationSummary(null,{mode:'unavailable',reason:'No pose stream'}),'Accumulation unavailable · No pose stream');
+  assert.equal(accumulationSummary(null,{mode:'native-ordinal'}),'Not accumulating');
+  const base={running:false,paused:false,done:false,cancelled:false,error:null,frames:0,posed:0,skipped:0,points:0,duplicates:0,dropped:0,budget:400000,total:105};
+  assert.equal(accumulationSummary(base),'Ready to accumulate · 0/105 frames · 0 pts');
+  assert.equal(accumulationSummary({...base,running:true,frames:12,posed:11,skipped:1,points:34567,duplicates:20}),'Accumulating · 12/105 frames · 34,567 pts · 1 skipped · no pose · 20 voxel dups');
+  assert.equal(accumulationSummary({...base,running:true,paused:true,frames:3,posed:3,points:9}),'Paused · 3/105 frames · 9 pts');
+  assert.equal(accumulationSummary({...base,done:true,frames:105,posed:105,points:400000,dropped:56747}),'Accumulated · 105/105 frames · 400,000 pts · 56,747 dropped · budget 400,000');
+  assert.equal(accumulationSummary({...base,cancelled:true,frames:40,posed:40,points:5}),'Stopped · 40/105 frames · 5 pts');
+  assert.equal(accumulationSummary({...base,done:true,frames:105,skipped:105}),'No frame had a usable pose · 105/105 frames · 0 pts · 105 skipped · no pose');
+  assert.equal(accumulationSummary({...base,error:'boom',frames:2}),'Accumulation failed · boom · 2/105 frames · 0 pts');
+});

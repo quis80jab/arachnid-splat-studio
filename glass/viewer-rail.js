@@ -1,14 +1,15 @@
 import {mountPointCloudRenderer} from './reused/pc-renderer.js';
-import {createSlamSource,pointBounds,previewChannels} from './slam-preview-data.js';
-import {railLayout,splatChoices,revisionGate,samePreviewSelection,latestFrameQueue} from './viewer-rail-state.js';
+import {createSlamSource,createAccumulation,pointBounds,previewChannels} from './slam-preview-data.js';
+import {railLayout,splatChoices,revisionGate,samePreviewSelection,latestFrameQueue,accumulationSummary,accumulationOptions,ACCUM_BUDGETS,ACCUM_VOXELS} from './viewer-rail-state.js';
 
-const STORAGE='studio-viewer-rail-v1';
+const STORAGE='studio-viewer-rail-v1',ACCUM_STORAGE='studio-viewer-accum-v1';
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
 const button=(text,title)=>{const n=node('button','small-btn',text);n.type='button';n.title=title||text;return n;};
 const request=async url=>{const r=await fetch(url);const d=await r.json();if(!r.ok)throw Error(d.error||`HTTP ${r.status}`);return d;};
-let preferences;try{preferences=JSON.parse(localStorage.getItem(STORAGE)||'{}');}catch{preferences={};}
+let preferences,accumPrefs;try{preferences=JSON.parse(localStorage.getItem(STORAGE)||'{}');}catch{preferences={};}
+try{accumPrefs=accumulationOptions(JSON.parse(localStorage.getItem(ACCUM_STORAGE)||'{}'));}catch{accumPrefs=accumulationOptions();}
 let state=railLayout(preferences,innerWidth),capture=null,source=null,generation=0,frameRevision=0,renderer=null,renderPromise=null,slam=null,currentPoints=[],latestTime=null,selectedSplat='',choices=[],overviewRunning=false;
-let selection=null,renderedSplat=false;
+let selection=null,renderedSplat=false,accum=null,currentIndex=-1,overviewShown=false;
 const overviewGate=revisionGate(),refreshGate=revisionGate();
 const rail=node('aside','viewer-rail');rail.id='viewer-rail';rail.setAttribute('aria-label','Recording and splat viewers');
 const railHead=node('header','viewer-rail-head');railHead.append(node('strong','','VIEWERS'));
@@ -29,6 +30,15 @@ const bag=pane('BAG · SLAM','bag-viewer-pane');
 const canvas=node('canvas');canvas.id='slam-preview-canvas';canvas.setAttribute('aria-label','ARACHNID bag point cloud. Drag to orbit, scroll to zoom.');canvas.hidden=true;
 const empty=node('div','viewer-empty','Import a recording or connect its depth topic to a SLAM preview node.');bag.body.append(canvas,empty);
 const fit=button('Fit'),overview=button('Overview','Sample up to 24 recorded posed frames'),cancel=button('Stop');cancel.hidden=true;bag.actions.append(fit,overview,cancel);
+// Accumulation controls: explicit Start/Pause/Resume + Clear, budget and voxel
+// choices, and one honest progress line. Reuses the existing option-row look.
+const accumBar=node('div','viewer-splat-options');accumBar.id='slam-accumulation';accumBar.style.flexWrap='wrap';accumBar.setAttribute('aria-label','Point cloud accumulation');
+const accStart=button('Accumulate','Accumulate posed depth frames into a persistent world cloud'),accClear=button('Clear','Clear the accumulated cloud');
+const budgetSelect=node('select'),voxelSelect=node('select');budgetSelect.setAttribute('aria-label','Accumulation point budget');voxelSelect.setAttribute('aria-label','Accumulation voxel size');
+for(const b of ACCUM_BUDGETS)budgetSelect.append(new Option(`${b/1000}k pts`,String(b)));for(const v of ACCUM_VOXELS)voxelSelect.append(new Option(`${v*100} cm`,String(v)));
+budgetSelect.value=String(accumPrefs.budget);voxelSelect.value=String(accumPrefs.voxel);
+const accLabel=node('span','viewer-accum-label','Not accumulating');accLabel.style.cssText='flex-basis:100%;font-size:10px;line-height:1.5;color:#aebdce';accLabel.setAttribute('role','status');
+accumBar.append(accStart,accClear,budgetSelect,voxelSelect,accLabel);bag.body.after(accumBar);
 const split=node('div','viewer-rail-split');split.tabIndex=0;split.setAttribute('role','separator');split.setAttribute('aria-label','Resize bag and splat viewers');split.setAttribute('aria-orientation','horizontal');rail.append(split);
 const splat=pane('LICHTFELD · SUPERSPLAT','splat-viewer-pane');
 const select=node('select');select.setAttribute('aria-label','LichtFeld result');const refresh=button('↻','Refresh training results'),load=button('View'),unload=button('Unload');unload.hidden=true;splat.actions.append(refresh);
@@ -60,9 +70,45 @@ function drag(handle,axis,apply){let start=null;
 drag(resize,'width',(s,e)=>state.width=s.width+s.x-e.clientX);drag(split,'split',(s,e)=>state.split=s.split+(e.clientY-s.y)/Math.max(200,rail.clientHeight-40));
 window.addEventListener('resize',()=>layout());
 const status=(pane,text,state='idle')=>{pane.status.textContent=text;pane.dot.dataset.state=state;};
-async function getRenderer(){return renderer||(renderPromise||=mountPointCloudRenderer(canvas,{mode:'world',livePoints:16000,maxPoints:180000,idleSpin:false,inspectStyle:false}).then(r=>{r.setAccumBlending('normal');r.setLivePointSize(.012);r.setAccumPointSize(.008);return renderer=r;}));}
+// The accum buffer is sized to the largest selectable budget so addToAccum
+// never truncates silently; the accumulator enforces the chosen budget.
+async function getRenderer(){return renderer||(renderPromise||=mountPointCloudRenderer(canvas,{mode:'world',livePoints:16000,maxPoints:Math.max(...ACCUM_BUDGETS),idleSpin:false,inspectStyle:false}).then(r=>{r.setAccumBlending('normal');r.setLivePointSize(.012);r.setAccumPointSize(.008);return renderer=r;}));}
 function stopOverview(){overviewGate.cancel();overviewRunning=false;cancel.hidden=true;overview.disabled=false;}
-function clearBag(){frameRevision++;stopOverview();slam?.dispose();slam=null;currentPoints=[];renderer?.setPoints([]);renderer?.resetAccum();canvas.hidden=true;empty.hidden=false;}
+function accumLabel(){
+  const s=accum?.state;accLabel.textContent=accumulationSummary(s,slam?.posePairing);
+  accStart.textContent=s?.running?(s.paused?'Resume':'Pause'):'Accumulate';
+  accStart.disabled=!slam||slam.posePairing?.mode==='unavailable';accStart.title=slam?.posePairing?.mode==='unavailable'?'Accumulation refused: '+slam.posePairing.reason:accStart.title;
+  accClear.disabled=!s||(!s.frames&&!s.running);budgetSelect.disabled=voxelSelect.disabled=!!s?.running;
+}
+function dropAccumulation(){const a=accum;accum=null;overviewShown=false;if(a)void a.cancel();renderer?.resetAccum();accumLabel();}
+function clearBag(){frameRevision++;stopOverview();dropAccumulation();slam?.dispose();slam=null;currentPoints=[];currentIndex=-1;renderer?.setPoints([]);canvas.hidden=true;empty.hidden=false;accumLabel();}
+async function ensureAccumulation(){
+  if(accum)return accum;const s=slam,r=await getRenderer();if(s!==slam)throw Error('Recording changed');
+  if(overviewShown){r.resetAccum();overviewShown=false;}
+  const a=createAccumulation(s,{...accumPrefs,onProgress:()=>{if(accum===a)accumLabel()},onFrame:(added,f)=>{
+    if(accum!==a)return;canvas.hidden=false;empty.hidden=true;r.setMode('world');r.addToAccum(added);
+    r.setCameraMarker({position:[f.pose.tx,f.pose.ty,f.pose.tz],quaternion:[f.pose.qw,f.pose.qx,f.pose.qy,f.pose.qz]});
+    if(a.state.posed===1)r.frameView(a.bounds());
+  }});
+  return accum=a;
+}
+accStart.onclick=async()=>{
+  if(!slam)return;
+  if(accum?.state.running){accum.state.paused?accum.resume():accum.pause();accumLabel();return}
+  let a;try{a=await ensureAccumulation()}catch(e){status(bag,e.message,'error');accumLabel();return}
+  stopOverview();const from=a.state.frames?a.state.position:Math.max(0,a.sequence.indexOf(currentIndex));
+  const s=slam;status(bag,'Accumulating recorded-pose frames…','processing');accumLabel();
+  await a.start(from);if(accum!==a||s!==slam)return;
+  const st=a.state,mode=s.posePairing.mode;
+  if(st.error)status(bag,'Accumulation failed · '+st.error,'error');
+  else if(st.done&&!st.posed)status(bag,'No frame had a usable recorded pose; nothing was accumulated','error');
+  else status(bag,`${st.cancelled?'Accumulation stopped':'Accumulated'} · ${st.posed} posed frames · ${st.points.toLocaleString()} points · ${mode==='native-ordinal'?'lockstep poses':mode==='native-timestamp'?`clock-paired poses ±${s.posePairing.windowMs} ms`:'timestamp poses'}`,st.posed?'ready':'idle');
+  bag.status.title=`${st.skipped} frames skipped without a pose · ${st.dropped} points dropped at the ${st.budget.toLocaleString()} budget · ${st.duplicates} voxel duplicates`;
+  accumLabel();
+};
+accClear.onclick=async()=>{const a=accum;if(!a)return;await a.clear();if(accum!==a)return;renderer?.resetAccum();if(!currentPoints.length){canvas.hidden=true;empty.hidden=false}accumLabel();status(bag,'Accumulated cloud cleared',currentPoints.length?'ready':'idle');};
+for(const select of [budgetSelect,voxelSelect])select.onchange=()=>{accumPrefs=accumulationOptions({budget:budgetSelect.value,voxel:voxelSelect.value});try{localStorage.setItem(ACCUM_STORAGE,JSON.stringify(accumPrefs))}catch{}
+  if(accum){dropAccumulation();status(bag,'Accumulation options changed · cloud cleared',currentPoints.length?'ready':'idle')}};
 const drawQueued=latestFrameQueue(async({timeMs,fitView,own,s})=>{
   if(!s||s!==slam||own!==frameRevision)return;
   try{
@@ -73,16 +119,24 @@ const drawQueued=latestFrameQueue(async({timeMs,fitView,own,s})=>{
     canvas.hidden=false;empty.hidden=true;const r=await getRenderer();if(own!==frameRevision)return;
     r.setMode('world');r.setPoints(points);
     if(f.pose)r.setCameraMarker({position:[f.pose.tx,f.pose.ty,f.pose.tz],quaternion:[f.pose.qw,f.pose.qx,f.pose.qy,f.pose.qz]});
-    currentPoints=points;if(fitView)r.frameView(pointBounds(points));
+    currentPoints=points;currentIndex=f.index;if(fitView)r.frameView(pointBounds(points));
+    // An armed accumulation (started once, not cleared) follows the playhead.
+    if(accum&&!accum.state.running&&s===slam)accum.addFrame(f);
     status(bag,`${f.pose?'Recorded poses':'Camera frame · no usable pose'} · ${index+1}/${s.count} · ${points.length.toLocaleString()} points · ${f.hasColor?'RGB':'depth colors'}`,'ready');
     bag.status.title=f.pose?'Recorded pose used for this frame':s.posePairing?.reason||'No pose within the matching timestamp window';
-  }catch(e){if(own!==frameRevision)return;renderer?.setPoints([]);renderer?.resetAccum();canvas.hidden=true;empty.hidden=false;empty.textContent=e.message;status(bag,'Preview unavailable','error');}
+  }catch(e){if(own!==frameRevision)return;renderer?.setPoints([]);currentPoints=[];currentIndex=-1;
+    // A single bad frame must not discard an accumulated world cloud.
+    if(!accum?.state.points){renderer?.resetAccum();canvas.hidden=true;empty.hidden=false;empty.textContent=e.message;}
+    status(bag,'Preview unavailable · '+e.message,'error');}
 });
 function drawFrame(timeMs,{fitView=false}={}){stopOverview();const own=++frameRevision;return drawQueued({timeMs,fitView,own,s:slam});}
-fit.onclick=()=>renderer?.frameView(pointBounds(currentPoints));
+fit.onclick=()=>renderer?.frameView(accum?.bounds()||pointBounds(currentPoints));
 cancel.onclick=()=>{stopOverview();status(bag,'Overview stopped; current sampled geometry retained',currentPoints.length?'ready':'idle')};
 overview.onclick=async()=>{
   if(!slam||overviewRunning)return;const s=slam,owns=overviewGate.begin();frameRevision++;overviewRunning=true;cancel.hidden=false;overview.disabled=true;const points=[];
+  // The overview replaces the accumulation layer; drop any world cloud first
+  // so the renderer never shows a mix the counters do not describe.
+  dropAccumulation();overviewShown=true;
   try{for(let i=0;i<Math.min(24,s.count);i++){
     if(!owns())break;
     const f=await s.frame(Math.round(i*(s.count-1)/Math.max(1,Math.min(24,s.count)-1)));if(!owns())break;
@@ -133,8 +187,8 @@ async function selectCapture(detail,{force=false}={}){
   const captureChanged=c.id!==capture?.id;selection=nextSelection;
   capture=c;source=nextSource;generation++;const g=generation;clearBag();if(captureChanged)clearSplat();name.textContent=c.name;name.title=c.source||c.name;
   empty.textContent='Opening indexed depth and calibration…';status(bag,'Reading recording index…','processing');if(captureChanged)void refreshSplat();
-  try{const next=await createSlamSource(c,{source,topic:detail.topic});if(g!==generation){next.dispose();return;}slam=next;await drawFrame(latestTime?.captureId===c.id?latestTime.timeMs:null,{fitView:true});}
-  catch(e){if(g!==generation)return;empty.textContent=e.message;status(bag,'No SLAM geometry available','error');}
+  try{const next=await createSlamSource(c,{source,topic:detail.topic});if(g!==generation){next.dispose();return;}slam=next;accumLabel();await drawFrame(latestTime?.captureId===c.id?latestTime.timeMs:null,{fitView:true});}
+  catch(e){if(g!==generation)return;empty.textContent=e.message;status(bag,'No SLAM geometry available','error');accumLabel();}
 }
 document.addEventListener('studio-recording-selected',e=>void selectCapture(e.detail));
 document.addEventListener('studio-slam-preview',e=>{state.hidden=false;bag.p.classList.remove('viewer-collapsed');layout(true);void selectCapture(e.detail,{force:true})});

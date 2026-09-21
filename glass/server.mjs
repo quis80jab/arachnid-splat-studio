@@ -194,7 +194,9 @@ async function startJob(spec){if(lifecycle.stopping)throw Error('Server is shutt
 async function handleRequest(req,res){try{
  const url=new URL(req.url,'http://127.0.0.1');
  if(lifecycle.stopping)return json(res,503,{error:'Server is shutting down; retry after restart'});
- if(req.headers.origin&&!/^http:\/\/(127\.0\.0\.1|localhost):8798$/.test(req.headers.origin))return json(res,403,{error:'Local app requests only'});
+ // Module scripts send an Origin header; a Studio instance on a free port
+ // (PORT=…) is still the local app, so accept its own host besides 8798.
+ if(req.headers.origin&&!/^http:\/\/(127\.0\.0\.1|localhost):8798$/.test(req.headers.origin)&&req.headers.origin!==`http://${req.headers.host}`)return json(res,403,{error:'Local app requests only'});
  if(url.pathname==='/api/workspaces'&&req.method==='GET')return json(res,200,{workspaces:workspaces.list()});
  if(url.pathname==='/api/workspaces'&&req.method==='POST')return json(res,200,workspaces.save(await body(req,2*1024**2+4096)));
  if(/^\/api\/workspaces\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,workspaces.get(url.pathname.split('/')[3]));
