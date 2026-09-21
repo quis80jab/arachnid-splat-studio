@@ -1,0 +1,4 @@
+PASS round trips: outer v1-3, LFSP v3/4, five strategy names, mrnf v1-3, 24 joint layouts, grow-only bounds, optionals
+PASS refusals mirror the inspector (codes invalid/unsupported/limit)
+PASS Mac bridge: from_mac/to_mac round trips (degrees 0/1/3), honoured params, refusals
+PASS lfkp: 227 checks

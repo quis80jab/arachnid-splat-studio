@@ -1,0 +1,370 @@
+{
+  "artifactVerified": true,
+  "bufferBudgetBytes": 1073741824,
+  "buildIdentity": "4762ed2582d5ece5432f5ece967fd00c0da0498709b6cd8f17bf2ab78e749c1e",
+  "checkpoint": "state.resume",
+  "checkpointFormat": "lfkp",
+  "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+  "depthMetrics": null,
+  "depthWeight": 0.0,
+  "device": "Apple M1 Pro",
+  "fullParity": false,
+  "gaussians": 500000,
+  "heldoutAfter": [
+    {
+      "frame": "0001.png",
+      "mse": 0.012922615744173527,
+      "psnr_db": 18.88649569291379,
+      "ssim": 0.6526824533939362
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.01229250431060791,
+      "psnr_db": 19.1035963074389,
+      "ssim": 0.6951315999031067
+    }
+  ],
+  "heldoutBefore": [
+    {
+      "frame": "0001.png",
+      "mse": 0.02009350247681141,
+      "psnr_db": 16.969443552490986,
+      "ssim": 0.5587711930274963
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.013303253799676895,
+      "psnr_db": 18.760421233624523,
+      "ssim": 0.7102916836738586
+    }
+  ],
+  "initialGaussians": 500000,
+  "iteration": 200,
+  "lfkp": {
+    "bytes": 194189763,
+    "path": "state.resume",
+    "roundTripByteIdentical": true,
+    "sha256": "3797525a575748d152809db5bb3d919d63474139ab086738021b6fb25d03878e",
+    "summary": {
+      "continuationSupported": false,
+      "flags": 0,
+      "format": "LFKP",
+      "iteration": 200,
+      "model": {
+        "activeSh": 3,
+        "frozenRanges": 0,
+        "hasDeleted": false,
+        "hasDensification": false,
+        "maxSh": 3,
+        "sceneScale": 0.5,
+        "shN": {
+          "device": 0,
+          "dtype": 0,
+          "numel": 22500000,
+          "payloadBytes": 90000000,
+          "shape": [
+            500000,
+            15,
+            3
+          ]
+        },
+        "version": 4
+      },
+      "numGaussians": 500000,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.999,
+        "eps": 1e-15,
+        "growthFactor": 1.5,
+        "initialCapacity": 0,
+        "lr": 8.186342626004262e-08,
+        "paramLrs": {
+          "means": 8.186343917577477e-08,
+          "opacity": 0.02500000037252903,
+          "rotation": 0.0010000000474974513,
+          "scaling": 0.004999999888241291,
+          "sh0": 0.0024999999441206455,
+          "shN": 0.00012499999138526618
+        },
+        "states": [
+          {
+            "bounds": {
+              "device": 1,
+              "dtype": 0,
+              "numel": 7816,
+              "payloadBytes": 31264,
+              "shape": [
+                1954,
+                4
+              ]
+            },
+            "capacity": 500000,
+            "jointBits": 16,
+            "name": "means",
+            "packed": {
+              "device": 1,
+              "dtype": 4,
+              "numel": 6000000,
+              "payloadBytes": 6000000,
+              "shape": [
+                500000,
+                12
+              ]
+            },
+            "size": 500000,
+            "stepCount": 199
+          },
+          {
+            "bounds": {
+              "device": 1,
+              "dtype": 0,
+              "numel": 7816,
+              "payloadBytes": 31264,
+              "shape": [
+                1954,
+                4
+              ]
+            },
+            "capacity": 500000,
+            "jointBits": 16,
+            "name": "sh0",
+            "packed": {
+              "device": 1,
+              "dtype": 4,
+              "numel": 6000000,
+              "payloadBytes": 6000000,
+              "shape": [
+                500000,
+                12
+              ]
+            },
+            "size": 500000,
+            "stepCount": 199
+          },
+          {
+            "bounds": {
+              "device": 1,
+              "dtype": 0,
+              "numel": 7816,
+              "payloadBytes": 31264,
+              "shape": [
+                1954,
+                4
+              ]
+            },
+            "capacity": 24000000,
+            "jointBits": 8,
+            "name": "shN",
+            "packed": {
+              "device": 1,
+              "dtype": 4,
+              "numel": 48000000,
+              "payloadBytes": 48000000,
+              "shape": [
+                48000000
+              ]
+            },
+            "size": 24000000,
+            "stepCount": 0
+          },
+          {
+            "bounds": {
+              "device": 1,
+              "dtype": 0,
+              "numel": 7816,
+              "payloadBytes": 31264,
+              "shape": [
+                1954,
+                4
+              ]
+            },
+            "capacity": 500000,
+            "jointBits": 16,
+            "name": "scaling",
+            "packed": {
+              "device": 1,
+              "dtype": 4,
+              "numel": 6000000,
+              "payloadBytes": 6000000,
+              "shape": [
+                500000,
+                12
+              ]
+            },
+            "size": 500000,
+            "stepCount": 199
+          },
+          {
+            "bounds": {
+              "device": 1,
+              "dtype": 0,
+              "numel": 7816,
+              "payloadBytes": 31264,
+              "shape": [
+                1954,
+                4
+              ]
+            },
+            "capacity": 500000,
+            "jointBits": 16,
+            "name": "rotation",
+            "packed": {
+              "device": 1,
+              "dtype": 4,
+              "numel": 8000000,
+              "payloadBytes": 8000000,
+              "shape": [
+                500000,
+                16
+              ]
+            },
+            "size": 500000,
+            "stepCount": 199
+          },
+          {
+            "bounds": {
+              "device": 1,
+              "dtype": 0,
+              "numel": 7816,
+              "payloadBytes": 31264,
+              "shape": [
+                1954,
+                4
+              ]
+            },
+            "capacity": 500000,
+            "jointBits": 16,
+            "name": "opacity",
+            "packed": {
+              "device": 1,
+              "dtype": 4,
+              "numel": 2000000,
+              "payloadBytes": 2000000,
+              "shape": [
+                500000,
+                4
+              ]
+            },
+            "size": 500000,
+            "stepCount": 199
+          }
+        ],
+        "version": 3
+      },
+      "optionalSections": [],
+      "paramsJsonBytes": 963,
+      "payloadValuesValidated": false,
+      "resumable": false,
+      "scheduler": {
+        "gamma": 0.9772372209558107,
+        "parameterIds": [
+          0
+        ]
+      },
+      "schemaSourceRef": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+      "shDegree": 3,
+      "strategy": "mcmc",
+      "strategyCanonical": "mcmc",
+      "strategyVersion": 1,
+      "version": 3
+    }
+  },
+  "loss": "l1",
+  "optimizer": "joint-quantized",
+  "peakBufferBytes": 814837688,
+  "quantizedOptimizer": {
+    "cudaParityQualified": false,
+    "fusedStepSizeFolding": true,
+    "gamma": 0.9772372209558107,
+    "globalLearningRate": 8.186342626004262e-08,
+    "groups": [
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "xyz",
+        "packedWords": 1500000,
+        "stepCount": 199
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "sh0",
+        "packedWords": 1500000,
+        "stepCount": 199
+      },
+      {
+        "attributes": 48,
+        "bits": 8,
+        "cells": 24000000,
+        "layout": "float4-swizzle-32",
+        "name": "shN",
+        "packedWords": 12000000,
+        "stepCount": 0
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "scaling",
+        "packedWords": 1500000,
+        "stepCount": 199
+      },
+      {
+        "attributes": 4,
+        "bits": 16,
+        "cells": 2000000,
+        "layout": "contiguous",
+        "name": "rotation",
+        "packedWords": 2000000,
+        "stepCount": 199
+      },
+      {
+        "attributes": 1,
+        "bits": 16,
+        "cells": 500000,
+        "layout": "contiguous",
+        "name": "opacity",
+        "packedWords": 500000,
+        "stepCount": 199
+      }
+    ],
+    "kind": "joint-quantized",
+    "lastIterationSteps": false,
+    "learningRates": {
+      "opacity": 0.02500000037252903,
+      "rotation": 0.0010000000474974513,
+      "scaling": 0.004999999888241291,
+      "sh0": 0.0024999999441206455,
+      "shN": 0.00012499999138526618,
+      "xyz": 8.186343917577477e-08
+    },
+    "sceneScale": 0.5,
+    "shNActiveSlots": 12,
+    "shWarmupIterations": 1000,
+    "sourceCommit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "stepsApplied": 199,
+    "valueQuantization": "none-fp32"
+  },
+  "refinement": null,
+  "refinementWindows": 0,
+  "regularization": {
+    "opacityWeight": 0.0,
+    "parameterization": "activated-mean-raw-gradient",
+    "scaleWeight": 0.0
+  },
+  "seconds": 51.812097375,
+  "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+  "ssimWeight": 0.0,
+  "status": "experimental-complete",
+  "strategy": "fixed-count",
+  "topologyChanges": 0,
+  "topologyEvents": [],
+  "topologyEventsTruncated": false,
+  "totalPruned": 0,
+  "totalSplit": 0
+}

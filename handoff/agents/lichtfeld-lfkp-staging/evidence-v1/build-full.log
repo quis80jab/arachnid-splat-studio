@@ -1,0 +1,3 @@
+[29/32] Linking CXX executable lichtfeld_mac_primitive_normal_cuda_test
+[30/32] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_forward_cuda_test.dir/tests/mac_fastgs_forward_cuda_test.cpp.o
+[31/32] Linking CXX executable lichtfeld_mac_fastgs_forward_cuda_test

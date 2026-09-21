@@ -1,0 +1,8 @@
+test_inspector_fixtures_round_trip (__main__.LfkpRoundTrip) ... ok
+test_real_cuda_resume_files_are_refused_as_adam_v2 (__main__.LfkpRoundTrip) ... ok
+test_refusals_agree_with_inspector (__main__.LfkpRoundTrip) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.365s
+
+OK

@@ -1,0 +1,25 @@
+test_budget_refusal_preserves_no_completed_artifact (__main__.CLITest) ... ok
+test_cancel_during_final_evaluation (__main__.CLITest) ... ok
+test_cancel_during_partial_export (__main__.CLITest) ... ok
+test_cancel_saves_state_without_completion (__main__.CLITest) ... ok
+test_capabilities_and_explicit_refusals (__main__.CLITest) ... ok
+test_checksum_and_memory_refusals (__main__.CLITest) ... ok
+test_flatten_regularizer_schedule_resume_and_refusals (__main__.CLITest) ... ok
+test_fp32_recovery_comparison_rejects_larger_or_nonfinite_change (__main__.CLITest) ... ok
+test_gradient_refinement_and_mid_window_resume (__main__.CLITest) ... ok
+test_joint_quantized_optimizer_runs_checkpoints_and_refuses (__main__.CLITest) ... ok
+test_joint_quantized_shN_warmup_gate (__main__.CLITest) ... ok
+test_lfkp_checkpoint_written_inspected_and_resumed (__main__.CLITest) ... ok
+test_metric_depth_training_resume_and_heldout_metrics (__main__.CLITest) ... ok
+test_regularization_is_applied_reported_and_preserved_on_resume (__main__.CLITest) ... ok
+test_resume_rejects_changed_recipe (__main__.CLITest) ... ok
+test_roundtrip_resume_and_export (__main__.CLITest) ... ok
+test_ssi_depth_anchors_align_a_plane_seed (__main__.CLITest) ... ok
+test_ssi_depth_anchors_require_prepared_depth_and_run (__main__.CLITest) ... ok
+test_ssim_training_resume_and_heldout_metric (__main__.CLITest) ... ok
+test_uint8_target_is_used_and_cross_checked (__main__.CLITest) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 16.524s
+
+OK

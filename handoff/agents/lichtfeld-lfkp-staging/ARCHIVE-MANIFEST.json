@@ -1,0 +1,158 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-lfkp-staging",
+ "policy": "Coordinator archive of the C13 LFKP worker staging: findings, inspector reports and logs <= 512 KiB; checkpoints/PLYs stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/FINDINGS-20260921.md",
+   "bytes": 4311,
+   "sha256": "c7744a2ce40a87d749a46b88af93fa9b6ec0876079858affefb9aa9571ccdbf3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/build-full.log",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/build-full.log",
+   "bytes": 265,
+   "sha256": "536c2074b16ac6f8ecdbb648ec3d817ca9b2e1861f4be02d5851bd40acfb2327"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/cli-test.log",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/cli-test.log",
+   "bytes": 1544,
+   "sha256": "2b0eb0d3134742c789b6de8f10b41f1108152218cbe805f5c9da2de8aa2c563f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/ctest-full.log",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/ctest-full.log",
+   "bytes": 48701,
+   "sha256": "1c1df0f2b0abbec753a0a9725d1350ceba7cd40e58a04628d0e34b64328ebe38"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220.inspect.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220.inspect.json",
+   "bytes": 14340,
+   "sha256": "0f71c3a744f2e92c473859a7103a9054961a5131db5cdbba72f37045cf75fc10"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220.log",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220.log",
+   "bytes": 12068,
+   "sha256": "35eb29588b80388d1810de6d4ec26a8281e7dea802e36a07357bdb4d845a5c6e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220.roundtrip.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220.roundtrip.json",
+   "bytes": 2795,
+   "sha256": "8e82d79ef89231ac3a14f2e4b0d2e8112d5eb353fd8ad138ee0b3a9fb9308435"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp.inspect.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp.inspect.json",
+   "bytes": 14339,
+   "sha256": "698a5edfa3f5c07f32ed2cd69e249a6db9b0e302065c7cca426194d0cbc92432"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp.log",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp.log",
+   "bytes": 17300,
+   "sha256": "daf56e4de88c4966da0cec7a7aacf5342f9bfb6cdf0144ae72e046834117b98a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp.roundtrip.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp.roundtrip.json",
+   "bytes": 2784,
+   "sha256": "6450c7cc55e3485ee6224dbde2b55cea9fa3bee83c4783c821ac8de142f05327"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/test-lfkp-cpu.log",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/test-lfkp-cpu.log",
+   "bytes": 298,
+   "sha256": "d26f99e5c56a25bab8c07c1a289943dad49420e0393a47c90f789dbe366e8f1a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/test-lfkp-inspector-roundtrip.log",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/test-lfkp-inspector-roundtrip.log",
+   "bytes": 315,
+   "sha256": "45c5dcbc2eab32ebf722cb1b1d5067352d2d0eb4f7c35d75fe828147c813c33f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp/capabilities.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp/capabilities.json",
+   "bytes": 1944,
+   "sha256": "dc7b1a1c65ed93ca2498ecaa52b1512ae5cc35c6ee2e6b728d71b441e675ff48"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp/report.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp/report.json",
+   "bytes": 9268,
+   "sha256": "1918b6d736ff86cd04989d621cf4250ab1a3cffdcf9405a9e57412858b0e2097"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220/capabilities.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220/capabilities.json",
+   "bytes": 1944,
+   "sha256": "dc7b1a1c65ed93ca2498ecaa52b1512ae5cc35c6ee2e6b728d71b441e675ff48"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220/report.json",
+   "path": "handoff/agents/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220/report.json",
+   "bytes": 15056,
+   "sha256": "08c9ebf1a4010c9c391926f26314e404683f974c7c97f81a98bfa56c0ece5ec6"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 462
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220.inspect.err",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 0
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp.inspect.err",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 0
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp/state.resume",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 194189763
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220/state.resume",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 194189763
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-lfkp-staging/evidence-v1/joint200-lfkp-resume220/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  }
+ ]
+}
