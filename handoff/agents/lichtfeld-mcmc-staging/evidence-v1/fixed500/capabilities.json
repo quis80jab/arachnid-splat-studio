@@ -1,0 +1,89 @@
+{
+  "backend": "apple-vulkan-experimental",
+  "bufferBudgetBytes": 25769803776,
+  "buildIdentity": "3bd6007c15f2f7499e6d0df7bdda3f4525a91e15a06efda6b04c46c249373f2f",
+  "checkpointFormat": "apple-fp32-v1",
+  "checkpointInspection": "apple-resume-inspection-v1",
+  "cudaCheckpointTransfer": false,
+  "cudaRuntimeRequired": false,
+  "experimentalTraining": true,
+  "fullTrainingParity": false,
+  "jointQuantizedOptimizer": {
+    "checkpointFormat": "apple-joint-quantized-v3",
+    "codec": "pinned joint u/log_s q16 + q8 shN float4 swizzle",
+    "cudaParityQualified": false,
+    "strategies": [
+      "fixed-count",
+      "mcmc"
+    ]
+  },
+  "label": "This Mac · Apple GPU (experimental)",
+  "losses": [
+    "l1",
+    "l2",
+    "l1-ssim"
+  ],
+  "maxRefinementGaussians": 2000000,
+  "mcmcStrategy": {
+    "cudaParityQualified": false,
+    "cumsumOrder": "sequential-not-cub",
+    "growth": "pinned-zero-encode-with-bounds-expansion",
+    "noise": "pinned-covariance-opacity-gated",
+    "relocation": "pinned-eq9-binomial-table",
+    "requires": [
+      "joint-quantized"
+    ],
+    "sampling": "curand-philox4x32-10-per-iteration-seed"
+  },
+  "metricDepthLoss": "expected-camera-z-l1-experimental",
+  "optimizers": [
+    "dense-fp32",
+    "joint-quantized"
+  ],
+  "pinnedRegularizerWiring": {
+    "cudaParityQualified": false,
+    "reason": "no rendered normal map in the Vulkan forward",
+    "unwired": [
+      "depth-consistency",
+      "prior-map",
+      "prior-depth"
+    ],
+    "wired": [
+      "normal-flatten-scheduled",
+      "ssi-depth-anchored-recompute"
+    ]
+  },
+  "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "precision": "fp32; Metal fast math disabled",
+  "productionTraining": false,
+  "rasterizers": [
+    "vulkan-pinhole"
+  ],
+  "refinementCheckpointFormat": "apple-fp32-v2",
+  "regularization": [
+    "scale-activated-mean",
+    "opacity-activated-mean"
+  ],
+  "runtimeFileInventory": "apple-runtime-files-v1",
+  "schemaVersion": 1,
+  "strategies": [
+    "fixed-count",
+    "gradient-refine",
+    "mcmc"
+  ],
+  "unsupported": [
+    "fastgs-parity",
+    "gsplat-3dgut-parity",
+    "edge-parity",
+    "mrnf",
+    "igs+",
+    "masks",
+    "depth-loss-cuda-parity",
+    "normal-loss",
+    "bilateral-grid",
+    "ppisp",
+    "sparsity",
+    "multi-depth-wave",
+    "CUDA-resume"
+  ]
+}

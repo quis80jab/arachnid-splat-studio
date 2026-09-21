@@ -1,0 +1,10 @@
+{
+  "status": "blocked_scanstation2_lock_timeout",
+  "fixture_path": "tools/training_parity/evidence/cuda-mcmc-20260921T191634694663Z/fixtures.json",
+  "fixture_sha256": "fce3b8b7162aa483992f22a585682bf1fcb526d9444a894ecf9b9d81db234bab",
+  "repeat_equal": null,
+  "source_sha256": "d43c15d293cdf86290cb006e9bac8f6ada5e7ce1aaa4243bacbb4a2981b74d89",
+  "audit": null,
+  "error": null,
+  "prior_oracle_unchanged": true
+}

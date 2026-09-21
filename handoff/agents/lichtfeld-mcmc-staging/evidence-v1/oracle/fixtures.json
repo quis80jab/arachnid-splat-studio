@@ -1,0 +1,131 @@
+{
+  "status": "blocked_scanstation2_lock_timeout",
+  "full_cuda_app_parity": false,
+  "apple_comparison": "mac_mcmc_cuda ctest consumes the generated fixture",
+  "source_provenance": {
+    "text": "// SPDX-License-Identifier: GPL-3.0-or-later\n#include <cuda/std/cstdint>\nusing cuda::std::int32_t;\nusing cuda::std::uint64_t;\nstatic_assert(sizeof(size_t) == 8 && sizeof(bool) == 1);\n\n\n// Authored seam: glm 1.0.1 vec/mat3 semantics used by the excerpts (NVRTC has no glm).\n// operator*(mat3,mat3) = detail::mul3x3<T,Q,false>::call (tmp = A0*B.x; tmp += A1*B.y; tmp += A2*B.z),\n// operator*(mat3,vec3) = m[0]*splatX(v) + m[1]*splatY(v) + m[2]*splatZ(v), transpose = compute_transpose<3,3>.\nnamespace glm {\ntemplate <int L, typename T> struct vec;\ntemplate <> struct vec<3, float> {\n    float x, y, z;\n    __device__ vec() : x(0), y(0), z(0) {}\n    __device__ vec(float a, float b, float c) : x(a), y(b), z(c) {}\n    __device__ float& operator[](int i) { return i == 0 ? x : i == 1 ? y : z; }\n    __device__ const float& operator[](int i) const { return i == 0 ? x : i == 1 ? y : z; }\n    __device__ vec& operator+=(const vec& o) { x += o.x; y += o.y; z += o.z; return *this; }\n};\ntemplate <> struct vec<4, float> {\n    float x, y, z, w;\n    __device__ vec(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}\n    __device__ const float& operator[](int i) const { return i == 0 ? x : i == 1 ? y : i == 2 ? z : w; }\n};\n__device__ inline vec<3, float> operator*(const vec<3, float>& v, float s) { return vec<3, float>(v.x * s, v.y * s, v.z * s); }\n__device__ inline vec<3, float> operator+(const vec<3, float>& a, const vec<3, float>& b) { return vec<3, float>(a.x + b.x, a.y + b.y, a.z + b.z); }\ntemplate <int C, int R, typename T> struct mat;\ntemplate <> struct mat<3, 3, float> {\n    vec<3, float> c[3];\n    __device__ mat(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2) {\n        c[0] = vec<3, float>(x0, y0, z0); c[1] = vec<3, float>(x1, y1, z1); c[2] = vec<3, float>(x2, y2, z2);\n    }\n    __device__ mat(const vec<3, float>& a, const vec<3, float>& b, const vec<3, float>& d) { c[0] = a; c[1] = b; c[2] = d; }\n    __device__ vec<3, float>& operator[](int i) { return c[i]; }\n    __device__ const vec<3, float>& operator[](int i) const { return c[i]; }\n};\n__device__ inline mat<3, 3, float> operator*(const mat<3, 3, float>& m1, const mat<3, 3, float>& m2) {\n    const vec<3, float>& SrcA0 = m1[0]; const vec<3, float>& SrcA1 = m1[1]; const vec<3, float>& SrcA2 = m1[2];\n    const vec<3, float>& SrcB0 = m2[0]; const vec<3, float>& SrcB1 = m2[1]; const vec<3, float>& SrcB2 = m2[2];\n    vec<3, float> tmp0 = SrcA0 * SrcB0.x; tmp0 += SrcA1 * SrcB0.y; tmp0 += SrcA2 * SrcB0.z;\n    vec<3, float> tmp1 = SrcA0 * SrcB1.x; tmp1 += SrcA1 * SrcB1.y; tmp1 += SrcA2 * SrcB1.z;\n    vec<3, float> tmp2 = SrcA0 * SrcB2.x; tmp2 += SrcA1 * SrcB2.y; tmp2 += SrcA2 * SrcB2.z;\n    return mat<3, 3, float>(tmp0, tmp1, tmp2);\n}\n__device__ inline vec<3, float> operator*(const mat<3, 3, float>& m, const vec<3, float>& v) {\n    return m[0] * v.x + m[1] * v.y + m[2] * v.z;\n}\n__device__ inline mat<3, 3, float> transpose(const mat<3, 3, float>& m) {\n    return mat<3, 3, float>(m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]);\n}\n__device__ inline vec<3, float> make_vec3(const float* p) { return vec<3, float>(p[0], p[1], p[2]); }\n__device__ inline vec<4, float> make_vec4(const float* p) { return vec<4, float>(p[0], p[1], p[2], p[3]); }\n} // namespace glm\n\n\nnamespace lfs::training::mcmc {\n\n    using vec3 = glm::vec<3, float>;\n\n    using vec4 = glm::vec<4, float>;\n\n    using mat3 = glm::mat<3, 3, float>;\n\n    constexpr int RELOCATION_N_MAX = 51;\n\n    __constant__ float d_relocation_coefficients[RELOCATION_N_MAX * RELOCATION_N_MAX];\n\n__global__ void relocation_kernel(\n        const float* __restrict__ opacities,\n        const float* __restrict__ scales,\n        const int32_t* __restrict__ ratios,\n        const float min_opacity,\n        float* __restrict__ new_opacities,\n        float* __restrict__ new_scales,\n        const size_t N) {\n\n        const size_t idx = threadIdx.x + blockIdx.x * blockDim.x;\n        if (idx >= N)\n            return;\n\n        constexpr float OPACITY_MIN = 1e-6f;\n        constexpr float OPACITY_MAX = 1.0f - 1e-6f;\n        constexpr float DENOM_MIN = 1e-8f;\n        constexpr float COEFF_MAX = 1e6f;\n        constexpr float SCALE_MIN = 1e-10f;\n\n        const int n_idx = ratios[idx];\n        const float opacity = fminf(fmaxf(opacities[idx], OPACITY_MIN), OPACITY_MAX);\n\n        // new_opacity = 1 - (1 - opacity)^(1/n_idx)\n        const float new_opacity = fminf(fmaxf(\n                                            1.0f - powf(1.0f - opacity, 1.0f / static_cast<float>(n_idx)),\n                                            fmaxf(OPACITY_MIN, min_opacity)),\n                                        OPACITY_MAX);\n        new_opacities[idx] = new_opacity;\n\n        // Compute denominator sum using pre-computed coefficients from __constant__ memory\n        float denom_sum = 0.0f;\n        for (int i = 1; i <= n_idx; ++i) {\n            for (int k = 0; k <= (i - 1); ++k) {\n                denom_sum += d_relocation_coefficients[(i - 1) * RELOCATION_N_MAX + k] *\n                             powf(new_opacity, static_cast<float>(k + 1));\n            }\n        }\n\n        // Safe division with sign preservation\n        float safe_denom = fmaxf(fabsf(denom_sum), DENOM_MIN);\n        if (denom_sum < 0.0f)\n            safe_denom = -safe_denom;\n\n        const float coeff = fminf(fmaxf(opacity / safe_denom, -COEFF_MAX), COEFF_MAX);\n\n        for (int i = 0; i < 3; ++i) {\n            new_scales[idx * 3 + i] = fmaxf(fabsf(coeff * scales[idx * 3 + i]), SCALE_MIN);\n        }\n    }\n\n__device__ inline mat3 raw_quat_to_rotmat(const vec4 raw_quat) {\n        float w = raw_quat[0], x = raw_quat[1], y = raw_quat[2], z = raw_quat[3];\n        // normalize\n        float inv_norm = fminf(rsqrt(x * x + y * y + z * z + w * w), 1e+12f); // match torch normalize\n        x *= inv_norm;\n        y *= inv_norm;\n        z *= inv_norm;\n        w *= inv_norm;\n        float x2 = x * x, y2 = y * y, z2 = z * z;\n        float xy = x * y, xz = x * z, yz = y * z;\n        float wx = w * x, wy = w * y, wz = w * z;\n        return mat3(\n            (1.f - 2.f * (y2 + z2)),\n            (2.f * (xy + wz)),\n            (2.f * (xz - wy)), // 1st col\n            (2.f * (xy - wz)),\n            (1.f - 2.f * (x2 + z2)),\n            (2.f * (yz + wx)), // 2nd col\n            (2.f * (xz + wy)),\n            (2.f * (yz - wx)),\n            (1.f - 2.f * (x2 + y2)) // 3rd col\n        );\n    }\n\n__device__ __forceinline__ void apply_noise_to_mean(\n        const float* raw_opacities,\n        const float* raw_scales,\n        const float* raw_quats,\n        float* means,\n        size_t idx,\n        float current_lr,\n        float noise_x,\n        float noise_y,\n        float noise_z) {\n        size_t idx_3d = 3 * idx;\n\n        // Compute S^2 (diagonal matrix from exp(2 * raw_scale))\n        const vec3 raw_scale = glm::make_vec3(raw_scales + idx_3d);\n        mat3 S2 = mat3(__expf(2.f * raw_scale[0]), 0.f, 0.f,\n                       0.f, __expf(2.f * raw_scale[1]), 0.f,\n                       0.f, 0.f, __expf(2.f * raw_scale[2]));\n\n        // Get rotation matrix R from quaternion\n        vec4 raw_quat = glm::make_vec4(raw_quats + 4 * idx);\n        mat3 R = raw_quat_to_rotmat(raw_quat);\n\n        // Compute covariance = R * S^2 * R^T\n        mat3 covariance = R * S2 * glm::transpose(R);\n\n        // Transform noise: transformed_noise = covariance * noise\n        vec3 transformed_noise = covariance * vec3(noise_x, noise_y, noise_z);\n\n        // Compute opacity-based scaling factor\n        float opacity = __frcp_rn(1.f + __expf(-raw_opacities[idx]));\n        float op_sigmoid = __frcp_rn(1.f + __expf(100.f * opacity - 0.5f));\n        float noise_factor = current_lr * op_sigmoid;\n\n        // Add scaled noise to means\n        means[idx_3d] += noise_factor * transformed_noise.x;\n        means[idx_3d + 1] += noise_factor * transformed_noise.y;\n        means[idx_3d + 2] += noise_factor * transformed_noise.z;\n    }\n\n__global__ void add_noise_kernel(\n        const float* raw_opacities,\n        const float* raw_scales,\n        const float* raw_quats,\n        const float* noise,\n        float* means,\n        const bool* frozen_mask,\n        size_t frozen_mask_size,\n        float current_lr,\n        size_t N) {\n\n        size_t idx = threadIdx.x + blockIdx.x * blockDim.x;\n        if (idx >= N)\n            return;\n        if (frozen_mask != nullptr && idx < frozen_mask_size && frozen_mask[idx])\n            return;\n\n        size_t idx_3d = 3 * idx;\n        apply_noise_to_mean(\n            raw_opacities, raw_scales, raw_quats, means, idx, current_lr,\n            noise[idx_3d], noise[idx_3d + 1], noise[idx_3d + 2]);\n    }\n\n}\n",
+    "sha256": "d43c15d293cdf86290cb006e9bac8f6ada5e7ce1aaa4243bacbb4a2981b74d89",
+    "pinned_ref": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "symbols": {
+      "relocation": "&lfs::training::mcmc::relocation_kernel",
+      "noise": "&lfs::training::mcmc::add_noise_kernel",
+      "global:coefficients": "lfs::training::mcmc::d_relocation_coefficients"
+    },
+    "excerpts": [
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "using vec3 = glm::vec<3, float>;",
+        "start_line": 30,
+        "end_line": 30,
+        "excerpt_sha256": "3476cdba149c43caeee6cadd8d429a0ac6b089230c97c0deae02f03ce51641ae",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "using vec4 = glm::vec<4, float>;",
+        "start_line": 31,
+        "end_line": 31,
+        "excerpt_sha256": "b35b8f2ca9a0f4850c471aad18c0738e40d98302e8ab0f7422b2da92313be373",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "using mat3 = glm::mat<3, 3, float>;",
+        "start_line": 32,
+        "end_line": 32,
+        "excerpt_sha256": "35b17022dda35379c2043b13d2d517e2aa80304e15792c1809b23a0e8197d144",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "constexpr int RELOCATION_N_MAX = 51;",
+        "start_line": 34,
+        "end_line": 34,
+        "excerpt_sha256": "9228bcda12308c2d43b838cc8cba8900d744f36d62049a9fd3d41d2e69a331ed",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "__constant__ float d_relocation_coefficients[RELOCATION_N_MAX * RELOCATION_N_MAX];",
+        "start_line": 35,
+        "end_line": 35,
+        "excerpt_sha256": "ff397b25ce5ab8c4192ec7fdbf472ed6f5259c37a94d9e7bfeeae28f396896ec",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "relocation_kernel",
+        "start_line": 56,
+        "end_line": 104,
+        "excerpt_sha256": "651ffdf8149f1bf4beccac48085b3119509ea69dfa071f7155199e02d88a684e",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "raw_quat_to_rotmat",
+        "start_line": 137,
+        "end_line": 159,
+        "excerpt_sha256": "448a783d10a07cc6ea6456f22718205f93c77f947c6a72f5d7accc7948047758",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "apply_noise_to_mean",
+        "start_line": 161,
+        "end_line": 198,
+        "excerpt_sha256": "023983055f9d83aecbb70929f1fbb16a3c60cba3391bf9e0d9c14bf38afe7169",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      },
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "symbol": "add_noise_kernel",
+        "start_line": 200,
+        "end_line": 221,
+        "excerpt_sha256": "75ecfd09766ff59d7a684c955ba039da5ce592bb8eb7149edfd9babb0d1cb70f",
+        "source_sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f"
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/training/kernels/mcmc_kernels.cu",
+        "sha256": "537cf9b15641ad112c50c9388ed285ff581415279e0f2e42b8080617446d988f",
+        "git_blob": "03cfd4fa6ae3ecd744dc92fea5b70c8fb09dfc7a"
+      }
+    ],
+    "glm_shim_sha256": "b459061a11a957c5da8df58f788272c0263f02ebeeec4472cc51c39f92f34b97",
+    "glm_reference": "glm 1.0.1 type_mat3x3.inl mul3x3<false>, operator*(mat3,vec3), func_matrix.inl compute_transpose<3,3>",
+    "adaptation": "Verbatim relocation_kernel, raw_quat_to_rotmat, apply_noise_to_mean, add_noise_kernel bodies plus the four using/constexpr/__constant__ lines; authored glm shim and cuda::std integer aliases only. The __constant__ table is uploaded through cuModuleGetGlobal from the pinned host recurrence emulated in float32. inject_noise_kernel (cuRAND) is not compiled: no curand headers on this route."
+  },
+  "scaffold_provenance": {
+    "path": "tools/training_parity/cuda_runtime_oracle.py",
+    "file_sha256": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f",
+    "original_remote_worker_sha256": "475bb9455b21ffc6278e93a5bf98adbf268e2b2cf57419f3a6998cffb8f0b2df",
+    "derived_worker_sha256": "df1ecd4c5bb517e1bfaae0a896f1f138ae588696276fd65b3ce619c1b3f4c8e3",
+    "changes": [
+      "Remove uint8-only PTX assertion",
+      "Skip cuModuleGetFunction for global: name expressions",
+      "Replace L1/Adam workloads with MCMC relocation/noise cases (module + lowered names passed)",
+      "Replace scope exclusions"
+    ]
+  },
+  "controller_sha256": "f7b50e70296d299cf7d9afc4495d0d1e3c75eb899f9a2110d42b52b005246538",
+  "prior_oracle_preservation": {
+    "before": {
+      "tools/training_parity/cuda_runtime_oracle.py": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f",
+      "tools/training_parity/evidence/cuda-runtime-fixtures.json": "7fad21bc6cad748460e3c0f6e9adb31e768bc16f47b1fb8a8f92706e1d457631",
+      "tools/training_parity/evidence/cuda-runtime-probe.json": "a6ed7a61906532a63583d13c16f989198fb3094105d841f3db29c196aa1f38dd",
+      "tools/training_parity/cuda_regularization_oracle.py": "a56469d9eb3240ffe5f619cd867fad4631e6133b8d4fa93492d3e31da54c314f",
+      "tools/training_parity/cuda_fastgs_forward_oracle.py": "c5c022c55762d26ab858ae968c841d90ec4309dc2e6f1ff2d9e56eab60452010",
+      "tools/training_parity/oracle/oracle.cu": "77ce14b22e73c732df2621def8123e00bfb153c526b609428fe77786551f274b"
+    },
+    "after": {
+      "tools/training_parity/cuda_runtime_oracle.py": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f",
+      "tools/training_parity/evidence/cuda-runtime-fixtures.json": "7fad21bc6cad748460e3c0f6e9adb31e768bc16f47b1fb8a8f92706e1d457631",
+      "tools/training_parity/evidence/cuda-runtime-probe.json": "a6ed7a61906532a63583d13c16f989198fb3094105d841f3db29c196aa1f38dd",
+      "tools/training_parity/cuda_regularization_oracle.py": "a56469d9eb3240ffe5f619cd867fad4631e6133b8d4fa93492d3e31da54c314f",
+      "tools/training_parity/cuda_fastgs_forward_oracle.py": "c5c022c55762d26ab858ae968c841d90ec4309dc2e6f1ff2d9e56eab60452010",
+      "tools/training_parity/oracle/oracle.cu": "77ce14b22e73c732df2621def8123e00bfb153c526b609428fe77786551f274b"
+    },
+    "unchanged": true
+  }
+}

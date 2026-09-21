@@ -1,0 +1,17 @@
+PASS cpu rng: Philox KAT, curand layout, seed hash, uniform/normal conversions
+  binomial table max relative error vs long double: 6.01481e-07
+  relocation CPU model vs long double Eq. 9: opacity max rel 4.88776e-06, scale max rel 4.91631e-06 (worst ratio 4, float alternating series as pinned)
+PASS cpu relocation: coefficient table, Eq. 9 model, identity, post-processing
+  cumsum order sensitivity: 623/1000 prefix values differ between sequential and tree order; 0/5000 samples land elsewhere
+PASS cpu sampling: multinomial, ratios, targets, capacity
+PASS cpu cli
+PASS cpu lfkp: mcmc capacity fields round trip, refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+PASS gpu rng: Philox words GPU == CPU for 300 primitives x 3 seeds
+  noise GPU vs CPU model: 898/900 components bit-equal, max |diff|/|delta| 7.64053e-06, max abs 3.85637e-42
+PASS gpu noise: covariance transform + opacity gate + pinned stream
+  relocation GPU vs CPU model: max relative 1.8724e-06 over 6 samples (ratios up to 2)
+PASS gpu relocation: kernel envelope, row copies, packed zero-reset remap bit-exact
+PASS gpu growth: 300 -> 315, gathers exact, packed remap bit-exact, zero moments on new rows
+PASS gpu post_backward: score accumulation, two refinement windows, deterministic
+PASS mcmc: 7886 checks

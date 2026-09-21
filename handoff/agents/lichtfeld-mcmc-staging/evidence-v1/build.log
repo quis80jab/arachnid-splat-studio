@@ -1,0 +1,36 @@
+ninja: Entering directory `/Users/ben/work/lichtfeld-local-build-fm/training'
+[0/2] Re-checking globbed directories...
+-- GLOB mismatch!
+The following files were added:
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/mcmc_strategy.cpp
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/mcmc_strategy.hpp
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/mcmc_noise.slang
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/mcmc_relocation.slang
+  +/Users/ben/work/lichtfeld-wt-fastmath/src/training/vulkan/shaders/mcmc_state.slang
+[1/2] Re-running CMake...
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fm/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (0.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fm/training
+[0/4] Re-checking globbed directories...
+[1/23] Generating training-shaders/mcmc_noise.spv
+[2/23] Generating training-shaders/mcmc_relocation.spv
+[3/23] Generating training-shaders/mcmc_copy.spv
+[4/23] Generating training-shaders/mcmc_grow.spv
+[5/23] Generating training-shaders/mcmc_zero_rows.spv
+[6/23] Generating training-shaders/mcmc_update.spv
+[7/23] Generating training-shaders/mcmc_zero_shn.spv
+[8/23] Generating training-shaders/mcmc_score.spv
+[9/23] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/quantized_optimizer.cpp.o
+[10/23] Building CXX object CMakeFiles/lichtfeld_mac_lfkp_test.dir/tests/mac_lfkp_test.cpp.o
+[11/23] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/mcmc_strategy.cpp.o
+[12/23] Building CXX object CMakeFiles/lichtfeld_mac_mcmc_test.dir/tests/mac_mcmc_test.cpp.o
+[13/23] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/lfkp.cpp.o
+[14/23] Linking CXX static library liblfs_vulkan_training.a
+[15/23] Building CXX object CMakeFiles/lichtfeld_mac_quantized_optimizer_test.dir/tests/mac_quantized_optimizer_test.cpp.o
+[16/23] Linking CXX executable lichtfeld_mac_mcmc_test
+[17/23] Linking CXX executable lichtfeld_mac_lfkp_test
+[18/23] Linking CXX executable lichtfeld_mac_quantized_optimizer_test
+[19/23] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[20/23] Linking CXX executable lichtfeld_mac_train
