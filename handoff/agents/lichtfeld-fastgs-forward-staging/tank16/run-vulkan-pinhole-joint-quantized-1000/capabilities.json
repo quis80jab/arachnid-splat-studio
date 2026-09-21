@@ -1,0 +1,109 @@
+{
+  "backend": "apple-vulkan-experimental",
+  "bufferBudgetBytes": 25769803776,
+  "buildIdentity": "150a24ef1221db544a5b97b8a8dd0690ad0d01472dedf15d1fbd6f0f15e87a0d",
+  "checkpointFormat": "apple-fp32-v1",
+  "checkpointInspection": "apple-resume-inspection-v1",
+  "cudaCheckpointTransfer": false,
+  "cudaRuntimeRequired": false,
+  "experimentalTraining": true,
+  "fastgsRasterizer": {
+    "cudaParityQualified": false,
+    "default": "vulkan-pinhole",
+    "flag": "--rasterizer fastgs",
+    "path": "fastgs_forward + fastgs_backward under separate names; loss/optimizer/checkpoint unchanged",
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "scope": [
+      "fixed-count",
+      "l1",
+      "l2",
+      "l1-ssim",
+      "uint8 targets",
+      "scale/opacity regularizers",
+      "dense-fp32",
+      "joint-quantized",
+      "lfapple",
+      "lfkp"
+    ],
+    "tablesConfigured": true,
+    "unsupported": [
+      "grad_w2c/pose-optimisation",
+      "mip-filter",
+      "multi-depth-wave",
+      "densification-info-consumers",
+      "masks",
+      "background != 0",
+      "metric-depth",
+      "normal-regularizers",
+      "gradient-refine"
+    ]
+  },
+  "fullTrainingParity": false,
+  "jointQuantizedOptimizer": {
+    "checkpointFormat": "apple-joint-quantized-v3",
+    "codec": "pinned joint u/log_s q16 + q8 shN float4 swizzle",
+    "cudaParityQualified": false,
+    "strategies": [
+      "fixed-count"
+    ]
+  },
+  "label": "This Mac · Apple GPU (experimental)",
+  "losses": [
+    "l1",
+    "l2",
+    "l1-ssim"
+  ],
+  "maxRefinementGaussians": 2000000,
+  "metricDepthLoss": "expected-camera-z-l1-experimental",
+  "optimizers": [
+    "dense-fp32",
+    "joint-quantized"
+  ],
+  "pinnedRegularizerWiring": {
+    "cudaParityQualified": false,
+    "reason": "no rendered normal map in the Vulkan forward",
+    "unwired": [
+      "depth-consistency",
+      "prior-map",
+      "prior-depth"
+    ],
+    "wired": [
+      "normal-flatten-scheduled",
+      "ssi-depth-anchored-recompute"
+    ]
+  },
+  "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "precision": "fp32; Metal fast math disabled",
+  "productionTraining": false,
+  "rasterizers": [
+    "vulkan-pinhole",
+    "fastgs"
+  ],
+  "refinementCheckpointFormat": "apple-fp32-v2",
+  "regularization": [
+    "scale-activated-mean",
+    "opacity-activated-mean"
+  ],
+  "runtimeFileInventory": "apple-runtime-files-v1",
+  "schemaVersion": 1,
+  "strategies": [
+    "fixed-count",
+    "gradient-refine"
+  ],
+  "unsupported": [
+    "fastgs-parity",
+    "gsplat-3dgut-parity",
+    "edge-parity",
+    "mrnf",
+    "mcmc",
+    "igs+",
+    "masks",
+    "depth-loss-cuda-parity",
+    "normal-loss",
+    "bilateral-grid",
+    "ppisp",
+    "sparsity",
+    "multi-depth-wave",
+    "CUDA-resume"
+  ]
+}

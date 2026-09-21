@@ -1,0 +1,156 @@
+{
+  "rows": [
+    {
+      "iterations": 200,
+      "rasterizer": "vulkan-pinhole",
+      "optimizer": "dense-fp32",
+      "psnr_before": 17.864932393057757,
+      "psnr_after": 19.050740573194663,
+      "ssim_before": 0.6345314383506775,
+      "ssim_after": 0.6784025430679321,
+      "seconds": 54.314256084,
+      "peak_mib": 704.4316329956055,
+      "per_frame_psnr": [
+        18.96357528263904,
+        19.137905863750284
+      ],
+      "per_frame_ssim": [
+        0.6604300737380981,
+        0.6963750123977661
+      ]
+    },
+    {
+      "iterations": 200,
+      "rasterizer": "vulkan-pinhole",
+      "optimizer": "joint-quantized",
+      "psnr_before": 17.864932393057757,
+      "psnr_after": 18.995244361178173,
+      "ssim_before": 0.6345314383506775,
+      "ssim_after": 0.6738999783992767,
+      "seconds": 53.53566,
+      "peak_mib": 777.0897750854492,
+      "per_frame_psnr": [
+        18.88652354934074,
+        19.10396517301561
+      ],
+      "per_frame_ssim": [
+        0.6526533365249634,
+        0.6951466202735901
+      ]
+    },
+    {
+      "iterations": 200,
+      "rasterizer": "fastgs",
+      "optimizer": "dense-fp32",
+      "psnr_before": 18.105684791650624,
+      "psnr_after": 19.03770520571988,
+      "ssim_before": 0.6357690691947937,
+      "ssim_after": 0.6754434108734131,
+      "seconds": 58.412040625,
+      "peak_mib": 1182.0359916687012,
+      "per_frame_psnr": [
+        18.966189203435796,
+        19.10922120800397
+      ],
+      "per_frame_ssim": [
+        0.6635243594646454,
+        0.6873624622821808
+      ]
+    },
+    {
+      "iterations": 200,
+      "rasterizer": "fastgs",
+      "optimizer": "joint-quantized",
+      "psnr_before": 18.105684791650624,
+      "psnr_after": 19.00177326510177,
+      "ssim_before": 0.6357690691947937,
+      "ssim_after": 0.6714265495538712,
+      "seconds": 51.8425535,
+      "peak_mib": 1254.6902923583984,
+      "per_frame_psnr": [
+        18.89343370397959,
+        19.110112826223954
+      ],
+      "per_frame_ssim": [
+        0.6556778848171234,
+        0.6871752142906189
+      ]
+    },
+    {
+      "iterations": 1000,
+      "rasterizer": "vulkan-pinhole",
+      "optimizer": "dense-fp32",
+      "psnr_before": 17.864932393057757,
+      "psnr_after": 18.956330599483866,
+      "ssim_before": 0.6345314383506775,
+      "ssim_after": 0.6813214868307114,
+      "seconds": 238.348447708,
+      "peak_mib": 704.4316329956055,
+      "per_frame_psnr": [
+        19.08069465642038,
+        18.831966542547352
+      ],
+      "per_frame_ssim": [
+        0.6864254474639893,
+        0.6762175261974335
+      ]
+    },
+    {
+      "iterations": 1000,
+      "rasterizer": "vulkan-pinhole",
+      "optimizer": "joint-quantized",
+      "psnr_before": 17.864932393057757,
+      "psnr_after": 18.94315099475266,
+      "ssim_before": 0.6345314383506775,
+      "ssim_after": 0.6793828159570694,
+      "seconds": 238.878430375,
+      "peak_mib": 777.0897750854492,
+      "per_frame_psnr": [
+        19.047810661506503,
+        18.838491327998817
+      ],
+      "per_frame_ssim": [
+        0.681231290102005,
+        0.6775343418121338
+      ]
+    },
+    {
+      "iterations": 1000,
+      "rasterizer": "fastgs",
+      "optimizer": "dense-fp32",
+      "psnr_before": 18.105684791650624,
+      "psnr_after": 19.015540117538414,
+      "ssim_before": 0.6357690691947937,
+      "ssim_after": 0.679289311170578,
+      "seconds": 241.828795541,
+      "peak_mib": 1182.0359916687012,
+      "per_frame_psnr": [
+        19.051537490967306,
+        18.979542744109523
+      ],
+      "per_frame_ssim": [
+        0.6879255771636963,
+        0.6706530451774597
+      ]
+    },
+    {
+      "iterations": 1000,
+      "rasterizer": "fastgs",
+      "optimizer": "joint-quantized",
+      "psnr_before": 18.105684791650624,
+      "psnr_after": 19.021002060938674,
+      "ssim_before": 0.6357690691947937,
+      "ssim_after": 0.677601233124733,
+      "seconds": 236.998055084,
+      "peak_mib": 1254.6906967163086,
+      "per_frame_psnr": [
+        19.062810873118615,
+        18.979193248758733
+      ],
+      "per_frame_ssim": [
+        0.6810286641120911,
+        0.6741738021373749
+      ]
+    }
+  ]
+}

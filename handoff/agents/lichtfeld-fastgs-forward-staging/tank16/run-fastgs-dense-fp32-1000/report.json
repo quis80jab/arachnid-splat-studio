@@ -1,0 +1,118 @@
+{
+  "artifactVerified": true,
+  "bufferBudgetBytes": 25769803776,
+  "buildIdentity": "150a24ef1221db544a5b97b8a8dd0690ad0d01472dedf15d1fbd6f0f15e87a0d",
+  "checkpoint": "state.lfapple",
+  "checkpointFormat": "lfapple",
+  "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+  "depthMetrics": null,
+  "depthWeight": 0.0,
+  "device": "Apple M1 Pro",
+  "fastgsRasterizer": {
+    "activeShBases": 16,
+    "adjoint": "loss image_gradient -> grad_image CHW, grad_alpha = pinned fused_grad_alpha with background 0, grad_depth 0",
+    "backward": "fastgs_backward (blend partial records + documented deterministic reduce, preprocess probe) + scatter to the optimizer gradient buffers",
+    "backwardWordExact": "docs/MAC-FASTGS-BACKWARD-CUDA-COMPARISON.md (preprocess exact; blend helpers exact up to the pinned atomicAdd order)",
+    "cudaParityQualified": false,
+    "forward": "fastgs_forward (preprocess/create_instances/extract_ranges/blend, host exact scan + stable sort)",
+    "forwardWordExact": "docs/MAC-FASTGS-FORWARD-CUDA-COMPARISON.md (334 conic words on the rotated fixtures open)",
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "rasterizer": "fastgs",
+    "sm75Tables": [
+      {
+        "key": "rcp",
+        "sha256": "c408381446132e07fa5581e930dc33fb790bea7ec4276ef3621e322df2492a55"
+      },
+      {
+        "key": "sqrt_even",
+        "sha256": "dc6925bfdd56d604760414da31328a657d4585a92e6285b7106eea847b864ab1"
+      },
+      {
+        "key": "sqrt_odd",
+        "sha256": "ffc55416e1586610267a0adf5b3a14983317cc4bfeac3272c865098345f56199"
+      },
+      {
+        "key": "rsqrt_even",
+        "sha256": "c733e1437c713cd7e87f4c7e52e9aab270b2107f274cda35309dc8586ad6ec22"
+      },
+      {
+        "key": "rsqrt_odd",
+        "sha256": "fd7b866f4085a9e88ef6abdd9ba2726eb26708fb17d173619dac4405acb06bc0"
+      },
+      {
+        "key": "ex2",
+        "sha256": "b2a42c4a626469c986e33e43f16f41bde9d84de94347cd9ceaa1bd68d36bcdf0"
+      },
+      {
+        "key": "ex2_neg",
+        "sha256": "0d10e24ffedea62ad8c534d8cc6dadcef3355c9c9fdfd1d9fb111083fc1a77fb"
+      },
+      {
+        "key": "lg2",
+        "sha256": "7fd9be9a924e40a0ee18ba20e7f5158135112947597c8dd86131d3d4d8f9dbfa"
+      }
+    ],
+    "unsupported": [
+      "grad_w2c / pose optimisation (the pinned trainer passes nullptr; never allocated here)",
+      "mip filter (pinned ctx.mip_filter; dilation 0.3 path only)",
+      "multi depth wave",
+      "densification_info consumers (MCMC/MRNF)",
+      "non-zero background / masks",
+      "metric depth and normal regularisers (experimental forward only)",
+      "gradient-refine (reads the experimental projection backward)"
+    ]
+  },
+  "fullParity": false,
+  "gaussians": 500000,
+  "heldoutAfter": [
+    {
+      "frame": "0001.png",
+      "mse": 0.012440741062164307,
+      "psnr_db": 19.051537490967306,
+      "ssim": 0.6879255771636963
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.012648695148527622,
+      "psnr_db": 18.979542744109523,
+      "ssim": 0.6706530451774597
+    }
+  ],
+  "heldoutBefore": [
+    {
+      "frame": "0001.png",
+      "mse": 0.020075831562280655,
+      "psnr_db": 16.97326456737686,
+      "ssim": 0.5600523352622986
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.011917619034647942,
+      "psnr_db": 19.238105015924386,
+      "ssim": 0.7114858031272888
+    }
+  ],
+  "initialGaussians": 500000,
+  "iteration": 1000,
+  "loss": "l1",
+  "optimizer": "dense-fp32",
+  "peakBufferBytes": 1239454572,
+  "rasterizer": "fastgs",
+  "refinement": null,
+  "refinementWindows": 0,
+  "regularization": {
+    "opacityWeight": 0.0,
+    "parameterization": "activated-mean-raw-gradient",
+    "scaleWeight": 0.0
+  },
+  "seconds": 241.828795541,
+  "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+  "ssimWeight": 0.0,
+  "status": "experimental-complete",
+  "strategy": "fixed-count",
+  "topologyChanges": 0,
+  "topologyEvents": [],
+  "topologyEventsTruncated": false,
+  "totalPruned": 0,
+  "totalSplit": 0
+}

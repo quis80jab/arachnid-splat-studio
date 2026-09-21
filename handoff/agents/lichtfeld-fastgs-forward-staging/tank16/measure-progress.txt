@@ -1,0 +1,9 @@
+vulkan-pinhole-dense-fp32-200 rc=0 wall=55s
+vulkan-pinhole-joint-quantized-200 rc=0 wall=54s
+fastgs-dense-fp32-200 rc=0 wall=60s
+fastgs-joint-quantized-200 rc=0 wall=53s
+vulkan-pinhole-dense-fp32-1000 rc=0 wall=239s
+vulkan-pinhole-joint-quantized-1000 rc=0 wall=240s
+fastgs-dense-fp32-1000 rc=0 wall=243s
+fastgs-joint-quantized-1000 rc=0 wall=239s
+DONE

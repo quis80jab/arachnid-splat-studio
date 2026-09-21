@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "fixture_path": "tools/training_parity/evidence/cuda-fastgs-backward-20260921T185129463788Z/fixtures.json",
+  "fixture_sha256": "f13005ebf13585c7b2f50c3e9108c519ad234bef8862691d62b755c26811b40c",
+  "repeat_equal": null,
+  "repeat_sha256": null,
+  "full_cuda_app_parity": false,
+  "cases": 0,
+  "source_sha256": "d3b299197b491a83c37e0545c47e7db27a9469d63e3c3ae885869e937086cbd0",
+  "audits": [],
+  "error": {
+    "type": "RuntimeError",
+    "message": "Compiler output bound exceeded"
+  }
+}

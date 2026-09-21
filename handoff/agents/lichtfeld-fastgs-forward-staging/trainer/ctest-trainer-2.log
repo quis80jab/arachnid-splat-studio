@@ -1,0 +1,86 @@
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+    Start 61: mac_fastgs_trainer
+1/1 Test #61: mac_fastgs_trainer ...............***Failed   13.21 sec
+..FF...
+======================================================================
+FAIL: test_c_dense_loss_decreases_and_words_match_standalone (__main__.FastgsTrainer.test_c_dense_loss_decreases_and_words_match_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 165, in test_c_dense_loss_decreases_and_words_match_standalone
+    self.train_and_check('dense', ['--optimizer', 'dense-fp32'])
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 156, in train_and_check
+    self.assertEqual(c.returncode, 0, c.stdout[-3000:] + c.stderr[-1000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : int.grad_image: 25344/25344
+  backward.grad_color: 1152/1152
+  backward.grad_conic: 1152/1152
+  backward.grad_depth: 384/384
+  backward.grad_mean2d: 768/768
+  backward.grad_opacity: 384/384
+  backward.probe: 22656/22656
+  backward.records: 384/384
+  forward.alpha: 8448/8448
+  forward.final_transmittance: 12288/12288
+  forward.image: 25344/25344
+  forward.sorted_indices: 856/856
+  forward.state_pack: 33792/33792
+  gradients.opacity: 384/384
+  gradients.rotation: 1536/1536
+  gradients.scaling: 1152/1152
+  gradients.sh0: 1152/1152
+  gradients.shN: 6144/6144
+  gradients.xyz: 1152/1152
+{"comparedWords":152920,"equalWords":147600,"exact":false,"gate":"every traced word equals the standalone fastgs_forward/fastgs_backward replay (the Apple pipeline is deterministic)","iterations":[{"backward":true,"degree":1,"height":32,"instances":105,"n":48,"trace":"iter-0.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":106,"n":48,"trace":"iter-1.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":107,"n":48,"trace":"iter-2.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":107,"n":48,"trace":"iter-3.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":107,"n":48,"trace":"iter-4.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":108,"n":48,"trace":"iter-5.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":108,"n":48,"trace":"iter-6.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":108,"n":48,"trace":"iter-7.bin","width":33}],"schema":"apple-fastgs-trainer-trace-check-v1","stages":{"adjoint.grad_alpha":{"compared":8448,"equal":3128,"first":{"apple":0.0,"appleBits":0,"trace":-0.0,"traceBits":2147483648,"where":"iter-0 grad_alpha[0]"}},"adjoint.grad_image":{"compared":25344,"equal":25344,"first":null},"backward.grad_color":{"compared":1152,"equal":1152,"first":null},"backward.grad_conic":{"compared":1152,"equal":1152,"first":null},"backward.grad_depth":{"compared":384,"equal":384,"first":null},"backward.grad_mean2d":{"compared":768,"equal":768,"first":null},"backward.grad_opacity":{"compared":384,"equal":384,"first":null},"backward.probe":{"compared":22656,"equal":22656,"first":null},"backward.records":{"compared":384,"equal":384,"first":null},"forward.alpha":{"compared":8448,"equal":8448,"first":null},"forward.final_transmittance":{"compared":12288,"equal":12288,"first":null},"forward.image":{"compared":25344,"equal":25344,"first":null},"forward.sorted_indices":{"compared":856,"equal":856,"first":null},"forward.state_pack":{"compared":33792,"equal":33792,"first":null},"gradients.opacity":{"compared":384,"equal":384,"first":null},"gradients.rotation":{"compared":1536,"equal":1536,"first":null},"gradients.scaling":{"compared":1152,"equal":1152,"first":null},"gradients.sh0":{"compared":1152,"equal":1152,"first":null},"gradients.shN":{"compared":6144,"equal":6144,"first":null},"gradients.xyz":{"compared":1152,"equal":1152,"first":null}},"traces":8}
+Vulkan device: Apple M1 Pro, subgroup=32
+
+
+======================================================================
+FAIL: test_d_joint_quantized_loss_decreases_and_words_match_standalone (__main__.FastgsTrainer.test_d_joint_quantized_loss_decreases_and_words_match_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 168, in test_d_joint_quantized_loss_decreases_and_words_match_standalone
+    r, report, check = self.train_and_check('joint', ['--optimizer', 'joint-quantized'])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 156, in train_and_check
+    self.assertEqual(c.returncode, 0, c.stdout[-3000:] + c.stderr[-1000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : int.grad_image: 25344/25344
+  backward.grad_color: 1152/1152
+  backward.grad_conic: 1152/1152
+  backward.grad_depth: 384/384
+  backward.grad_mean2d: 768/768
+  backward.grad_opacity: 384/384
+  backward.probe: 22656/22656
+  backward.records: 384/384
+  forward.alpha: 8448/8448
+  forward.final_transmittance: 12288/12288
+  forward.image: 25344/25344
+  forward.sorted_indices: 856/856
+  forward.state_pack: 33792/33792
+  gradients.opacity: 384/384
+  gradients.rotation: 1536/1536
+  gradients.scaling: 1152/1152
+  gradients.sh0: 1152/1152
+  gradients.shN: 6144/6144
+  gradients.xyz: 1152/1152
+{"comparedWords":152920,"equalWords":147593,"exact":false,"gate":"every traced word equals the standalone fastgs_forward/fastgs_backward replay (the Apple pipeline is deterministic)","iterations":[{"backward":true,"degree":1,"height":32,"instances":105,"n":48,"trace":"iter-0.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":106,"n":48,"trace":"iter-1.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":107,"n":48,"trace":"iter-2.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":107,"n":48,"trace":"iter-3.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":107,"n":48,"trace":"iter-4.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":108,"n":48,"trace":"iter-5.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":108,"n":48,"trace":"iter-6.bin","width":33},{"backward":true,"degree":1,"height":32,"instances":108,"n":48,"trace":"iter-7.bin","width":33}],"schema":"apple-fastgs-trainer-trace-check-v1","stages":{"adjoint.grad_alpha":{"compared":8448,"equal":3121,"first":{"apple":0.0,"appleBits":0,"trace":-0.0,"traceBits":2147483648,"where":"iter-0 grad_alpha[0]"}},"adjoint.grad_image":{"compared":25344,"equal":25344,"first":null},"backward.grad_color":{"compared":1152,"equal":1152,"first":null},"backward.grad_conic":{"compared":1152,"equal":1152,"first":null},"backward.grad_depth":{"compared":384,"equal":384,"first":null},"backward.grad_mean2d":{"compared":768,"equal":768,"first":null},"backward.grad_opacity":{"compared":384,"equal":384,"first":null},"backward.probe":{"compared":22656,"equal":22656,"first":null},"backward.records":{"compared":384,"equal":384,"first":null},"forward.alpha":{"compared":8448,"equal":8448,"first":null},"forward.final_transmittance":{"compared":12288,"equal":12288,"first":null},"forward.image":{"compared":25344,"equal":25344,"first":null},"forward.sorted_indices":{"compared":856,"equal":856,"first":null},"forward.state_pack":{"compared":33792,"equal":33792,"first":null},"gradients.opacity":{"compared":384,"equal":384,"first":null},"gradients.rotation":{"compared":1536,"equal":1536,"first":null},"gradients.scaling":{"compared":1152,"equal":1152,"first":null},"gradients.sh0":{"compared":1152,"equal":1152,"first":null},"gradients.shN":{"compared":6144,"equal":6144,"first":null},"gradients.xyz":{"compared":1152,"equal":1152,"first":null}},"traces":8}
+Vulkan device: Apple M1 Pro, subgroup=32
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 13.137s
+
+FAILED (failures=2)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+qualification    =  13.21 sec*proc (1 test)
+
+Total Test time (real) =  13.21 sec
+
+The following tests FAILED:
+	 61 - mac_fastgs_trainer (Failed)                       qualification
+Errors while running CTest

@@ -1,0 +1,67 @@
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+    Start 61: mac_fastgs_trainer
+1/1 Test #61: mac_fastgs_trainer ...............***Failed   11.14 sec
+..FFE..
+======================================================================
+ERROR: test_e_l1_ssim_uint8_target (__main__.FastgsTrainer.test_e_l1_ssim_uint8_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 180, in test_e_l1_ssim_uint8_target
+    rows = self.progress(r.stdout); self.assertLess(rows[-1]['loss'], rows[0]['loss'])
+                                                    ~~~~^^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_c_dense_loss_decreases_and_words_match_standalone (__main__.FastgsTrainer.test_c_dense_loss_decreases_and_words_match_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 160, in test_c_dense_loss_decreases_and_words_match_standalone
+    self.train_and_check('dense', ['--optimizer', 'dense-fp32'])
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 137, in train_and_check
+    self.assertEqual([row['iteration'] for row in rows][:2], [1, 10])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [1, 10]
+
+Second list contains 2 additional elements.
+First extra element 0:
+1
+
+- []
++ [1, 10]
+
+======================================================================
+FAIL: test_d_joint_quantized_loss_decreases_and_words_match_standalone (__main__.FastgsTrainer.test_d_joint_quantized_loss_decreases_and_words_match_standalone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 163, in test_d_joint_quantized_loss_decreases_and_words_match_standalone
+    r, report, check = self.train_and_check('joint', ['--optimizer', 'joint-quantized'])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 137, in train_and_check
+    self.assertEqual([row['iteration'] for row in rows][:2], [1, 10])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [1, 10]
+
+Second list contains 2 additional elements.
+First extra element 0:
+1
+
+- []
++ [1, 10]
+
+----------------------------------------------------------------------
+Ran 7 tests in 11.026s
+
+FAILED (failures=2, errors=1)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+qualification    =  11.14 sec*proc (1 test)
+
+Total Test time (real) =  11.15 sec
+
+The following tests FAILED:
+	 61 - mac_fastgs_trainer (Failed)                       qualification
+Errors while running CTest
