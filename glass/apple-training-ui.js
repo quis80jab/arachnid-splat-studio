@@ -24,7 +24,8 @@ export function createAppleTrainingController({runId,fetchImpl=globalThis.fetch,
       return a?.verified===true&&a.bytes>0&&/^[a-f0-9]{64}$/.test(a.sha256||'')&&a.url===url?[{name,url,...(viewerUrl?{viewerUrl}:{})}]:[];
     });
     const qualityText=verified&&artifacts.some(a=>a.name==='report')?formatAppleTrainingQuality(job.qualitySummary):'';
-    emit({job,status:job.status,artifacts,qualityText,message:job.error||(job.status==='preparing'&&job.stage?`${job.stage} · preparing training data`:`${job.status} · ${job.progress?.iteration||0}/${job.iterations} iterations`)});
+    const resumed=idOK(job.parentId)&&Number.isInteger(job.resumedFromIteration)?` · resumed from iteration ${job.resumedFromIteration} of ${job.parentId}`:'';
+    emit({job,status:job.status,artifacts,qualityText,resumeAdmission:state.resumeAdmission?.parentId===job.id?state.resumeAdmission:null,message:job.error||(job.status==='preparing'&&job.stage?`${job.stage} · preparing training data`:`${job.status} · ${job.progress?.iteration||0}/${job.iterations} iterations${resumed}`)});
     if(busy(job.status))timer=schedule(()=>void poll(),750);
   }
   async function poll(){const ticket=invalidate(),id=state.job?.id;if(!id)return;
@@ -60,7 +61,27 @@ export function createAppleTrainingController({runId,fetchImpl=globalThis.fetch,
     try{const job=await request(`/api/lichtfeld/apple/jobs/${state.job.id}/cancel`,{});if(!disposed&&ticket===revision)accept(job)}
     catch(e){if(!disposed&&ticket===revision){emit({message:e.message});timer=schedule(()=>void poll(),1500)}}
   }
-  return {check,experimentalTrain,cancel,poll,getState:()=>structuredClone(state),dispose(){disposed=true;invalidate()}};
+  // Resume is two explicit steps: a read-only admission dry run (native CPU
+  // inspection, nothing staged) whose result is shown, then a confirmed launch
+  // of exactly that admitted {parentId,totalIterations}. Both are refused by
+  // the server unless the job is terminal with a verified checkpoint.
+  const resumable=()=>!disposed&&state.job&&!busy(state.status)&&state.status!=='checking'&&['cancelled','experimental-complete'].includes(state.job.status)&&state.job.artifacts?.checkpoint?.verified===true;
+  async function describeResume(totalIterations){
+    if(!resumable())return;
+    if(!Number.isInteger(totalIterations)||totalIterations<1||totalIterations>1000){emit({resumeAdmission:null,message:'Choose an absolute resume total from 1 to 1000.'});return}
+    const ticket=invalidate(),id=state.job.id;emit({resumeAdmission:null,message:'Checking resume admission (read-only native inspection; nothing is staged or launched)…'});
+    try{const a=await request(`/api/lichtfeld/apple/jobs/${id}/resume-admission?totalIterations=${totalIterations}`);if(disposed||ticket!==revision)return;
+      if(a.parentId!==id||a.dryRun!==true||a.resumeAuthorized!==false)throw Error('Resume admission did not describe this job');
+      emit({resumeAdmission:a,message:a.eligible===true?`Resume admissible: ${a.completedIterations} → ${a.totalIterations} iterations (${a.remainingIterations} remaining). Nothing was staged or launched; confirm to launch a new linked job.`:`Resume refused (${a.code}): ${a.reason}`})}
+    catch(e){if(!disposed&&ticket===revision)emit({resumeAdmission:null,message:e.message})}
+  }
+  async function resume(totalIterations){
+    const a=state.resumeAdmission;if(!resumable()||!a||a.eligible!==true||a.parentId!==state.job.id||a.totalIterations!==totalIterations)return;
+    const ticket=invalidate();emit({status:'validating',artifacts:[],qualityText:'',resumeAdmission:null,message:'Staging exclusive copies under the launch lease and starting the continuation…'});
+    try{const job=await request(`/api/lichtfeld/apple/jobs/${a.parentId}/resume`,{totalIterations});if(!disposed&&ticket===revision)accept(job)}
+    catch(e){if(!disposed&&ticket===revision)emit({status:'error',message:e.message})}
+  }
+  return {check,experimentalTrain,cancel,describeResume,resume,poll,getState:()=>structuredClone(state),dispose(){disposed=true;invalidate()}};
 }
 
 export function mountAppleTraining(parent,runId) {
@@ -79,8 +100,12 @@ export function mountAppleTraining(parent,runId) {
   depthWeight.type='number';depthWeight.min='0';depthWeight.max='10';depthWeight.step='0.01';depthWeight.value='0.1';depthWeight.setAttribute('aria-label','Depth loss weight');depthWeightLabel.append(depthWeight);
   const check=el('button','Check this Mac'),train=el('button','Experimental train'),cancel=el('button','Cancel');for(const b of [check,train,cancel]){b.type='button';b.className='btn'}train.className='btn primary';
   const status=el('p'),quality=el('p'),tail=el('pre'),artifacts=el('div');quality.className='apple-training-quality';tail.className='apple-training-log';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  const resumeTotal=el('input');resumeTotal.type='number';resumeTotal.min='1';resumeTotal.max='1000';resumeTotal.step='1';resumeTotal.setAttribute('aria-label','Resume to total iterations');
+  const resumeLabel=el('label','Resume to total iterations ');resumeLabel.append(resumeTotal);
+  const describe=el('button','Resume…'),confirm=el('button','Confirm resume');for(const b of [describe,confirm]){b.type='button';b.className='btn'}
+  const resumeBox=el('div');resumeBox.className='apple-training-resume';resumeBox.append(resumeLabel,describe,confirm);
   let latest,shownJob;const update=s=>{latest=s;const running=busy(s.status),checking=s.status==='checking',caps=s.capabilities;
-    if(s.job&&shownJob!==s.job.id){shownJob=s.job.id;const c=s.job.config||{};strategy.value=c.strategy||'fixed-count';loss.value=c.loss||'l1';maximum.value=String(c.maxGaussians??Math.min(1000000,caps?.maxGaussiansLimit??2000000));interval.value=String(c.refineEvery??100);count.value=String(s.job.iterations);useDepth.checked=c.depthWeight>0;depthWeight.value=String(c.depthWeight||0.1)}
+    if(s.job&&shownJob!==s.job.id){shownJob=s.job.id;const c=s.job.config||{};resumeTotal.value=String(Math.min(1000,s.job.iterations+(s.job.status==='experimental-complete'?1:0)));strategy.value=c.strategy||'fixed-count';loss.value=c.loss||'l1';maximum.value=String(c.maxGaussians??Math.min(1000000,caps?.maxGaussiansLimit??2000000));interval.value=String(c.refineEvery??100);count.value=String(s.job.iterations);useDepth.checked=c.depthWeight>0;depthWeight.value=String(c.depthWeight||0.1)}
     useDepth.disabled=running||checking||!s.depth?.available;depthWeight.disabled=running||checking||!useDepth.checked;depthWeightLabel.hidden=!useDepth.checked;
     depthNote.textContent=s.depth?.available?'Recorded sensor metres with verified source mapping. Experimental depth supervision; physical accuracy and CUDA depth parity remain unqualified.':s.depth?.reason||'Checking recorded depth…';
     for(const option of strategy.options)option.disabled=!caps?.strategies?.includes(option.value);for(const option of loss.options)option.disabled=!caps?.losses?.includes(option.value);
@@ -88,12 +113,15 @@ export function mountAppleTraining(parent,runId) {
     check.disabled=running||checking;train.disabled=running||checking||!s.available||!opt.checked||!caps?.strategies?.includes(strategy.value)||!caps?.losses?.includes(loss.value);cancel.disabled=!running||!s.job;count.disabled=opt.disabled=strategy.disabled=loss.disabled=maximum.disabled=interval.disabled=running||checking;
     section.dataset.status=s.status;status.textContent=s.message;tail.textContent=s.job?.tail||'';artifacts.replaceChildren();
     quality.hidden=!s.qualityText;quality.textContent=s.qualityText||'';
+    const resumable=!!s.job&&!running&&!checking&&['cancelled','experimental-complete'].includes(s.job.status)&&s.job.artifacts?.checkpoint?.verified===true,a=s.resumeAdmission;
+    resumeBox.hidden=!resumable;describe.disabled=resumeTotal.disabled=!resumable;confirm.disabled=!(resumable&&a?.eligible===true&&a.parentId===s.job.id&&String(a.totalIterations)===resumeTotal.value);
     for(const a of s.artifacts){const link=el('a',a.name==='report'?'Verified report':a.name==='checkpoint'?'Download checkpoint':'Verified trained PLY');link.href=a.url;link.download='';artifacts.append(link,document.createTextNode(' '));
       if(a.viewerUrl){const view=el('a','View Apple-trained splat');view.href=a.viewerUrl;view.target='_blank';view.rel='noopener';artifacts.append(view,document.createTextNode(' '))}}
   };
   const controller=createAppleTrainingController({runId,onChange:update});
-  section.append(title,note,iterations,strategyLabel,lossLabel,maxLabel,refineLabel,depthLabel,depthWeightLabel,depthNote,consent,check,train,cancel,status,quality,artifacts,tail);parent.append(section);
+  section.append(title,note,iterations,strategyLabel,lossLabel,maxLabel,refineLabel,depthLabel,depthWeightLabel,depthNote,consent,check,train,cancel,status,quality,artifacts,tail,resumeBox);parent.append(section);
   opt.onchange=strategy.onchange=loss.onchange=useDepth.onchange=()=>update(latest||controller.getState());check.onclick=()=>void controller.check();train.onclick=()=>{if(opt.checked)void controller.experimentalTrain(Number(count.value),{strategy:strategy.value,loss:loss.value,...(useDepth.checked?{depthWeight:Number(depthWeight.value)}:{}),...(strategy.value==='gradient-refine'?{maxGaussians:Number(maximum.value),refineEvery:Number(interval.value)}:{})})};cancel.onclick=()=>void controller.cancel();
+  resumeTotal.oninput=()=>update(latest||controller.getState());describe.onclick=()=>void controller.describeResume(Number(resumeTotal.value));confirm.onclick=()=>void controller.resume(Number(resumeTotal.value));
   const observer=new MutationObserver(()=>{if(!section.isConnected){controller.dispose();observer.disconnect()}});observer.observe(document.body,{childList:true,subtree:true});
   update(controller.getState());void controller.check();
   return {...controller,dispose(){controller.dispose();observer.disconnect();section.remove()}};

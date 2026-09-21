@@ -1,0 +1,941 @@
+{
+ "schema": "apple-resume-launch-evidence-v1",
+ "stamp": "2026-09-21T07-59-50-426Z",
+ "host": {
+  "platform": "darwin",
+  "release": "25.2.0",
+  "arch": "arm64",
+  "node": "v24.13.0",
+  "cpu": "Apple M1 Pro"
+ },
+ "binary": {
+  "path": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+  "sha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+  "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+  "checkpointInspection": "apple-resume-inspection-v1",
+  "cudaCheckpointTransfer": false,
+  "productionTraining": false,
+  "fullTrainingParity": false
+ },
+ "preparer": {
+  "path": "/Users/ben/dev/arachnid-lichtfeld/tools/mac_training/prepare_dataset.py",
+  "sha256": "514c6543ec626b720992e9da4172fe0919f04ffe84b603aafca98b1f7ad3aad8"
+ },
+ "dataset": {
+  "source": "/Users/ben/work/splat-glass-mockup/workspace/tank-test/ipad-may27-256-split/dataset",
+  "copiedTo": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/dataset",
+  "images": 256,
+  "framesUsed": 16,
+  "maxWidth": 256,
+  "seedGaussians": 60000,
+  "seedSha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf"
+ },
+ "parameters": {
+  "iterations": 6,
+  "cancelAt": 2,
+  "cancelAfterMs": 50,
+  "budgetMiB": 256,
+  "strategy": "fixed-count",
+  "loss": "l1"
+ },
+ "jobs": {
+  "A": {
+   "label": "A: cancelled parent",
+   "id": "apple-f5e3159c-9eb8-41db-bfb7-e733160ffa88",
+   "dir": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-f5e3159c-9eb8-41db-bfb7-e733160ffa88",
+   "status": "cancelled",
+   "exitCode": 130,
+   "error": null,
+   "iterations": 6,
+   "progress": {
+    "iteration": 3,
+    "total": 6
+   },
+   "parentId": null,
+   "resumedFromIteration": null,
+   "completedIterations": null,
+   "artifacts": {
+    "checkpoint": {
+     "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-f5e3159c-9eb8-41db-bfb7-e733160ffa88/output/state.lfapple",
+     "bytes": 10088193,
+     "validation": "header-and-sha256",
+     "nativeStateValidated": false,
+     "resumeAuthorized": false,
+     "sha256": "4294837751957c43d2a0c72d696be28532e651ecbc095151f39cc0ea23a18e8d",
+     "verified": true,
+     "url": "/api/lichtfeld/apple/jobs/apple-f5e3159c-9eb8-41db-bfb7-e733160ffa88?artifact=checkpoint"
+    }
+   },
+   "resume": null,
+   "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+   "qualitySummary": null,
+   "files": {
+    "output/report.json": {
+     "bytes": 79,
+     "sha256": "0e3ed8645eb9aa855cd9fda4195e144cb78505efc8656f58e004a8e21906c599"
+    },
+    "output/state.lfapple": {
+     "bytes": 10088193,
+     "sha256": "4294837751957c43d2a0c72d696be28532e651ecbc095151f39cc0ea23a18e8d"
+    },
+    "prepared/dataset.json": {
+     "bytes": 15595,
+     "sha256": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43"
+    },
+    "seed.ply": {
+     "bytes": 3360425,
+     "sha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf"
+    }
+   },
+   "report": {
+    "checkpoint": "state.lfapple",
+    "iteration": 3,
+    "status": "cancelled"
+   }
+  },
+  "B": {
+   "label": "B: resumed from A",
+   "id": "apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f",
+   "dir": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f",
+   "status": "experimental-complete",
+   "exitCode": 0,
+   "error": null,
+   "iterations": 6,
+   "progress": {
+    "iteration": 6,
+    "total": 6,
+    "loss": 0.4794030785560608,
+    "gaussians": 60000
+   },
+   "parentId": "apple-f5e3159c-9eb8-41db-bfb7-e733160ffa88",
+   "resumedFromIteration": 3,
+   "completedIterations": 6,
+   "artifacts": {
+    "report": {
+     "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/output/report.json",
+     "bytes": 1284,
+     "sha256": "462cccac2aa0555c9258dfb50ca199818bb95e1dafd9addcb275e696f8abb80f",
+     "verified": true,
+     "url": "/api/lichtfeld/apple/jobs/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f?artifact=report"
+    },
+    "trainedPLY": {
+     "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/output/trained.ply",
+     "bytes": 4080482,
+     "gaussians": 60000,
+     "sha256": "be44de00fdabe7f5557b3e01916b35ba9759a4432949e511c58bf652c9475ded",
+     "verified": true,
+     "url": "/api/lichtfeld/apple/jobs/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f?artifact=trainedPLY"
+    },
+    "checkpoint": {
+     "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/output/state.lfapple",
+     "bytes": 10088193,
+     "validation": "header-and-sha256",
+     "nativeStateValidated": false,
+     "resumeAuthorized": false,
+     "sha256": "44f08381ad5fad3722e1d841d14264567067233bd30dc9357bda26e2ab0e10f0",
+     "verified": true,
+     "url": "/api/lichtfeld/apple/jobs/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f?artifact=checkpoint"
+    }
+   },
+   "resume": {
+    "schema": "apple-resume-record-v1",
+    "parentId": "apple-f5e3159c-9eb8-41db-bfb7-e733160ffa88",
+    "resumedFromIteration": 3,
+    "totalIterations": 6,
+    "identities": {
+     "parentRecordSha256": "d39874855a1444f1a4068f2d02a490b41e1cf65597c4c240dc767af4f32c332f",
+     "checkpointSha256": "4294837751957c43d2a0c72d696be28532e651ecbc095151f39cc0ea23a18e8d",
+     "datasetId": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43",
+     "sourceIdentity": "d700006d2c4ed43d2b76027c758ebc1bdb17e1117fee1c00f2c41f5b9a6544dd",
+     "seedSha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf",
+     "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+     "binarySha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+     "runtimeIdentity": "3f223886aba22801cc536e0c6381856d2d119d220662395be6221c4d0458d203",
+     "recipeSha256": "6e9285bf9ba241bbaaf9bdc540e173cd3a9ee83b23872d1623a37ccfdae65706",
+     "rngStateSha256": "8e7b327da3d922b45d71f34c7a263e650cf12ec734db208cbb668229744f58f5"
+    },
+    "inspectionRequestSha256": "57a7a108c9699fee9757b14e41f53749921abc7d62070ab8b5c52cfa0c121916",
+    "stagedFiles": [
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/resume-input/state.lfapple",
+      "bytes": 10088193,
+      "sha256": "4294837751957c43d2a0c72d696be28532e651ecbc095151f39cc0ea23a18e8d"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/dataset.json",
+      "bytes": 15595,
+      "sha256": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0000.rgb32",
+      "bytes": 589824,
+      "sha256": "33d1683fe6856026830dc04321b750cc0d45bd0cc3168b81828a1f48ac467c37"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0000.rgb8",
+      "bytes": 147456,
+      "sha256": "c2cd47d231c796331efb62aea231698c286c612410b78728630676435b4b1caa"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0001.rgb32",
+      "bytes": 589824,
+      "sha256": "f1171d343d4d87f955dbe512888895f08d482b8396e39a1454f0867c16cab39d"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0001.rgb8",
+      "bytes": 147456,
+      "sha256": "179d8fc82370a3d69031a40a3799a1173a32217b1a8b071f5c3f74048672a588"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0002.rgb32",
+      "bytes": 589824,
+      "sha256": "ac686571db04b597f99ed63ca67c4438a302568337d92f6aff68a3853ab100a1"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0002.rgb8",
+      "bytes": 147456,
+      "sha256": "c86cce9c61f1c7091ca8bbd3379f51acb390153cf98d09d5714c97e203a97d7e"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0003.rgb32",
+      "bytes": 589824,
+      "sha256": "6f24676ab8cd252e5f7fbafe2963bbbf0b8332fed18f9e1cee1a57f62739a1da"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0003.rgb8",
+      "bytes": 147456,
+      "sha256": "ec7ce3cee1a88f4194bd42bc5079e6fdc0b6cd7484c38a60aaca1748510196a8"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0004.rgb32",
+      "bytes": 589824,
+      "sha256": "b598e1409d1eb584610fc75ec9ba7094a2ab424de0b166c09645316d671162cb"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0004.rgb8",
+      "bytes": 147456,
+      "sha256": "66ee28c8a88a31212fea6d79361e6e125440084317b019a7a3441d6e9090a89d"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0005.rgb32",
+      "bytes": 589824,
+      "sha256": "0ade50054148cbc69077243fb55d9ae9fdb1771599c6b19405d1a73f4124e4c5"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0005.rgb8",
+      "bytes": 147456,
+      "sha256": "974e485575e624cbb93a3b6337c7594c55f7576c8c6e2dc0ad9da333965be4a3"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0006.rgb32",
+      "bytes": 589824,
+      "sha256": "f8282a6e0135d7769350d1610ac8109a41e8f097c979713aaa7d6881f227a68f"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0006.rgb8",
+      "bytes": 147456,
+      "sha256": "b8746c7da63865c8dbc091d3991746687c2c192abd181804de691091eb94ec82"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0007.rgb32",
+      "bytes": 589824,
+      "sha256": "09746f2854ca681e5c2153d21dcd7d365524287da56d55e71d82a04de7f27028"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0007.rgb8",
+      "bytes": 147456,
+      "sha256": "0d748bdc353059de6f298121d5f953838b2503c9378e4841285a92198e3b0e8a"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0008.rgb32",
+      "bytes": 589824,
+      "sha256": "3162d671e31fb78153db119143eb7dcd23b918ce8da62f1b4aea2945123a3632"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0008.rgb8",
+      "bytes": 147456,
+      "sha256": "d7124565d564597b521c2bed4e73734dc80d0b2015a9eb73a2f1dd82bccd089c"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0009.rgb32",
+      "bytes": 589824,
+      "sha256": "e27ece019dfda6bed0d0060ff275f1200e238acb0bd50bf1f259373418657fde"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0009.rgb8",
+      "bytes": 147456,
+      "sha256": "0d88919092cc8eae73aca5971c7bf506c572038b175e80316680420c717ba781"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0010.rgb32",
+      "bytes": 589824,
+      "sha256": "671867bbcf96eb7469224388cd9e44f67f4eb0fd8b1eb5718671391cb709533e"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0010.rgb8",
+      "bytes": 147456,
+      "sha256": "3392744625c20aea5593198fe083a7519ff017e833f394a1547b286de04bf4f1"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0011.rgb32",
+      "bytes": 589824,
+      "sha256": "edf48db3bb923c89cac2f989ea1f15e9169204f3300353d6eb641b08ff0e38d1"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0011.rgb8",
+      "bytes": 147456,
+      "sha256": "0ee4bc6296d8698924275aaa883e65fb8a1de4a15e9526701279779546007719"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0012.rgb32",
+      "bytes": 589824,
+      "sha256": "91ec9ae68a47836b81e455943a5a348878b24e057403e198ec377d99501520b3"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0012.rgb8",
+      "bytes": 147456,
+      "sha256": "983689d04bedf74e6c90f213703f2d513e6f158c0358b00df171c230aad0ec71"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0013.rgb32",
+      "bytes": 589824,
+      "sha256": "9a5a01480e54b733db152543430df2ab2f271aba84342bd04410eacc10101c4a"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0013.rgb8",
+      "bytes": 147456,
+      "sha256": "2a0a3c7d8c204b80d73a748668a88aa897b7a1f77f0b186b916978683d76b72b"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0014.rgb32",
+      "bytes": 589824,
+      "sha256": "80b9e7be2a00206bad193b27dd234fc3f327c41dd6b73f32f4b914c622414432"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0014.rgb8",
+      "bytes": 147456,
+      "sha256": "c11b687ac51299a5246d5eedd1c8ba932f6fe51b5966d4fb8eeefd1ea2bc5716"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0015.rgb32",
+      "bytes": 589824,
+      "sha256": "bd701b5c4f42eb9f48d9c7974a667d9820cb51be42b3a58e79484efe0868d155"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/0015.rgb8",
+      "bytes": 147456,
+      "sha256": "78b1b96f10e69d329fb3f4efe5b133bd5b52e8406c2155c14fadebeb05018585"
+     },
+     {
+      "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/seed.ply",
+      "bytes": 3360425,
+      "sha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf"
+     }
+    ],
+    "invocation": {
+     "file": "/Users/ben/work/lichtfeld-local-build/training/lichtfeld_mac_train",
+     "args": [
+      "--experimental",
+      "--dataset",
+      "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/prepared/dataset.json",
+      "--resume",
+      "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/resume-input/state.lfapple",
+      "--output",
+      "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f/output",
+      "--iterations",
+      "6",
+      "--budget-mib",
+      "256",
+      "--loss",
+      "l1",
+      "--lr-scale",
+      "1",
+      "--depth-weight",
+      "0",
+      "--scale-reg",
+      "0",
+      "--opacity-reg",
+      "0",
+      "--strategy",
+      "fixed-count"
+     ],
+     "cwd": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f",
+     "shell": false
+    },
+    "experimental": true,
+    "cudaCheckpointTransfer": false,
+    "productionTraining": false,
+    "fullTrainingParity": false,
+    "resumeAuthorized": false,
+    "nativeStateValidated": false
+   },
+   "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+   "qualitySummary": {
+    "sameCameras": true,
+    "cameraCount": 1,
+    "psnrDb": {
+     "before": 5.2254768641532845,
+     "after": 5.267701175696048,
+     "delta": 0.04222431154276318
+    },
+    "ssim": {
+     "before": 0.05594664812088013,
+     "after": 0.05939418077468872,
+     "delta": 0.0034475326538085938
+    }
+   },
+   "files": {
+    "output/report.json": {
+     "bytes": 1284,
+     "sha256": "462cccac2aa0555c9258dfb50ca199818bb95e1dafd9addcb275e696f8abb80f"
+    },
+    "output/state.lfapple": {
+     "bytes": 10088193,
+     "sha256": "44f08381ad5fad3722e1d841d14264567067233bd30dc9357bda26e2ab0e10f0"
+    },
+    "output/trained.ply": {
+     "bytes": 4080482,
+     "sha256": "be44de00fdabe7f5557b3e01916b35ba9759a4432949e511c58bf652c9475ded"
+    },
+    "resume-input/state.lfapple": {
+     "bytes": 10088193,
+     "sha256": "4294837751957c43d2a0c72d696be28532e651ecbc095151f39cc0ea23a18e8d"
+    },
+    "prepared/dataset.json": {
+     "bytes": 15595,
+     "sha256": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43"
+    },
+    "seed.ply": {
+     "bytes": 3360425,
+     "sha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf"
+    }
+   },
+   "report": {
+    "artifactVerified": true,
+    "bufferBudgetBytes": 268435456,
+    "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+    "datasetId": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43",
+    "depthMetrics": null,
+    "depthWeight": 0,
+    "device": "Apple M1 Pro",
+    "fullParity": false,
+    "gaussians": 60000,
+    "heldoutAfter": [
+     {
+      "frame": "0001.png",
+      "mse": 0.29732394218444824,
+      "psnr_db": 5.267701175696048,
+      "ssim": 0.05939418077468872
+     }
+    ],
+    "heldoutBefore": [
+     {
+      "frame": "0001.png",
+      "mse": 0.3002287745475769,
+      "psnr_db": 5.2254768641532845,
+      "ssim": 0.05594664812088013
+     }
+    ],
+    "initialGaussians": 60000,
+    "iteration": 6,
+    "loss": "l1",
+    "optimizer": "dense-fp32",
+    "peakBufferBytes": 110607744,
+    "refinement": null,
+    "refinementWindows": 0,
+    "regularization": {
+     "opacityWeight": 0,
+     "parameterization": "activated-mean-raw-gradient",
+     "scaleWeight": 0
+    },
+    "seconds": 0.272235792,
+    "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+    "ssimWeight": 0,
+    "status": "experimental-complete",
+    "strategy": "fixed-count",
+    "topologyChanges": 0,
+    "topologyEvents": [],
+    "topologyEventsTruncated": false,
+    "totalPruned": 0,
+    "totalSplit": 0
+   }
+  },
+  "C": {
+   "label": "C: uninterrupted control",
+   "id": "apple-a9194071-ffec-412a-a4fb-494de6871e79",
+   "dir": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-a9194071-ffec-412a-a4fb-494de6871e79",
+   "status": "experimental-complete",
+   "exitCode": 0,
+   "error": null,
+   "iterations": 6,
+   "progress": {
+    "iteration": 6,
+    "total": 6,
+    "loss": 0.4794030785560608,
+    "gaussians": 60000
+   },
+   "parentId": null,
+   "resumedFromIteration": null,
+   "completedIterations": null,
+   "artifacts": {
+    "report": {
+     "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-a9194071-ffec-412a-a4fb-494de6871e79/output/report.json",
+     "bytes": 1283,
+     "sha256": "5c2a7f1713f22ad0926defca0af906a8910afef2e6bc0fef25fc984c80cbc7a5",
+     "verified": true,
+     "url": "/api/lichtfeld/apple/jobs/apple-a9194071-ffec-412a-a4fb-494de6871e79?artifact=report"
+    },
+    "trainedPLY": {
+     "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-a9194071-ffec-412a-a4fb-494de6871e79/output/trained.ply",
+     "bytes": 4080482,
+     "gaussians": 60000,
+     "sha256": "66d17eba6c4641c88978bed4a31b55959ce1087ca569db8cc19b9cd5831d427e",
+     "verified": true,
+     "url": "/api/lichtfeld/apple/jobs/apple-a9194071-ffec-412a-a4fb-494de6871e79?artifact=trainedPLY"
+    },
+    "checkpoint": {
+     "path": "/Users/ben/work/studio-wt-resume/glass/workspace/resume-evidence/2026-09-21T07-59-50-426Z/work/apple-training/apple-a9194071-ffec-412a-a4fb-494de6871e79/output/state.lfapple",
+     "bytes": 10088193,
+     "validation": "header-and-sha256",
+     "nativeStateValidated": false,
+     "resumeAuthorized": false,
+     "sha256": "70ec525775ef5411467ae3b85b14dbb163abb9fec91004b5a260e4681b2ca67c",
+     "verified": true,
+     "url": "/api/lichtfeld/apple/jobs/apple-a9194071-ffec-412a-a4fb-494de6871e79?artifact=checkpoint"
+    }
+   },
+   "resume": null,
+   "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+   "qualitySummary": {
+    "sameCameras": true,
+    "cameraCount": 1,
+    "psnrDb": {
+     "before": 5.187640340877252,
+     "after": 5.267701175696048,
+     "delta": 0.08006083481879589
+    },
+    "ssim": {
+     "before": 0.0535203218460083,
+     "after": 0.059394121170043945,
+     "delta": 0.0058737993240356445
+    }
+   },
+   "files": {
+    "output/report.json": {
+     "bytes": 1283,
+     "sha256": "5c2a7f1713f22ad0926defca0af906a8910afef2e6bc0fef25fc984c80cbc7a5"
+    },
+    "output/state.lfapple": {
+     "bytes": 10088193,
+     "sha256": "70ec525775ef5411467ae3b85b14dbb163abb9fec91004b5a260e4681b2ca67c"
+    },
+    "output/trained.ply": {
+     "bytes": 4080482,
+     "sha256": "66d17eba6c4641c88978bed4a31b55959ce1087ca569db8cc19b9cd5831d427e"
+    },
+    "prepared/dataset.json": {
+     "bytes": 15595,
+     "sha256": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43"
+    },
+    "seed.ply": {
+     "bytes": 3360425,
+     "sha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf"
+    }
+   },
+   "report": {
+    "artifactVerified": true,
+    "bufferBudgetBytes": 268435456,
+    "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+    "datasetId": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43",
+    "depthMetrics": null,
+    "depthWeight": 0,
+    "device": "Apple M1 Pro",
+    "fullParity": false,
+    "gaussians": 60000,
+    "heldoutAfter": [
+     {
+      "frame": "0001.png",
+      "mse": 0.29732394218444824,
+      "psnr_db": 5.267701175696048,
+      "ssim": 0.059394121170043945
+     }
+    ],
+    "heldoutBefore": [
+     {
+      "frame": "0001.png",
+      "mse": 0.30285584926605225,
+      "psnr_db": 5.187640340877252,
+      "ssim": 0.0535203218460083
+     }
+    ],
+    "initialGaussians": 60000,
+    "iteration": 6,
+    "loss": "l1",
+    "optimizer": "dense-fp32",
+    "peakBufferBytes": 110607744,
+    "refinement": null,
+    "refinementWindows": 0,
+    "regularization": {
+     "opacityWeight": 0,
+     "parameterization": "activated-mean-raw-gradient",
+     "scaleWeight": 0
+    },
+    "seconds": 0.36426425,
+    "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+    "ssimWeight": 0,
+    "status": "experimental-complete",
+    "strategy": "fixed-count",
+    "topologyChanges": 0,
+    "topologyEvents": [],
+    "topologyEventsTruncated": false,
+    "totalPruned": 0,
+    "totalSplit": 0
+   }
+  }
+ },
+ "admissions": {
+  "A": {
+   "schema": "apple-resume-admission-v1",
+   "dryRun": true,
+   "parentId": "apple-f5e3159c-9eb8-41db-bfb7-e733160ffa88",
+   "runId": "resume-evidence",
+   "status": "cancelled",
+   "totalIterations": 6,
+   "resumeAuthorized": false,
+   "readyToLaunch": false,
+   "staged": false,
+   "launched": false,
+   "experimental": true,
+   "cudaCheckpointTransfer": false,
+   "productionTraining": false,
+   "fullTrainingParity": false,
+   "eligible": true,
+   "code": null,
+   "reason": null,
+   "completedIterations": 3,
+   "remainingIterations": 3,
+   "recipe": {
+    "loss": "l1",
+    "strategy": "fixed-count",
+    "depthWeight": 0,
+    "ssimWeight": 0
+   },
+   "identities": {
+    "parentRecordSha256": "d39874855a1444f1a4068f2d02a490b41e1cf65597c4c240dc767af4f32c332f",
+    "checkpointSha256": "4294837751957c43d2a0c72d696be28532e651ecbc095151f39cc0ea23a18e8d",
+    "datasetId": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43",
+    "sourceIdentity": "d700006d2c4ed43d2b76027c758ebc1bdb17e1117fee1c00f2c41f5b9a6544dd",
+    "seedSha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf",
+    "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+    "binarySha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+    "runtimeIdentity": "3f223886aba22801cc536e0c6381856d2d119d220662395be6221c4d0458d203",
+    "recipeSha256": "6e9285bf9ba241bbaaf9bdc540e173cd3a9ee83b23872d1623a37ccfdae65706",
+    "rngStateSha256": "8e7b327da3d922b45d71f34c7a263e650cf12ec734db208cbb668229744f58f5"
+   },
+   "nativeInspection": {
+    "complete": true,
+    "gpuInitialized": false,
+    "requestSha256": "57a7a108c9699fee9757b14e41f53749921abc7d62070ab8b5c52cfa0c121916"
+   }
+  },
+  "B": {
+   "schema": "apple-resume-admission-v1",
+   "dryRun": true,
+   "parentId": "apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f",
+   "runId": "resume-evidence",
+   "status": "experimental-complete",
+   "totalIterations": 8,
+   "resumeAuthorized": false,
+   "readyToLaunch": false,
+   "staged": false,
+   "launched": false,
+   "experimental": true,
+   "cudaCheckpointTransfer": false,
+   "productionTraining": false,
+   "fullTrainingParity": false,
+   "eligible": true,
+   "code": null,
+   "reason": null,
+   "completedIterations": 6,
+   "remainingIterations": 2,
+   "recipe": {
+    "loss": "l1",
+    "strategy": "fixed-count",
+    "depthWeight": 0,
+    "ssimWeight": 0
+   },
+   "identities": {
+    "parentRecordSha256": "73961bf2b8c2ff355b35fba4383c0f48e03ccf9e614513efea9beb000cd62bef",
+    "checkpointSha256": "44f08381ad5fad3722e1d841d14264567067233bd30dc9357bda26e2ab0e10f0",
+    "datasetId": "0a4d2faa3384290a1f0608ce4d82b8febe865db1ccd91fa0fc5a62d3f558bc43",
+    "sourceIdentity": "d700006d2c4ed43d2b76027c758ebc1bdb17e1117fee1c00f2c41f5b9a6544dd",
+    "seedSha256": "e5715d42fc0a7cf914403dce2475e2e02382054c534a1df2d884e0862c8fc3bf",
+    "buildIdentity": "8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61",
+    "binarySha256": "ad5c236f6ab71dd805735672f0ce550334dbe39ab2f20349f9462f1540ced64d",
+    "runtimeIdentity": "3f223886aba22801cc536e0c6381856d2d119d220662395be6221c4d0458d203",
+    "recipeSha256": "6e9285bf9ba241bbaaf9bdc540e173cd3a9ee83b23872d1623a37ccfdae65706",
+    "rngStateSha256": "2db4ab86f35f69b6ac4c70f190d0ed1fc66f0423123a1b9c47c2700217c6dff5"
+   },
+   "nativeInspection": {
+    "complete": true,
+    "gpuInitialized": false,
+    "requestSha256": "c342df11828f70248d66dbeb0ef3c33b1fbb73622f08f488fbfaee3bd18c2ee2"
+   }
+  }
+ },
+ "timings": {
+  "A": {
+   "wallMs": 10659.377042,
+   "cancelled": {
+    "reportedIteration": 1,
+    "trigger": "elapsed",
+    "msAfterFirstProgress": 51.16945899999973,
+    "ms": 7416.654625
+   }
+  },
+  "describeA_ms": 3757.6018749999985,
+  "resumeCall_ms": 7872.902292000001,
+  "B": {
+   "wallMs": 4120.036959000001,
+   "cancelled": null
+  },
+  "C": {
+   "wallMs": 9583.813582999996,
+   "cancelled": null
+  },
+  "describeB_ms": 2839.2186250000013
+ },
+ "comparison": {
+  "reports": {
+   "gaussians": {
+    "B": 60000,
+    "C": 60000
+   },
+   "iteration": {
+    "B": 6,
+    "C": 6
+   },
+   "initialGaussians": {
+    "B": 60000,
+    "C": 60000
+   },
+   "seconds": {
+    "B": 0.272235792,
+    "C": 0.36426425
+   },
+   "peakBufferBytes": {
+    "B": 110607744,
+    "C": 110607744
+   },
+   "heldoutAfter": [
+    {
+     "frame": "0001.png",
+     "psnrDbB": 5.267701175696048,
+     "psnrDbC": 5.267701175696048,
+     "psnrDbDiff": 0,
+     "ssimB": 0.05939418077468872,
+     "ssimC": 0.059394121170043945,
+     "ssimDiff": 5.960464477539063e-8
+    }
+   ],
+   "heldoutBeforeNote": "B heldoutBefore is evaluated at the resumed checkpoint state (iteration k); C heldoutBefore at the seed. Only heldoutAfter is comparable.",
+   "trainedPLYIdentical": false,
+   "checkpointIdentical": false
+  },
+  "checkpoints": {
+   "iterationA": 6,
+   "iterationB": 6,
+   "sceneCountA": 60000,
+   "sceneCountB": 60000,
+   "rngIdenticalText": true,
+   "arrays": [
+    {
+     "name": "scene.xyz",
+     "count": 180000,
+     "identicalValues": 179989,
+     "maxAbsDiff": 9.5367431640625e-7,
+     "meanAbsDiff": 5.6778945791949e-12,
+     "maxAt": 24065
+    },
+    {
+     "name": "m.xyz",
+     "count": 180000,
+     "identicalValues": 142912,
+     "maxAbsDiff": 3.6493474908638746e-11,
+     "meanAbsDiff": 9.296246223621425e-14,
+     "maxAt": 13953
+    },
+    {
+     "name": "v.xyz",
+     "count": 180000,
+     "identicalValues": 148021,
+     "maxAbsDiff": 2.220446049250313e-16,
+     "meanAbsDiff": 7.285697521533414e-20,
+     "maxAt": 10363
+    },
+    {
+     "name": "scene.sh0",
+     "count": 180000,
+     "identicalValues": 179545,
+     "maxAbsDiff": 1.1920928955078125e-7,
+     "meanAbsDiff": 4.55274453593625e-11,
+     "maxAt": 12531
+    },
+    {
+     "name": "m.sh0",
+     "count": 180000,
+     "identicalValues": 164569,
+     "maxAbsDiff": 2.2737367544323206e-13,
+     "meanAbsDiff": 1.96214532613657e-15,
+     "maxAt": 1990
+    },
+    {
+     "name": "v.sh0",
+     "count": 180000,
+     "identicalValues": 160735,
+     "maxAbsDiff": 2.0328790734103208e-20,
+     "meanAbsDiff": 9.34187403739127e-23,
+     "maxAt": 110070
+    },
+    {
+     "name": "scene.shN",
+     "count": 4,
+     "identicalValues": 4,
+     "maxAbsDiff": 0,
+     "meanAbsDiff": 0,
+     "maxAt": -1
+    },
+    {
+     "name": "m.shN",
+     "count": 4,
+     "identicalValues": 4,
+     "maxAbsDiff": 0,
+     "meanAbsDiff": 0,
+     "maxAt": -1
+    },
+    {
+     "name": "v.shN",
+     "count": 4,
+     "identicalValues": 4,
+     "maxAbsDiff": 0,
+     "meanAbsDiff": 0,
+     "maxAt": -1
+    },
+    {
+     "name": "scene.scaling",
+     "count": 180000,
+     "identicalValues": 179863,
+     "maxAbsDiff": 0.0000057220458984375,
+     "meanAbsDiff": 3.549787733289931e-10,
+     "maxAt": 168902
+    },
+    {
+     "name": "m.scaling",
+     "count": 180000,
+     "identicalValues": 158014,
+     "maxAbsDiff": 1.2050804798491299e-11,
+     "meanAbsDiff": 7.40555098014564e-15,
+     "maxAt": 105613
+    },
+    {
+     "name": "v.scaling",
+     "count": 180000,
+     "identicalValues": 157257,
+     "maxAbsDiff": 2.6834003769016235e-18,
+     "meanAbsDiff": 1.3660084691494235e-21,
+     "maxAt": 105613
+    },
+    {
+     "name": "scene.rotation",
+     "count": 240000,
+     "identicalValues": 202595,
+     "maxAbsDiff": 0.00015200837515294552,
+     "meanAbsDiff": 1.5502310979324345e-8,
+     "maxAt": 223325
+    },
+    {
+     "name": "m.rotation",
+     "count": 240000,
+     "identicalValues": 185332,
+     "maxAbsDiff": 1.1644019082268642e-12,
+     "meanAbsDiff": 1.0441379014469106e-15,
+     "maxAt": 4546
+    },
+    {
+     "name": "v.rotation",
+     "count": 240000,
+     "identicalValues": 185740,
+     "maxAbsDiff": 1.1398548840980721e-21,
+     "meanAbsDiff": 3.8711950698314857e-25,
+     "maxAt": 16542
+    },
+    {
+     "name": "scene.opacity",
+     "count": 60000,
+     "identicalValues": 59897,
+     "maxAbsDiff": 4.76837158203125e-7,
+     "meanAbsDiff": 4.132588704427083e-10,
+     "maxAt": 38099
+    },
+    {
+     "name": "m.opacity",
+     "count": 60000,
+     "identicalValues": 54504,
+     "maxAbsDiff": 1.3642420526593924e-12,
+     "meanAbsDiff": 7.752765071271141e-15,
+     "maxAt": 1136
+    },
+    {
+     "name": "v.opacity",
+     "count": 60000,
+     "identicalValues": 53501,
+     "maxAbsDiff": 8.673617379884035e-19,
+     "meanAbsDiff": 2.0254064365682543e-21,
+     "maxAt": 4619
+    }
+   ],
+   "identicalArrays": 3,
+   "totalArrays": 18
+  },
+  "resumeInputIsParentCheckpoint": true
+ },
+ "notes": [
+  "A was cancelled by the service after ~51 ms of the first reported iteration; the native cancellation report says the checkpoint is at iteration 3 (progress lines are not flushed per iteration by the trainer on a pipe, so the reported iteration lagged).",
+  "B resumed from A checkpoint bytes (resume-input/state.lfapple sha256 == A output/state.lfapple sha256) to the absolute total 6 with --resume and no --seed-ply.",
+  "B and C are NOT bitwise identical: raster backward accumulation is unordered. Observed per-array max|delta| are listed under comparison.checkpoints.arrays; heldoutAfter PSNR agrees to <1e-6 dB and SSIM differs by 6e-8; final mt19937_64 state text is identical.",
+  "Fixed-count only; gradient-refine continuation accounting is exercised by the FAKE suites and the pure verifyResumedReport helper, not by this real run.",
+  "cudaCheckpointTransfer stays false; productionTraining stays false; resumeAuthorized/nativeStateValidated on artifact descriptors stay false."
+ ],
+ "log": [
+  "2026-09-21T07:59:50.639Z dataset copied: 256 images from /Users/ben/work/splat-glass-mockup/workspace/tank-test/ipad-may27-256-split/dataset",
+  "2026-09-21T07:59:50.688Z seed: 60000 Gaussians from points3D",
+  "2026-09-21T07:59:50.711Z binary 8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61 checkpointInspection=apple-resume-inspection-v1 cudaCheckpointTransfer=false",
+  "2026-09-21T07:59:50.713Z A: start 6 iterations, cancel at >= 2",
+  "2026-09-21T07:59:50.788Z   [apple-f5e3159c] validating 0/6",
+  "2026-09-21T07:59:54.189Z   [apple-f5e3159c] preparing 0/6",
+  "2026-09-21T07:59:57.603Z   [apple-f5e3159c] training 0/6",
+  "2026-09-21T07:59:58.153Z   [apple-f5e3159c] training 1/6",
+  "2026-09-21T07:59:58.204Z   cancel requested at reported iteration 1 (elapsed)",
+  "2026-09-21T07:59:58.206Z   [apple-f5e3159c] cancelling 1/6",
+  "2026-09-21T08:00:01.414Z   [apple-f5e3159c] cancelling 3/6",
+  "2026-09-21T08:00:01.447Z   [apple-f5e3159c] cancelled 3/6",
+  "2026-09-21T08:00:01.456Z A: cancelled at iteration 3, checkpoint 4294837751957c43… (10088193 bytes)",
+  "2026-09-21T08:00:05.213Z describeResume(A): eligible=true code=null  completed=3 remaining=3 (3758 ms)",
+  "2026-09-21T08:00:13.134Z B: resumed job apple-cdd1f104-06d2-4253-87c7-740b8e9a4b7f from iteration 3 (launch call 7873 ms incl. admission+staging)",
+  "2026-09-21T08:00:13.134Z   [apple-cdd1f104] training 3/6",
+  "2026-09-21T08:00:13.563Z   [apple-cdd1f104] training 6/6",
+  "2026-09-21T08:00:17.254Z   [apple-cdd1f104] experimental-complete 6/6",
+  "2026-09-21T08:00:17.269Z B: experimental-complete exit 0 ",
+  "2026-09-21T08:00:17.269Z C: uninterrupted 6 iterations",
+  "2026-09-21T08:00:17.333Z   [apple-a9194071] validating 0/6",
+  "2026-09-21T08:00:20.468Z   [apple-a9194071] preparing 0/6",
+  "2026-09-21T08:00:23.327Z   [apple-a9194071] training 0/6",
+  "2026-09-21T08:00:23.603Z   [apple-a9194071] training 1/6",
+  "2026-09-21T08:00:23.807Z   [apple-a9194071] training 6/6",
+  "2026-09-21T08:00:26.917Z   [apple-a9194071] experimental-complete 6/6",
+  "2026-09-21T08:00:26.927Z C: experimental-complete exit 0 ",
+  "2026-09-21T08:00:29.766Z describeResume(B): eligible=true code=null ",
+  "2026-09-21T08:00:29.808Z compare B vs C: trained.ply identical=false checkpoint identical=false identical arrays 3/18 max|Δ| 0.00015200837515294552"
+ ],
+ "rawEvidenceDirectory": "workspace/resume-evidence/2026-09-21T07-59-50-426Z"
+}
