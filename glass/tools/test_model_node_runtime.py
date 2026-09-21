@@ -3,6 +3,7 @@
 PYTHONDONTWRITEBYTECODE=1 ~/.venvs/crackseg/bin/python -B -m pytest \
     -q -p no:cacheprovider tools/test_model_node_runtime.py
 """
+import argparse
 import hashlib
 import json
 import os
@@ -775,3 +776,250 @@ def test_real_cli_cpu_onnx_ndjson_and_failure_protocol(tmp_path):
     event = json.loads(failed.stdout)
     assert event["stage"] == "error" and event["status"] == "failed"
     assert not Path(raw["outDir"]).exists()
+
+
+# ----------------------------------------------------------------- RF-DETR --
+def rfdetr_checkpoint(tmp_path, *, names=("bolt", "rivet"), grid=5, segment=True, model_name="RFDETRSegSmall",
+                      args_names=None, name="rfdetr.pth"):
+    """A PyTorch-Lightning style rfdetr container: tensors, dicts, lists and scalars only."""
+    import torch
+    slots = len(names) + 1
+    state = {"class_embed.weight": torch.arange(slots * 4, dtype=torch.float32).reshape(slots, 4),
+             "class_embed.bias": torch.zeros(slots),
+             runtime.RFDETR_POSITION_KEY: torch.arange(grid * grid + 1, dtype=torch.float32).reshape(1, -1, 1).repeat(1, 1, 2) / 7,
+             "transformer.decoder.w": torch.ones(2, 3), "_kp_active_mask": torch.zeros(len(names), 0, dtype=torch.bool)}
+    if segment:
+        state["segmentation_head.proj.weight"] = torch.ones(1)
+    blob = dict(model=state, state_dict={"model." + k: v for k, v in state.items()},
+                args=dict(class_names=list(names if args_names is None else args_names), dataset_file="roboflow"),
+                model_name=model_name, rfdetr_version="1.10.1", global_step=7, best_total_source="ema",
+                loops=dict(fit_loop=dict(total=1)), callbacks={}, **{"pytorch-lightning_version": "2.6.6"})
+    path = tmp_path / name
+    torch.save(blob, path)
+    return path, state
+
+
+class FakeDetections:
+    def __init__(self, xyxy, confidence, class_id, mask=None):
+        self.xyxy = np.asarray(xyxy, np.float32).reshape(-1, 4)
+        self.confidence = np.asarray(confidence, np.float32)
+        self.class_id = np.asarray(class_id, np.int64)
+        self.mask = mask
+
+
+def fake_rfdetr(monkeypatch, state, *, weights_bytes, segment=True, adapt=None, detections=None, keypoints=False, block=(12, 2)):
+    """Install an rfdetr package double: variant lookup, from_checkpoint and predict only."""
+    import importlib.metadata as metadata
+    import types
+    calls = []
+    module = SimpleNamespace(state_dict=lambda: {k: (adapt(k, v) if adapt else v.clone()) for k, v in state.items()})
+
+    class FakeRFDETR:
+        @classmethod
+        def from_checkpoint(cls, path, *, trust_checkpoint, device, **kwargs):
+            assert trust_checkpoint is False and Path(path).name == "checkpoint.pth"
+            assert Path(path).read_bytes() == weights_bytes and Path(path).parent.stat().st_mode & 0o077 == 0
+            assert os.environ.get("HF_HUB_OFFLINE") == "1" and os.environ.get("TRANSFORMERS_OFFLINE") == "1"
+            calls.append(dict(path=str(path), device=device, kwargs=dict(kwargs)))
+            self = cls()
+            self.model_config = SimpleNamespace(
+                segmentation_head=segment, use_grouppose_keypoints=keypoints, num_keypoints_per_class=[],
+                num_classes=int(state["class_embed.weight"].shape[0]) - 1, patch_size=block[0], num_windows=block[1],
+                resolution=384, positional_encoding_size=kwargs.get("positional_encoding_size", 32), num_queries=300, num_select=300)
+            self.model = SimpleNamespace(model=module, class_names=None)
+            return self
+
+        def predict(self, image, *, threshold, shape, include_source_image):
+            assert include_source_image is False
+            calls.append(dict(predict=shape, threshold=threshold, size=image.size))
+            return detections(image, threshold)
+
+    variants = types.ModuleType("rfdetr.variants")
+    variants.__all__ = ["RFDETRSegSmall", "RFDETRSmall"]
+    variants.RFDETRSegSmall = variants.RFDETRSmall = FakeRFDETR
+    detr = types.ModuleType("rfdetr.detr")
+    detr.RFDETR = FakeRFDETR
+    package = types.ModuleType("rfdetr")
+    package.variants, package.detr = variants, detr
+    for name, value in (("rfdetr", package), ("rfdetr.variants", variants), ("rfdetr.detr", detr)):
+        monkeypatch.setitem(sys.modules, name, value)
+    original = metadata.version
+    monkeypatch.setattr(metadata, "version", lambda name: "1.10.1-double" if name == "rfdetr" else original(name))
+    return calls
+
+
+def rfdetr_request(tmp_path, kind, **changes):
+    raw = request_at(tmp_path, count=1, kind=kind, size=(6, 4))
+    raw.update({"imgsz": 140, **changes})
+    return raw
+
+
+def test_rfdetr_auto_recognizes_container_by_its_own_keys_and_routes_once(tmp_path, monkeypatch):
+    raw = request_at(tmp_path, count=1)
+    raw["weights"] = str(rfdetr_checkpoint(tmp_path)[0])
+    routed = []
+    monkeypatch.setattr(runtime, "YoloAdapter", lambda _: pytest.fail("RF-DETR container must not reach YOLO"))
+
+    def factory(request, container=None):
+        routed.append(container)
+        return FakeAdapter()
+    monkeypatch.setattr(runtime, "RfdetrAdapter", factory)
+    result = runtime.run(raw)
+    assert result["model"]["framework"] == "synthetic" and len(routed) == 1
+    blob, safe_load = routed[0]
+    assert blob["model_name"] == "RFDETRSegSmall" and blob["rfdetr_version"] == "1.10.1"
+    assert safe_load == dict(weightsOnly=True, compatibilityPolicy="rfdetr-lightning-container/v1", compatibilityGlobals=[])
+
+
+def test_rfdetr_container_policy_adds_no_globals_and_never_guesses(tmp_path, monkeypatch):
+    import torch
+    loads, original = [], torch.load
+    monkeypatch.setattr(torch, "load", lambda *args, **kwargs: loads.append(dict(kwargs)) or original(*args, **kwargs))
+    unsafe = tmp_path / "unsafe.pth"
+    torch.save(dict(model_name="RFDETRSegSmall", rfdetr_version="1.10.1", model={"w": torch.ones(1)}, unlisted=UnlistedCheckpointCallable()), unsafe)
+    with pytest.raises(runtime.Refusal, match="no added globals"):
+        runtime.rfdetr_container(unsafe)
+    assert loads == []  # refused by the static scan; nothing was unpickled
+    legacy = tmp_path / "legacy.pth"  # pre-Lightning rfdetr stored argparse namespaces; still not allowed
+    torch.save(dict(model_name="RFDETRSegSmall", rfdetr_version="1.6.0", model={"w": torch.ones(1)}, args=argparse.Namespace(a=1)), legacy)
+    with pytest.raises(runtime.Refusal, match="no added globals"):
+        runtime.rfdetr_container(legacy)
+    assert loads == []
+    plain = tmp_path / "plain.pth"
+    torch.save({"w": torch.ones(1)}, plain)
+    assert runtime.rfdetr_container(plain) is None
+    assert loads and all(call.get("weights_only") is True for call in loads)
+    raw = request_at(tmp_path, count=1, adapter="rfdetr")
+    raw["weights"] = str(plain)
+    with pytest.raises(runtime.Refusal, match="Not an RF-DETR checkpoint"):
+        runtime.run(raw)
+    raw["adapter"] = "auto"
+    with pytest.raises(runtime.Refusal, match="explicit architecture"):
+        runtime.run(raw)
+    named = tmp_path / "rf-detr-seg-2xlarge.pth"  # a filename is not an architecture
+    torch.save({"w": torch.ones(1)}, named)
+    raw["weights"], raw["adapter"] = str(named), "rfdetr"
+    with pytest.raises(runtime.Refusal, match="Not an RF-DETR checkpoint"):
+        runtime.run(raw)
+    assert all(call.get("weights_only") is True for call in loads)
+
+
+def test_rfdetr_probe_handoff_without_runtime_and_cli_protocol(tmp_path, monkeypatch, capsys):
+    path, _ = rfdetr_checkpoint(tmp_path, names=("bolt", "rivet", "screw"))
+    for name in ("rfdetr", "rfdetr.variants", "rfdetr.detr"):
+        monkeypatch.setitem(sys.modules, name, None)  # import fails, as in the default interpreter
+    assert runtime.main([str(path)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["ok"] is False and report["supported"] is False
+    assert report["framework"] == "rfdetr" and report["requiresInterpreter"] == "rfdetr"
+    assert report["architecture"] == "RFDETRSegSmall" and report["version"] == "1.10.1" and report["task"] == "segment"
+    assert report["classes"] == ["bolt", "rivet", "screw"] and "SPLAT_STUDIO_RFDETR_PYTHON" in report["reason"]
+    assert report["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert report["probePolicy"] == "glass-safe-checkpoint-v1" and report["format"] == ".pth"
+
+
+def test_rfdetr_adapter_double_exact_weights_resolution_and_instance_outputs(tmp_path, monkeypatch):
+    path, state = rfdetr_checkpoint(tmp_path, names=("bolt", "rivet"), grid=5)
+
+    def detections(image, threshold):
+        width, height = image.size
+        mask = np.zeros((3, height, width), dtype=bool)
+        mask[0, :, :3] = True   # rivet 0.9 covers the left three columns
+        mask[1, :, 1:5] = True  # bolt 0.6 overlaps columns 1..4
+        mask[2] = True          # rfdetr's no-object slot: dropped, never painted
+        return FakeDetections([[0, 0, 3, 4], [1, 0, 5, 4], [0, 0, 6, 4]], [0.9, 0.6, 0.5], [1, 0, 2], mask)
+    calls = fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(), detections=detections)
+    raw = rfdetr_request(tmp_path, "json")
+    raw["weights"] = str(path)
+    result = runtime.run(raw)
+    model = result["model"]
+    assert model["framework"] == "rfdetr" and model["task"] == "segment" and model["architecture"] == "RFDETRSegSmall"
+    assert model["classes"] == ["bolt", "rivet"] and model["classNamesSource"] == "args.class_names"
+    assert model["safeLoad"] == dict(weightsOnly=True, compatibilityPolicy="rfdetr-lightning-container/v1", compatibilityGlobals=[])
+    assert model["weightsKey"] == "model" and model["weightsSource"] == "ema" and model["checkpointGlobalStep"] == 7
+    assert model["stateDict"] == dict(strict=True, tensors=len(state), missing=[], unexpected=[], mismatched=[])
+    assert model["processResolution"] == 120 and model["blockSize"] == 24 and model["checkpointPositionalGrid"] == 5
+    assert model["device"] == "cpu" and model["rfdetrVersion"] == "1.10.1-double" and model["version"] == "1.10.1"
+    assert model["checkpointSha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert calls[0]["device"] == "cpu" and calls[0]["kwargs"] == dict(positional_encoding_size=5)
+    assert calls[1]["predict"] == (120, 120) and calls[1]["threshold"] == 0.25 and calls[1]["size"] == (6, 4)
+    root, frame = Path(raw["outDir"]), result["frames"][0]
+    payload = json.loads((root / frame["data"]).read_bytes())
+    assert [p["name"] for p in payload["predictions"]] == ["rivet", "bolt"] and payload["predictions"][0]["maskPixels"] == 12
+    assert payload["predictions"][1]["box"] == dict(x1=1, y1=0, x2=5, y2=4) and payload["classes"] == ["bolt", "rivet"]
+    report = frame["report"]
+    assert report["instances"] == 2 and report["selected"] == 3 and report["backgroundSlotDropped"] == 1 and report["boxesClipped"] == 0
+    assert report["labelsNoPrediction"] == 255 and report["detectionsMayBeCapped"] is False and report["maxDet"] == 300
+    labels = np.asarray(Image.open(root / report["assets"]["labels"]["data"]))
+    assert labels.tolist()[0] == [1, 1, 1, 0, 0, 255]  # highest confidence wins overlap; 255 = no prediction
+    confidence = np.asarray(Image.open(root / report["assets"]["confidence"]["data"]))
+    assert confidence.tolist()[0] == [230, 230, 230, 153, 153, 0]
+    for kind, expected in (("labels", labels), ("confidence", confidence)):
+        again = rfdetr_request(tmp_path, kind, weights=str(path), outDir=str(tmp_path / ("prediction-" + kind)))
+        row = runtime.run(again)["frames"][0]
+        assert np.array_equal(np.asarray(Image.open(tmp_path / ("prediction-" + kind) / row["data"])), expected)
+    assert all(call.get("device") == "cpu" for call in calls if "device" in call)
+
+
+def test_rfdetr_adapter_refuses_inexact_or_incomplete_weights(tmp_path, monkeypatch):
+    path, state = rfdetr_checkpoint(tmp_path)
+    raw = rfdetr_request(tmp_path, "overlay", weights=str(path))
+    fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(),
+                adapt=lambda key, value: value * 2 if key == "transformer.decoder.w" else value.clone())
+    with pytest.raises(runtime.Refusal, match="inexact weights"):
+        runtime.run(raw)
+    fake_rfdetr(monkeypatch, {k: v for k, v in state.items() if k != "transformer.decoder.w"}, weights_bytes=path.read_bytes())
+    with pytest.raises(runtime.Refusal, match="strict state-dict"):
+        runtime.run(raw)
+    assert not Path(raw["outDir"]).exists()
+
+
+def test_rfdetr_generated_class_names_detection_variant_and_gates(tmp_path, monkeypatch):
+    path, state = rfdetr_checkpoint(tmp_path, names=("a", "b"), segment=False, model_name="RFDETRSmall", args_names=["only-one"])
+
+    def detections(image, threshold):
+        return FakeDetections([[-1, 0, 2, 9], [0, 0, 1, 1]], [0.7, 0.3], [0, 1])
+    fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(), segment=False, detections=detections)
+    raw = rfdetr_request(tmp_path, "json", weights=str(path))
+    result = runtime.run(raw)
+    model = result["model"]
+    assert model["task"] == "detect" and model["classes"] == ["class 0", "class 1"] and model["classNamesSource"].startswith("generated")
+    frame = result["frames"][0]
+    assert frame["report"]["boxesClipped"] == 1 and "assets" not in frame["report"]
+    payload = json.loads((Path(raw["outDir"]) / frame["data"]).read_bytes())
+    assert payload["predictions"][0]["box"] == dict(x1=0, y1=0, x2=2, y2=4) and "maskPixels" not in payload["predictions"][0]
+    for kind in ("labels", "confidence"):
+        with pytest.raises(runtime.Refusal, match="unsupported for task"):
+            runtime.run(rfdetr_request(tmp_path, kind, weights=str(path), outDir=str(tmp_path / ("prediction-" + kind))))
+    fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(), segment=False, keypoints=True, detections=detections)
+    with pytest.raises(runtime.Refusal, match="keypoint"):
+        runtime.run(rfdetr_request(tmp_path, "overlay", weights=str(path), outDir=str(tmp_path / "prediction-kp")))
+    unknown, _ = rfdetr_checkpoint(tmp_path, model_name="RFDETRFromTheFuture", name="unknown-variant.pth")
+    with pytest.raises(runtime.Refusal, match="Unknown RF-DETR variant"):
+        runtime.run(rfdetr_request(tmp_path, "overlay", weights=str(unknown), outDir=str(tmp_path / "prediction-unknown")))
+    fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(), segment=False, detections=detections)
+    with pytest.raises(runtime.Refusal, match="multiple of 24"):
+        runtime.run(rfdetr_request(tmp_path, "overlay", weights=str(path), imgsz=64, outDir=str(tmp_path / "prediction-small")))
+    for name in ("prediction-labels", "prediction-confidence", "prediction-kp", "prediction-unknown", "prediction-small"):
+        assert not (tmp_path / name).exists()
+
+
+def test_rfdetr_arrays_require_native_masks_and_valid_scores():
+    det = FakeDetections([[0, 0, 1, 1]], [0.5], [0], None)
+    with pytest.raises(runtime.Refusal, match="without masks"):
+        runtime.rfdetr_arrays(det, "segment", 4, 3, ["a"], 0.25)
+    det.mask = np.zeros((1, 2, 2), dtype=bool)
+    with pytest.raises(runtime.Refusal, match="native HxW"):
+        runtime.rfdetr_arrays(det, "segment", 4, 3, ["a"], 0.25)
+    det.mask = np.zeros((1, 3, 4), dtype=bool)
+    det.confidence = np.array([0.1], np.float32)
+    with pytest.raises(runtime.Refusal, match="confidence values"):
+        runtime.rfdetr_arrays(det, "segment", 4, 3, ["a"], 0.25)
+    det.confidence, det.class_id = np.array([0.5], np.float32), np.array([7])
+    with pytest.raises(runtime.Refusal, match="class indices"):
+        runtime.rfdetr_arrays(det, "segment", 4, 3, ["a"], 0.25)
+    empty = FakeDetections(np.zeros((0, 4)), [], [], np.zeros((0, 3, 4), dtype=bool))
+    data, report = runtime.rfdetr_arrays(empty, "segment", 4, 3, ["a"], 0.25)
+    assert report["instances"] == 0 and data["masks"].shape == (0, 3, 4)
+    labels, confidence, _ = runtime.yolo_segmentation(data, 4, 3, ["a"])
+    assert labels.min() == 255 and confidence.max() == 0

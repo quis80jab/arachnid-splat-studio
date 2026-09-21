@@ -268,3 +268,11 @@ test('restore requires workspace configs; legacy per-capture cache never supplie
  await h.controller.restore(h.record,[{...h.node.config,nodeId:legacyId,x:800,y:1022,inputConnected:false,lastJobId:null,connected:false}]);
  const restored=h.controller.capture().find(n=>n.nodeId===legacyId);assert.ok(restored);assert.equal(restored.y,1022,'explicit workspace position is preserved');assert.equal(restored.inputConnected,false);assert.equal(h.requests.length,0);
 });
+
+test('the node dialog offers RF-DETR as an explicit checkpoint runtime beside the automatic one',t=>{
+ mounted(t);
+ const dialog=document.querySelector('#nn-dialog'),adapter=dialog.querySelector('select[name="adapter"]');
+ assert.deepEqual(adapter.children.map(option=>option.value),['auto','rfdetr','depth-anything','onnx']);
+ assert.match(adapter.children[1].textContent,/RF-DETR/);assert.match(adapter.children[0].textContent,/RF-DETR/);
+ assert.equal(dialog.querySelector('input[type="file"]').attributes.accept,'.pt,.pth,.onnx');
+});

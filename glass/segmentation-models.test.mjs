@@ -14,9 +14,9 @@ test('legacy SegFormer refusals become recheckable; only the new runtime can mak
  assert.equal(modelCard(entry).probe,null);assert.equal(modelCard(entry).selectable,false);
  assert.equal(modelCard({...entry,probe:{...entry.probe,supported:true,runtimeVersion:'segformer-v1'}}).selectable,true);
 });
-function fixture(t,{probe=async()=>valid,maxBytes=1024}={}){
+function fixture(t,{probe=async()=>valid,maxBytes=1024,extraEnv={}}={}){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'model-upload-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
-  const env={SPLAT_STUDIO_MODELS_LOCAL:path.join(root,'models'),SPLAT_STUDIO_MODELS_ROOT:path.join(root,'drive')};
+  const env={SPLAT_STUDIO_MODELS_LOCAL:path.join(root,'models'),SPLAT_STUDIO_MODELS_ROOT:path.join(root,'drive'),...extraEnv};
   const service=createSegmentationModels({siteDir:path.join(root,'site'),env,api:{...registry,probeModel:probe},maxBytes});
   const upload=(bytes,name='weights.pt')=>service.upload(Readable.from([Buffer.from(bytes)]),{name,contentLength:Buffer.byteLength(bytes)});
   return {root,env,service,upload};
@@ -89,4 +89,20 @@ test('pth bridge enumerates only model roots, ignores symlinks and rechecks lega
  const f=fixture(t);fs.mkdirSync(f.env.SPLAT_STUDIO_MODELS_LOCAL,{recursive:true});fs.writeFileSync(path.join(f.env.SPLAT_STUDIO_MODELS_LOCAL,'old.pth'),'weights');fs.symlinkSync(path.join(f.env.SPLAT_STUDIO_MODELS_LOCAL,'old.pth'),path.join(f.env.SPLAT_STUDIO_MODELS_LOCAL,'link.pth'));
  const rows=f.service.list().models;assert.equal(rows.length,1);assert.equal(rows[0].name,'old.pth');assert.equal(rows[0].selectable,false);
  assert.equal(modelCard({...rows[0],probe:valid}).probe,null);
+});
+test('RF-DETR containers are re-probed by the RF-DETR interpreter, stay out of the YOLO/SegFormer picker, and never promise the legacy app',async t=>{
+ const handoff={ok:false,supported:false,framework:'rfdetr',task:'segment',architecture:'RFDETRSeg2XLarge',version:'1.10.1',classes:['bolt'],requiresInterpreter:'rfdetr',reason:'the rfdetr package is not installed in this interpreter',probePolicy:'glass-safe-checkpoint-v1'};
+ const full={...handoff,ok:true,supported:true,requiresInterpreter:undefined,reason:null,imgsz:512};
+ const python=path.join(os.tmpdir(),'rfdetr-python-fixture-'+process.pid);fs.writeFileSync(python,'#!/bin/sh\n');t.after(()=>fs.rmSync(python,{force:true}));
+ const calls=[];
+ const f=fixture(t,{extraEnv:{SPLAT_STUDIO_RFDETR_PYTHON:python},probe:async(file,options)=>{calls.push(options.python||null);assert.equal(path.extname(file),'.pth');return options.python?full:handoff}});
+ const r=await f.upload('RFDETR-PTL','checkpoint_best_total.pth');
+ assert.deepEqual(calls,[null,python]);assert.equal(r.model.id,'local/checkpoint_best_total.pth');assert.equal(r.model.selectable,false);
+ assert.equal(r.model.probe.framework,'rfdetr');assert.equal(r.model.probe.supported,true);assert.equal(r.model.probe.task,'segment');assert.equal(r.model.probe.version,'1.10.1');assert.match(r.model.probe.reason,/model nodes/);
+ assert.equal(f.service.resolveFile(r.model.id).probe.framework,'rfdetr');assert.throws(()=>f.service.resolve(r.model.id),/model nodes/);
+ const entry=f.service.resolveFile(r.model.id),cached=registry.cachedProbe(registry.readRegistry(f.env),{path:entry.path,bytes:entry.bytes,mtime:entry.mtime});
+ assert.equal(cached.supported,false);assert.match(cached.reason,/Studio Glass/);
+ assert.deepEqual(await f.service.probe(r.model.id).then(m=>[m.probe.supported,calls.length]),[true,4]);
+ const g=fixture(t,{extraEnv:{SPLAT_STUDIO_RFDETR_PYTHON:path.join(os.tmpdir(),'missing-rfdetr-python-'+process.pid)},probe:async()=>handoff});
+ await assert.rejects(g.upload('RFDETR-PTL','other.pth'),/SPLAT_STUDIO_RFDETR_PYTHON/);assert.equal(g.service.list().models.length,0);
 });
