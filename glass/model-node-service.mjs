@@ -12,6 +12,7 @@ import {
   modelNodeError as fail, digestBytes, captureRevision, sameCaptureRevision,
   openModelRecording, modelNodeWindow, inModelNodeWindow, createModelNodeReplacementResolver,
 } from './model-node-weave.mjs';
+import {thermalJobReport} from './thermal-sidecar.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TOOL = path.join(ROOT, 'tools/model_node_runtime.py');
@@ -392,7 +393,7 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
             signal.throwIfAborted();
             const native = fileBytes(dir, relative).bytes, shape = pngShape(native);
             sameShape(shape, image, 'Extracted source');
-            inputs.push({...identity, key, input: relative, width: shape.width, height: shape.height, sha256: digestBytes(native)});
+            inputs.push({...identity, key, input: relative, width: shape.width, height: shape.height, sha256: digestBytes(native), ...(decoded?.thermal ? {thermal: decoded.thermal} : {})});
           }
         } finally { await recording.close(); }
         if (!inputs.length) throw fail('No source images in the selected time window');
@@ -434,6 +435,7 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
         const result = {frameCount: frames.length, totalFrames, windowFrames, windowComplete,
           coverage: frames.length === totalFrames && spec.stride === 1 ? 'complete' : 'partial', window,
           outputTopic: spec.outputTopic, topics: [{topic: spec.outputTopic, count: frames.length}], clocks, model: validated.model, verified,
+          ...(thermalJobReport(inputs) ? {thermal: thermalJobReport(inputs)} : {}),
           frames: frames.map(frame => ({sourceOrdinal: frame.sourceOrdinal, timestampNs: frame.timestampNs,
             input: artifactUrl(id, frame.input), preview: artifactUrl(id, frame.preview), width: frame.width, height: frame.height}))};
         const report = {schema: runtime.schema, model: validated.model, output: validated.output,

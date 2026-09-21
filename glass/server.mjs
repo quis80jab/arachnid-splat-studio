@@ -30,6 +30,7 @@ import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
 import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs';
 import {createCustomNodeStore,createCustomNodeRunner,dryRunCustomNode,draftAdapterWithClaude,claudeDraftStatus,adapterTemplate,pythonFor,ADAPTER_CONTRACT,CUSTOM_LABEL} from './custom-nodes.mjs';
+import {withThermalChannel,withThermalChannelAligned,isThermalChannel,readThermalMessage,attachThermalSidecar,stageBagForWeave} from './thermal-sidecar.mjs';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace'),PORT=Number(process.env.PORT)||8798;
 fs.mkdirSync(WORK,{recursive:true});
 const workspaces=createWorkspaceStore({dir:path.join(WORK,'workspaces'),normalizeState:normalizeWorkspaceState});
@@ -168,7 +169,15 @@ async function receiveCloudImport(spec,{id,signal,progress,spawnGcs}){
   signal.throwIfAborted();
   const provenance={version:2,provider,sourceId:spec.id,importedAt:new Date().toISOString(),bytes,camera:spec.camera||null,role:spec.role||spec.camera||null,groupId:spec.groupId||null,groupKind:spec.groupKind||null,relativePath:path.relative(WORK,full).split(path.sep).join('/')};
   fs.writeFileSync(sidecar,JSON.stringify(provenance,null,2),{flag:'wx',mode:0o600});
-  return await catalogImported(provenance,displayName);
+  const imported=await catalogImported(provenance,displayName);
+  // THERMAL SIDECAR: an S3 bag scan folder may carry thermal.bin; fetch it beside the
+  // bag with its own provenance. A missing or invalid sidecar never fails the bag import.
+  if(provider==='s3'&&/\.bag$/i.test(displayName)){
+   try{progress.phase('thermal sidecar');const attached=await attachThermalSidecar({registry:withDriveAccess(createSourceRegistry({siteDir:WORK,env:sourceEnv,fetchImpl:(address,options={})=>upstreamFetch(address,{...options,signal:AbortSignal.any([signal,options.signal||AbortSignal.timeout(10*60*1000)])})})),capture:catalog.get(imported.id),dir,source:{provider:'s3',id:String(spec.id).replace(/\/[^/]+$/,'/thermal.bin')},signal});
+    catalog.get(imported.id).thermal=attached.catalog;save()}
+   catch(error){console.warn(`thermal.bin not attached for ${displayName}: ${error.message}`)}
+  }
+  return imported;
  }catch(error){for(const file of [sidecar,full])try{fs.unlinkSync(file)}catch{}try{fs.rmdirSync(dir)}catch{}throw error}
 }
 // END IMPORT PROGRESS
@@ -192,7 +201,12 @@ async function startJob(spec){if(lifecycle.stopping)throw Error('Server is shutt
    const verified=await verifyMcap(out,{expect:raw.topics});if(!verified.ok)throw Error(verified.issues.join('; '));result={...raw,verified,bytes:fs.statSync(out).size};
   }else{
    const effectiveSources=await modelNodeJobs.resolveReplacements({sources:spec.sources||[],replacements:spec.replacements||[],startSec:Number(spec.startSec)||0,durationSec:Number(spec.durationSec)||0});
-   const sources=effectiveSources.map(s=>{const c=item(s.id);if(c.kind!=='mcap')throw Error('Topic weaving needs MCAP recordings');if(s.prefix&&!/^\/[A-Za-z0-9_/-]+$/.test(s.prefix))throw Error('Prefix must start with / and contain letters, digits, - or _');return {...s,path:c.path,name:c.name}});
+   const sources=[];
+   for(const s of effectiveSources){const c=item(s.id);if(s.prefix&&!/^\/[A-Za-z0-9_/-]+$/.test(s.prefix))throw Error('Prefix must start with / and contain letters, digits, - or _');
+    // THERMAL SIDECAR: rosbag sources are staged into an indexed MCAP first (ROS bytes and
+    // clocks unchanged, thermal.bin as /thermal/image), then woven by the unchanged weaver.
+    if(c.kind==='bag'){job.stage='staging rosbag';const staged=await stageBagForWeave({capture:c,topics:s.topics,dir,onProgress:p=>Object.assign(job,p)});sources.push({...s,path:staged.path,name:c.name});continue}
+    if(c.kind!=='mcap')throw Error('Topic weaving needs MCAP recordings');sources.push({...s,path:c.path,name:c.name})}
    result=await weaveTopics({sources,out,startSec:Number(spec.startSec)||0,durationSec:Number(spec.durationSec)||0,onProgress:p=>Object.assign(job,p)});
   }
   const output={id:'woven-'+id,name:'woven.mcap',path:out,kind:'mcap',source:'Woven output · verified'};catalog.set(output.id,output);save();Object.assign(job,{state:'done',stage:'verified',result,output:publicItem(output)});
@@ -274,14 +288,27 @@ async function handleRequest(req,res){try{
  if(url.pathname.startsWith('/api/content/')){sendFile(req,res,item(url.pathname.split('/').at(-1)).path);return}
  if(url.pathname==='/api/bag/index'&&req.method==='GET'){
   const capture=item(url.searchParams.get('id'));if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
-  return json(res,200,await readBagIndex(capture.path));
+  return json(res,200,(await withThermalChannelAligned(capture,await readBagIndex(capture.path))).index);
  }
  if(url.pathname==='/api/bag/message'&&req.method==='GET'){
   const capture=item(url.searchParams.get('id'));if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
   const channel=url.searchParams.get('channel'),index=url.searchParams.get('index');
   if(!/^\d+$/.test(channel||'')||!/^\d+$/.test(index||''))throw Error('A channel and frame index are required');
+  if(isThermalChannel(withThermalChannel(capture,await readBagIndex(capture.path)).index,Number(channel)))return json(res,200,readThermalMessage(capture,Number(index)));
   return json(res,200,await readBagMessage(capture.path,Number(channel),Number(index)));
  }
+ // BEGIN THERMAL SIDECAR: status of, and explicit attach for, a cached bag's thermal.bin.
+ if(url.pathname==='/api/bag/thermal'&&req.method==='GET'){
+  const capture=item(url.searchParams.get('id'));if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
+  return json(res,200,(await withThermalChannelAligned(capture,await readBagIndex(capture.path))).thermal);
+ }
+ if(url.pathname==='/api/bag/thermal/attach'&&req.method==='POST'){
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Attach thermal sidecars from this Studio window'});
+  const {id}=await body(req,4096),capture=item(id);if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
+  const attached=await attachThermalSidecar({registry,capture});capture.thermal=attached.catalog;save();
+  return json(res,201,{thermal:(await withThermalChannelAligned(capture,await readBagIndex(capture.path))).thermal,provenance:attached.provenance});
+ }
+ // END THERMAL SIDECAR
  if(url.pathname.startsWith('/api/topics/'))return json(res,200,await describeRecording(item(url.pathname.split('/').at(-1)).path));
  if(url.pathname==='/api/reconstruction'&&req.method==='GET'){
   const capture=item(url.searchParams.get('id'));if(!['mcap','bag'].includes(capture.kind))throw Error('Reconstruction starts from an indexed MCAP or rosbag recording');
