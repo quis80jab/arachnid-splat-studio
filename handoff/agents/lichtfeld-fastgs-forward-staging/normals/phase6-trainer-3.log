@@ -1,0 +1,64 @@
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+    Start 68: mac_fastgs_trainer
+1/1 Test #68: mac_fastgs_trainer ...............***Failed   39.88 sec
+.........FFFF
+======================================================================
+FAIL: test_i_prior_map_and_prior_depth_words_match (__main__.FastgsTrainer.test_i_prior_map_and_prior_depth_words_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 283, in test_i_prior_map_and_prior_depth_words_match
+    r, report, check = self.reg_train_and_check('prior', ['--use-normal-loss', '1', '--normal-consistency-weight', '0', '--normal-loss-weight', '0.05'], dataset=ds)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 252, in reg_train_and_check
+    self.assertEqual(r.returncode, 0, r.stderr[-2500:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : {"message":"Resume inspection: input file type, links or byte limit refused: /private/var/folders/jg/_0f5n0cn23z3_vs4zj_6bgfw0000gn/T/lf-fastgs-trainer-u30j3sfh/dataset-normals-auto (mode 16877 nlink 9 size 288 limit 16777216)","status":"failed"}
+
+
+======================================================================
+FAIL: test_j_prior_and_consistency_combined_words_match (__main__.FastgsTrainer.test_j_prior_and_consistency_combined_words_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 293, in test_j_prior_and_consistency_combined_words_match
+    r, report, check = self.reg_train_and_check('both', ['--use-normal-loss', '1', '--normal-consistency-weight', '0.05', '--normal-loss-weight', '0.05', '--normal-flatten-weight', '1'], dataset=ds)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 252, in reg_train_and_check
+    self.assertEqual(r.returncode, 0, r.stderr[-2500:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : {"message":"Resume inspection: input file type, links or byte limit refused: /private/var/folders/jg/_0f5n0cn23z3_vs4zj_6bgfw0000gn/T/lf-fastgs-trainer-u30j3sfh/dataset-normals-auto (mode 16877 nlink 9 size 288 limit 16777216)","status":"failed"}
+
+
+======================================================================
+FAIL: test_k_regularizer_refusals (__main__.FastgsTrainer.test_k_regularizer_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 305, in test_k_regularizer_refusals
+    self.assertEqual(rp2.returncode, 2); self.assertIn('renders no normal map', rp2.stderr)
+                                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'renders no normal map' not found in '{"message":"Resume inspection: input file type, links or byte limit refused: /private/var/folders/jg/_0f5n0cn23z3_vs4zj_6bgfw0000gn/T/lf-fastgs-trainer-u30j3sfh/dataset-normals-auto (mode 16877 nlink 9 size 288 limit 16777216)","status":"failed"}\n'
+
+======================================================================
+FAIL: test_l_regularizer_resume_byte_identical (__main__.FastgsTrainer.test_l_regularizer_resume_byte_identical)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_fastgs_trainer_test.py", line 325, in test_l_regularizer_resume_byte_identical
+    self.assertEqual((straight.out / 'trained.ply').read_bytes(), (resumed.out / 'trained.ply').read_bytes())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'ply[720 chars]r\n\x03.|\xbfYUr?\xe0\xfc\x1f@\x00\x00\x00\x00[14518 chars]U@$?' != b'ply[720 chars]r\n\x9d-|\xbfoUr?\xe3\xfc\x1f@\x00\x00\x00\x00[14561 chars]6-$?'
+
+----------------------------------------------------------------------
+Ran 13 tests in 39.706s
+
+FAILED (failures=4)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+qualification    =  39.88 sec*proc (1 test)
+
+Total Test time (real) =  39.89 sec
+
+The following tests FAILED:
+	 68 - mac_fastgs_trainer (Failed)                       qualification
+Errors while running CTest

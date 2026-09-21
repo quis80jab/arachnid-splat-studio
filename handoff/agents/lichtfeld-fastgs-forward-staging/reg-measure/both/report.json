@@ -1,0 +1,772 @@
+{
+  "artifactVerified": true,
+  "bufferBudgetBytes": 4294967296,
+  "buildIdentity": "10d227e511e557593ccd5b93977277a625325dda1ae1fcc5122a9afad214119b",
+  "checkpoint": "state.lfapple",
+  "checkpointFormat": "lfapple",
+  "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+  "depthMetrics": null,
+  "depthWeight": 0.0,
+  "device": "Apple M1 Pro",
+  "fastgsRasterizer": {
+    "activeShBases": 16,
+    "adjoint": "loss image_gradient -> grad_image CHW, grad_alpha = pinned fused_grad_alpha with background 0 (+ the regularizer alpha adjoint when one ran), grad_depth = the regularizer depth adjoint or 0",
+    "backward": "fastgs_backward (blend partial records + documented deterministic reduce, preprocess probe) + scatter to the optimizer gradient buffers",
+    "backwardWordExact": "docs/MAC-FASTGS-BACKWARD-CUDA-COMPARISON.md (preprocess exact; blend helpers exact up to the pinned atomicAdd order)",
+    "cudaParityQualified": false,
+    "forward": "fastgs_forward (preprocess/create_instances/extract_ranges/blend, host exact scan + stable sort)",
+    "forwardWordExact": "docs/MAC-FASTGS-FORWARD-CUDA-COMPARISON.md (334 conic words on the rotated fixtures open)",
+    "normalChannelRendered": false,
+    "pinnedRevision": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "rasterizer": "fastgs",
+    "sm75Tables": [
+      {
+        "key": "rcp",
+        "sha256": "c408381446132e07fa5581e930dc33fb790bea7ec4276ef3621e322df2492a55"
+      },
+      {
+        "key": "sqrt_even",
+        "sha256": "dc6925bfdd56d604760414da31328a657d4585a92e6285b7106eea847b864ab1"
+      },
+      {
+        "key": "sqrt_odd",
+        "sha256": "ffc55416e1586610267a0adf5b3a14983317cc4bfeac3272c865098345f56199"
+      },
+      {
+        "key": "rsqrt_even",
+        "sha256": "c733e1437c713cd7e87f4c7e52e9aab270b2107f274cda35309dc8586ad6ec22"
+      },
+      {
+        "key": "rsqrt_odd",
+        "sha256": "fd7b866f4085a9e88ef6abdd9ba2726eb26708fb17d173619dac4405acb06bc0"
+      },
+      {
+        "key": "ex2",
+        "sha256": "b2a42c4a626469c986e33e43f16f41bde9d84de94347cd9ceaa1bd68d36bcdf0"
+      },
+      {
+        "key": "ex2_neg",
+        "sha256": "0d10e24ffedea62ad8c534d8cc6dadcef3355c9c9fdfd1d9fb111083fc1a77fb"
+      },
+      {
+        "key": "lg2",
+        "sha256": "7fd9be9a924e40a0ee18ba20e7f5158135112947597c8dd86131d3d4d8f9dbfa"
+      }
+    ],
+    "unsupported": [
+      "grad_w2c / pose optimisation (the pinned trainer passes nullptr; never allocated here)",
+      "mip filter (pinned ctx.mip_filter; dilation 0.3 path only)",
+      "multi depth wave",
+      "densification_info consumers (MCMC/MRNF)",
+      "non-zero background / masks",
+      "metric depth and normal regularisers (experimental forward only)",
+      "gradient-refine (reads the experimental projection backward)"
+    ]
+  },
+  "fullParity": false,
+  "gaussians": 500000,
+  "heldoutAfter": [
+    {
+      "frame": "0001.png",
+      "mse": 0.012386810965836048,
+      "psnr_db": 19.07040490089556,
+      "ssim": 0.6579562425613403
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.01193246990442276,
+      "psnr_db": 19.23269652319741,
+      "ssim": 0.6742440462112427
+    }
+  ],
+  "heldoutBefore": [
+    {
+      "frame": "0001.png",
+      "mse": 0.020075831562280655,
+      "psnr_db": 16.97326456737686,
+      "ssim": 0.5600523352622986
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.011917619034647942,
+      "psnr_db": 19.238105015924386,
+      "ssim": 0.7114858031272888
+    }
+  ],
+  "initialGaussians": 500000,
+  "iteration": 500,
+  "loss": "l1",
+  "normalRegularizers": {
+    "cudaParityQualified": false,
+    "depthConsistencyActive": true,
+    "depthLossFinalScale": 0.019999999552965164,
+    "depthLossMode": "ssi",
+    "depthLossWeight": 2.0,
+    "fastgsTerms": {
+      "arithmetic": "measured sm_75 tables; modeled CUDA atomicAdd arrival order in the depth/alpha gathers (docs/MAC-NORMAL-CONSISTENCY-CUDA-COMPARISON.md)",
+      "cudaParityQualified": false,
+      "foundations": [
+        "normal_loss (PriorMap, overwrite of the zeroed normal-map adjoint)",
+        "normal_prior_depth *_sm75 (additive depth/alpha)",
+        "normal_consistency *_sm75 (additive normal/depth/alpha)"
+      ],
+      "order": "PriorMap -> nested PriorDepth -> DepthConsistency -> merge (grad_alpha += pair.alpha, grad_depth = pair.depth) -> FastGS blend backward with grad_normal_map",
+      "terms": [
+        "prior-map",
+        "prior-depth",
+        "depth-consistency"
+      ]
+    },
+    "flattenActive": true,
+    "flattenStartIteration": 100,
+    "gradientTermWeight": 1.0,
+    "normalConsistencyWeight": 0.05000000074505806,
+    "normalFlattenWeight": 1.0,
+    "normalLossSpace": "auto",
+    "normalLossWeight": 0.0,
+    "normalSupervisionStartIteration": 100,
+    "priorDepthActive": false,
+    "priorMapActive": false,
+    "priorQuantizationStep": 0.0,
+    "recipe": {
+      "depth_loss_final_scale": 0.019999999552965164,
+      "depth_loss_gradient_term_weight": 1.0,
+      "depth_loss_mode": "ssi",
+      "depth_loss_weight": 2.0,
+      "depth_prior_quantization_step": 0.0,
+      "flatten_start_fraction": 0.20000000298023224,
+      "normal_consistency_weight": 0.05000000074505806,
+      "normal_flatten_weight": 1.0,
+      "normal_loss_space": "auto",
+      "normal_loss_weight": 0.0,
+      "schema": "apple-normal-regularizers-v2-fastgs",
+      "source_commit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+      "terms_unwired": [
+        "ssi-depth-anchored"
+      ],
+      "terms_wired": [
+        "flatten",
+        "depth-consistency",
+        "prior-map",
+        "prior-depth"
+      ],
+      "use_depth_loss": false,
+      "use_normal_loss": true
+    },
+    "renderedNormalTermsPath": "fastgs normal channel -> normal_loss/normal_prior_depth/normal_consistency Foundations (*_sm75) -> grad_normal_map + depth/alpha adjoints -> FastGS blend/preprocess backward",
+    "ssiActive": false,
+    "trajectory": [
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 1,
+        "loss": 0.08089829236268997,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 10,
+        "loss": 0.08359070867300034,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 20,
+        "loss": 0.073884978890419,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 30,
+        "loss": 0.06650984287261963,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 40,
+        "loss": 0.06555209308862686,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 50,
+        "loss": 0.07206778973340988,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 60,
+        "loss": 0.0690314993262291,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 70,
+        "loss": 0.07240253686904907,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 80,
+        "loss": 0.0545877143740654,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": null,
+        "flattenWeight": 0.0,
+        "iteration": 90,
+        "loss": 0.061066459864377975,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.02924242429435253,
+        "flattenWeight": 1.0,
+        "iteration": 100,
+        "loss": 0.09156662784516811,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.026653658598661423,
+        "flattenWeight": 1.0,
+        "iteration": 110,
+        "loss": 0.09058449789881706,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.023908669129014015,
+        "flattenWeight": 1.0,
+        "iteration": 120,
+        "loss": 0.0890625212341547,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.023086421191692352,
+        "flattenWeight": 1.0,
+        "iteration": 130,
+        "loss": 0.09400804340839386,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.018380584195256233,
+        "flattenWeight": 1.0,
+        "iteration": 140,
+        "loss": 0.08222805894911289,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.0164298377931118,
+        "flattenWeight": 1.0,
+        "iteration": 150,
+        "loss": 0.08126863464713097,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.019383331760764122,
+        "flattenWeight": 1.0,
+        "iteration": 160,
+        "loss": 0.08756615035235882,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.01795578934252262,
+        "flattenWeight": 1.0,
+        "iteration": 170,
+        "loss": 0.08542192913591862,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.016980880871415138,
+        "flattenWeight": 1.0,
+        "iteration": 180,
+        "loss": 0.07034051604568958,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.014898513443768024,
+        "flattenWeight": 1.0,
+        "iteration": 190,
+        "loss": 0.06949192751199007,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.01410044077783823,
+        "flattenWeight": 1.0,
+        "iteration": 200,
+        "loss": 0.06673950050026178,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.011907449923455715,
+        "flattenWeight": 1.0,
+        "iteration": 210,
+        "loss": 0.07044281717389822,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.010808511637151241,
+        "flattenWeight": 1.0,
+        "iteration": 220,
+        "loss": 0.0817261328920722,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.01019607950001955,
+        "flattenWeight": 1.0,
+        "iteration": 230,
+        "loss": 0.06576634664088488,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.009396247565746307,
+        "flattenWeight": 1.0,
+        "iteration": 240,
+        "loss": 0.0780341699719429,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.009239571169018745,
+        "flattenWeight": 1.0,
+        "iteration": 250,
+        "loss": 0.06910971738398075,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.012186811305582523,
+        "flattenWeight": 1.0,
+        "iteration": 260,
+        "loss": 0.06844501290470362,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.008503341116011143,
+        "flattenWeight": 1.0,
+        "iteration": 270,
+        "loss": 0.07572868559509516,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.008035282604396343,
+        "flattenWeight": 1.0,
+        "iteration": 280,
+        "loss": 0.0663307597860694,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.010695936158299446,
+        "flattenWeight": 1.0,
+        "iteration": 290,
+        "loss": 0.07961626537144184,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.0101174246519804,
+        "flattenWeight": 1.0,
+        "iteration": 300,
+        "loss": 0.05322750471532345,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.009471280500292778,
+        "flattenWeight": 1.0,
+        "iteration": 310,
+        "loss": 0.07463890127837658,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.010341718792915344,
+        "flattenWeight": 1.0,
+        "iteration": 320,
+        "loss": 0.0686819851398468,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.008683371357619762,
+        "flattenWeight": 1.0,
+        "iteration": 330,
+        "loss": 0.0533007113263011,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.00707508809864521,
+        "flattenWeight": 1.0,
+        "iteration": 340,
+        "loss": 0.06354006193578243,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.0069960360415279865,
+        "flattenWeight": 1.0,
+        "iteration": 350,
+        "loss": 0.05317769246175885,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.007745286449790001,
+        "flattenWeight": 1.0,
+        "iteration": 360,
+        "loss": 0.07025138847529888,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.0063412184827029705,
+        "flattenWeight": 1.0,
+        "iteration": 370,
+        "loss": 0.05716642690822482,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.006339190527796745,
+        "flattenWeight": 1.0,
+        "iteration": 380,
+        "loss": 0.06349188648164272,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.007630651816725731,
+        "flattenWeight": 1.0,
+        "iteration": 390,
+        "loss": 0.05210396461188793,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.008866160176694393,
+        "flattenWeight": 1.0,
+        "iteration": 400,
+        "loss": 0.06938677188009024,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.005693752784281969,
+        "flattenWeight": 1.0,
+        "iteration": 410,
+        "loss": 0.057241920847445726,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.007260595913976431,
+        "flattenWeight": 1.0,
+        "iteration": 420,
+        "loss": 0.07156850164756179,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.007646326441317797,
+        "flattenWeight": 1.0,
+        "iteration": 430,
+        "loss": 0.07406731368973851,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.005284656770527363,
+        "flattenWeight": 1.0,
+        "iteration": 440,
+        "loss": 0.05985444504767656,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.005754886660724878,
+        "flattenWeight": 1.0,
+        "iteration": 450,
+        "loss": 0.05183974513784051,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.005588902160525322,
+        "flattenWeight": 1.0,
+        "iteration": 460,
+        "loss": 0.05072748474776745,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.00531812384724617,
+        "flattenWeight": 1.0,
+        "iteration": 470,
+        "loss": 0.04729006811976433,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.005854226648807526,
+        "flattenWeight": 1.0,
+        "iteration": 480,
+        "loss": 0.07188956439495087,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.005249228794127703,
+        "flattenWeight": 1.0,
+        "iteration": 490,
+        "loss": 0.056284979451447725,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      },
+      {
+        "depthConsistencyLoss": 0.007009732536971569,
+        "flattenWeight": 1.0,
+        "iteration": 500,
+        "loss": 0.061534768901765347,
+        "priorDepthLoss": null,
+        "priorMapLoss": null,
+        "ssiLoss": null,
+        "ssiWeight": 0.0
+      }
+    ],
+    "trajectoryTruncated": false,
+    "useDepthLoss": false,
+    "useNormalLoss": true
+  },
+  "optimizer": "joint-quantized",
+  "peakBufferBytes": 1476001056,
+  "quantizedOptimizer": {
+    "cudaParityQualified": false,
+    "fusedStepSizeFolding": true,
+    "gamma": 0.9908319448927676,
+    "globalLearningRate": 8.07401576707889e-08,
+    "groups": [
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "xyz",
+        "packedWords": 1500000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "sh0",
+        "packedWords": 1500000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 48,
+        "bits": 8,
+        "cells": 24000000,
+        "layout": "float4-swizzle-32",
+        "name": "shN",
+        "packedWords": 12000000,
+        "stepCount": 0
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "scaling",
+        "packedWords": 1500000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 4,
+        "bits": 16,
+        "cells": 2000000,
+        "layout": "contiguous",
+        "name": "rotation",
+        "packedWords": 2000000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 1,
+        "bits": 16,
+        "cells": 500000,
+        "layout": "contiguous",
+        "name": "opacity",
+        "packedWords": 500000,
+        "stepCount": 499
+      }
+    ],
+    "kind": "joint-quantized",
+    "lastIterationSteps": false,
+    "learningRates": {
+      "opacity": 0.02500000037252903,
+      "rotation": 0.0010000000474974513,
+      "scaling": 0.004999999888241291,
+      "sh0": 0.0024999999441206455,
+      "shN": 0.00012499999138526618,
+      "xyz": 8.074023068228628e-08
+    },
+    "sceneScale": 0.5,
+    "shNActiveSlots": 12,
+    "shWarmupIterations": 1000,
+    "sourceCommit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "stepsApplied": 499,
+    "valueQuantization": "none-fp32"
+  },
+  "rasterizer": "fastgs",
+  "refinement": null,
+  "refinementWindows": 0,
+  "regularization": {
+    "opacityWeight": 0.0,
+    "parameterization": "activated-mean-raw-gradient",
+    "scaleWeight": 0.0
+  },
+  "seconds": 134.234859125,
+  "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+  "ssimWeight": 0.0,
+  "status": "experimental-complete",
+  "strategy": "fixed-count",
+  "topologyChanges": 0,
+  "topologyEvents": [],
+  "topologyEventsTruncated": false,
+  "totalPruned": 0,
+  "totalSplit": 0
+}

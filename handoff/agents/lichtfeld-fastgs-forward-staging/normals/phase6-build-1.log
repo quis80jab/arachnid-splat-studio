@@ -1,0 +1,21 @@
+CMAKE_RC=0
+NINJA_RC=0
+NUMERIC FAILURE: GPU accumulated-depth adjoint[43] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[44] got=-0.019895 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[45] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[50] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[51] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[52] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[53] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[54] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[55] got=-0.020081 want=-0.020000
+DepthConsistency case 49 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+FAIL DepthConsistency GPU mode: 5341195 total checks, 184 numerical failures on Apple M1 Pro
+CUDA atomic/FMA equivalence and renderer/CLI integration remain unverified.
+CONS_RC=0
+NUMERICAL FAILURE: GPU additive accumulated depth index 28 got=-0.019913 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 29 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 30 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 31 got=-0.020096 want=-0.020000
+NUMERIC FAILURE: Finite arithmetic/diagnostic overflow refuses privately (field 3)
+FAIL PriorDepth GPU mode: 185 numerical failures across 2143748 checks

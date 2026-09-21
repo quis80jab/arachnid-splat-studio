@@ -1,0 +1,5 @@
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-fg/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Configuring done (0.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-fg/training

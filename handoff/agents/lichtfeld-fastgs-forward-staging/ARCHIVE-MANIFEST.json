@@ -2,7 +2,7 @@
  "schema": 1,
  "archived": "2026-09-21",
  "source_root": "/Users/ben/work/lichtfeld-fastgs-forward-staging",
- "policy": "Coordinator archive (re-walked after phase 5, normal channel) of the C05 FastGS worker staging: grants, findings, oracle sources, comparison and run JSON <= 512 KiB, logs; large arrays, PLYs and binaries stay local; see omitted.",
+ "policy": "Coordinator archive (re-walked after phase 6, normal regularizers) of the C05/C10 FastGS worker staging: grants, findings (phases 1-6), oracle sources, comparison and run JSON <= 512 KiB, logs; large arrays, PLYs and binaries stay local; see omitted.",
  "omitted_preserved_locally": [
   {
    "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
@@ -26,6 +26,12 @@
    "path": "handoff/agents/lichtfeld-fastgs-forward-staging/FINDINGS-20260921.md",
    "bytes": 18725,
    "sha256": "798cda825d11d8ff13ca1068493cbb47c8f58bd87606ce5037efd64d946d4f98"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/FINDINGS-PHASE6-20260921.md",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/FINDINGS-PHASE6-20260921.md",
+   "bytes": 4432,
+   "sha256": "325067fd7626aff549d8fe72ecf318ff0a2054d9d28e68b6679a200d382f7d73"
   },
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/GRANTS.jsonl",
@@ -448,6 +454,12 @@
    "sha256": "f20331d31da69af804bba9b5d85b5909364278c8e5538fc7fe462074fcaa8cc9"
   },
   {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/cmake-phase6.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/cmake-phase6.log",
+   "bytes": 266,
+   "sha256": "8f3fa104bcf648d2fb59521e72e06b888b93272e01b37067e0ebfabb36853942"
+  },
+  {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/ctest-full-phase5.log",
    "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/ctest-full-phase5.log",
    "bytes": 50357,
@@ -482,6 +494,84 @@
    "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/normal-test-1.log",
    "bytes": 380,
    "sha256": "4c2591af75dfb35ac797d5af7ae1066cdd2815ed96f12b864a2d02c6df398771"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-build-1.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-build-1.log",
+   "bytes": 1516,
+   "sha256": "37e08a953727a73c4eae5f0af331f587181b10a43e744be2c86052e93ae72af4"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-build-2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-build-2.log",
+   "bytes": 11,
+   "sha256": "ec93f708b694077c569b5ed01b7230fb2dd5dc2009ca5932f5dd1100c2ed58d5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-build-3.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-build-3.log",
+   "bytes": 11,
+   "sha256": "ec93f708b694077c569b5ed01b7230fb2dd5dc2009ca5932f5dd1100c2ed58d5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-build-4.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-build-4.log",
+   "bytes": 11,
+   "sha256": "ec93f708b694077c569b5ed01b7230fb2dd5dc2009ca5932f5dd1100c2ed58d5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-full-ctest.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-full-ctest.log",
+   "bytes": 1054,
+   "sha256": "e1339dc2ca0d51e6c6cf4e283a207f29d847405d3f1869c7de01e00ff4047ea2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-repro.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-repro.log",
+   "bytes": 25,
+   "sha256": "4d1b55c56626029dc446f0a2b1f79f99258496c70b176b1b6d6d77d9975d62b2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-repro2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-repro2.log",
+   "bytes": 6424,
+   "sha256": "d7c8a6d275027dc2402e6baf2daa767d921ce098bb6f521d9f9cd7adeb96c4d9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-1.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-1.log",
+   "bytes": 7752,
+   "sha256": "359a643637696b172f53989cb1e85d3fe463900a6861166df00ca265429161c6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-2.log",
+   "bytes": 4422,
+   "sha256": "1add1ea65514bb47c74533a3f67728ed724e8290b891dba52766bf939dbfb330"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-3.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-3.log",
+   "bytes": 4875,
+   "sha256": "166ae9f1c2383012249f8ba9df2788c553ace32ccf2e7d550c3086119c427dd5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-4.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-trainer-4.log",
+   "bytes": 74,
+   "sha256": "328e4f3ab1d00bfc585354327c157329695ec9d5d4d8a1d057a37dc1a2fce634"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-wiring.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-wiring.log",
+   "bytes": 2167,
+   "sha256": "a119083c934281b1a7173ac88c5ea827e5ffe12b6b69a4e13f0305e62df3d45a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/normals/phase6-wiring2.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/normals/phase6-wiring2.log",
+   "bytes": 372,
+   "sha256": "303a372d213f8fb49d1d2ce0f0ab07d3cd8553e6dbd11214bc24f5aa0c4000a3"
   },
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/20260921T164202080428Z-preflight.json",
@@ -686,6 +776,102 @@
    "path": "handoff/agents/lichtfeld-fastgs-forward-staging/oracle-runs/run-normal-oracle.sh",
    "bytes": 752,
    "sha256": "ec2d6f3f5283a7d04f846d94bdae1dbb5f876c8751c57fe22516d7ff6711e2b1"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/both.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/both.log",
+   "bytes": 51377,
+   "sha256": "6522f02bbfa98bfaba4d876c74d57325290240635e852b37e79cdec985f87fe1"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/consistency.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/consistency.log",
+   "bytes": 51377,
+   "sha256": "c28ad32a5ec8f9d622d5e569a9997f0d78986e2a0c0b26221883ac1fc43d0d69"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/control.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/control.log",
+   "bytes": 30553,
+   "sha256": "852b8be9c7a451aeb79fa0e58545e5a30c752304783580dfdb5ad2b06fde83e1"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/flatten.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/flatten.log",
+   "bytes": 50110,
+   "sha256": "4756886429890852f887e08967dddd18906bcf651cca9fedb801e21e99821fc9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/measure-run.log",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/measure-run.log",
+   "bytes": 391,
+   "sha256": "fdfd1b156659488d2c77ea6fa355152818ccbfe369fb81f7f4e2d948335fe6f2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/measure.sh",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/measure.sh",
+   "bytes": 1303,
+   "sha256": "8b435bdc1b3f64fab66efafa693675440d1cde7a6fab51d8731ed5d75c2e98b3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/summarize.py",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/summarize.py",
+   "bytes": 617,
+   "sha256": "98b4ed2d14a12fc11467fee3af0aea9900eeec2323c24a2446f952a49fd323e9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/summary.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/summary.json",
+   "bytes": 338,
+   "sha256": "15f5ded6723cd78466c54baa2edf8618c8389e74d411aa42c24808e1d8d49cc9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/both/capabilities.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/both/capabilities.json",
+   "bytes": 4319,
+   "sha256": "f1ff4377aa5c82f6ae6854191dde3cadfa1b0bf6c8582d73f603f3b8f91d5a4f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/both/report.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/both/report.json",
+   "bytes": 22435,
+   "sha256": "18f8d7db5ac0529b6311625f49a19a56f0232bac9bafaa9d7b82795ccb55984a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/consistency/capabilities.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/consistency/capabilities.json",
+   "bytes": 4319,
+   "sha256": "f1ff4377aa5c82f6ae6854191dde3cadfa1b0bf6c8582d73f603f3b8f91d5a4f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/consistency/report.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/consistency/report.json",
+   "bytes": 22435,
+   "sha256": "2cff35bb4cddddd49736cb4aa7a6bf18fe5f3f1dd728a43728ab0a4faaa9e4d8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/control/capabilities.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/control/capabilities.json",
+   "bytes": 4319,
+   "sha256": "f1ff4377aa5c82f6ae6854191dde3cadfa1b0bf6c8582d73f603f3b8f91d5a4f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/control/report.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/control/report.json",
+   "bytes": 6076,
+   "sha256": "1a5508183928b0abd8433f5aa7e7618f9f391774d880380b35b37581a4ba72cc"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/flatten/capabilities.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/flatten/capabilities.json",
+   "bytes": 4319,
+   "sha256": "f1ff4377aa5c82f6ae6854191dde3cadfa1b0bf6c8582d73f603f3b8f91d5a4f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/flatten/report.json",
+   "path": "handoff/agents/lichtfeld-fastgs-forward-staging/reg-measure/flatten/report.json",
+   "bytes": 21765,
+   "sha256": "944ac75573571107c01edae00a20eaabe4a6733c6c7b252f42541f2752b6f894"
   },
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/tank16/fastgs-dense-fp32-1000.log",
@@ -1044,6 +1230,46 @@
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/oracle-runs/run-normal-oracle.out",
    "reason": "generated payload, media, binary or non-source asset",
    "bytes": 76
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/both/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200198361
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/both/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/consistency/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200198361
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/consistency/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/control/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200197733
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/control/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/flatten/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200198345
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/reg-measure/flatten/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
   },
   {
    "source": "/Users/ben/work/lichtfeld-fastgs-forward-staging/tank16/measure.out",

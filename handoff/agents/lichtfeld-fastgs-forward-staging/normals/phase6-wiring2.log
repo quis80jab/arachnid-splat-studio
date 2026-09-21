@@ -1,0 +1,10 @@
+B=0
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+    Start 69: mac_normal_trainer_wiring_cpu
+1/2 Test #69: mac_normal_trainer_wiring_cpu ....   Passed    0.24 sec
+    Start 70: mac_normal_trainer_wiring
+2/2 Test #70: mac_normal_trainer_wiring ........   Passed    0.41 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.65 sec
