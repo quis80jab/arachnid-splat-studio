@@ -149,7 +149,7 @@ async function coreDataset(datasetDir){
     if(!c||image.imageId<1||![...image.qvec,...image.tvec].every(Number.isFinite)||Math.abs(Math.hypot(...image.qvec)-1)>1e-3)fail('Invalid pose or missing camera');
     if(!Number.isSafeInteger(f.sourceOrdinal)||f.sourceOrdinal<0)fail('Missing genuine source frame ordinal');
     const timestamp_ns=exactNs(f.timestamp_ns),clock=kind==='rgb-sfm'?{domain:'unknown-recorder',source:bag?BAG_CLOCK:'mcap.logTime',isUtc:false,...(bag?{publishTimeSource:BAG_PUBLISH_CLOCK}:{})}:{domain:'stored-image-header',source:'exact recorded image header mapped into derived MCAP',isUtc:false};
-    if(kind==='rgb-sfm'&&(exactNs(f.logTime)!==timestamp_ns||!['colmap-tuned','colmap'].includes(f.pose_source)))fail('Frame clock/pose provenance mismatch');
+    if(kind==='rgb-sfm'&&(exactNs(f.logTime)!==timestamp_ns||!['colmap-tuned','colmap','slam','arkit','odometry','existing'].includes(f.pose_source)))fail('Frame clock/pose provenance mismatch');
     if(kind==='rgb-sfm')exactNs(f.publishTime);
     if(bag){
       if(f.publishTime!==f.logTime)fail('ROS bag derived publish time must equal record time');

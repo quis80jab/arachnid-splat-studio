@@ -114,7 +114,8 @@ export function recoveredModel(recoveryDir) {
 
 // This prepares a portable RGB baseline, not the depth/thermal production run.
 // The request is intentionally not accepted by the legacy mesh queue.
-export function baselineRequest(name,source,model) {
+export function baselineRequest(name,source,model,provenance) {
+  const prov={pose_source:'colmap-tuned',scale_source:'none',...(provenance||{})};
   if(!/^[a-zA-Z0-9_-]+$/.test(name))throw Error('Invalid output name');
   return {schema:'arachnid.reconstruction-request/v1',job_kind:'reconstruct_v2',mode:'rgb-baseline',state:'prepared',
     source,trainer:{name:'LichtFeld-Studio',requiredRuntime:'CUDA',capabilityProbeRequired:true,
@@ -122,7 +123,7 @@ export function baselineRequest(name,source,model) {
       argv:['--headless','--data-path','dataset','--output-path','artifacts/train','--iter','30000','--strategy','mrnf','--undistort','--eval'],
       checkpoint:'artifacts/train/project.licht'},
     exports:['ply','sog','spz','html'].map(format=>({format,argv:['convert','artifacts/train/project.licht',`artifacts/${name}.${format}`]})),
-    poses:{registered:model.images.length,points:model.points,meanReprojPx:model.meanReprojPx,pose_source:'colmap-tuned',scale_source:'none'},
+    poses:{registered:model.images.length,points:model.points,meanReprojPx:model.meanReprojPx,pose_source:prov.pose_source,scale_source:prov.scale_source},
     depth:{enabled:false,reason:'Sensor-to-RGB registration, matching undistortion and all-frame depth quality gates are pending.'},
     thermal:{enabled:false,reason:'Rig calibration and visibility-tested appearance projection are pending.'},
     output:{splat:'artifacts/'+name+'.ply',viewer:'artifacts/'+name+'.html',viewerFormats:['PLY','SOG','SPZ'],mesh:null},
@@ -130,7 +131,8 @@ export function baselineRequest(name,source,model) {
     dispatch:{enabled:false,reason:'Prepare only. A CUDA worker must advertise reconstruct_v2 and pass its capability probe.'}};
 }
 
-export function prepareRecoveredDataset({recoveryDir,outDir,source,mode}) {
+export function prepareRecoveredDataset({recoveryDir,outDir,source,mode,provenance}) {
+  const prov={pose_source:'colmap-tuned',scale_source:'none',...(provenance||{})};
   if(mode!=='rgb-baseline')throw Error('Only the explicit RGB baseline is implemented; depth + thermal needs calibration first');
   const model=recoveredModel(recoveryDir);
   if(fs.existsSync(outDir)||fs.existsSync(outDir+'.part'))throw Error('Output already exists; choose a fresh run directory');
@@ -140,11 +142,11 @@ export function prepareRecoveredDataset({recoveryDir,outDir,source,mode}) {
     function copy(from,rel){const to=path.join(dataset,rel);fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(from,to,fs.constants.COPYFILE_EXCL);const bytes=fs.readFileSync(to);inventory.push({path:'dataset/'+rel,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')})}
     for(const name of ['cameras.bin','images.bin','points3D.bin'])copy(contained(path.join(recoveryDir,'sparse','0'),name),'sparse/0/'+name);
     for(const im of model.images)copy(contained(path.join(recoveryDir,'images'),im.name),'images/'+im.name);
-    fs.writeFileSync(path.join(dataset,'meta','geo.json'),JSON.stringify({enu_origin_llh:null,T_enu_from_model:null,scale_source:'none',gps_sigma_m:null},null,2));
-    fs.writeFileSync(path.join(dataset,'meta','frames.json'),JSON.stringify({source,frames:model.frames.map(f=>({...f,timestamp_ns:f.logTime,timestamp:Number(BigInt(f.logTime))/1e9,pose_source:'colmap-tuned',a:null,b:null}))},null,2));
+    fs.writeFileSync(path.join(dataset,'meta','geo.json'),JSON.stringify({enu_origin_llh:null,T_enu_from_model:null,scale_source:prov.scale_source,gps_sigma_m:null},null,2));
+    fs.writeFileSync(path.join(dataset,'meta','frames.json'),JSON.stringify({source,frames:model.frames.map(f=>({...f,timestamp_ns:f.logTime,timestamp:Number(BigInt(f.logTime))/1e9,pose_source:prov.pose_source,a:null,b:null}))},null,2));
     const checked=checkPosesContract(dataset);
     if(!checked.conformant)throw Error(checked.problems.join('; '));
-    const request=baselineRequest('scene',source,model);
+    const request=baselineRequest('scene',source,model,prov);
     fs.writeFileSync(path.join(staging,'request.json'),JSON.stringify(request,null,2));
     fs.writeFileSync(path.join(staging,'preparation.json'),JSON.stringify({state:'prepared',contract:checked,inventory,notes:['No training ran and no .train.done was written.','Relative COLMAP scale: no metric mesh or georeference claim.']},null,2));
     fs.renameSync(staging,outDir);

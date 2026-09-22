@@ -170,6 +170,19 @@ Worker on `claude/studio-video-ingest` (committed; not pushed, not deployed). Ra
 - `reconstruction-prepare-ui.js`: input max 400 + "more frames = slower, better geometry" note; default 32.
 - Tests `recover-pose-sample.test.mjs`: cap accepts higher counts, uniform spread, default/cap/min behavior, gate thresholds unchanged; prepare/prepare-ui bound tests updated to 8–400. Full suite **1515 pass / 0 fail / 6 skips** (1521).
 
+## Studio prepare — use existing / SLAM poses (bypass COLMAP) (2026-09-22)
+
+Worker on `claude/studio-video-ingest` (committed; not pushed, not deployed). Adds a pose-source choice to dataset preparation: pick existing recorded poses (a pose topic in the same capture, or a separate recovered-poses/SLAM/ARKit/odometry MCAP) instead of always estimating poses with COLMAP. Doc `glass/RECORDED-POSES.md`.
+
+Design: the COLMAP pose-estimating MAPPER is bypassed; recorded poses are written into a fixed COLMAP model and COLMAP only TRIANGULATES points (`feature_extractor`→`sequential_matcher`→`point_triangulator`, poses fixed), so the existing `prepareRecoveredDataset`+`recoveredModel` gate (≥30 pts, ≤1.5px, ≥0.9 coverage) still validates the recorded poses. Refuses honestly if poses don't cover the frames, lack intrinsics, or don't triangulate cleanly. Provenance carried honestly; scale treated as relative.
+
+- `reconstruction-prepare.mjs`: spec is now `{id,topic,maxFrames,poseSource:{captureId,topic}|null}`; poseSource routes to `recoverWithExistingPoses` and threads provenance into prepare.
+- `recorded-pose-recovery.mjs` (new): `readPoseTrack` (arachnid-JSON + ros1 geometry_msgs/Odometry MCAP; refuses bag/non-pose), `pairFramesToPoses` (nearest ≤50ms, coverage refusal), `colmapImageFromCenterQuat` (round-tripped vs cameraCenter/cameraQuaternion), `writeColmapModel`, and the orchestrator.
+- `reconstruction.mjs`: `prepareRecoveredDataset`/`baselineRequest` take optional `provenance={pose_source,scale_source}` (default colmap-tuned/none) written into geo.json/frames.json/request.
+- `reconstruct-request.mjs`: RGB-SfM pose whitelist extended `['colmap-tuned','colmap']`→`+['slam','arkit','odometry','existing']` (labelling only; geometry/hash/timestamp checks unchanged).
+- `reconstruction-prepare-ui.js`: a Pose-source selector (COLMAP default / same-recording pose topics / catalog pose recordings).
+- Tests: `recorded-pose-recovery.test.mjs` (geometry+model round-trips, pairing/coverage, pose decode), prepare routing + spec validation, UI pose-picker pure fns. Full suite **1529 pass / 0 fail / 6 skips** (1535). Validation boundary: pure logic + geometry round-trip unit-tested; the COLMAP triangulation run + full end-to-end is LIVE (gate protects). Limitations: MCAP pose sources only, needs camera_info intrinsics, relative scale.
+
 ## Prompt to give the next agent
 
 > Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,

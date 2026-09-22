@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {ACTIVE_PREPARE_STATES,TERMINAL_PREPARE_STATES,colorTopics,choosePrepareJob,prepareJobPresentation,prepareRefusal,buildPreparePayload,createReconstructionPrepareController,mountReconstructionPrepare} from './reconstruction-prepare-ui.js';
+import {ACTIVE_PREPARE_STATES,TERMINAL_PREPARE_STATES,colorTopics,poseTopics,posePickerOptions,parsePoseSourceKey,choosePrepareJob,prepareJobPresentation,prepareRefusal,buildPreparePayload,createReconstructionPrepareController,mountReconstructionPrepare} from './reconstruction-prepare-ui.js';
 import {createReconstructionRunController,workerCapabilityPresentation,mountReconstructionWorkerIndicator,mountReconstructionRun} from './reconstruction-run-ui.js';
 
 const captureId='capture / immutable-id';
@@ -291,4 +291,42 @@ test('dialog mounts worker/run controls before a slow or failing audit, retries 
     assert.equal(calls.length,callsBeforeReview,'saved result review must not probe a worker or audit the capture');
     assert.ok(!calls.some(call=>call.method==='POST'));
   }finally{dialog?.querySelector('[data-close]').onclick();await flush();globalThis.document=previousDocument;globalThis.fetch=previousFetch}
+});
+
+const captureId2='capture / immutable-id';
+const baseState=()=>({captureId:captureId2,topics:[{topic:'/color',count:100}],topic:'/color',maxFrames:32,submitting:false,cancelling:false,
+  historyReady:true,jobs:[],auditLoading:false,auditError:'',poseTopics:[],poseSourceKey:'',poseCandidates:[]});
+
+test('poseTopics filters pose-role topics with frames',()=>{
+  const audit={topics:[{topic:'/color',role:'color',count:100},{topic:'/arachnid/pose_refined',role:'pose',count:50},{topic:'/empty',role:'pose',count:0}]};
+  assert.deepEqual(poseTopics(audit).map(t=>t.topic),['/arachnid/pose_refined']);
+});
+
+test('posePickerOptions lists COLMAP default, same-recording pose topics, and separate pose recordings',()=>{
+  const state={...baseState(),poseTopics:[{topic:'/arachnid/pose_refined',count:50}],
+    poseCandidates:[{id:'slam-1',name:'recovered-poses.mcap',topics:['/slam/pose']}]};
+  const options=posePickerOptions(state);
+  assert.equal(options[0].value,'');
+  assert.match(options[0].label,/COLMAP/);
+  assert.ok(options.some(o=>o.value===`${captureId2}\t/arachnid/pose_refined`&&/this recording/.test(o.label)));
+  assert.ok(options.some(o=>o.value===`slam-1\t/slam/pose`&&/recovered-poses\.mcap/.test(o.label)));
+});
+
+test('parsePoseSourceKey parses captureId+topic and rejects malformed keys',()=>{
+  assert.deepEqual(parsePoseSourceKey('cap-1\t/pose'),{captureId:'cap-1',topic:'/pose'});
+  assert.equal(parsePoseSourceKey(''),null);
+  assert.equal(parsePoseSourceKey('cap-1\tpose'),null);   // topic not absolute
+  assert.equal(parsePoseSourceKey('\t/pose'),null);       // no captureId
+  assert.equal(parsePoseSourceKey('no-tab'),null);
+});
+
+test('buildPreparePayload includes poseSource only when a pose source is selected',()=>{
+  assert.equal(buildPreparePayload(baseState()).poseSource,undefined);
+  const withPose={...baseState(),poseSourceKey:'poses-cap\t/arachnid/pose_refined'};
+  assert.deepEqual(buildPreparePayload(withPose).poseSource,{captureId:'poses-cap',topic:'/arachnid/pose_refined'});
+});
+
+test('prepareRefusal rejects an invalid pose-source key',()=>{
+  assert.equal(prepareRefusal(baseState()),'');
+  assert.match(prepareRefusal({...baseState(),poseSourceKey:'bad-no-tab'}),/valid pose source/);
 });

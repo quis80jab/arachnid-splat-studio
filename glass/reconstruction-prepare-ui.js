@@ -8,6 +8,22 @@ const stamp = job => typeof job.started === 'number' ? job.started : Date.parse(
 export function colorTopics(audit){
   return (audit?.topics || []).filter(topic => topic.role === 'color' && typeof topic.topic === 'string' && topic.topic && topic.count > 0);
 }
+export function poseTopics(audit){
+  return (audit?.topics || []).filter(topic => topic.role === 'pose' && typeof topic.topic === 'string' && topic.topic && topic.count > 0);
+}
+export function parsePoseSourceKey(key){
+  if(typeof key!=='string'||!key)return null;
+  const tab=key.indexOf('\t');if(tab<1)return null;
+  const captureId=key.slice(0,tab),topic=key.slice(tab+1);
+  if(!captureId||typeof topic!=='string'||!topic.startsWith('/'))return null;
+  return {captureId,topic};
+}
+export function posePickerOptions(state){
+  const options=[{value:'',label:'Recover with COLMAP (default)'}];
+  for(const t of state.poseTopics||[])options.push({value:`${state.captureId}\t${t.topic}`,label:`${t.topic} · this recording`});
+  for(const c of state.poseCandidates||[])for(const topic of c.topics||[])options.push({value:`${c.id}\t${topic}`,label:`${topic} · ${c.name}`});
+  return options;
+}
 export function choosePrepareJob(jobs){
   return [...jobs].sort((a,b) => Number(blocksPreparation(b))-Number(blocksPreparation(a)) || stamp(b)-stamp(a))[0] || null;
 }
@@ -33,11 +49,15 @@ export function prepareRefusal(state){
   if(!state.topics.some(topic=>topic.topic===state.topic))return 'Select a recorded color channel.';
   const count=Number(state.maxFrames);
   if(!Number.isSafeInteger(count)||count<8||count>400)return 'Sample frames must be a whole number from 8 to 400.';
+  if(state.poseSourceKey&&!parsePoseSourceKey(state.poseSourceKey))return 'Choose a valid pose source, or Recover with COLMAP.';
   return '';
 }
 export function buildPreparePayload(state){
   const reason=prepareRefusal(state);if(reason)throw Error(reason);
-  return {id:state.captureId,topic:state.topic,maxFrames:Number(state.maxFrames)};
+  const payload={id:state.captureId,topic:state.topic,maxFrames:Number(state.maxFrames)};
+  const pose=parsePoseSourceKey(state.poseSourceKey);
+  if(pose)payload.poseSource=pose;
+  return payload;
 }
 
 // All I/O and timers are injected so races can be tested without a server or GPU.
@@ -46,7 +66,7 @@ export function createReconstructionPrepareController({captureId,fetchImpl=globa
   let disposed=false,timer=null,revision=0,auditRevision=0;
   const gets=new Set(),notified=new Set();
   let state={captureId,topics:[],topic:'',maxFrames:32,auditLoading:true,auditError:'',historyReady:false,historyLoading:false,
-    jobs:[],job:null,submitting:false,cancelling:false,jobError:'',actionError:'',resultError:''};
+    jobs:[],job:null,submitting:false,cancelling:false,jobError:'',actionError:'',resultError:'',poseTopics:[],poseSourceKey:'',poseCandidates:[]};
   function emit(patch={}){if(disposed)return;state={...state,...patch};onChange(state)}
   function stopTimer(){if(timer!==null)clearTimer(timer);timer=null}
   function schedule(){
@@ -108,8 +128,9 @@ export function createReconstructionPrepareController({captureId,fetchImpl=globa
   }
   function setAudit(audit,{loading=false,error=''}={}){
     if(disposed)return;++auditRevision;
-    const topics=colorTopics(audit);
-    emit({topics,topic:topics.some(item=>item.topic===state.topic)?state.topic:topics[0]?.topic||'',auditLoading:loading,auditError:error});
+    const topics=colorTopics(audit),poses=poseTopics(audit);
+    const keepPose=state.poseSourceKey&&posePickerOptions({...state,poseTopics:poses}).some(o=>o.value===state.poseSourceKey);
+    emit({topics,poseTopics:poses,poseSourceKey:keepPose?state.poseSourceKey:'',topic:topics.some(item=>item.topic===state.topic)?state.topic:topics[0]?.topic||'',auditLoading:loading,auditError:error});
   }
   async function loadAudit(){
     if(disposed)return;const version=++auditRevision;emit({auditLoading:true,auditError:''});
@@ -149,6 +170,17 @@ export function createReconstructionPrepareController({captureId,fetchImpl=globa
     catch(error){if(!disposed)emit({actionError:`Cancellation was not confirmed: ${error.message}`})}
     finally{if(!disposed){emit({cancelling:false});schedule()}}
   }
+  async function loadPoseCandidates(){
+    try{
+      const catalog=await json('/api/catalog');if(disposed)return;
+      const items=(catalog?.items||[]).filter(i=>i.id!==captureId&&['mcap','bag'].includes(i.kind)&&/pose|colmap|slam|odom/i.test(`${i.name} ${i.source||''}`));
+      const candidates=[];
+      for(const item of items.slice(0,12)){
+        try{const t=await json('/api/topics/'+encodeURIComponent(item.id));const poses=(t?.topics||[]).filter(x=>/PoseStamped|Odometry/.test(x.schema||'')&&x.count>0).map(x=>x.topic);if(poses.length)candidates.push({id:item.id,name:item.name,topics:poses})}catch{}
+      }
+      if(!disposed)emit({poseCandidates:candidates});
+    }catch{}
+  }
   async function load(){
     const pending=submissionRegistry.get(captureId);
     // Subscribe to a pending POST first so an older history snapshot cannot overwrite it.
@@ -156,10 +188,10 @@ export function createReconstructionPrepareController({captureId,fetchImpl=globa
   }
   function select(patch){
     if(disposed||state.submitting||state.cancelling||state.jobs.some(blocksPreparation))return;
-    emit({...('topic' in patch?{topic:patch.topic}:{}),...('maxFrames' in patch?{maxFrames:patch.maxFrames}:{}),actionError:''});
+    emit({...('topic' in patch?{topic:patch.topic}:{}),...('maxFrames' in patch?{maxFrames:patch.maxFrames}:{}),...('poseSourceKey' in patch?{poseSourceKey:patch.poseSourceKey}:{}),actionError:''});
   }
   function dispose(){disposed=true;++revision;++auditRevision;stopTimer();for(const abort of gets)abort.abort();gets.clear()}
-  return {load,refreshJobs,loadAudit,setAudit,poll,start,cancel,select,dispose,getState:()=>state,
+  return {load,refreshJobs,loadAudit,setAudit,poll,start,cancel,select,loadPoseCandidates,dispose,getState:()=>state,
     retryResult:()=>notifyCompleted([...state.jobs].filter(job=>prepareJobPresentation(job).datasetId).sort((a,b)=>stamp(b)-stamp(a))[0])};
 }
 
@@ -169,7 +201,7 @@ export function mountReconstructionPrepare(parent,capture,{onCompleted,onRetryAu
   section.append(el('h3','Prepare dataset'),el('p','Sample color frames → recover camera poses with COLMAP → prepare a LichtFeld dataset. Choose Run LichtFeld separately when ready.','muted'));
   const fields=el('div',null,'reconstruction-prepare-fields');
   const topicLabel=el('label','Recorded color channel'),topic=el('select');topic.setAttribute('aria-label','Preparation color channel');topicLabel.append(topic);
-  const countLabel=el('label','Sample frames'),count=el('input');count.type='number';count.min='8';count.max='400';count.step='1';count.value='32';count.setAttribute('aria-label','Preparation sample frames');const countHint=el('small','More frames = slower COLMAP, better geometry (8–400; 32 is a fast default).');countHint.className='prepare-hint';countLabel.append(count,countHint);fields.append(topicLabel,countLabel);
+  const countLabel=el('label','Sample frames'),count=el('input');count.type='number';count.min='8';count.max='400';count.step='1';count.value='32';count.setAttribute('aria-label','Preparation sample frames');const countHint=el('small','More frames = slower COLMAP, better geometry (8–400; 32 is a fast default).');countHint.className='prepare-hint';countLabel.append(count,countHint);const poseLabel=el('label','Pose source'),pose=el('select');pose.setAttribute('aria-label','Preparation pose source');const poseHint=el('small','Use recorded poses (SLAM/ARKit/recovered) to skip COLMAP pose estimation.');poseHint.className='prepare-hint';poseLabel.append(pose,poseHint);fields.append(topicLabel,countLabel,poseLabel);
   const actions=el('div',null,'reconstruction-run-actions'),prepare=el('button','Prepare dataset','btn primary'),cancel=el('button','Cancel preparation','btn'),refresh=el('button','Refresh preparation','btn'),retryAudit=el('button','Retry recording audit','btn');
   for(const button of [prepare,cancel,refresh,retryAudit])button.type='button';actions.append(prepare,cancel,refresh,retryAudit);
   const status=el('p',null,'reconstruction-prepare-status'),warning=el('p',null,'reconstruction-warning');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -186,9 +218,12 @@ export function mountReconstructionPrepare(parent,capture,{onCompleted,onRetryAu
       topic.dataset.items=signature;
     }
     topic.value=state.topic;if(document.activeElement!==count)count.value=state.maxFrames;
+    const poseSig=JSON.stringify(posePickerOptions(state).map(o=>[o.value,o.label]));
+    if(pose.dataset.items!==poseSig){pose.replaceChildren();for(const o of posePickerOptions(state)){const option=el('option',o.label);option.value=o.value;pose.append(option)}pose.dataset.items=poseSig;}
+    pose.value=state.poseSourceKey;
     const view=prepareJobPresentation(state.job),reason=prepareRefusal(state),busy=state.submitting||state.cancelling||state.jobs.some(blocksPreparation);
     prepare.disabled=!!reason;prepare.textContent=state.submitting?'Starting preparation…':view.active?'Preparing dataset…':'Prepare dataset';
-    topic.disabled=busy||state.auditLoading||!state.topics.length;count.disabled=busy;
+    topic.disabled=busy||state.auditLoading||!state.topics.length;count.disabled=busy;pose.disabled=busy||state.auditLoading;
     cancel.hidden=!view.active;cancel.disabled=state.cancelling||!view.canCancel;cancel.textContent=state.cancelling||view.cancelling?'Cancelling…':'Cancel preparation';
     refresh.disabled=state.historyLoading||state.submitting||state.cancelling;retryAudit.hidden=!state.auditError;retryAudit.disabled=state.auditLoading;
     status.textContent=state.submitting?'Starting color sampling and pose recovery…':state.cancelling?'Cancelling preparation…':view.text;
@@ -197,9 +232,9 @@ export function mountReconstructionPrepare(parent,capture,{onCompleted,onRetryAu
     warning.textContent=[...new Set([state.jobError,state.actionError,state.resultError,reason].filter(Boolean))].join(' ');warning.hidden=!warning.textContent;
     log.textContent=view.log;details.hidden=!view.log;
   }});
-  topic.onchange=()=>controller.select({topic:topic.value});count.oninput=()=>controller.select({maxFrames:count.value});
+  topic.onchange=()=>controller.select({topic:topic.value});count.oninput=()=>controller.select({maxFrames:count.value});pose.onchange=()=>controller.select({poseSourceKey:pose.value});
   prepare.onclick=()=>controller.start();cancel.onclick=()=>controller.cancel();
   refresh.onclick=async()=>{await controller.refreshJobs();await controller.retryResult()};retryAudit.onclick=()=>onRetryAudit?onRetryAudit():controller.loadAudit();
   // Construction does not emit; load starts only after all callbacks have their bindings.
-  void controller.load();return {...controller,focus:()=>section.focus({preventScroll:false})};
+  void controller.load();void controller.loadPoseCandidates();return {...controller,focus:()=>section.focus({preventScroll:false})};
 }

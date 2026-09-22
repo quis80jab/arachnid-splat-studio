@@ -68,3 +68,36 @@ test('invalid inputs and server shutdown refuse before starting recovery',t=>{
   f.capture.kind='video';assert.throws(()=>f.submit(),/MCAP or rosbag/);f.capture.kind='bag';
   f.service.stopAccepting();assert.throws(()=>f.submit(),/shutting down/);assert.equal(f.calls.length,0);
 });
+
+test('poseSource routes to existing-pose recovery, bypasses COLMAP, and threads provenance', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepare-pose-')); t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const color = {id: 'color', name: 'cam.mcap', kind: 'mcap', path: path.join(root, 'cam.mcap')}; fs.writeFileSync(color.path, 'COLOR');
+  const poses = {id: 'poses', name: 'recovered-poses.mcap', kind: 'mcap', path: path.join(root, 'poses.mcap')}; fs.writeFileSync(poses.path, 'POSES');
+  const captures = {color, poses}; const calls = [];
+  const options = {workRoot: root, getCapture: id => captures[id] || (() => { throw Object.assign(Error('unknown'), {status: 404}); })(),
+    recover: async () => { calls.push({colmap: true}); throw Error('COLMAP must not run for existing poses'); },
+    recoverExisting: async args => { calls.push({existing: true, args}); fs.mkdirSync(args.dir, {recursive: true}); const out = path.join(args.dir, 'existing-poses.json'); fs.writeFileSync(out, '{}'); return {out, gate: {pass: true, registered: 20, scale_source: 'none'}, pose_source: 'slam', scale_source: 'none'}; },
+    prepare: async args => { calls.push({prepare: true, provenance: args.provenance}); const dataset = path.join(args.outDir, 'dataset'); fs.mkdirSync(dataset, {recursive: true}); return {dataset}; },
+    inspect: async () => ({frames: 20, trainFrames: 18, heldoutFrames: 2, points: 80, scaleSource: 'none'})};
+  const service = createPreparationService(options);
+  const job = service.submit({id: 'color', topic: '/cam/color', maxFrames: 16, poseSource: {captureId: 'poses', topic: '/arachnid/pose_refined'}});
+  await service.tasks.get(job.id);
+  const done = service.get(job.id);
+  assert.equal(done.state, 'completed', done.error);
+  assert.ok(calls.some(c => c.existing), 'existing-pose recovery ran');
+  assert.ok(!calls.some(c => c.colmap), 'COLMAP recovery did not run');
+  const existing = calls.find(c => c.existing);
+  assert.equal(existing.args.poseSource.topic, '/arachnid/pose_refined');
+  assert.equal(existing.args.poseSource.file, poses.path);
+  // Honest provenance flows into prepareRecoveredDataset.
+  assert.deepEqual(calls.find(c => c.prepare).provenance, {pose_source: 'slam', scale_source: 'none'});
+  assert.equal(done.poseSource.captureId, 'poses');
+});
+
+test('poseSource is validated (shape, absolute topic) and refused before any work', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepare-pose-bad-')); t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const color = {id: 'color', name: 'cam.mcap', kind: 'mcap', path: path.join(root, 'cam.mcap')}; fs.writeFileSync(color.path, 'COLOR');
+  const service = createPreparationService({workRoot: root, getCapture: id => id === 'color' ? color : {id, kind: 'mcap', path: color.path}, recoverExisting: async () => assert.fail('must not run')});
+  for (const poseSource of [{topic: '/p'}, {captureId: 'poses', topic: 'p'}, {captureId: 'poses', topic: '/p', extra: 1}, 'x', []])
+    assert.throws(() => service.submit({id: 'color', topic: '/cam/color', maxFrames: 16, poseSource}), e => e.status === 400 || /pose source/i.test(e.message));
+});
