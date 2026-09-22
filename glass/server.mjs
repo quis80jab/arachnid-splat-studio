@@ -23,6 +23,7 @@ import {createHistoryReader,fileSignature} from './server-history.mjs';
 import {createServerLifecycle} from './server-lifecycle.mjs';
 import {createReconstructionService} from './reconstruction-service.mjs';
 import {createPreparationService} from './reconstruction-prepare.mjs';
+import {createCudaReconstructionService} from './cuda-trainer-service.mjs';
 import {readBagIndex,readBagMessage} from './bag-review.mjs';
 import {isolatedImportSpec,captureCacheIssue} from './import-storage.mjs';
 import {createImportJobStore} from './import-progress.js';
@@ -106,6 +107,20 @@ const reconstructionJobs=createReconstructionService({workRoot:WORK,getCapture:i
 const preparationJobs=createPreparationService({workRoot:WORK,getCapture:item,getRecovery:cachedRecovery,
  isBusy:()=>[...jobs.values()].some(j=>j.state==='processing'),
  onRecovery:recovery=>{const output={id:'recovered-'+recovery.id,name:'recovered-poses.mcap',path:recovery.result.out,kind:'mcap',source:'COLMAP · unscaled recovered poses'};catalog.set(output.id,output);save()}});
+// scanstation2 CUDA reference backend (Q:\\lfs-ref\\build LichtFeld-Studio.exe).
+// Additive: the strict reconstruct_v2 Python worker above is untouched.
+const cudaReconstruction=createCudaReconstructionService({workRoot:WORK,resolveDataset:spec=>{
+ const m=/^prepared:([a-f0-9-]{36})$/.exec(String(spec&&spec.datasetId||''));
+ if(!m)return null;
+ const datasetDir=path.join(WORK,'reconstruction',m[1],'dataset');
+ if(!fs.existsSync(datasetDir))return null;
+ return {datasetDir,datasetId:'prepared:'+m[1],captureId:spec&&spec.id||null};
+}});
+let cudaRefCache=null;
+async function cudaRefTargets({fresh=false}={}){
+ if(!fresh&&cudaRefCache&&Date.now()-cudaRefCache.at<30000)return cudaRefCache.value;
+ const value=(await cudaReconstruction.capabilities({fresh})).targets;cudaRefCache={at:Date.now(),value};return value;
+}
 function errorText(error){return typeof error?.message==='string'&&error.message!=='[object Object]'?error.message:typeof error==='string'?error:JSON.stringify(error?.message||error)}
 let s3ProbeCache=null;
 async function probeS3({fresh=false}={}){
@@ -305,12 +320,17 @@ async function handleRequest(req,res){try{
  if(url.pathname==='/api/reconstruction/prepare-jobs'&&req.method==='GET'){const capture=item(url.searchParams.get('id'));return json(res,200,{jobs:preparationJobs.list(capture.id)})}
  if(/^\/api\/reconstruction\/prepare-jobs\/[^/]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,preparationJobs.get(url.pathname.split('/')[4]));
  if(/^\/api\/reconstruction\/prepare-jobs\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,preparationJobs.cancel(url.pathname.split('/')[4]));
- if(url.pathname==='/api/reconstruction/worker'&&req.method==='GET')return json(res,200,await reconstructionJobs.capabilities({fresh:url.searchParams.get('fresh')==='1'}));
+ if(url.pathname==='/api/reconstruction/worker'&&req.method==='GET'){const fresh=url.searchParams.get('fresh')==='1';const base=await reconstructionJobs.capabilities({fresh});const refs=await cudaRefTargets({fresh}).catch(error=>[{id:'scanstation2-ref',available:false,reason:error.message}]);return json(res,200,{...base,targets:[...base.targets,...refs]})}
  if(url.pathname==='/api/reconstruction/datasets'&&req.method==='GET')return json(res,200,{datasets:await reconstructionJobs.listDatasets(item(url.searchParams.get('id')))});
  if(url.pathname==='/api/reconstruction/run'&&req.method==='POST')return json(res,202,await reconstructionJobs.submit(await body(req)));
  if(url.pathname==='/api/reconstruction/jobs'&&req.method==='GET'){const capture=item(url.searchParams.get('id'));return json(res,200,{jobs:reconstructionJobs.list(capture.id)})}
  if(/^\/api\/reconstruction\/jobs\/[^/]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,reconstructionJobs.get(url.pathname.split('/')[4]));
  if(/^\/api\/reconstruction\/jobs\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,reconstructionJobs.cancel(url.pathname.split('/')[4]));
+ if(url.pathname==='/api/reconstruction/cuda-ref/worker'&&req.method==='GET')return json(res,200,await cudaReconstruction.capabilities({fresh:url.searchParams.get('fresh')==='1'}));
+ if(url.pathname==='/api/reconstruction/cuda-ref/run'&&req.method==='POST')return json(res,202,cudaReconstruction.submit(await body(req)));
+ if(url.pathname==='/api/reconstruction/cuda-ref/jobs'&&req.method==='GET'){const capture=item(url.searchParams.get('id'));return json(res,200,{jobs:cudaReconstruction.list(capture.id)})}
+ if(/^\/api\/reconstruction\/cuda-ref\/jobs\/[^/]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,cudaReconstruction.get(url.pathname.split('/')[5]));
+ if(/^\/api\/reconstruction\/cuda-ref\/jobs\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,cudaReconstruction.cancel(url.pathname.split('/')[5]));
  if(url.pathname==='/api/lichtfeld'&&req.method==='GET')return json(res,200,{runs:trainedRuns(item(url.searchParams.get('id')))});
  if(url.pathname==='/api/lichtfeld/apple'&&req.method==='GET')return json(res,200,await appleTraining.capabilities());
  if(/^\/api\/lichtfeld\/runs\/[^/]+\/apple-depth$/.test(url.pathname)&&req.method==='GET')return json(res,200,await appleTraining.depthCapabilities(url.pathname.split('/')[4]));
@@ -426,7 +446,7 @@ async function handleRequest(req,res){try{
  sendFile(req,res,full);
  }catch(error){const status=error.status??error.statusCode;if(!res.headersSent)json(res,Number.isInteger(status)&&status>=400&&status<600?status:400,sourceErrorPayload(error));else res.destroy()}}
 const server=http.createServer((req,res)=>{lifecycle.track(handleRequest(req,res))});
-const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting()}});
+const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,cudaReconstruction.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();cudaReconstruction.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting()}});
 lifecycle.install();
 reconstructionJobs.reconcileInterrupted();
 server.listen(Number(process.env.PORT)||8798,'127.0.0.1',()=>console.log('Studio review + feed weave: http://127.0.0.1:8798'));
