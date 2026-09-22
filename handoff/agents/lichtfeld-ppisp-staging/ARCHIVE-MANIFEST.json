@@ -1,0 +1,182 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-ppisp-staging",
+ "policy": "Coordinator archive of the C11 PPISP worker staging: findings, sources, tests, reports; large binaries/PLYs stay local.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/GRANTS.jsonl",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/GRANTS.jsonl",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/oracle-slow-poll.sh",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/oracle-slow-poll.sh",
+   "bytes": 975,
+   "sha256": "5c9b1b964821a8654e2d638215c43bd78d85a54a40f41382a61b8961d6aba300"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/pinned-ppisp.cpp",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/pinned-ppisp.cpp",
+   "bytes": 70165,
+   "sha256": "79f2d565b9236be69c91a4ceae777b193d87c691a2d914197e44d2ca94993c1f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/pinned-ppisp.cu",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/pinned-ppisp.cu",
+   "bytes": 20658,
+   "sha256": "f7f28d5263ba0147d5bce33d76a4d712cce5b17771898453479edae57c0cd42f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/pinned-ppisp.hpp",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/pinned-ppisp.hpp",
+   "bytes": 12068,
+   "sha256": "4ed8960aa42485638364873a129612576d2c8348cb55dcd6dfd010bb68c92b65"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/pinned-ppisp_file.cpp",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/pinned-ppisp_file.cpp",
+   "bytes": 7045,
+   "sha256": "4a3090c5724761424866b13e1b16068c5fabb418761662896eb8a0ce1bb7bfaf"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/pinned-ppisp_file.hpp",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/pinned-ppisp_file.hpp",
+   "bytes": 2588,
+   "sha256": "46b01f316b53f0b4f25b13641634c60198bd1048765edcaaaf7f6ceae6344c3f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/pinned-ppisp_math.cuh",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/pinned-ppisp_math.cuh",
+   "bytes": 12735,
+   "sha256": "14a819834e7faa38219a2c7378c914bff6835d4ae9b5ab6f91ec19754fa1419d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/pinned-ppisp_math_bwd.cuh",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/pinned-ppisp_math_bwd.cuh",
+   "bytes": 22063,
+   "sha256": "2126dc878ea383f96fa658681ab14eb243b768ecd9469302b6c974d573225202"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/FINDINGS-20260922.md",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/FINDINGS-20260922.md",
+   "bytes": 4564,
+   "sha256": "0ce304bab8a3d3fd11d2dcb551986a350285569b3d43d2305a0644c3d4533ce3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/base-commit.txt",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/base-commit.txt",
+   "bytes": 48,
+   "sha256": "cfb4dcd45bfdf1e2f49d71e2689b6081cf72a6f4173a55d2a5b4c5ea4d25acea"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/base.log",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/base.log",
+   "bytes": 28866,
+   "sha256": "887c5ed8811215172e9d21b268bd0bdd9a9d762cd53450aa2f212f42f9c09311"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/ctest-full.log",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/ctest-full.log",
+   "bytes": 54048,
+   "sha256": "2abd2dc4de5937845b6034abbd04d108258ff843f57aec62fbf5cb2b4d7aaf9d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/pp.log",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/pp.log",
+   "bytes": 32784,
+   "sha256": "701546d291bd171d4bd655ff2b1d071df5225a6312d0c52cb9b089df7819c37d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/base/capabilities.json",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/base/capabilities.json",
+   "bytes": 5650,
+   "sha256": "9697b15962f35dd45d9198916b94b5177cf158e6860cbe2387406b5e2840da7d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/base/report.json",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/base/report.json",
+   "bytes": 3634,
+   "sha256": "ec1d35fa38cd6892505fc63aa8a7cd8889f9e7c02230233199ff1d77c8d79a15"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/oracle/attempts.log",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/oracle/attempts.log",
+   "bytes": 49,
+   "sha256": "0b9bada06fe3c413d947db14fbd8f31d9fbfc57ca2100093eb946ea37853b0ce"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/oracle/poller.log",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/oracle/poller.log",
+   "bytes": 74,
+   "sha256": "4f4e6c5cca708e32c0ae3e9765d8701a22913e65f313faa33936df624694164e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/pp/capabilities.json",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/pp/capabilities.json",
+   "bytes": 5650,
+   "sha256": "1c39e6dbfcd8c9d81ea067077ff8b31677398ca747e14bc969afce18fe4f205e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/pp/report.json",
+   "path": "handoff/agents/lichtfeld-ppisp-staging/evidence-v1/pp/report.json",
+   "bytes": 3633,
+   "sha256": "18e5162f9c8f8dfe18af5f97876915edd581815a85aef56365aedc957d710fdb"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 956
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/base/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200197741
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/base/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/oracle/slow-1.stderr",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 0
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/oracle/slow-1.stdout",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 44
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/pp/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200198373
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-ppisp-staging/evidence-v1/pp/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  }
+ ]
+}
