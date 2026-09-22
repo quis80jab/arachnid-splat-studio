@@ -14,6 +14,10 @@ import {DEPTH_MODELS,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateD
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {createAppleTraining} from './apple-training.mjs';
+import {createAppleCapabilityAdvertisement} from './apple-capability-advertisement.mjs';
+import {createAppleTrainingSnapshots} from './apple-training-snapshot.mjs';
+import {createAppleResumeControls} from './apple-training-resume-controls.mjs';
+import {createAppleTrainingBudget} from './apple-training-budget.mjs';
 import {createHistoryReader,fileSignature} from './server-history.mjs';
 import {createServerLifecycle} from './server-lifecycle.mjs';
 import {createReconstructionService} from './reconstruction-service.mjs';
@@ -91,6 +95,11 @@ const history=createHistoryReader({depthRoot,trainedRoot,jobs,getCapture:item,va
 const {previousDepthStudies,trainedRuns}=history;
 const localLichtfeld=createLocalLichtfeld({workRoot:WORK,validatedTraining:history.validatedTraining,binaryPath:sourceEnv.SPLAT_STUDIO_LOCAL_LICHTFELD_BIN});
 const appleTraining=createAppleTraining({workRoot:WORK,validatedTraining:history.validatedTraining,binaryPath:sourceEnv.SPLAT_STUDIO_APPLE_TRAIN_BIN,prepareScriptPath:sourceEnv.SPLAT_STUDIO_APPLE_PREPARE_SCRIPT,pythonPath:sourceEnv.SPLAT_STUDIO_APPLE_PREPARE_PYTHON||path.join(os.homedir(),'.venvs','vggt312a','bin','python')});
+// C15: Apple backend capability advertisement, live snapshots, resume controls, budget-exhaustion handling.
+const appleAdvertisement=createAppleCapabilityAdvertisement({capabilities:()=>appleTraining.capabilities(),fallbackPath:path.join(ROOT,'apple-capabilities-fallback.json')});
+const appleSnapshots=createAppleTrainingSnapshots({workRoot:WORK,getJob:id=>appleTraining.get(id)});
+const appleResumeControls=createAppleResumeControls({appleTraining});
+const appleBudget=createAppleTrainingBudget({workRoot:WORK});
 const reconstructionJobs=createReconstructionService({workRoot:WORK,getCapture:item});
 const preparationJobs=createPreparationService({workRoot:WORK,getCapture:item,getRecovery:cachedRecovery,
  isBusy:()=>[...jobs.values()].some(j=>j.state==='processing'),
@@ -288,11 +297,25 @@ async function handleRequest(req,res){try{
  if(/^\/api\/lichtfeld\/apple\/jobs\/[^/]+$/.test(url.pathname)&&req.method==='GET'){
   const job=appleTraining.get(url.pathname.split('/')[5]),artifact=url.searchParams.get('artifact');
   if(artifact){if(!['report','trainedPLY','checkpoint'].includes(artifact)||!job.artifacts?.[artifact])return json(res,404,{error:'No verified artifact with that name'});return sendFile(req,res,job.artifacts[artifact].path)}
-  return json(res,200,job);
+  const budgetExhaustion=appleBudget.classifyAndRecord(job);
+  return json(res,200,budgetExhaustion?{...job,budgetExhaustion}:job);
  }
  if(/^\/api\/lichtfeld\/apple\/jobs\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST'){
   if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Cancel local training from this Studio window'});
   return json(res,202,appleTraining.cancel(url.pathname.split('/')[5]));
+ }
+ if(url.pathname==='/api/lichtfeld/apple/advertisement'&&req.method==='GET')return json(res,200,await appleAdvertisement.advertise());
+ if(url.pathname==='/api/lichtfeld/apple/exhaustions'&&req.method==='GET')return json(res,200,{exhaustions:appleBudget.list()});
+ if(/^\/api\/lichtfeld\/runs\/[^/]+\/apple-resumable$/.test(url.pathname)&&req.method==='GET')return json(res,200,{jobs:appleResumeControls.resumable(url.pathname.split('/')[4])});
+ if(/^\/api\/lichtfeld\/apple\/jobs\/[^/]+\/snapshots$/.test(url.pathname)&&req.method==='GET')return json(res,200,{snapshots:appleSnapshots.list(url.pathname.split('/')[5])});
+ if(/^\/api\/lichtfeld\/apple\/jobs\/[^/]+\/snapshots\/latest$/.test(url.pathname)&&req.method==='GET'){const snap=appleSnapshots.latest(url.pathname.split('/')[5]);return json(res,snap?200:404,snap||{error:'No snapshot yet'})}
+ if(/^\/api\/lichtfeld\/apple\/jobs\/[^/]+\/snapshot$/.test(url.pathname)&&req.method==='POST'){
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Capture training snapshots from this Studio window'});
+  return json(res,200,appleSnapshots.capture(url.pathname.split('/')[5]));
+ }
+ if(/^\/api\/lichtfeld\/apple\/jobs\/[^/]+\/resume-preview$/.test(url.pathname)&&req.method==='POST'){
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Preview experimental resume from this Studio window'});
+  return json(res,200,await appleResumeControls.previewResume(url.pathname.split('/')[5],await body(req,4096)));
  }
  if(url.pathname==='/api/lichtfeld/local'&&req.method==='GET')return json(res,200,await localLichtfeld.capabilities());
  if(/^\/api\/lichtfeld\/runs\/[^/]+\/(local-preview|local-open)$/.test(url.pathname)){

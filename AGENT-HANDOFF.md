@@ -126,6 +126,19 @@ restart, workspace-document hash check); see the deploy log in the live
 `workspace/`. The live directory and `glass/` on the integration branch are now
 the same source; the handoff branch keeps the earlier archive.
 
+## Studio C15 — capability advertisement, live snapshots, resume controls, budget (2026-09-21)
+
+Worker on `claude/studio-c15` (off `codex/studio-apple-handoff-20260921`; committed, **not pushed, not deployed**; live workspace and port 8798 untouched). Four Studio-facing adapters over the landed hardened `apple-training.mjs` core — no core invariants changed. Full doc: `glass/APPLE-STUDIO-C15.md`.
+
+| C15 item | Module + route | Status |
+| --- | --- | --- |
+| Capability advertisement | `apple-capability-advertisement.mjs`; `GET /api/lichtfeld/apple/advertisement` | Advertised sets parsed from native `--capabilities` (never hardcoded); documented static fallback `apple-capabilities-fallback.json` when the binary is unavailable. LIVE test proves the advertised set equals the actual local `lichtfeld_mac_train --capabilities`. |
+| Live training snapshots | `apple-training-snapshot.mjs`; `GET .../jobs/:id/snapshots`, `.../snapshots/latest`, `POST .../jobs/:id/snapshot` | Shareable `apple-training-snapshot-v1`, bounded ring per job, credential/path-stripped (artifact `.path` dropped, absolute paths → `‹path›/<base>`), same philosophy as `shareWorkspaceDocument`. |
+| Persistent resume controls | `apple-training-resume-controls.mjs`; `GET /api/lichtfeld/runs/:runId/apple-resumable`, `POST .../jobs/:id/resume-preview` | Thin pass-through over `describeResume` (read-only admission dry run) + re-offer after restart via the existing `job.json` restore. Stable refusal codes forwarded verbatim (depth `INCOMPATIBLE_DATASET`, CUDA `INCOMPATIBLE_BUILD`/`FOREIGN_CHECKPOINT`, `ITERATION_CONFLICT`, …). **Not** CUDA↔Mac continuation; every answer carries `cudaCheckpointTransfer:false`, `launchGatedOn:'C14-cuda-reference-build'`. Actual launch is the separate `resume()` landed on the integration branch / C14. |
+| Memory-failure handling | `apple-training-budget.mjs`; job view attaches `budgetExhaustion`, `GET /api/lichtfeld/apple/exhaustions` | Classifies the native owned-buffer refusal (`"Vulkan allocation exceeds the configured GPU buffer budget"`, exit 2) as a first-class actionable state with lower-Gaussian/iteration/budget remedies; records exhaustions (idempotent by job id, bounded, redacted). Detector only — the trainer stays the budget authority. |
+
+Verification: `cd glass && npm test` → **1496 pass / 0 fail / 6 skipped** (1502). The 6 skips pre-exist (LIVE/real-capture fixtures). The four new suites contribute 22 passing tests, all on temp fixtures; no test imports `server.mjs` (port 8798 never bound). Evidence + findings under `/Users/ben/work/lichtfeld-studio-c15-staging/`.
+
 ## Prompt to give the next agent
 
 > Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,
