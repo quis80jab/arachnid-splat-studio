@@ -1,0 +1,13 @@
+ AGENT-HANDOFF.md                              |  13 ++
+ glass/APPLE-STUDIO-C15.md                     | 174 ++++++++++++++++++++++++++
+ glass/apple-capabilities-fallback.json        |  58 +++++++++
+ glass/apple-capability-advertisement.mjs      | 101 +++++++++++++++
+ glass/apple-capability-advertisement.test.mjs | 115 +++++++++++++++++
+ glass/apple-training-budget.mjs               | 136 ++++++++++++++++++++
+ glass/apple-training-budget.test.mjs          |  99 +++++++++++++++
+ glass/apple-training-resume-controls.mjs      |  66 ++++++++++
+ glass/apple-training-resume-controls.test.mjs | 160 +++++++++++++++++++++++
+ glass/apple-training-snapshot.mjs             | 148 ++++++++++++++++++++++
+ glass/apple-training-snapshot.test.mjs        | 117 +++++++++++++++++
+ glass/server.mjs                              |  25 +++-
+ 12 files changed, 1211 insertions(+), 1 deletion(-)

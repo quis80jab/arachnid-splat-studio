@@ -1,0 +1,156 @@
+{
+  "artifactVerified": true,
+  "bilateral": {
+    "component": "bilateral-grid",
+    "cudaParityQualified": false,
+    "currentLr": 0.00101,
+    "gridGuidance": 8,
+    "gridHeight": 16,
+    "gridWidth": 16,
+    "lr": 0.002,
+    "numImages": 14,
+    "sourceCommit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "step": 500,
+    "tvWeight": 10.0,
+    "warmupSteps": 1000
+  },
+  "bufferBudgetBytes": 25769803776,
+  "buildIdentity": "3c703c645bb2575e0da26d8620ffadb510c23dc212be5afbb1035f96fc6ee0ab",
+  "checkpoint": "state.lfapple",
+  "checkpointFormat": "lfapple",
+  "datasetId": "585f3bf202850de1ed07462e1aaf5a77a2e6b5eb0ffd0a6bfd1e0211d70f3552",
+  "depthMetrics": null,
+  "depthWeight": 0.0,
+  "device": "Apple M1 Pro",
+  "fullParity": false,
+  "gaussians": 500000,
+  "heldoutAfter": [
+    {
+      "frame": "0001.png",
+      "mse": 0.012429741211235523,
+      "psnr_db": 19.055379133295844,
+      "ssim": 0.6695471107959747
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.01204048190265894,
+      "psnr_db": 19.193561307295795,
+      "ssim": 0.6908423006534576
+    }
+  ],
+  "heldoutBefore": [
+    {
+      "frame": "0001.png",
+      "mse": 0.02009350247681141,
+      "psnr_db": 16.969443552490986,
+      "ssim": 0.5587711930274963
+    },
+    {
+      "frame": "0009.png",
+      "mse": 0.013303253799676895,
+      "psnr_db": 18.760421233624523,
+      "ssim": 0.7102916836738586
+    }
+  ],
+  "initialGaussians": 500000,
+  "iteration": 500,
+  "loss": "l1",
+  "optimizer": "joint-quantized",
+  "peakBufferBytes": 821129592,
+  "quantizedOptimizer": {
+    "cudaParityQualified": false,
+    "fusedStepSizeFolding": true,
+    "gamma": 0.9908319448927676,
+    "globalLearningRate": 8.07401576707889e-08,
+    "groups": [
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "xyz",
+        "packedWords": 1500000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "sh0",
+        "packedWords": 1500000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 48,
+        "bits": 8,
+        "cells": 24000000,
+        "layout": "float4-swizzle-32",
+        "name": "shN",
+        "packedWords": 12000000,
+        "stepCount": 0
+      },
+      {
+        "attributes": 3,
+        "bits": 16,
+        "cells": 1500000,
+        "layout": "contiguous",
+        "name": "scaling",
+        "packedWords": 1500000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 4,
+        "bits": 16,
+        "cells": 2000000,
+        "layout": "contiguous",
+        "name": "rotation",
+        "packedWords": 2000000,
+        "stepCount": 499
+      },
+      {
+        "attributes": 1,
+        "bits": 16,
+        "cells": 500000,
+        "layout": "contiguous",
+        "name": "opacity",
+        "packedWords": 500000,
+        "stepCount": 499
+      }
+    ],
+    "kind": "joint-quantized",
+    "lastIterationSteps": false,
+    "learningRates": {
+      "opacity": 0.02500000037252903,
+      "rotation": 0.0010000000474974513,
+      "scaling": 0.004999999888241291,
+      "sh0": 0.0024999999441206455,
+      "shN": 0.00012499999138526618,
+      "xyz": 8.074023068228628e-08
+    },
+    "sceneScale": 0.5,
+    "shNActiveSlots": 12,
+    "shWarmupIterations": 1000,
+    "sourceCommit": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "stepsApplied": 499,
+    "valueQuantization": "none-fp32"
+  },
+  "rasterizer": "vulkan-pinhole",
+  "refinement": null,
+  "refinementWindows": 0,
+  "regularization": {
+    "opacityWeight": 0.0,
+    "parameterization": "activated-mean-raw-gradient",
+    "scaleWeight": 0.0
+  },
+  "seconds": 132.329516,
+  "ssimEvaluation": "fp32/full-image/11x11/zero-pad",
+  "ssimWeight": 0.0,
+  "status": "experimental-complete",
+  "strategy": "fixed-count",
+  "topologyChanges": 0,
+  "topologyEvents": [],
+  "topologyEventsTruncated": false,
+  "totalPruned": 0,
+  "totalSplit": 0
+}

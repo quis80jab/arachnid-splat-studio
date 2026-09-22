@@ -1,0 +1,28 @@
+Test project /Users/ben/work/lichtfeld-local-build-fg/training
+    Start 13: mac_training_cli
+1/1 Test #13: mac_training_cli .................***Failed   26.04 sec
+.............F...........
+======================================================================
+FAIL: test_masked_training_checkpoint_resume_and_refusals (__main__.CLITest.test_masked_training_checkpoint_resume_and_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ben/work/lichtfeld-wt-fastgs/tests/mac_training_cli_test.py", line 667, in test_masked_training_checkpoint_resume_and_refusals
+    r=subprocess.run(self.masked_cmd('m-full',4),capture_output=True,text=True,timeout=90);self.assertEqual(r.returncode,0,r.stderr)
+                                                                                           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : Vulkan device: Apple M1 Pro, subgroup=32
+{"message":"Uint8 and normalized RGB tensors disagree","status":"failed"}
+
+
+----------------------------------------------------------------------
+Ran 25 tests in 25.916s
+
+FAILED (failures=1)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  26.04 sec
+
+The following tests FAILED:
+	 13 - mac_training_cli (Failed)
+Errors while running CTest

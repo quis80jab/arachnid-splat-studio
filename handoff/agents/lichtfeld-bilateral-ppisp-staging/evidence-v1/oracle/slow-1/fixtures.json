@@ -1,0 +1,317 @@
+{
+  "status": "blocked_admission_refused",
+  "full_cuda_app_parity": false,
+  "apple_comparison": "mac_bilateral_cuda ctest consumes the generated fixture",
+  "preflight": {
+    "report": {
+      "checked_at_utc": "2026-09-22T01:54:34.987139+00:00",
+      "compute_process_count": 11,
+      "elapsed_seconds": 0.10899999999674037,
+      "gpu": {
+        "driver": "610.88",
+        "name": "NVIDIA GeForce RTX 2080",
+        "total_mib": 8192,
+        "used_mib": 135,
+        "utilization_percent": 0
+      },
+      "identities": [
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 9096
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 8676
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 7244
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 2280
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 14512
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 14564
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 6100
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 14724
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 4332
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 12880
+        },
+        {
+          "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+          "pid": 17288
+        }
+      ],
+      "idle_enough": false,
+      "policy": {
+        "allow_resolved_executables": [
+          "C:\\Windows\\System32\\LogonUI.exe",
+          "C:\\Windows\\System32\\dwm.exe"
+        ],
+        "gpu_name": "NVIDIA GeForce RTX 2080",
+        "identity_requirement": "NVML full path == QueryFullProcessImageNameW == GetFinalPathNameByHandleW of the opened executable, exact case-insensitive allowlist match; process active with stable creation time. Record on-disk executable SHA256 and size, not a memory/signature attestation.",
+        "max_executable_bytes": 33554432,
+        "max_process_rows": 32,
+        "max_used_mib": 1024,
+        "max_utilization_percent": 10,
+        "min_free_mib": 256,
+        "mutations": "None: read-only NVIDIA queries, process query handles and executable file reads; no termination, restart, service/driver changes or installation.",
+        "preflight_seconds": 12,
+        "query_seconds_each": 5,
+        "reason": "Coordinator-authorized execution-admission adjustment: follow-up rows were Windows LogonUI.exe and dwm.exe UI contexts. Permit only freshly verified exact System32 executable identities; no numerical-tolerance or source changes.",
+        "revision": "windows-ui-exact-image-v2",
+        "supersedes": "zero-compute-app-rows-v1",
+        "uncertainty": "Any malformed/unknown row, failed query, inaccessible identity/file, unexpected path, exited process, duplicate PID, budget overrun or unknown GPU refuses. No retries."
+      },
+      "process_rows": [
+        {
+          "pid": 9096,
+          "raw_fields": [
+            "9096",
+            " C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 8676,
+          "raw_fields": [
+            "8676",
+            " C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 7244,
+          "raw_fields": [
+            "7244",
+            " C:\\Windows\\explorer.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Windows\\explorer.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 2280,
+          "raw_fields": [
+            "2280",
+            " C:\\Program Files\\WindowsApps\\Microsoft.MicrosoftOfficeHub_19.2609.44031.0_x64__8wekyb3d8bbwe\\M365Copilot.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Program Files\\WindowsApps\\Microsoft.MicrosoftOfficeHub_19.2609.44031.0_x64__8wekyb3d8bbwe\\M365Copilot.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 14512,
+          "raw_fields": [
+            "14512",
+            " C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 14564,
+          "raw_fields": [
+            "14564",
+            " C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 6100,
+          "raw_fields": [
+            "6100",
+            " C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 14724,
+          "raw_fields": [
+            "14724",
+            " C:\\Program Files\\WindowsApps\\Microsoft.549981C3F5F10_4.2308.1005.0_x64__8wekyb3d8bbwe\\Cortana.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Program Files\\WindowsApps\\Microsoft.549981C3F5F10_4.2308.1005.0_x64__8wekyb3d8bbwe\\Cortana.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 4332,
+          "raw_fields": [
+            "4332",
+            " C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 12880,
+          "raw_fields": [
+            "12880",
+            " C:\\Program Files\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Program Files\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+          "reported_used_memory": "[N/A]"
+        },
+        {
+          "pid": 17288,
+          "raw_fields": [
+            "17288",
+            " C:\\Program Files\\Epic Games\\Launcher\\Portal\\Extras\\Overlay\\EOSOverlayRenderer-Win64-Shipping.exe",
+            " [N/A]"
+          ],
+          "reported_executable": "C:\\Program Files\\Epic Games\\Launcher\\Portal\\Extras\\Overlay\\EOSOverlayRenderer-Win64-Shipping.exe",
+          "reported_used_memory": "[N/A]"
+        }
+      ],
+      "queries": [
+        {
+          "command": [
+            "nvidia-smi",
+            "--query-gpu=name,driver_version,utilization.gpu,memory.used,memory.total",
+            "--format=csv,noheader,nounits"
+          ],
+          "exit_code": 0,
+          "raw_stderr": "",
+          "raw_stdout": "NVIDIA GeForce RTX 2080, 610.88, 0, 135, 8192\n"
+        },
+        {
+          "command": [
+            "nvidia-smi",
+            "--query-compute-apps=pid,process_name,used_memory",
+            "--format=csv,noheader,nounits"
+          ],
+          "exit_code": 0,
+          "raw_stderr": "",
+          "raw_stdout": "9096, C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe, [N/A]\n8676, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe, [N/A]\n7244, C:\\Windows\\explorer.exe, [N/A]\n2280, C:\\Program Files\\WindowsApps\\Microsoft.MicrosoftOfficeHub_19.2609.44031.0_x64__8wekyb3d8bbwe\\M365Copilot.exe, [N/A]\n14512, C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe, [N/A]\n14564, C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe, [N/A]\n6100, C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe, [N/A]\n14724, C:\\Program Files\\WindowsApps\\Microsoft.549981C3F5F10_4.2308.1005.0_x64__8wekyb3d8bbwe\\Cortana.exe, [N/A]\n4332, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe, [N/A]\n12880, C:\\Program Files\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe, [N/A]\n17288, C:\\Program Files\\Epic Games\\Launcher\\Portal\\Extras\\Overlay\\EOSOverlayRenderer-Win64-Shipping.exe, [N/A]\n"
+        }
+      ],
+      "refusal_reasons": [
+        "unresolved_pid_9096",
+        "unresolved_pid_8676",
+        "unresolved_pid_7244",
+        "unresolved_pid_2280",
+        "unresolved_pid_14512",
+        "unresolved_pid_14564",
+        "unresolved_pid_6100",
+        "unresolved_pid_14724",
+        "unresolved_pid_4332",
+        "unresolved_pid_12880",
+        "unresolved_pid_17288"
+      ]
+    },
+    "allowed": false,
+    "reasons": [
+      "unresolved_pid_9096",
+      "unresolved_pid_8676",
+      "unresolved_pid_7244",
+      "unresolved_pid_2280",
+      "unresolved_pid_14512",
+      "unresolved_pid_14564",
+      "unresolved_pid_6100",
+      "unresolved_pid_14724",
+      "unresolved_pid_4332",
+      "unresolved_pid_12880",
+      "unresolved_pid_17288"
+    ],
+    "admission_sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7",
+    "policy_revision": "windows-ui-exact-image-v2"
+  },
+  "source_provenance": {
+    "text": "// SPDX-License-Identifier: GPL-3.0-or-later\n#include <cuda/std/cstdint>\n#include <cuda_runtime.h>\nstatic_assert(sizeof(size_t) == 8);\n\n\nnamespace lfs::core {\n\n__device__ __forceinline__ float load_cs(const float* p){ return __ldcs(p); }\n__device__ __forceinline__ float load_ro(const float* p){ return __ldg(p); }\nstruct RGB { float r,g,b; };\n__device__ __forceinline__ RGB load_rgb_cs(const float* p){ RGB o; o.r=load_cs(p+0); o.g=load_cs(p+1); o.b=load_cs(p+2); return o; }\n__device__ constexpr float kC2G_r=0.299f, kC2G_g=0.587f, kC2G_b=0.114f;\n\n\n}\n\nnamespace lfs::training::kernels { using namespace lfs::core;\n\n__global__ void bilateral_grid_slice_forward_kernel(\n        const float* __restrict__ grid,\n        const float* __restrict__ rgb,\n        float* __restrict__ output,\n        const int L, const int H, const int W,\n        const int h, const int w) {\n\n        const int idx = blockIdx.x * blockDim.x + threadIdx.x;\n        if (idx >= h * w)\n            return;\n\n        const int hi = idx / w;\n        const int wi = idx % w;\n        const int rgb_idx = idx * 3;\n\n        const RGB color = load_rgb_cs(&rgb[rgb_idx]);\n        const float sr = isfinite(color.r) ? color.r : 0.5f;\n        const float sg = isfinite(color.g) ? color.g : 0.5f;\n        const float sb = isfinite(color.b) ? color.b : 0.5f;\n        float dr = 0.0f, dg = 0.0f, db = 0.0f;\n\n        const float x = w > 1 ? static_cast<float>(wi) / (w - 1) * (W - 1) : 0.0f;\n        const float y = h > 1 ? static_cast<float>(hi) / (h - 1) * (H - 1) : 0.0f;\n        const float guidance = fminf(1.0f, fmaxf(0.0f, kC2G_r * sr + kC2G_g * sg + kC2G_b * sb));\n        const float z = guidance * (L - 1);\n\n        const int x0 = floorf(x), y0 = floorf(y);\n        int z0 = floorf(z);\n        const int x1 = min(x0 + 1, W - 1);\n        const int y1 = min(y0 + 1, H - 1);\n        int z1 = z0 + 1;\n        z0 = min(max(z0, 0), L - 1);\n        z1 = min(max(z1, 0), L - 1);\n\n        const float fx = x - x0, fy = y - y0, fz = z - z0;\n\n#pragma unroll\n        for (int ci = 0; ci < 12; ++ci) {\n            const int base = ci * L * H * W;\n            const float v000 = load_ro(&grid[base + (z0 * H + y0) * W + x0]);\n            const float v001 = load_ro(&grid[base + (z0 * H + y0) * W + x1]);\n            const float v010 = load_ro(&grid[base + (z0 * H + y1) * W + x0]);\n            const float v011 = load_ro(&grid[base + (z0 * H + y1) * W + x1]);\n            const float v100 = load_ro(&grid[base + (z1 * H + y0) * W + x0]);\n            const float v101 = load_ro(&grid[base + (z1 * H + y0) * W + x1]);\n            const float v110 = load_ro(&grid[base + (z1 * H + y1) * W + x0]);\n            const float v111 = load_ro(&grid[base + (z1 * H + y1) * W + x1]);\n\n            const float c00 = v000 * (1 - fx) + v001 * fx;\n            const float c01 = v010 * (1 - fx) + v011 * fx;\n            const float c10 = v100 * (1 - fx) + v101 * fx;\n            const float c11 = v110 * (1 - fx) + v111 * fx;\n            const float c0 = c00 * (1 - fy) + c01 * fy;\n            const float c1 = c10 * (1 - fy) + c11 * fy;\n            const float val = c0 * (1 - fz) + c1 * fz;\n\n            const int si = ci % 4, di = ci / 4;\n            (di == 0 ? dr : di == 1 ? dg\n                                    : db) += val *\n                                             (si == 0 ? sr : si == 1 ? sg\n                                                         : si == 2   ? sb\n                                                                     : 1.0f);\n        }\n\n        output[rgb_idx + 0] = isfinite(dr) ? dr : 0.5f;\n        output[rgb_idx + 1] = isfinite(dg) ? dg : 0.5f;\n        output[rgb_idx + 2] = isfinite(db) ? db : 0.5f;\n    }\n\n}\n",
+    "sha256": "ed1d02d740c94e5f0ecd9157785cf10a477538c621c919824af0c56e901ea617",
+    "pinned_ref": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+    "symbols": {
+      "forward": "&lfs::training::kernels::bilateral_grid_slice_forward_kernel"
+    },
+    "excerpts": [
+      {
+        "path": "src/training/kernels/bilateral_grid_forward.cu",
+        "symbol": "bilateral_grid_slice_forward_kernel",
+        "start_line": 18,
+        "end_line": 85,
+        "excerpt_sha256": "eb71d521ee26dd70868d6c5666159fbf96a5cda20d7bdcde1da95872b7fdf230",
+        "source_sha256": "91fc3e77c958a033bc44ce5c128d1333b879a574fba004df6f40044f073afe5e"
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/training/kernels/bilateral_grid_forward.cu",
+        "sha256": "91fc3e77c958a033bc44ce5c128d1333b879a574fba004df6f40044f073afe5e",
+        "git_blob": "04ba55ae3a3a805e29ec7bc91c337d98c99e479d"
+      },
+      {
+        "path": "src/training/include/lfs/core/memory_ops.cuh",
+        "sha256": "82f06838f0ead8c7b336bfc45fca1a11765c62bc6d65ef3b648baf7c592aa652",
+        "git_blob": "aebfede07e4f58f2a64a5d68e72f7b57585d571a"
+      }
+    ],
+    "adaptation": "Verbatim bilateral_grid_slice_forward_kernel (HWC 3-float); the load_ro/load_rgb_cs/kC2G helpers are authored equivalents of memory_ops.cuh (__ldg/__ldcs, the 0.299/0.587/0.114 weights). Host launch geometry reproduced; the backward/TV/Adam and Tensor wrappers are NOT executed."
+  },
+  "scaffold_provenance": {
+    "path": "tools/training_parity/cuda_runtime_oracle.py",
+    "file_sha256": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f",
+    "original_remote_worker_sha256": "475bb9455b21ffc6278e93a5bf98adbf268e2b2cf57419f3a6998cffb8f0b2df",
+    "derived_worker_sha256": "1dfe3725ba843ad83e982db7a89c71de60f14c8b87f917ff1148879ef0440cca",
+    "changes": [
+      "Remove uint8-only PTX assertion",
+      "Replace L1/Adam workloads with the ADMM backward case (overwrite + accumulate)",
+      "Replace scope exclusions"
+    ]
+  },
+  "controller_sha256": "254a159c57326e00923e2b7b850035a929460384840c4304f23a13663bd7d97b",
+  "prior_oracle_preservation": {
+    "before": {
+      "tools/training_parity/cuda_runtime_oracle.py": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f",
+      "tools/training_parity/evidence/cuda-runtime-fixtures.json": "7fad21bc6cad748460e3c0f6e9adb31e768bc16f47b1fb8a8f92706e1d457631",
+      "tools/training_parity/evidence/cuda-runtime-probe.json": "a6ed7a61906532a63583d13c16f989198fb3094105d841f3db29c196aa1f38dd",
+      "tools/training_parity/cuda_regularization_oracle.py": "a56469d9eb3240ffe5f619cd867fad4631e6133b8d4fa93492d3e31da54c314f",
+      "tools/training_parity/cuda_fastgs_forward_oracle.py": "c5c022c55762d26ab858ae968c841d90ec4309dc2e6f1ff2d9e56eab60452010",
+      "tools/training_parity/cuda_mcmc_oracle.py": "1a4bc85b6740de160a50667b4a1238b58b6ec707497e50e4c0da94624c807ef7",
+      "tools/training_parity/cuda_mrnf_oracle.py": "3614010932ad5aa0c3c4dff95a77ca67eccbdef4f991ad059f9b530895b32174",
+      "tools/training_parity/cuda_igs_oracle.py": "e48b76ce1fd0d3d8f57e0886b500002314f0b3b1ccb752d60896d00b7eb43090",
+      "tools/training_parity/oracle/oracle.cu": "77ce14b22e73c732df2621def8123e00bfb153c526b609428fe77786551f274b"
+    },
+    "after": {
+      "tools/training_parity/cuda_runtime_oracle.py": "7f4fcdf9e19f1a7756eb0eaa94246a70065b79c8f621f0434a47deb909a56f5f",
+      "tools/training_parity/evidence/cuda-runtime-fixtures.json": "7fad21bc6cad748460e3c0f6e9adb31e768bc16f47b1fb8a8f92706e1d457631",
+      "tools/training_parity/evidence/cuda-runtime-probe.json": "a6ed7a61906532a63583d13c16f989198fb3094105d841f3db29c196aa1f38dd",
+      "tools/training_parity/cuda_regularization_oracle.py": "a56469d9eb3240ffe5f619cd867fad4631e6133b8d4fa93492d3e31da54c314f",
+      "tools/training_parity/cuda_fastgs_forward_oracle.py": "c5c022c55762d26ab858ae968c841d90ec4309dc2e6f1ff2d9e56eab60452010",
+      "tools/training_parity/cuda_mcmc_oracle.py": "1a4bc85b6740de160a50667b4a1238b58b6ec707497e50e4c0da94624c807ef7",
+      "tools/training_parity/cuda_mrnf_oracle.py": "3614010932ad5aa0c3c4dff95a77ca67eccbdef4f991ad059f9b530895b32174",
+      "tools/training_parity/cuda_igs_oracle.py": "e48b76ce1fd0d3d8f57e0886b500002314f0b3b1ccb752d60896d00b7eb43090",
+      "tools/training_parity/oracle/oracle.cu": "77ce14b22e73c732df2621def8123e00bfb153c526b609428fe77786551f274b"
+    },
+    "unchanged": true
+  }
+}

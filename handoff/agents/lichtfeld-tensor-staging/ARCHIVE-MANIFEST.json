@@ -1,0 +1,56 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-tensor-staging",
+ "policy": "Coordinator archive of the oracle-independent tranche worker staging (lichtfeld-tensor-staging): findings, sources, tests and reports <= 512 KiB; large binaries/PLYs stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-staging/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-tensor-staging/FINDINGS-20260921.md",
+   "bytes": 3417,
+   "sha256": "179fa05e4a7c4efe9d90dd637d59b397972ac5ab1b23e68a99b29fe890ef1ef5"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-staging/evidence/ctest-summary.txt",
+   "path": "handoff/agents/lichtfeld-tensor-staging/evidence/ctest-summary.txt",
+   "bytes": 1272,
+   "sha256": "4272c3bff8ee6b0e2c5ce2c3f3f924d97cba3b4e32891e896b709d348abdbf66"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-staging/evidence/full-build-ctest.log",
+   "path": "handoff/agents/lichtfeld-tensor-staging/evidence/full-build-ctest.log",
+   "bytes": 152599,
+   "sha256": "973963ff188d8d121ba8b0e60a62a78fa67564fc17eaa035f979d6b1bc19a52a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-staging/evidence/mac_tensor_ops_cuda_pending.json",
+   "path": "handoff/agents/lichtfeld-tensor-staging/evidence/mac_tensor_ops_cuda_pending.json",
+   "bytes": 3443,
+   "sha256": "c0c3839f78bf3d00460d4bc9e890dcfa96333acd64d8b43c24712d885b4379db"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-staging/evidence/standalone-306checks.log",
+   "path": "handoff/agents/lichtfeld-tensor-staging/evidence/standalone-306checks.log",
+   "bytes": 108,
+   "sha256": "5e0c9e1d5e1ec7c04f1b976b48a0653bcbe21f8009713a11fbf9deba6014bf35"
+  }
+ ],
+ "omitted": []
+}

@@ -1,0 +1,11 @@
+PASS cpu parameters, guidance, identity
+PASS cpu slice forward/backward
+PASS cpu tv, adam, schedule
+Vulkan device: Apple M1 Pro, subgroup=32
+  slice forward GPU vs CPU: 832/1440 bit-equal, max rel 2.90642e-07
+  slice backward GPU vs CPU: grid 19166/24576 (rel 5.11925e-05), rgb 301/1440 (rel 0.000340847)
+  TV backward rel 0.000183769 (47483/73728)
+  TV backward GPU vs CPU: 47483/73728 bit-equal, max rel 0.000183769 (loss rel 1.83464e-06)
+PASS gpu: slice fwd/bwd, TV fwd/bwd, adam wiring
+PASS gpu component: identity, schedule
+PASS bilateral: 1763 checks

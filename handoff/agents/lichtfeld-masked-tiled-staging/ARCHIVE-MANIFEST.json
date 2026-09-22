@@ -1,0 +1,56 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-masked-tiled-staging",
+ "policy": "Coordinator archive of the oracle-independent tranche worker staging (lichtfeld-masked-tiled-staging): findings, sources, tests and reports <= 512 KiB; large binaries/PLYs stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-masked-tiled-staging/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-masked-tiled-staging/FINDINGS-20260921.md",
+   "bytes": 2043,
+   "sha256": "a4a3819f1e127767b2d72663823cdf091ca42ebe775f3b2a26f0d19025c4d6ea"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-masked-tiled-staging/build-1.log",
+   "path": "handoff/agents/lichtfeld-masked-tiled-staging/build-1.log",
+   "bytes": 251,
+   "sha256": "655cdb7dd7ad03877688f0fac0b50de3259c496c121900d075f7eb2d026da098"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-masked-tiled-staging/cli-1.log",
+   "path": "handoff/agents/lichtfeld-masked-tiled-staging/cli-1.log",
+   "bytes": 1331,
+   "sha256": "c63a4de3d19f1638e4ec1736f48f17d6a9a47662c699ccfcb9d292b887245c07"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-masked-tiled-staging/cli-2.log",
+   "path": "handoff/agents/lichtfeld-masked-tiled-staging/cli-2.log",
+   "bytes": 245,
+   "sha256": "61088025afdb179f75b403d485f17886f7a9230d9d99f05fa310f66e5c01dce8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-masked-tiled-staging/full-ctest.log",
+   "path": "handoff/agents/lichtfeld-masked-tiled-staging/full-ctest.log",
+   "bytes": 871,
+   "sha256": "30abc76dfe689d56b3a1d189e9f23d829162d5afa7dba7a4464dec068ed9d718"
+  }
+ ],
+ "omitted": []
+}

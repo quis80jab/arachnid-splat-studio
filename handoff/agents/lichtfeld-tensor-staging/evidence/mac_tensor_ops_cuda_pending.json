@@ -1,0 +1,155 @@
+{
+  "kind": "mac_tensor_ops_cuda",
+  "status": "pending",
+  "pin": "02f40876803a2cfb78c9602be2dc05a4e433280f",
+  "generated": "2026-09-22T01:46:10.717795+00:00",
+  "reason": "no actual-CUDA reference available on the Mac host; a real --run on the frozen sm_75 route is required and must not be faked",
+  "target_header": "tests/mac_tensor_ops_cuda_fixture.hpp",
+  "ctest_gate": "mac_tensor_ops_cuda",
+  "cases": [
+    {
+      "op": "sum",
+      "dtype": "float32",
+      "shape": [
+        4096
+      ],
+      "seed": 1,
+      "class": "reduce_order"
+    },
+    {
+      "op": "mean",
+      "dtype": "float32",
+      "shape": [
+        64,
+        64
+      ],
+      "seed": 2,
+      "class": "reduce_order"
+    },
+    {
+      "op": "prod",
+      "dtype": "float32",
+      "shape": [
+        256
+      ],
+      "seed": 3,
+      "class": "reduce_order"
+    },
+    {
+      "op": "norm",
+      "dtype": "float32",
+      "shape": [
+        4096
+      ],
+      "seed": 4,
+      "class": "reduce_order"
+    },
+    {
+      "op": "exp",
+      "dtype": "float32",
+      "shape": [
+        2048
+      ],
+      "seed": 5,
+      "class": "fastmath"
+    },
+    {
+      "op": "log",
+      "dtype": "float32",
+      "shape": [
+        2048
+      ],
+      "seed": 6,
+      "class": "fastmath"
+    },
+    {
+      "op": "rsqrt",
+      "dtype": "float32",
+      "shape": [
+        2048
+      ],
+      "seed": 7,
+      "class": "fastmath"
+    },
+    {
+      "op": "sigmoid",
+      "dtype": "float32",
+      "shape": [
+        2048
+      ],
+      "seed": 8,
+      "class": "fastmath"
+    },
+    {
+      "op": "tanh",
+      "dtype": "float32",
+      "shape": [
+        2048
+      ],
+      "seed": 9,
+      "class": "fastmath"
+    },
+    {
+      "op": "matmul",
+      "dtype": "float32",
+      "shape": [
+        128,
+        128,
+        128
+      ],
+      "seed": 10,
+      "class": "accumulate"
+    },
+    {
+      "op": "argsort",
+      "dtype": "float32",
+      "shape": [
+        1024
+      ],
+      "seed": 11,
+      "class": "sort_tiebreak"
+    }
+  ],
+  "pinned_cuda_tus": [
+    {
+      "path": "src/core/tensor/tensor_ops.cu",
+      "sha256": "b4166bbdac902f1309460ce4b2df7b6e2e1aea4940c1e247ca489b221b17d5e6",
+      "bytes": 164399
+    },
+    {
+      "path": "src/core/tensor/tensor_broadcast_ops.cu",
+      "sha256": "fdcd82673ceba4af015655a30981f3e585431fb858870b57de28d5f44dff3ffe",
+      "bytes": 37445
+    },
+    {
+      "path": "src/core/tensor/tensor_warp_reduce.cu",
+      "sha256": "b83a962e459198c24ac45934bf596b4560b956d8310a65529da9eb6f86a72e0d",
+      "bytes": 74759
+    },
+    {
+      "path": "src/core/tensor/tensor_matrix_ops.cu",
+      "sha256": "1cbb405f261625dad04b0aad4cbb3749dc8208f6ce1daa1dc9f672fc08bf24f0",
+      "bytes": 18973
+    },
+    {
+      "path": "src/core/tensor/tensor_dot_optimized.cu",
+      "sha256": "1f00f0c364aff12d7e81535b846f6707dd6b188fc15174dc8b7fc4bf636a69e1",
+      "bytes": 19692
+    },
+    {
+      "path": "src/core/tensor/tensor_masking_ops.cu",
+      "sha256": "32d72ed1d935a07c275905f400d8bd4d44c2f902ef762f8864f74171a8c87f12",
+      "bytes": 63633
+    },
+    {
+      "path": "src/core/tensor/tensor_random_ops.cu",
+      "sha256": "194a39ad77e29f5400fd32c32bffe290a37d3be56ad4d49120938937c13b3b63",
+      "bytes": 9803
+    },
+    {
+      "path": "src/core/tensor/tensor_fused_pointwise.cu",
+      "sha256": "82749bd4572dd03d011233f560639312635dfcba478ccf949d98cf64f83e8d19",
+      "bytes": 20842
+    }
+  ]
+}

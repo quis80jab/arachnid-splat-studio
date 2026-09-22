@@ -1,0 +1,5 @@
+lock acquired pid 49261
+compile_status=0
+mac_tensor_core: 306 checks, 0 failures
+run_status=0
+lock released

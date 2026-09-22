@@ -1,0 +1,104 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-studio-c15-staging",
+ "policy": "Coordinator archive of the oracle-independent tranche worker staging (lichtfeld-studio-c15-staging): findings, sources, tests and reports <= 512 KiB; large binaries/PLYs stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/APPLE-STUDIO-C15.md",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/APPLE-STUDIO-C15.md",
+   "bytes": 9817,
+   "sha256": "a026ad82c2e9f075f3bae60e397771602fefbcc60744ffdce423afec15a5bd05"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/FINDINGS-20260921.md",
+   "bytes": 2405,
+   "sha256": "d905f74cd4867fa100870b367dd384b5833a8aac538ba5394345d176958493fe"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-capability-advertisement.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-capability-advertisement.mjs",
+   "bytes": 4539,
+   "sha256": "1d9ecaa4936fa050fd716665dffa46b28d5e8f6cb41cb13340e2251db528903a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-capability-advertisement.test.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-capability-advertisement.test.mjs",
+   "bytes": 7159,
+   "sha256": "2df54355e5f4c15754e86392e704226a358d2850087bfb1a77fd93e137937a6c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-training-budget.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-training-budget.mjs",
+   "bytes": 6724,
+   "sha256": "13714545099a728af177b4c56ddee4a85e4d88cf7eed1bf822a6354c0824b6c9"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-training-budget.test.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-training-budget.test.mjs",
+   "bytes": 5114,
+   "sha256": "140d4d1b6c42cfa3ba77431d7a4748ab5081d37bf613ad90fe3b874859a9167a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-training-resume-controls.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-training-resume-controls.mjs",
+   "bytes": 3324,
+   "sha256": "0b5a23fdbc5700892313b009047b24309760d5fa0e3aac8931c0bd57be9e6d94"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-training-resume-controls.test.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-training-resume-controls.test.mjs",
+   "bytes": 17179,
+   "sha256": "eeb47fa1b60411a845658f565543cb10f5de2737bf840b71b397d8c6f8263a01"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-training-snapshot.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-training-snapshot.mjs",
+   "bytes": 7886,
+   "sha256": "1aca62562757a50e7eb912d8ee2785ecba1473c5aad2e92857909917b06ffe5b"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/apple-training-snapshot.test.mjs",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/apple-training-snapshot.test.mjs",
+   "bytes": 9296,
+   "sha256": "73b9f0ce076e3939aa44caeec89a3d36e4ec484c36343716abdcaad4cfc69d59"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/evidence/c15-suites.txt",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/evidence/c15-suites.txt",
+   "bytes": 2261,
+   "sha256": "88d44bda88db2e8ad24dc9ec345c91a7a5c77b780f9a199878bac6b87c930d6b"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/evidence/full-suite.txt",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/evidence/full-suite.txt",
+   "bytes": 118409,
+   "sha256": "dcd23c8f160110ae14058deca31c4d3e1e672b76c3f82fbf4345d0f8c56af4e8"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-studio-c15-staging/evidence/staged-stat.txt",
+   "path": "handoff/agents/lichtfeld-studio-c15-staging/evidence/staged-stat.txt",
+   "bytes": 881,
+   "sha256": "eede3dbca9c555531b94f6529d8afc2019b8c9386e5174f97c44043604be0254"
+  }
+ ],
+ "omitted": []
+}

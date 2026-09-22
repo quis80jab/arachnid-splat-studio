@@ -1,0 +1,254 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging",
+ "policy": "Coordinator archive of the oracle-independent tranche worker staging (lichtfeld-bilateral-ppisp-staging): findings, sources, tests and reports <= 512 KiB; large binaries/PLYs stay local; see omitted.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/oracle-slow-poll.sh",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/oracle-slow-poll.sh",
+   "bytes": 1015,
+   "sha256": "f8c94c5f68369c4e6f2d757cd2a14e66e0fe548a2cd28a671249043148da443c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid.cpp",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid.cpp",
+   "bytes": 25035,
+   "sha256": "09495c9d90257100921b75aba9a990ee91d0a8485a49d316db3d88cca8296d38"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid.cuh",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid.cuh",
+   "bytes": 2185,
+   "sha256": "8f970ada985f5314da6ff0da283ef6fcee08aac262d2b329ed8c530dbba060ab"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid.hpp",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid.hpp",
+   "bytes": 3316,
+   "sha256": "8cbfc5be5494a30af0627a3a4ca938644f955d2fd691d836b0f5209eace329f0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid_backward.cu",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid_backward.cu",
+   "bytes": 12971,
+   "sha256": "e40cef69133cafa4f6252e1843e1421f4c39c8f3d852d217d89d59363bdfe8e6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid_forward.cu",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid_forward.cu",
+   "bytes": 7627,
+   "sha256": "91fc3e77c958a033bc44ce5c128d1333b879a574fba004df6f40044f073afe5e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid_tv.cu",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-bilateral_grid_tv.cu",
+   "bytes": 7554,
+   "sha256": "c25c42002228c12293ea45daa0e0073f13b5dd961431fef13f2ba95db513c96a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-config_serialization.cpp",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-config_serialization.cpp",
+   "bytes": 2713,
+   "sha256": "944159ab25b0691b456f969ea6a67f7b0ef31cddf2cb980b23e542a9014e0188"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-config_serialization.hpp",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-config_serialization.hpp",
+   "bytes": 2824,
+   "sha256": "ba5f00f914c7ffe28ca002dec1f7d64298385c91b2f7693c6d4978893a72488e"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-ppisp.hpp",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-ppisp.hpp",
+   "bytes": 12068,
+   "sha256": "4ed8960aa42485638364873a129612576d2c8348cb55dcd6dfd010bb68c92b65"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/pinned-ppisp_math.cuh",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/pinned-ppisp_math.cuh",
+   "bytes": 12735,
+   "sha256": "14a819834e7faa38219a2c7378c914bff6835d4ae9b5ab6f91ec19754fa1419d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/FINDINGS-20260921.md",
+   "bytes": 4980,
+   "sha256": "5c2dea3ac1992a931a790688e5b0c91205b1f00bdad3e3e45e750771a34a7500"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/base.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/base.log",
+   "bytes": 28878,
+   "sha256": "2ca4a861c0a0ccd9979cd20d5c94068ce27d9563e40d65bde83b6be4dc080cb3"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg.log",
+   "bytes": 31768,
+   "sha256": "bc6150a9f10d7f41e95031104aabb0ae9ae7358e1f2cf0ea975af91e754e81a0"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/build.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/build.log",
+   "bytes": 266,
+   "sha256": "2e4d709da88fb74a2d3e9899816b66c5c60dc375a333d030aa1642e1989b1e2d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/cli-full.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/cli-full.log",
+   "bytes": 125,
+   "sha256": "f53f2275916c5ef2381409f2c2b8d2edc1575e72ab60eef79f200d4d5ab8357c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/cli.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/cli.log",
+   "bytes": 98,
+   "sha256": "63892feac7399a1c747dfb83cab5dc3e8199d0ed9a83cded8606389df5f66875"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/cmake.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/cmake.log",
+   "bytes": 266,
+   "sha256": "84a8a763d20b21968810efa7f75de21e974a1d8eba7796221f96ae1a0098a1ad"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/ctest-full.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/ctest-full.log",
+   "bytes": 14897,
+   "sha256": "d265f1e80ca44978cab46388933e81da8cc8ad6dd3553cd6b2b4524d323ae1dc"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/test-cpu.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/test-cpu.log",
+   "bytes": 137,
+   "sha256": "b855ff262476b367eff6336b4d65d8e16be8f89a80021170acfa512054e0e22a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/test.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/test.log",
+   "bytes": 557,
+   "sha256": "362626ddbcb698921bdc16ee5595a1a82439873fd4c4d7daddde577540e7bb1c"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/base/capabilities.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/base/capabilities.json",
+   "bytes": 5120,
+   "sha256": "a0096167b6ad301435760ce5f4ec53c897a916b3d3691218f4f0bb248a35d042"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/base/report.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/base/report.json",
+   "bytes": 3632,
+   "sha256": "c5cb020953f4c990d7532df4ca5d344975f01881d816e80ca26e70924f15fb81"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg/capabilities.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg/capabilities.json",
+   "bytes": 5120,
+   "sha256": "a0096167b6ad301435760ce5f4ec53c897a916b3d3691218f4f0bb248a35d042"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg/report.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg/report.json",
+   "bytes": 3979,
+   "sha256": "b20e243500b1cf4feb3c2e8ac55c6bcf0b6a35ec0fd9397a5657d74410b7cfc2"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/attempts.log",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/attempts.log",
+   "bytes": 130,
+   "sha256": "81e5121c72b18e9d3cf4c8672dd035b6a80fa47492d1ea70a6cb95991805795a"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/authored-worker.py",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/authored-worker.py",
+   "bytes": 14553,
+   "sha256": "1dfe3725ba843ad83e982db7a89c71de60f14c8b87f917ff1148879ef0440cca"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/extracted.cu",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/extracted.cu",
+   "bytes": 3684,
+   "sha256": "ed1d02d740c94e5f0ecd9157785cf10a477538c621c919824af0c56e901ea617"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/fixtures.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/fixtures.json",
+   "bytes": 18684,
+   "sha256": "2b9e05bb172d80807cf9316c875cb59d9f5e5dcebe6df5980062a4e203ca2261"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/preflight.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/preflight.json",
+   "bytes": 9775,
+   "sha256": "c276a4707b0cc6bf1f814870804b1addb8d6fa4d181a21200ef62f7873a44512"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/request.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/request.json",
+   "bytes": 154801,
+   "sha256": "2e2455e9084499338497d591f30cce5bf40bd709a03858d6fdefdba765b009f6"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/summary.json",
+   "path": "handoff/agents/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1/summary.json",
+   "bytes": 415,
+   "sha256": "a0ba3f589b0b13d155bc8d02a36aa1ae592e2cb90a6888276da71c6450491599"
+  }
+ ],
+ "omitted": [
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/inputs.sha256",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 234
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/base/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200197741
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/base/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg/state.lfapple",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 200198295
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/bg/trained.ply",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 124001598
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1.stderr",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 0
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-bilateral-ppisp-staging/evidence-v1/oracle/slow-1.stdout",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 415
+  }
+ ]
+}

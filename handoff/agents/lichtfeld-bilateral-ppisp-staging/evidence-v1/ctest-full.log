@@ -1,0 +1,238 @@
+Test project /Users/ben/work/lichtfeld-local-build-fm/training
+      Start  1: mac_preview_gpu
+ 1/88 Test  #1: mac_preview_gpu .......................   Passed    0.27 sec
+      Start  2: mac_preview_camera
+ 2/88 Test  #2: mac_preview_camera ....................   Passed    0.03 sec
+      Start  3: mac_preview_camera_gpu
+ 3/88 Test  #3: mac_preview_camera_gpu ................   Passed    0.27 sec
+      Start  4: mac_preview_ply
+ 4/88 Test  #4: mac_preview_ply .......................   Passed    0.01 sec
+      Start  5: mac_preview_cli
+ 5/88 Test  #5: mac_preview_cli .......................   Passed    0.42 sec
+      Start  6: mac_training_runtime
+ 6/88 Test  #6: mac_training_runtime ..................   Passed    0.23 sec
+      Start  7: mac_training_diagnostics
+ 7/88 Test  #7: mac_training_diagnostics ..............   Passed    0.01 sec
+      Start  8: mac_training_optimizer_reference
+ 8/88 Test  #8: mac_training_optimizer_reference ......   Passed    0.00 sec
+      Start  9: mac_training_gpu_numerics
+ 9/88 Test  #9: mac_training_gpu_numerics .............   Passed    0.33 sec
+      Start 10: mac_training_gradients
+10/88 Test #10: mac_training_gradients ................   Passed    0.77 sec
+      Start 11: mac_training_checkpoint
+11/88 Test #11: mac_training_checkpoint ...............   Passed    0.17 sec
+      Start 12: mac_masked_cli_cpu
+12/88 Test #12: mac_masked_cli_cpu ....................   Passed    0.09 sec
+      Start 13: mac_training_cli
+13/88 Test #13: mac_training_cli ......................   Passed   25.99 sec
+      Start 14: mac_training_runtime_files_cpu
+14/88 Test #14: mac_training_runtime_files_cpu ........   Passed    0.29 sec
+      Start 15: mac_training_resume_inspection
+15/88 Test #15: mac_training_resume_inspection ........   Passed    1.52 sec
+      Start 16: mac_training_composite
+16/88 Test #16: mac_training_composite ................   Passed   11.93 sec
+      Start 17: mac_training_joint_adam
+17/88 Test #17: mac_training_joint_adam ...............   Passed    0.26 sec
+      Start 18: mac_training_joint_adam_reference
+18/88 Test #18: mac_training_joint_adam_reference .....   Passed    0.03 sec
+      Start 19: mac_training_ssim
+19/88 Test #19: mac_training_ssim .....................   Passed    0.55 sec
+      Start 20: mac_training_ssim_reference
+20/88 Test #20: mac_training_ssim_reference ...........   Passed    1.75 sec
+      Start 21: mac_training_topology_reference
+21/88 Test #21: mac_training_topology_reference .......   Passed    0.02 sec
+      Start 22: mac_training_schedule
+22/88 Test #22: mac_training_schedule .................   Passed    0.01 sec
+      Start 23: mac_training_refinement
+23/88 Test #23: mac_training_refinement ...............   Passed    0.75 sec
+      Start 24: mac_training_depth
+24/88 Test #24: mac_training_depth ....................   Passed    2.78 sec
+      Start 25: mac_training_uint8_loss_reference
+25/88 Test #25: mac_training_uint8_loss_reference .....   Passed    0.02 sec
+      Start 26: mac_training_regularization
+26/88 Test #26: mac_training_regularization ...........   Passed    0.63 sec
+      Start 27: mac_training_sh_value_cpu
+27/88 Test #27: mac_training_sh_value_cpu .............   Passed    0.03 sec
+      Start 28: mac_training_sh_value
+28/88 Test #28: mac_training_sh_value .................   Passed    1.18 sec
+      Start 29: mac_training_sh_value_cuda_exact
+29/88 Test #29: mac_training_sh_value_cuda_exact ......   Passed    0.82 sec
+      Start 30: mac_training_sh_rounding_cuda_exact
+30/88 Test #30: mac_training_sh_rounding_cuda_exact ...   Passed    0.63 sec
+      Start 31: mac_training_mask_cpu
+31/88 Test #31: mac_training_mask_cpu .................   Passed    0.02 sec
+      Start 32: mac_training_mask
+32/88 Test #32: mac_training_mask .....................   Passed    1.32 sec
+      Start 33: mac_training_mask_cuda
+33/88 Test #33: mac_training_mask_cuda ................   Passed    0.81 sec
+      Start 34: mac_masked_photometric_cpu
+34/88 Test #34: mac_masked_photometric_cpu ............   Passed    0.02 sec
+      Start 35: mac_masked_photometric
+35/88 Test #35: mac_masked_photometric ................   Passed    0.57 sec
+      Start 36: mac_masked_photometric_cuda
+36/88 Test #36: mac_masked_photometric_cuda ...........   Passed    0.83 sec
+      Start 37: mac_masked_image_bridge_cpu
+37/88 Test #37: mac_masked_image_bridge_cpu ...........   Passed    0.02 sec
+      Start 38: mac_masked_image_bridge
+38/88 Test #38: mac_masked_image_bridge ...............   Passed    3.73 sec
+      Start 39: mac_masked_loss_operation
+39/88 Test #39: mac_masked_loss_operation .............   Passed    1.23 sec
+      Start 40: mac_ssi_depth_cpu
+40/88 Test #40: mac_ssi_depth_cpu .....................   Passed    0.03 sec
+      Start 41: mac_ssi_depth
+41/88 Test #41: mac_ssi_depth .........................   Passed    0.78 sec
+      Start 42: mac_ssi_depth_cuda
+42/88 Test #42: mac_ssi_depth_cuda ....................   Passed    0.93 sec
+      Start 43: mac_normal_loss_cpu
+43/88 Test #43: mac_normal_loss_cpu ...................   Passed    0.02 sec
+      Start 44: mac_normal_loss
+44/88 Test #44: mac_normal_loss .......................   Passed    1.06 sec
+      Start 45: mac_normal_soft64
+45/88 Test #45: mac_normal_soft64 .....................   Passed    0.03 sec
+      Start 46: mac_normal_consistency_cpu
+46/88 Test #46: mac_normal_consistency_cpu ............   Passed    0.02 sec
+      Start 47: mac_normal_consistency
+47/88 Test #47: mac_normal_consistency ................***Failed    3.11 sec
+      Start 48: mac_normal_consistency_precise
+48/88 Test #48: mac_normal_consistency_precise ........***Failed    2.86 sec
+      Start 49: mac_normal_prior_depth_cpu
+49/88 Test #49: mac_normal_prior_depth_cpu ............   Passed    0.02 sec
+      Start 50: mac_normal_prior_depth
+50/88 Test #50: mac_normal_prior_depth ................***Failed    2.07 sec
+      Start 51: mac_normal_prior_depth_precise
+51/88 Test #51: mac_normal_prior_depth_precise ........***Failed    1.95 sec
+      Start 52: mac_normal_consistency_cuda
+52/88 Test #52: mac_normal_consistency_cuda ...........***Failed    1.24 sec
+      Start 53: mac_fastgs_forward_cuda
+53/88 Test #53: mac_fastgs_forward_cuda ...............***Failed    0.47 sec
+      Start 54: mac_fastgs_forward_cuda_fastgs
+54/88 Test #54: mac_fastgs_forward_cuda_fastgs ........***Failed    1.03 sec
+      Start 55: mac_fastgs_forward_cuda_sm75
+55/88 Test #55: mac_fastgs_forward_cuda_sm75 ..........***Failed    0.62 sec
+      Start 56: mac_mrnf_cpu
+56/88 Test #56: mac_mrnf_cpu ..........................   Passed    0.02 sec
+      Start 57: mac_mrnf
+57/88 Test #57: mac_mrnf ..............................   Passed    0.69 sec
+      Start 58: mac_mrnf_cuda
+58/88 Test #58: mac_mrnf_cuda .........................***Failed    0.24 sec
+      Start 59: mac_igs_cpu
+59/88 Test #59: mac_igs_cpu ...........................   Passed    0.02 sec
+      Start 60: mac_igs
+60/88 Test #60: mac_igs ...............................   Passed    0.54 sec
+      Start 61: mac_igs_cuda
+61/88 Test #61: mac_igs_cuda ..........................***Failed    0.24 sec
+      Start 62: mac_sparsity_cpu
+62/88 Test #62: mac_sparsity_cpu ......................   Passed    0.02 sec
+      Start 63: mac_sparsity
+63/88 Test #63: mac_sparsity ..........................   Passed    0.27 sec
+      Start 64: mac_sparsity_cuda
+64/88 Test #64: mac_sparsity_cuda .....................***Failed    0.23 sec
+      Start 65: mac_bilateral_cpu
+65/88 Test #65: mac_bilateral_cpu .....................   Passed    0.02 sec
+      Start 66: mac_bilateral
+66/88 Test #66: mac_bilateral .........................   Passed    0.24 sec
+      Start 67: mac_bilateral_cuda
+67/88 Test #67: mac_bilateral_cuda ....................***Failed    0.23 sec
+      Start 68: mac_mcmc_cpu
+68/88 Test #68: mac_mcmc_cpu ..........................   Passed    0.03 sec
+      Start 69: mac_mcmc
+69/88 Test #69: mac_mcmc ..............................   Passed    0.51 sec
+      Start 70: mac_mcmc_cuda
+70/88 Test #70: mac_mcmc_cuda .........................   Passed    0.26 sec
+      Start 71: mac_lfkp_cpu
+71/88 Test #71: mac_lfkp_cpu ..........................   Passed    0.03 sec
+      Start 72: mac_lfkp_inspector_roundtrip
+72/88 Test #72: mac_lfkp_inspector_roundtrip ..........   Passed    1.24 sec
+      Start 73: mac_quantized_optimizer_cpu
+73/88 Test #73: mac_quantized_optimizer_cpu ...........   Passed    0.02 sec
+      Start 74: mac_quantized_optimizer
+74/88 Test #74: mac_quantized_optimizer ...............   Passed    0.76 sec
+      Start 75: mac_fastgs_backward_cuda_fastgs
+75/88 Test #75: mac_fastgs_backward_cuda_fastgs .......***Failed    1.97 sec
+      Start 76: mac_fastgs_normal_cuda_fastgs
+Could not find executable /Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+Looked in the following places:
+/Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+/Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Release/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Debug/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/MinSizeRel/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/RelWithDebInfo/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Deployment/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+Users/ben/work/lichtfeld-local-build-fm/training/Development/lichtfeld_mac_fastgs_normal_cuda_test
+Unable to find executable: /Users/ben/work/lichtfeld-local-build-fm/training/lichtfeld_mac_fastgs_normal_cuda_test
+76/88 Test #76: mac_fastgs_normal_cuda_fastgs .........***Not Run   0.00 sec
+      Start 77: mac_fastgs_trainer
+77/88 Test #77: mac_fastgs_trainer ....................***Failed   39.37 sec
+      Start 78: mac_normal_trainer_wiring_cpu
+78/88 Test #78: mac_normal_trainer_wiring_cpu .........   Passed    0.02 sec
+      Start 79: mac_normal_trainer_wiring
+79/88 Test #79: mac_normal_trainer_wiring .............   Passed    0.41 sec
+      Start 80: mac_normal_flatten_cpu
+80/88 Test #80: mac_normal_flatten_cpu ................   Passed    0.02 sec
+      Start 81: mac_normal_flatten
+81/88 Test #81: mac_normal_flatten ....................   Passed    0.53 sec
+      Start 82: mac_ssi_anchor_cpu
+82/88 Test #82: mac_ssi_anchor_cpu ....................   Passed    0.12 sec
+      Start 83: mac_ssi_anchor
+83/88 Test #83: mac_ssi_anchor ........................   Passed    0.42 sec
+      Start 84: mac_primitive_normal_cpu
+84/88 Test #84: mac_primitive_normal_cpu ..............   Passed    0.02 sec
+      Start 85: mac_primitive_normal
+85/88 Test #85: mac_primitive_normal ..................   Passed    1.65 sec
+      Start 86: mac_primitive_normal_cuda
+86/88 Test #86: mac_primitive_normal_cuda .............   Passed    2.33 sec
+      Start 87: mac_primitive_normal_fixture_cpu
+87/88 Test #87: mac_primitive_normal_fixture_cpu ......   Passed    0.12 sec
+      Start 88: mac_comparison_report_harness_cpu
+88/88 Test #88: mac_comparison_report_harness_cpu .....   Passed    1.60 sec
+
+83% tests passed, 15 tests failed out of 88
+
+Label Time Summary:
+component                       =   3.27 sec*proc (2 tests)
+cuda-reference                  =  10.85 sec*proc (11 tests)
+cuda-reference qualification    =   1.20 sec*proc (5 tests)
+qualification                   =  46.96 sec*proc (10 tests)
+
+Total Test time (real) = 130.82 sec
+
+The following tests FAILED:
+	 47 - mac_normal_consistency (Failed)
+	 48 - mac_normal_consistency_precise (Failed)
+	 50 - mac_normal_prior_depth (Failed)
+	 51 - mac_normal_prior_depth_precise (Failed)
+	 52 - mac_normal_consistency_cuda (Failed)              cuda-reference qualification
+	 53 - mac_fastgs_forward_cuda (Failed)                  cuda-reference qualification
+	 54 - mac_fastgs_forward_cuda_fastgs (Failed)           cuda-reference qualification
+	 55 - mac_fastgs_forward_cuda_sm75 (Failed)             cuda-reference qualification
+	 58 - mac_mrnf_cuda (Failed)                            cuda-reference qualification
+	 61 - mac_igs_cuda (Failed)                             cuda-reference qualification
+	 64 - mac_sparsity_cuda (Failed)                        cuda-reference qualification
+	 67 - mac_bilateral_cuda (Failed)                       cuda-reference qualification
+	 75 - mac_fastgs_backward_cuda_fastgs (Failed)          cuda-reference qualification
+	 76 - mac_fastgs_normal_cuda_fastgs (Not Run)           cuda-reference qualification
+	 77 - mac_fastgs_trainer (Failed)                       qualification
+Errors while running CTest
+Output from these tests are in: /Users/ben/work/lichtfeld-local-build-fm/training/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

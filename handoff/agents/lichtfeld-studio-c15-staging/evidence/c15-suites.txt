@@ -1,0 +1,31 @@
+✔ advertise mirrors the native binary capability sets exactly (no hardcoding) (6.024875ms)
+✔ advertise falls back to the documented static copy when the binary is unavailable (16.758042ms)
+✔ advertise reports source none when even the documented fallback is missing (1.749916ms)
+✔ the committed documented fallback stays consistent with the pinned binary contract (0.095542ms)
+✔ LIVE advertised set equals the actual local native binary --capabilities (76.850584ms)
+ℹ LIVE advertised buildIdentity=8ba461b44c524b1d20c2b5029948a1e36da5d8d83b566b9d36aedd6552f54b61; no training executed
+✔ classify surfaces the native owned-buffer refusal as a first-class actionable state (1.4315ms)
+✔ classify offers a budget raise when the run was below the maximum budget (0.157375ms)
+✔ classify also recognizes the storage-buffer range-limit variant (0.096958ms)
+✔ classify ignores non-budget failures and successful jobs (0.080375ms)
+✔ recordExhaustion persists (idempotently by job id) and lists newest first (3.719709ms)
+✔ recorded messages are path/credential redacted (1.32975ms)
+✔ resumable lists only terminal jobs that carry a verified published checkpoint (0.833292ms)
+✔ previewResume passes stable refusal codes through verbatim (incl. depth INCOMPATIBLE_DATASET) (0.159125ms)
+✔ previewResume forwards service-boundary rejections (404/409/422) (0.272708ms)
+✔ FAKE stop -> persist -> restart -> re-offer -> resume preview end to end (672.219541ms)
+✔ FAKE a build advertising CUDA checkpoint transfer refuses resume with a stable code (441.709167ms)
+✔ resume controls require an apple-training service with the resume surface (0.230334ms)
+✔ redactText strips absolute paths and credentials but keeps sha256 identities (0.716459ms)
+✔ buildSnapshot is shareable: no absolute paths, artifact .path dropped, tail redacted (2.03575ms)
+✔ snapshot store persists, dedups unchanged polls, and serves the latest (9.575166ms)
+✔ snapshot store rejects malformed job ids and propagates unknown-job errors (0.993625ms)
+✔ FAKE snapshot of a completed real job strips the private job dir from artifacts (258.971417ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1176.039959

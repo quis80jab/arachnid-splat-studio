@@ -1,0 +1,10 @@
+{
+  "status": "blocked_admission_refused",
+  "fixture_path": "tools/training_parity/evidence/cuda-bilateral-20260922T015433537168Z/fixtures.json",
+  "fixture_sha256": "2b9e05bb172d80807cf9316c875cb59d9f5e5dcebe6df5980062a4e203ca2261",
+  "repeat_equal": null,
+  "source_sha256": "ed1d02d740c94e5f0ecd9157785cf10a477538c621c919824af0c56e901ea617",
+  "audit": null,
+  "error": null,
+  "prior_oracle_unchanged": true
+}

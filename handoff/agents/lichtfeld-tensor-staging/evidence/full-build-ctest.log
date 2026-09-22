@@ -1,0 +1,2636 @@
+lock acquired pid 49685 at 01:45:14
+=== configure+build 01:45:14 ===
+-- The C compiler identification is Clang 22.1.8
+-- The CXX compiler identification is Clang 22.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/homebrew/opt/llvm/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/homebrew/opt/llvm/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Vulkan: /opt/homebrew/lib/libvulkan.dylib (found version "1.4.357") found components: glslangValidator missing components: glslc
+-- Found nlohmann_json: /opt/homebrew/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake (found version "3.12.0")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- vulkan: slangc=/Users/ben/work/lichtfeld-local-build-tensor/deps/slang/bin/slangc
+-- vulkan: glslang=/opt/homebrew/bin/glslang
+-- Found Python3: /opt/homebrew/Frameworks/Python.framework/Versions/3.14/bin/python3.14 (found version "3.14.7") found components: Interpreter
+-- Configuring done (2.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/ben/work/lichtfeld-local-build-tensor/training
+[0/2] Re-checking globbed directories...
+[1/409] Building CXX object CMakeFiles/lfs_diagnostics.dir/src/diagnostics/vram_ledger_model.cpp.o
+[2/409] Building CXX object CMakeFiles/lfs_diagnostics.dir/src/diagnostics/vram_profiler.cpp.o
+[3/409] Linking CXX static library liblfs_diagnostics.a
+[4/409] Building CXX object CMakeFiles/lfs_core.dir/src/core/memory_domain.cpp.o
+[5/409] Building CXX object CMakeFiles/lfs_core.dir/src/core/error.cpp.o
+[6/409] Building CXX object CMakeFiles/lfs_core.dir/src/core/failure_report.cpp.o
+[7/409] slangc apply_depth_ordering.spv
+[8/409] slangc compact_visible_primitives.spv
+[9/409] slangc compose_tile_batches.spv
+[10/409] slangc compose_tile_batches_plain.spv
+[11/409] slangc compute_macro_ranges.spv
+[12/409] slangc compute_tile_ranges.spv
+[13/409] slangc compute_tile_ranges_and_batch_counts.spv
+[14/409] slangc copy_visible_indices.spv
+[15/409] slangc cull_prepare.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[16/409] Building CXX object CMakeFiles/lfs_core.dir/src/core/logger.cpp.o
+[17/409] slangc cumsum_add_block_offsets.spv
+[18/409] slangc cumsum_add_block_offsets_indirect.spv
+[19/409] slangc cumsum_block_scan.spv
+[20/409] slangc cull_splats.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[21/409] slangc cumsum_block_scan_indirect.spv
+[22/409] slangc cumsum_scan_block_sums.spv
+[23/409] slangc cumsum_scan_block_sums_indirect.spv
+[24/409] slangc cumsum_single_pass.spv
+[25/409] slangc expected_depth_finalize.spv
+[26/409] slangc generate_keys_wave.spv
+[27/409] slangc generate_macro_keys_wave.spv
+[28/409] slangc lod_compact_touch.spv
+[29/409] slangc lod_map_indices.spv
+[30/409] slangc lod_select_threshold.spv
+[31/409] slangc macro_batch_prepare.spv
+[32/409] slangc macro_compose.spv
+[33/409] slangc macro_compose_overlays.spv
+[34/409] slangc macro_coverage.spv
+[35/409] slangc macro_raster.spv
+[36/409] slangc macro_raster_fp32.spv
+[37/409] slangc macro_raster_overlays.spv
+[38/409] slangc macro_raster_overlays_fp32.spv
+[39/409] slangc prepare_tile_sort.spv
+[40/409] slangc prepare_tile_sort_visible.spv
+[41/409] slangc prepare_visible_chain.spv
+[42/409] slangc prepare_visible_sort.spv
+[43/409] slangc projection_forward.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[44/409] slangc projection_backward.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[45/409] slangc projection_forward_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[46/409] slangc (precise) projection_forward_fastgs_sm75.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[47/409] slangc projection_forward_quant.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[48/409] slangc projection_forward_quant_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[49/409] slangc projection_forward_quant_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[50/409] slangc projection_forward_shn_f16.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[51/409] slangc projection_forward_shn_f16_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[52/409] slangc projection_forward_shn_f16_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[53/409] slangc projection_forward_shn_q16.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[54/409] slangc projection_forward_shn_q16_3dgut.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[55/409] slangc projection_forward_shn_q16_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[56/409] slangc radix_histogram_clear.spv
+[57/409] slangc projection_forward_survivors.spv
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+warning[E30081]: implicit conversion not recommended
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/slang/spherical_harmonics.slang:218:18
+    |
+218 | } while (0)
+    |          ^ implicit conversion from 'int' to 'bool' is not recommended
+----'
+[58/409] slangc rasterize_backward.spv
+[59/409] slangc rasterize_forward.spv
+[60/409] slangc rasterize_forward_3dgut.spv
+[61/409] slangc rasterize_forward_3dgut_plain.spv
+[62/409] slangc rasterize_forward_batches.spv
+[63/409] slangc rasterize_forward_batches_plain.spv
+[64/409] slangc rasterize_forward_light.spv
+[65/409] slangc rasterize_forward_light_plain.spv
+[66/409] slangc rasterize_forward_plain.spv
+[67/409] slangc selection_polygon_rasterize.spv
+[68/409] slangc selection_mask.spv
+[69/409] slangc tile_batch_descriptors.spv
+[70/409] slangc visible_flags.spv
+[71/409] slangc wave_partition.spv
+[72/409] slangc wave_partition_visible.spv
+[73/409] glslang spine_indirect.spv
+/Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/radix_sort/spine.comp
+[74/409] glslang downsweep_indirect.spv
+/Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/radix_sort/downsweep.comp
+[75/409] Linking CXX static library liblfs_core.a
+[76/409] glslang upsweep_indirect.spv
+/Users/ben/work/lichtfeld-wt-tensor/src/rendering/rasterizer/vulkan/shader/src/radix_sort/upsweep.comp
+[77/409] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/barrier_planner.cpp.o
+[78/409] Building CXX object CMakeFiles/lfs_mac_preview_camera.dir/src/mac_preview/camera.cpp.o
+[79/409] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/buffer.cpp.o
+[80/409] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/gs_pipeline.cpp.o
+[81/409] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/gs_renderer.cpp.o
+[82/409] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/perf_timer.cpp.o
+[83/409] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/src/vma_implementation.cpp.o
+[84/409] Linking CXX static library liblfs_mac_preview_camera.a
+[85/409] Building CXX object src/rendering/rasterizer/vulkan/CMakeFiles/lfs_vulkan_rasterizer.dir/__/__/vulkan_wait.cpp.o
+[86/409] Building CXX object CMakeFiles/lfs_mac_preview_host.dir/src/mac_preview/ply_scene.cpp.o
+[87/409] Generating training-shaders/adam.spv
+[88/409] Generating training-shaders/depth_backward.spv
+[89/409] Generating training-shaders/depth_finalize.spv
+[90/409] Generating training-shaders/depth_forward.spv
+[91/409] Generating training-shaders/depth_loss.spv
+[92/409] Generating training-shaders/depth_project.spv
+[93/409] Generating training-shaders/depth_reduce.spv
+[94/409] Generating training-shaders/fastgs_blend.spv
+[95/409] Generating training-shaders/fastgs_blend_normal.spv
+[96/409] Generating training-shaders/fastgs_bwd_blend.spv
+[97/409] Generating training-shaders/fastgs_bwd_blend_alt_BD.spv
+[98/409] Building CXX object CMakeFiles/lfs_mac_preview_host.dir/src/mac_preview/vulkan_preview.cpp.o
+[99/409] Generating training-shaders/fastgs_bwd_blend_alt_BMY.spv
+[100/409] Generating training-shaders/fastgs_bwd_blend_normal.spv
+[101/409] Generating training-shaders/fastgs_bwd_preprocess.spv
+[102/409] Generating training-shaders/fastgs_bwd_preprocess_alt_CLIP0.spv
+[103/409] Generating training-shaders/fastgs_bwd_preprocess_alt_CXY.spv
+[104/409] Generating training-shaders/fastgs_bwd_preprocess_alt_CZ.spv
+[105/409] Generating training-shaders/fastgs_bwd_preprocess_alt_DC1.spv
+[106/409] Generating training-shaders/fastgs_bwd_preprocess_alt_DC2.spv
+[107/409] Generating training-shaders/fastgs_bwd_preprocess_alt_DET0.spv
+[108/409] Generating training-shaders/fastgs_bwd_preprocess_alt_DET2.spv
+[109/409] Generating training-shaders/fastgs_bwd_preprocess_alt_DET3.spv
+[110/409] Generating training-shaders/fastgs_bwd_preprocess_alt_GDX0.spv
+[111/409] Generating training-shaders/fastgs_bwd_preprocess_alt_GDY0.spv
+[112/409] Generating training-shaders/fastgs_bwd_preprocess_alt_JW.spv
+[113/409] Generating training-shaders/fastgs_bwd_preprocess_alt_NS0.spv
+[114/409] Generating training-shaders/fastgs_bwd_preprocess_alt_NS2.spv
+[115/409] Generating training-shaders/fastgs_bwd_preprocess_alt_NS3.spv
+[116/409] Generating training-shaders/fastgs_bwd_preprocess_alt_NS49_0.spv
+[117/409] Generating training-shaders/fastgs_bwd_preprocess_alt_NS49_1.spv
+[118/409] Generating training-shaders/fastgs_bwd_preprocess_alt_NS49_2.spv
+[119/409] Generating training-shaders/fastgs_bwd_preprocess_alt_NS49_3.spv
+[120/409] Generating training-shaders/fastgs_bwd_preprocess_alt_PX1.spv
+[121/409] Generating training-shaders/fastgs_bwd_preprocess_alt_PX2.spv
+[122/409] Generating training-shaders/fastgs_bwd_preprocess_alt_PZ.spv
+[123/409] Generating training-shaders/fastgs_bwd_preprocess_alt_ROT.spv
+[124/409] Generating training-shaders/fastgs_bwd_preprocess_alt_SH14.spv
+[125/409] Generating training-shaders/fastgs_bwd_preprocess_alt_SH7.spv
+[126/409] Generating training-shaders/fastgs_bwd_preprocess_alt_SH8.spv
+[127/409] Generating training-shaders/fastgs_bwd_preprocess_alt_T12.spv
+[128/409] Generating training-shaders/fastgs_bwd_preprocess_alt_T4.spv
+[129/409] Generating training-shaders/fastgs_bwd_preprocess_alt_T820.spv
+[130/409] Generating training-shaders/fastgs_bwd_preprocess_alt_T867.spv
+[131/409] Generating training-shaders/fastgs_bwd_preprocess_alt_TR0.spv
+[132/409] Generating training-shaders/fastgs_bwd_preprocess_alt_TR1.spv
+[133/409] Generating training-shaders/fastgs_bwd_preprocess_alt_TR2.spv
+[134/409] Generating training-shaders/fastgs_bwd_preprocess_alt_TR49_1.spv
+[135/409] Generating training-shaders/fastgs_bwd_preprocess_alt_TR49_2.spv
+[136/409] Generating training-shaders/fastgs_bwd_preprocess_alt_TR49_3.spv
+[137/409] Generating training-shaders/fastgs_bwd_preprocess_alt_TR49_4.spv
+[138/409] Generating training-shaders/fastgs_bwd_preprocess_alt_ZZ50.spv
+[139/409] Generating training-shaders/fastgs_bwd_reduce.spv
+[140/409] Generating training-shaders/fastgs_bwd_preprocess_normal.spv
+[141/409] Generating training-shaders/fastgs_create_instances.spv
+[142/409] Generating training-shaders/fastgs_extract_ranges.spv
+[143/409] Generating training-shaders/fastgs_preprocess.spv
+[144/409] Generating training-shaders/fastgs_preprocess_normal.spv
+[145/409] Generating training-shaders/fastgs_tr_adjoint.spv
+[146/409] Generating training-shaders/fastgs_tr_merge.spv
+[147/409] Generating training-shaders/fastgs_tr_pack.spv
+[148/409] Generating training-shaders/fastgs_tr_scatter.spv
+[149/409] Generating training-shaders/igs_clamp.spv
+[150/409] Generating training-shaders/igs_fold.spv
+[151/409] Generating training-shaders/joint_decode.spv
+[152/409] Generating training-shaders/joint_encode.spv
+[153/409] Generating training-shaders/joint_swizzled_decode.spv
+[154/409] Generating training-shaders/joint_swizzled_encode.spv
+[155/409] Generating training-shaders/joint_swizzled_update.spv
+[156/409] Generating training-shaders/joint_update.spv
+[157/409] Generating training-shaders/loss.spv
+[158/409] Generating training-shaders/mask_background.spv
+[159/409] Generating training-shaders/mask_evaluate.spv
+[160/409] Generating training-shaders/mask_prepare.spv
+[161/409] Generating training-shaders/mask_reduce.spv
+[162/409] Generating training-shaders/masked_image_bridge_adjoint.spv
+[163/409] Generating training-shaders/masked_image_bridge_compose.spv
+[164/409] Generating training-shaders/masked_image_bridge_transpose.spv
+[165/409] Generating training-shaders/masked_loss_sum.spv
+[166/409] Generating training-shaders/masked_photometric_backward.spv
+[167/409] Generating training-shaders/masked_photometric_backward_horizontal.spv
+[168/409] Generating training-shaders/masked_photometric_normalize.spv
+[169/409] Generating training-shaders/masked_photometric_horizontal.spv
+[170/409] Generating training-shaders/masked_photometric_sum.spv
+[171/409] Generating training-shaders/masked_photometric_statistics.spv
+[172/409] Generating training-shaders/mcmc_copy.spv
+[173/409] Generating training-shaders/mcmc_grow.spv
+[174/409] Generating training-shaders/mcmc_noise.spv
+[175/409] Generating training-shaders/mcmc_relocation.spv
+[176/409] Generating training-shaders/mcmc_score.spv
+[177/409] Generating training-shaders/mcmc_update.spv
+[178/409] Generating training-shaders/mcmc_zero_rows.spv
+[179/409] Generating training-shaders/mcmc_zero_shn.spv
+[180/409] Generating training-shaders/mrnf_compact.spv
+[181/409] Generating training-shaders/mrnf_copy_shn.spv
+[182/409] Generating training-shaders/mrnf_decay.spv
+[183/409] Generating training-shaders/mrnf_fill.spv
+[184/409] Generating training-shaders/mrnf_fold.spv
+[185/409] Generating training-shaders/mrnf_las_split.spv
+[186/409] Generating training-shaders/mrnf_mark.spv
+[187/409] Generating training-shaders/mrnf_noise.spv
+[188/409] Generating training-shaders/mrnf_weight.spv
+[189/409] Generating training-shaders/normal_consistency_finalize.spv
+[190/409] Generating training-shaders/normal_consistency_finalize_sm75.spv
+[191/409] Generating training-shaders/normal_consistency_gather.spv
+warning[E15205]: undefined identifier in preprocessor
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/training/vulkan/shaders/normal_consistency.slang:275:36
+    |
+275 | #if defined(LFS_SM75_FAST_MATH) && LFS_SM75_GATHER_ORDER
+    |                                    ^^^^^^^^^^^^^^^^^^^^^ undefined identifier 'LFS_SM75_GATHER_ORDER' in preprocessor expression will evaluate to zero
+----'
+[192/409] Generating training-shaders/normal_consistency_gather_sm75.spv
+[193/409] Generating training-shaders/normal_consistency_gradient.spv
+[194/409] Generating training-shaders/normal_consistency_gradient_sm75.spv
+[195/409] Generating training-shaders/normal_consistency_loss.spv
+[196/409] Generating training-shaders/normal_consistency_loss_sm75.spv
+[197/409] Generating training-shaders/normal_consistency_probe.spv
+[198/409] Generating training-shaders/normal_consistency_stats.spv
+[199/409] Generating training-shaders/normal_consistency_stats_sm75.spv
+[200/409] Generating training-shaders/normal_flatten_add.spv
+[201/409] Generating training-shaders/normal_loss_finalize.spv
+[202/409] Generating training-shaders/normal_loss_gradient.spv
+[203/409] Generating training-shaders/normal_loss_loss.spv
+[204/409] Generating training-shaders/normal_loss_probe.spv
+[205/409] Generating training-shaders/normal_loss_stats.spv
+[206/409] Generating training-shaders/normal_prior_depth_finalize.spv
+[207/409] Generating training-shaders/normal_prior_depth_finalize_sm75.spv
+[208/409] Generating training-shaders/normal_prior_depth_gather.spv
+warning[E15205]: undefined identifier in preprocessor
+   --> /Users/ben/work/lichtfeld-wt-tensor/src/training/vulkan/shaders/normal_prior_depth.slang:261:36
+    |
+261 | #if defined(LFS_SM75_FAST_MATH) && LFS_SM75_GATHER_ORDER
+    |                                    ^^^^^^^^^^^^^^^^^^^^^ undefined identifier 'LFS_SM75_GATHER_ORDER' in preprocessor expression will evaluate to zero
+----'
+[209/409] Generating training-shaders/normal_prior_depth_gather_sm75.spv
+[210/409] Generating training-shaders/normal_prior_depth_gradient.spv
+[211/409] Generating training-shaders/normal_prior_depth_gradient_sm75.spv
+[212/409] Generating training-shaders/normal_prior_depth_loss.spv
+[213/409] Generating training-shaders/normal_prior_depth_loss_sm75.spv
+[214/409] Generating training-shaders/normal_prior_depth_probe.spv
+[215/409] Generating training-shaders/normal_prior_depth_stats.spv
+[216/409] Generating training-shaders/normal_prior_depth_stats_sm75.spv
+[217/409] Generating training-shaders/primitive_normal_backward.spv
+[218/409] Generating training-shaders/primitive_normal_forward.spv
+[219/409] Generating training-shaders/reduce.spv
+[220/409] Generating training-shaders/refine_accumulate.spv
+[221/409] Generating training-shaders/refine_classify.spv
+[222/409] Generating training-shaders/refine_counts.spv
+[223/409] Generating training-shaders/refine_histogram.spv
+[224/409] Generating training-shaders/refine_map.spv
+[225/409] Generating training-shaders/refine_select.spv
+[226/409] Generating training-shaders/refine_threshold.spv
+[227/409] Generating training-shaders/refine_ties.spv
+[228/409] Generating training-shaders/regularization_commit.spv
+[229/409] Generating training-shaders/regularization_finalize.spv
+[230/409] Generating training-shaders/regularization_prepare.spv
+[231/409] Generating training-shaders/regularization_reduce.spv
+[232/409] Generating training-shaders/sh_value_bounds.spv
+[233/409] Generating training-shaders/sh_value_encode.spv
+[234/409] Generating training-shaders/sh_value_encode_sm75.spv
+[235/409] Generating training-shaders/sh_value_mark.spv
+[236/409] Generating training-shaders/sparsity_backward.spv
+[237/409] Generating training-shaders/sh_value_transform.spv
+[238/409] Generating training-shaders/sparsity_sigmoid.spv
+[239/409] Generating training-shaders/ssi_anchor_collect.spv
+[240/409] Generating training-shaders/ssi_depth_alignment.spv
+[241/409] Generating training-shaders/ssi_depth_gradient.spv
+[242/409] Generating training-shaders/ssi_depth_inverse.spv
+[243/409] Generating training-shaders/ssi_depth_loss_reduce.spv
+[244/409] Generating training-shaders/ssi_depth_primary.spv
+[245/409] Generating training-shaders/ssi_depth_primary_reduce.spv
+[246/409] Generating training-shaders/ssi_trainer_accum_backward.spv
+[247/409] Generating training-shaders/ssi_trainer_split.spv
+[248/409] Generating training-shaders/ssim_backward.spv
+[249/409] Generating training-shaders/ssim_backward_horizontal.spv
+[250/409] Generating training-shaders/ssim_forward.spv
+[251/409] Generating training-shaders/ssim_horizontal.spv
+[252/409] Generating training-shaders/validate.spv
+[253/409] Generating training-shaders/topology.spv
+[254/409] Linking CXX static library src/rendering/rasterizer/vulkan/liblfs_vulkan_rasterizer.a
+[255/409] Generating training-shaders/zero_grad.spv
+[256/409] Linking CXX static library liblfs_mac_preview_host.a
+[257/409] Building CXX object CMakeFiles/lfs_mac_tensor_neutral.dir/src/training/mac/tensor_neutral_serialization.cpp.o
+[258/409] Building CXX object CMakeFiles/lfs_mac_tensor_neutral.dir/src/training/mac/tensor_neutral.cpp.o
+[259/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/runtime.cpp.o
+[260/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/operations.cpp.o
+[261/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/refinement.cpp.o
+[262/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/depth.cpp.o
+[263/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/regularization.cpp.o
+[264/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/sh_value.cpp.o
+[265/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/mask.cpp.o
+[266/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/masked_photometric.cpp.o
+[267/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/masked_image_bridge.cpp.o
+[268/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/masked_loss.cpp.o
+[269/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_depth.cpp.o
+[270/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_anchor.cpp.o
+[271/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_anchor_host.cpp.o
+[272/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_loss.cpp.o
+[273/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_consistency.cpp.o
+[274/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_prior_depth.cpp.o
+[275/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_flatten.cpp.o
+[276/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/primitive_normal.cpp.o
+[277/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/normal_regularizers.cpp.o
+[278/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/ssi_trainer.cpp.o
+[279/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/quantized_optimizer.cpp.o
+[280/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/fastgs_forward.cpp.o
+[281/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/lfkp.cpp.o
+[282/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/fastgs_backward.cpp.o
+[283/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/fastgs_trainer.cpp.o
+[284/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/mcmc_strategy.cpp.o
+[285/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/mrnf_strategy.cpp.o
+[286/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/igs_strategy.cpp.o
+[287/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/sparsity_optimizer.cpp.o
+[288/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/checkpoint.cpp.o
+[289/409] Building CXX object CMakeFiles/lichtfeld_mac_gpu_smoke.dir/tests/mac_preview_smoke.cpp.o
+[290/409] Building CXX object CMakeFiles/lfs_vulkan_training.dir/src/training/vulkan/resume_inspection.cpp.o
+[291/409] Building CXX object CMakeFiles/lichtfeld_mac_camera_test.dir/tests/mac_reference_camera_test.cpp.o
+[292/409] Building CXX object CMakeFiles/lichtfeld_mac_camera_gpu_test.dir/tests/mac_camera_gpu_test.cpp.o
+[293/409] Building CXX object CMakeFiles/lichtfeld_mac_ply_test.dir/src/mac_preview/tests/ply_scene_test.cpp.o
+[294/409] Building CXX object CMakeFiles/lichtfeld_mac_ply_test.dir/src/mac_preview/ply_scene.cpp.o
+[295/409] Linking CXX static library liblfs_vulkan_training.a
+[296/409] Building CXX object CMakeFiles/LichtFeld-Mac-Preview.dir/src/mac_preview/main.cpp.o
+[297/409] Building CXX object CMakeFiles/lichtfeld_mac_diagnostics_test.dir/tests/mac_diagnostics_test.cpp.o
+[298/409] Building CXX object CMakeFiles/lichtfeld_mac_training_runtime_test.dir/tests/mac_training_runtime_test.cpp.o
+[299/409] Building CXX object CMakeFiles/lichtfeld_mac_optimizer_reference.dir/tests/mac_training_optimizer_reference.cpp.o
+[300/409] Building CXX object CMakeFiles/lichtfeld_mac_training_gpu_numerics.dir/tests/mac_training_gpu_numerics.cpp.o
+[301/409] Building CXX object CMakeFiles/lichtfeld_mac_training_gradient_test.dir/tests/mac_training_gradient_test.cpp.o
+[302/409] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/masked_cli.cpp.o
+[303/409] Building CXX object CMakeFiles/lichtfeld_mac_training_checkpoint_test.dir/tests/mac_training_checkpoint_test.cpp.o
+[304/409] Building CXX object CMakeFiles/lichtfeld_mac_train.dir/src/training/vulkan/train_main.cpp.o
+[305/409] Building CXX object CMakeFiles/lichtfeld_mac_masked_cli_cpu_test.dir/src/training/vulkan/masked_cli.cpp.o
+[306/409] Building CXX object CMakeFiles/lichtfeld_mac_masked_cli_cpu_test.dir/tests/mac_masked_cli_test.cpp.o
+[307/409] Building CXX object CMakeFiles/lichtfeld_mac_training_composite_test.dir/tests/mac_training_composite_test.cpp.o
+[308/409] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_reference.dir/tests/mac_joint_adam_reference.cpp.o
+[309/409] Building CXX object CMakeFiles/lichtfeld_mac_joint_adam_gpu_test.dir/tests/mac_joint_adam_gpu_test.cpp.o
+[310/409] Building CXX object CMakeFiles/lichtfeld_mac_ssim_gpu_test.dir/tests/mac_ssim_gpu_test.cpp.o
+[311/409] Building CXX object CMakeFiles/lichtfeld_mac_ssim_reference.dir/tests/mac_ssim_reference.cpp.o
+[312/409] Building CXX object CMakeFiles/lichtfeld_mac_schedule_test.dir/tests/mac_schedule_test.cpp.o
+[313/409] Building CXX object CMakeFiles/lichtfeld_mac_topology_reference.dir/tests/mac_topology_reference.cpp.o
+[314/409] Building CXX object CMakeFiles/lichtfeld_mac_refinement_test.dir/tests/mac_refinement_test.cpp.o
+[315/409] Building CXX object CMakeFiles/lichtfeld_mac_training_depth_test.dir/tests/mac_training_depth_test.cpp.o
+[316/409] Building CXX object CMakeFiles/lichtfeld_mac_uint8_loss_reference.dir/tests/mac_uint8_loss_reference.cpp.o
+[317/409] Building CXX object CMakeFiles/lichtfeld_mac_training_regularization_test.dir/tests/mac_training_regularization_test.cpp.o
+[318/409] Building CXX object CMakeFiles/lichtfeld_mac_sh_value_test.dir/tests/mac_sh_value_test.cpp.o
+[319/409] Building CXX object CMakeFiles/lichtfeld_mac_sh_value_cuda_test.dir/tests/mac_sh_value_cuda_test.cpp.o
+[320/409] Building CXX object CMakeFiles/lichtfeld_mac_sh_rounding_cuda_test.dir/tests/mac_sh_value_cuda_test.cpp.o
+[321/409] Building CXX object CMakeFiles/lichtfeld_mac_training_mask_test.dir/tests/mac_training_mask_test.cpp.o
+[322/409] Building CXX object CMakeFiles/lichtfeld_mac_mask_cuda_test.dir/tests/mac_mask_cuda_test.cpp.o
+[323/409] Building CXX object CMakeFiles/lichtfeld_mac_masked_photometric_test.dir/tests/mac_masked_photometric_test.cpp.o
+[324/409] Building CXX object CMakeFiles/lichtfeld_mac_masked_photometric_cuda_test.dir/tests/mac_masked_photometric_cuda_test.cpp.o
+[325/409] Building CXX object CMakeFiles/lichtfeld_mac_masked_loss_operation_test.dir/tests/mac_masked_loss_operation_test.cpp.o
+[326/409] Building CXX object CMakeFiles/lichtfeld_mac_masked_image_bridge_test.dir/tests/mac_masked_image_bridge_test.cpp.o
+[327/409] Building CXX object CMakeFiles/lichtfeld_mac_ssi_depth_test.dir/tests/mac_ssi_depth_test.cpp.o
+[328/409] Building CXX object CMakeFiles/lichtfeld_mac_ssi_depth_cuda_test.dir/tests/mac_ssi_depth_cuda_test.cpp.o
+[329/409] Building CXX object CMakeFiles/lichtfeld_mac_normal_soft64_test.dir/tests/normal_loss_soft64_test.cpp.o
+[330/409] Building CXX object CMakeFiles/lichtfeld_mac_normal_loss_test.dir/tests/mac_normal_loss_test.cpp.o
+[331/409] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_test.dir/tests/mac_normal_consistency_test.cpp.o
+[332/409] Building CXX object CMakeFiles/lichtfeld_mac_normal_prior_depth_test.dir/tests/mac_normal_prior_depth_test.cpp.o
+[333/409] Building CXX object CMakeFiles/lichtfeld_mac_normal_consistency_cuda_test.dir/tests/mac_normal_consistency_cuda_test.cpp.o
+[334/409] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_forward_cuda_test.dir/tests/mac_fastgs_forward_cuda_test.cpp.o
+[335/409] Building CXX object CMakeFiles/lichtfeld_mac_mrnf_test.dir/tests/mac_mrnf_test.cpp.o
+[336/409] Building CXX object CMakeFiles/lichtfeld_mac_igs_test.dir/tests/mac_igs_test.cpp.o
+[337/409] Building CXX object CMakeFiles/lichtfeld_mac_sparsity_test.dir/tests/mac_sparsity_test.cpp.o
+[338/409] Building CXX object CMakeFiles/lichtfeld_mac_mcmc_test.dir/tests/mac_mcmc_test.cpp.o
+[339/409] Building CXX object CMakeFiles/lichtfeld_mac_lfkp_test.dir/tests/mac_lfkp_test.cpp.o
+[340/409] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_backward_cuda_test.dir/tests/mac_fastgs_backward_cuda_test.cpp.o
+[341/409] Building CXX object CMakeFiles/lichtfeld_mac_quantized_optimizer_test.dir/tests/mac_quantized_optimizer_test.cpp.o
+[342/409] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_trainer_check.dir/tests/mac_fastgs_trainer_check.cpp.o
+[343/409] Building CXX object CMakeFiles/lichtfeld_mac_fastgs_normal_cuda_test.dir/tests/mac_fastgs_normal_cuda_test.cpp.o
+[344/409] Building CXX object CMakeFiles/lichtfeld_mac_normal_flatten_test.dir/tests/mac_normal_flatten_test.cpp.o
+[345/409] Building CXX object CMakeFiles/lichtfeld_mac_normal_trainer_wiring_test.dir/tests/mac_normal_trainer_wiring_test.cpp.o
+[346/409] Building CXX object CMakeFiles/lichtfeld_mac_primitive_normal_test.dir/tests/mac_primitive_normal_test.cpp.o
+[347/409] Building CXX object CMakeFiles/lichtfeld_mac_ssi_anchor_test.dir/tests/mac_ssi_anchor_test.cpp.o
+[348/409] Building CXX object CMakeFiles/lichtfeld_mac_primitive_normal_fixture_test.dir/tests/primitive_normal_fixture_test.cpp.o
+[349/409] Linking CXX static library liblfs_mac_tensor_neutral.a
+[350/409] Building CXX object CMakeFiles/lichtfeld_mac_primitive_normal_cuda_test.dir/tests/mac_primitive_normal_cuda_test.cpp.o
+[351/409] Linking CXX executable lichtfeld_mac_gpu_smoke
+[352/409] Linking CXX executable lichtfeld_mac_camera_test
+[353/409] Linking CXX executable lichtfeld_mac_camera_gpu_test
+[354/409] Linking CXX executable lichtfeld_mac_ply_test
+[355/409] Linking CXX executable LichtFeld-Mac-Preview.app/Contents/MacOS/LichtFeld-Mac-Preview
+[356/409] Linking CXX executable lichtfeld_mac_training_runtime_test
+[357/409] Linking CXX executable lichtfeld_mac_diagnostics_test
+[358/409] Linking CXX executable lichtfeld_mac_optimizer_reference
+[359/409] Linking CXX executable lichtfeld_mac_training_gpu_numerics
+[360/409] Linking CXX executable lichtfeld_mac_training_gradient_test
+[361/409] Building CXX object CMakeFiles/lichtfeld_mac_tensor_core_test.dir/tests/mac_tensor_core_test.cpp.o
+[362/409] Linking CXX executable lichtfeld_mac_train
+[363/409] Linking CXX executable lichtfeld_mac_training_checkpoint_test
+[364/409] Linking CXX executable lichtfeld_mac_masked_cli_cpu_test
+[365/409] Linking CXX executable lichtfeld_mac_training_composite_test
+[366/409] Linking CXX executable lichtfeld_mac_joint_adam_gpu_test
+[367/409] Linking CXX executable lichtfeld_mac_joint_adam_reference
+[368/409] Linking CXX executable lichtfeld_mac_ssim_gpu_test
+[369/409] Linking CXX executable lichtfeld_mac_ssim_reference
+[370/409] Linking CXX executable lichtfeld_mac_schedule_test
+[371/409] Linking CXX executable lichtfeld_mac_topology_reference
+[372/409] Linking CXX executable lichtfeld_mac_training_depth_test
+[373/409] Linking CXX executable lichtfeld_mac_refinement_test
+[374/409] Linking CXX executable lichtfeld_mac_uint8_loss_reference
+[375/409] Linking CXX executable lichtfeld_mac_training_regularization_test
+[376/409] Linking CXX executable lichtfeld_mac_sh_value_test
+[377/409] Linking CXX executable lichtfeld_mac_sh_value_cuda_test
+[378/409] Linking CXX executable lichtfeld_mac_training_mask_test
+[379/409] Linking CXX executable lichtfeld_mac_sh_rounding_cuda_test
+[380/409] Linking CXX executable lichtfeld_mac_mask_cuda_test
+[381/409] Linking CXX executable lichtfeld_mac_masked_photometric_test
+[382/409] Linking CXX executable lichtfeld_mac_masked_photometric_cuda_test
+[383/409] Linking CXX executable lichtfeld_mac_masked_image_bridge_test
+[384/409] Linking CXX executable lichtfeld_mac_masked_loss_operation_test
+[385/409] Linking CXX executable lichtfeld_mac_ssi_depth_test
+[386/409] Linking CXX executable lichtfeld_mac_ssi_depth_cuda_test
+[387/409] Linking CXX executable lichtfeld_mac_normal_loss_test
+[388/409] Linking CXX executable lichtfeld_mac_normal_soft64_test
+[389/409] Linking CXX executable lichtfeld_mac_normal_consistency_test
+[390/409] Linking CXX executable lichtfeld_mac_normal_prior_depth_test
+[391/409] Linking CXX executable lichtfeld_mac_normal_consistency_cuda_test
+[392/409] Linking CXX executable lichtfeld_mac_mrnf_test
+[393/409] Linking CXX executable lichtfeld_mac_fastgs_forward_cuda_test
+[394/409] Linking CXX executable lichtfeld_mac_sparsity_test
+[395/409] Linking CXX executable lichtfeld_mac_igs_test
+[396/409] Linking CXX executable lichtfeld_mac_mcmc_test
+[397/409] Linking CXX executable lichtfeld_mac_lfkp_test
+[398/409] Linking CXX executable lichtfeld_mac_quantized_optimizer_test
+[399/409] Linking CXX executable lichtfeld_mac_fastgs_backward_cuda_test
+[400/409] Linking CXX executable lichtfeld_mac_fastgs_normal_cuda_test
+[401/409] Linking CXX executable lichtfeld_mac_fastgs_trainer_check
+[402/409] Linking CXX executable lichtfeld_mac_normal_trainer_wiring_test
+[403/409] Linking CXX executable lichtfeld_mac_normal_flatten_test
+[404/409] Linking CXX executable lichtfeld_mac_ssi_anchor_test
+[405/409] Linking CXX executable lichtfeld_mac_primitive_normal_test
+[406/409] Linking CXX executable lichtfeld_mac_primitive_normal_fixture_test
+[407/409] Linking CXX executable lichtfeld_mac_primitive_normal_cuda_test
+[408/409] Linking CXX executable lichtfeld_mac_tensor_core_test
+build_status=0 at 01:47:36
+=== ctest 01:47:36 ===
+Test project /Users/ben/work/lichtfeld-local-build-tensor/training
+      Start  1: mac_preview_gpu
+      Start  2: mac_preview_camera
+ 1/86 Test  #2: mac_preview_camera ....................   Passed    0.61 sec
+      Start  3: mac_preview_camera_gpu
+ 2/86 Test  #1: mac_preview_gpu .......................   Passed    2.29 sec
+      Start  4: mac_preview_ply
+ 3/86 Test  #4: mac_preview_ply .......................   Passed    0.21 sec
+      Start  5: mac_preview_cli
+ 4/86 Test  #5: mac_preview_cli .......................   Passed    0.47 sec
+      Start  6: mac_training_runtime
+ 5/86 Test  #6: mac_training_runtime ..................   Passed    0.71 sec
+      Start  7: mac_training_diagnostics
+ 6/86 Test  #7: mac_training_diagnostics ..............   Passed    0.21 sec
+      Start  8: mac_training_optimizer_reference
+ 7/86 Test  #3: mac_preview_camera_gpu ................   Passed    3.32 sec
+      Start  9: mac_training_gpu_numerics
+ 8/86 Test  #8: mac_training_optimizer_reference ......   Passed    0.19 sec
+      Start 10: mac_training_gradients
+ 9/86 Test  #9: mac_training_gpu_numerics .............   Passed    0.77 sec
+      Start 11: mac_training_checkpoint
+10/86 Test #11: mac_training_checkpoint ...............   Passed    0.37 sec
+      Start 12: mac_masked_cli_cpu
+11/86 Test #12: mac_masked_cli_cpu ....................   Passed    0.31 sec
+      Start 13: mac_training_cli
+12/86 Test #10: mac_training_gradients ................   Passed    3.46 sec
+      Start 14: mac_training_runtime_files_cpu
+13/86 Test #14: mac_training_runtime_files_cpu ........   Passed    0.29 sec
+      Start 15: mac_training_resume_inspection
+14/86 Test #15: mac_training_resume_inspection ........   Passed    1.94 sec
+      Start 16: mac_training_composite
+15/86 Test #16: mac_training_composite ................   Passed   12.51 sec
+      Start 17: mac_training_joint_adam
+16/86 Test #17: mac_training_joint_adam ...............   Passed    0.54 sec
+      Start 18: mac_training_joint_adam_reference
+17/86 Test #18: mac_training_joint_adam_reference .....   Passed    0.22 sec
+      Start 19: mac_training_ssim
+18/86 Test #19: mac_training_ssim .....................   Passed    0.76 sec
+      Start 20: mac_training_ssim_reference
+19/86 Test #20: mac_training_ssim_reference ...........   Passed    2.02 sec
+      Start 21: mac_training_topology_reference
+20/86 Test #21: mac_training_topology_reference .......   Passed    0.29 sec
+      Start 22: mac_training_schedule
+21/86 Test #22: mac_training_schedule .................   Passed    0.18 sec
+      Start 23: mac_training_refinement
+22/86 Test #23: mac_training_refinement ...............   Passed    1.03 sec
+      Start 24: mac_training_depth
+23/86 Test #24: mac_training_depth ....................   Passed    2.92 sec
+      Start 25: mac_training_uint8_loss_reference
+24/86 Test #25: mac_training_uint8_loss_reference .....   Passed    0.23 sec
+      Start 26: mac_training_regularization
+25/86 Test #26: mac_training_regularization ...........   Passed    0.97 sec
+      Start 27: mac_training_sh_value_cpu
+26/86 Test #27: mac_training_sh_value_cpu .............   Passed    0.22 sec
+      Start 28: mac_training_sh_value
+27/86 Test #28: mac_training_sh_value .................   Passed    1.34 sec
+      Start 29: mac_training_sh_value_cuda_exact
+28/86 Test #13: mac_training_cli ......................   Passed   27.64 sec
+      Start 30: mac_training_sh_rounding_cuda_exact
+29/86 Test #29: mac_training_sh_value_cuda_exact ......   Passed    1.13 sec
+      Start 31: mac_training_mask_cpu
+30/86 Test #30: mac_training_sh_rounding_cuda_exact ...   Passed    1.23 sec
+      Start 32: mac_training_mask
+31/86 Test #31: mac_training_mask_cpu .................   Passed    0.22 sec
+      Start 33: mac_training_mask_cuda
+32/86 Test #33: mac_training_mask_cuda ................   Passed    1.26 sec
+      Start 34: mac_masked_photometric_cpu
+33/86 Test #34: mac_masked_photometric_cpu ............   Passed    0.23 sec
+      Start 35: mac_masked_photometric
+34/86 Test #32: mac_training_mask .....................   Passed    1.66 sec
+      Start 36: mac_masked_photometric_cuda
+35/86 Test #35: mac_masked_photometric ................   Passed    1.17 sec
+      Start 37: mac_masked_image_bridge_cpu
+36/86 Test #37: mac_masked_image_bridge_cpu ...........   Passed    0.25 sec
+      Start 38: mac_masked_image_bridge
+37/86 Test #36: mac_masked_photometric_cuda ...........   Passed    1.45 sec
+      Start 39: mac_masked_loss_operation
+38/86 Test #39: mac_masked_loss_operation .............   Passed    1.68 sec
+      Start 40: mac_ssi_depth_cpu
+39/86 Test #40: mac_ssi_depth_cpu .....................   Passed    0.22 sec
+      Start 41: mac_ssi_depth
+40/86 Test #41: mac_ssi_depth .........................   Passed    0.85 sec
+      Start 42: mac_ssi_depth_cuda
+41/86 Test #38: mac_masked_image_bridge ...............   Passed    3.77 sec
+      Start 43: mac_normal_loss_cpu
+42/86 Test #42: mac_ssi_depth_cuda ....................   Passed    1.26 sec
+      Start 44: mac_normal_loss
+43/86 Test #43: mac_normal_loss_cpu ...................   Passed    0.48 sec
+      Start 45: mac_normal_soft64
+44/86 Test #45: mac_normal_soft64 .....................   Passed    0.54 sec
+      Start 46: mac_normal_consistency_cpu
+45/86 Test #46: mac_normal_consistency_cpu ............   Passed    0.32 sec
+      Start 47: mac_normal_consistency
+46/86 Test #44: mac_normal_loss .......................   Passed    1.49 sec
+      Start 48: mac_normal_consistency_precise
+47/86 Test #48: mac_normal_consistency_precise ........***Failed    3.57 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+Arithmetic variant: precise IEEE fallback
+DepthConsistency case 1 1x1 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 2 1x1 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 3 3x3 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 4 3x3 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 5 9x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 6 9x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 7 10x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 8 10x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 9 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 10 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 11 17x19 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 12 17x19 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 13 513x513 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 14 513x513 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 15 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 16 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 17 11x12 roi=0 weight=0 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 18 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=45,9,-2,20
+DepthConsistency case 19 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 20 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 21 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 22 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 23 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 24 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 25 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 26 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 27 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 28 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 29 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 30 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 31 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 32 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 33 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 34 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 35 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 36 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 37 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 38 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 39 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 40 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 41 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 42 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 43 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 44 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 45 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 46 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 47 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=20,18,4.8,5.2
+DepthConsistency case 48 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=1,1,0,0
+NUMERIC FAILURE: GPU accumulated-depth adjoint[14] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[15] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[16] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[17] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[18] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[19] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[20] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[21] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[26] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[27] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[28] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[29] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[30] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[31] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[32] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[33] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[38] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[39] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[40] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[41] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[42] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[43] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[44] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[45] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[50] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[51] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[52] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[53] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[54] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[55] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[56] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[57] got=-0.020264 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[62] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[63] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[64] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[65] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[66] got=-0.020142 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[67] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[68] got=-0.019897 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[69] got=-0.020264 want=-0.020000
+DepthConsistency case 49 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+FAIL DepthConsistency GPU mode: 5341195 total checks, 144 numerical failures on Apple M1 Pro
+CUDA atomic/FMA equivalence and renderer/CLI integration remain unverified.
+
+      Start 49: mac_normal_prior_depth_cpu
+48/86 Test #49: mac_normal_prior_depth_cpu ............   Passed    0.22 sec
+      Start 50: mac_normal_prior_depth
+49/86 Test #47: mac_normal_consistency ................***Failed    5.11 sec
+PASS DepthConsistency independent CPU objective/FD/metadata: 3084 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+DepthConsistency case 1 1x1 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 2 1x1 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 3 3x3 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 4 3x3 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 5 9x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 6 9x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 7 10x10 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 8 10x10 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 9 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 10 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 11 17x19 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 12 17x19 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 13 513x513 roi=0 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 14 513x513 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 15 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 16 10x10 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 17 11x12 roi=0 weight=0 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 18 11x12 roi=0 weight=0.05 firstDepth=1.2 intrinsics=45,9,-2,20
+DepthConsistency case 19 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 20 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 21 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 22 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 23 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 24 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 25 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 26 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 27 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 28 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 29 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 30 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 31 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 32 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 33 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 34 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 35 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 36 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+DepthConsistency case 37 11x12 roi=1 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 38 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 39 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 40 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 41 11x12 roi=0 weight=0.05 firstDepth=10 intrinsics=20,18,4.8,5.2
+DepthConsistency case 42 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 43 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 44 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 45 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 46 11x12 roi=0 weight=0.05 firstDepth=1 intrinsics=20,18,4.8,5.2
+DepthConsistency case 47 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=20,18,4.8,5.2
+DepthConsistency case 48 11x12 roi=0 weight=0.05 firstDepth=5e-07 intrinsics=1,1,0,0
+NUMERIC FAILURE: GPU accumulated-depth adjoint[1] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[2] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[3] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[4] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[5] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[6] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[7] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[8] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[9] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[10] got=-0.019984 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[14] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[15] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[16] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[17] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[18] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[19] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[20] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[21] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[26] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[27] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[28] got=-0.019913 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[29] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[30] got=-0.020035 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[31] got=-0.020096 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[32] got=-0.019974 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[33] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[38] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[39] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[40] got=-0.019895 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[41] got=-0.019956 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[42] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[43] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[44] got=-0.019895 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[45] got=-0.020017 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[50] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[51] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[52] got=-0.019958 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[53] got=-0.020020 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[54] got=-0.020081 want=-0.020000
+NUMERIC FAILURE: GPU accumulated-depth adjoint[55] got=-0.020081 want=-0.020000
+DepthConsistency case 49 11x12 roi=1 weight=0.05 firstDepth=1.2 intrinsics=20,18,4.8,5.2
+FAIL DepthConsistency GPU mode: 5341195 total checks, 184 numerical failures on Apple M1 Pro
+CUDA atomic/FMA equivalence and renderer/CLI integration remain unverified.
+
+      Start 51: mac_normal_prior_depth_precise
+50/86 Test #50: mac_normal_prior_depth ................***Failed    3.08 sec
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+PriorDepth shared tiny-depth regression: 11x12, D=.5e-6, alpha=.5, prior=(1,0,0), K={1,1,0,0}, weight=.05, depth seed=-.02; inspect index14
+NUMERICAL FAILURE: GPU additive accumulated depth index 1 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 2 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 3 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 4 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 5 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 6 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 7 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 8 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 9 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 10 got=-0.019984 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 14 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 15 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 16 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 17 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 18 got=-0.020096 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 19 got=-0.020096 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 20 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 21 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 26 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 27 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 28 got=-0.019913 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 29 got=-0.019974 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 30 got=-0.020035 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 31 got=-0.020096 want=-0.020000
+NUMERIC FAILURE: Finite arithmetic/diagnostic overflow refuses privately (field 3)
+FAIL PriorDepth GPU mode: 185 numerical failures across 2143748 checks
+
+      Start 52: mac_normal_consistency_cuda
+51/86 Test #51: mac_normal_prior_depth_precise ........***Failed    2.75 sec
+PASS PriorDepth independent CPU objective/FD/metadata: 2086 checks; no GPU initialized
+Vulkan device: Apple M1 Pro, subgroup=32
+Arithmetic variant: precise IEEE fallback
+PriorDepth shared tiny-depth regression: 11x12, D=.5e-6, alpha=.5, prior=(1,0,0), K={1,1,0,0}, weight=.05, depth seed=-.02; inspect index14
+NUMERICAL FAILURE: GPU additive accumulated depth index 14 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 15 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 16 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 17 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 18 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 19 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 20 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 21 got=-0.020264 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 26 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 27 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 28 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 29 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 30 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 31 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 32 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 33 got=-0.020264 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 38 got=-0.020081 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 39 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 40 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 41 got=-0.019958 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 42 got=-0.020142 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 43 got=-0.020020 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 44 got=-0.019897 want=-0.020000
+NUMERICAL FAILURE: GPU additive accumulated depth index 45 got=-0.020264 want=-0.020000
+FAIL PriorDepth GPU mode: 144 numerical failures across 2143750 checks
+
+      Start 53: mac_fastgs_forward_cuda
+52/86 Test #53: mac_fastgs_forward_cuda ...............***Failed    0.70 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+Projection variant: projection_forward (Apple production path)
+n64_17x15_cam0_sh0: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 4/255
+n64_17x15_cam1_sh3: active both 51 cudaOnly 13 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n64_33x32_cam0_sh0: active both 61 cudaOnly 0 appleOnly 2; tiles identical 0/6 sameSet 2; pixel color equal 106/3168 T equal 83/1056
+n64_33x32_cam1_sh3: active both 53 cudaOnly 10 appleOnly 1; tiles identical 0/6 sameSet 0; pixel color equal 67/3168 T equal 87/1056
+n64_64x48_cam0_sh0: active both 60 cudaOnly 0 appleOnly 1; tiles identical 0/12 sameSet 4; pixel color equal 789/9216 T equal 512/3072
+n64_64x48_cam1_sh3: active both 56 cudaOnly 1 appleOnly 1; tiles identical 3/12 sameSet 3; pixel color equal 1639/9216 T equal 861/3072
+n257_17x15_cam0_sh3: active both 257 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 0/255
+n257_17x15_cam1_sh3: active both 216 cudaOnly 40 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n257_33x32_cam0_sh3: active both 244 cudaOnly 0 appleOnly 3; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 3/1056
+n257_33x32_cam1_sh3: active both 215 cudaOnly 36 appleOnly 4; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 9/1056
+n257_64x48_cam0_sh3: active both 221 cudaOnly 0 appleOnly 4; tiles identical 0/12 sameSet 0; pixel color equal 41/9216 T equal 44/3072
+n257_64x48_cam1_sh3: active both 209 cudaOnly 3 appleOnly 5; tiles identical 0/12 sameSet 0; pixel color equal 137/9216 T equal 137/3072
+n1024_17x15_cam0_sh3: active both 1020 cudaOnly 0 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_17x15_cam1_sh0: active both 870 cudaOnly 152 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_33x32_cam0_sh3: active both 979 cudaOnly 0 appleOnly 17; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_33x32_cam1_sh0: active both 868 cudaOnly 135 appleOnly 7; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_64x48_cam0_sh3: active both 891 cudaOnly 0 appleOnly 22; tiles identical 0/12 sameSet 0; pixel color equal 0/9216 T equal 0/3072
+n1024_64x48_cam1_sh0: active both 802 cudaOnly 13 appleOnly 17; tiles identical 0/12 sameSet 0; pixel color equal 3/9216 T equal 3/3072
+edge_n8_17x15_cam0_sh3: active both 2 cudaOnly 1 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+report: "/Users/ben/work/lichtfeld-local-build-tensor/training/comparison-reports/fastgs-forward-cuda-1790041707705.json"
+FastGS forward actual-CUDA comparison: 314636 words compared, 89980 equal, 224656 differing
+  activity: 2/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.alpha: 2522/26553 equal, max 1005752832 ulp, within1 704, within4 2188, nonfinite 0
+  blend.color: 2782/79659 equal, max 1040356002 ulp, within1 2253, within4 5432, nonfinite 0
+  blend.contributions: 1040/26553 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.depth_weighted_sum: 1027/26553 equal, max 1025108534 ulp, within1 766, within4 1827, nonfinite 0
+  blend.transmittance: 1743/26553 equal, max 70318486 ulp, within1 1446, within4 2993, nonfinite 0
+  instances.tile_count: 12/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  instances.tile_sequence: 3/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_blend_clamped: 10255/21417 equal, max 15100 ulp, within1 6525, within4 10444, nonfinite 0
+  projection.color_raw: 9879/21417 equal, max 1053840060 ulp, within1 6525, within4 10444, nonfinite 0
+  projection.conic: 2891/21417 equal, max 1197325018 ulp, within1 4798, within4 13148, nonfinite 0
+  projection.depth: 7118/7139 equal, max 2 ulp, within1 13, within4 21, nonfinite 0
+  projection.mean2d: 11632/14278 equal, max 5120 ulp, within1 1570, within4 2123, nonfinite 0
+  projection.opacity: 5075/7139 equal, max 4 ulp, within1 1733, within4 2064, nonfinite 0
+  projection.tile_box: 27733/28556 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tiles_touched: 6266/7139 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 54: mac_fastgs_forward_cuda_fastgs
+53/86 Test #52: mac_normal_consistency_cuda ...........***Failed    2.12 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 fast-math tables: rcp c40838144613… sqrt_even dc6925bfdd56… sqrt_odd ffc55416e158…
+Arithmetic variant: sm75 fast-math tables
+small_depth_exact_seeded: PASS failures=0
+small_depth_zero_seed: PASS failures=0
+small_depth_seeded_two_applications: PASS failures=0
+small_depth_all_ulp_-1: PASS failures=0
+small_depth_all_ulp_1: PASS failures=0
+small_depth_all_ulp_2: PASS failures=0
+small_depth_all_ulp_8: PASS failures=0
+small_depth_all_ulp_64: PASS failures=0
+small_depth_factor_1.0001: PASS failures=0
+small_depth_factor_1.01: PASS failures=0
+small_depth_factor_1.05: PASS failures=0
+small_depth_factor_2.0: PASS failures=0
+small_depth_factor_16.0: PASS failures=0
+small_depth_factor_1024.0: PASS failures=0
+small_fx_bits_1065353215: PASS failures=0
+small_fx_bits_1065353217: PASS failures=0
+small_fx_bits_1056964608: PASS failures=0
+small_fx_bits_1073741824: PASS failures=0
+small_fy_bits_1065353215: PASS failures=0
+small_fy_bits_1065353217: PASS failures=0
+small_fy_bits_1056964608: PASS failures=0
+small_fy_bits_1073741824: PASS failures=0
+small_cx_bits_981668463: PASS failures=0
+small_cx_bits_1056964608: PASS failures=0
+small_cx_bits_1086324736: PASS failures=0
+small_cy_bits_981668463: PASS failures=0
+small_cy_bits_1056964608: PASS failures=0
+small_cy_bits_1085276160: PASS failures=0
+small_single_depth_14_-1: PASS failures=0
+small_single_depth_14_1: PASS failures=0
+small_single_depth_14_64: PASS failures=0
+small_single_depth_65_-1: depth[68] outside frozen bound
+small_single_depth_65_-1: depth[69] outside frozen bound
+small_single_depth_65_-1: depth[74] outside frozen bound
+small_single_depth_65_-1: depth[75] outside frozen bound
+small_single_depth_65_-1: depth[68] outside frozen bound
+small_single_depth_65_-1: depth[69] outside frozen bound
+small_single_depth_65_-1: depth[74] outside frozen bound
+small_single_depth_65_-1: depth[75] outside frozen bound
+small_single_depth_65_-1: FAIL failures=8
+small_single_depth_65_1: PASS failures=0
+small_single_depth_65_64: PASS failures=0
+ordinary_w0_1x1: PASS failures=0
+ordinary_w0_3x3: PASS failures=0
+ordinary_w0_9x10: PASS failures=0
+ordinary_w0_10x10: PASS failures=0
+ordinary_w0_11x12: PASS failures=0
+ordinary_w0_15x17: PASS failures=0
+ordinary_w0_16x16: PASS failures=0
+ordinary_w0_1x257: PASS failures=0
+ordinary_w0_17x19: PASS failures=0
+ordinary_w0_32x33: PASS failures=0
+ordinary_w1_1x1: PASS failures=0
+ordinary_w1_3x3: PASS failures=0
+ordinary_w1_9x10: PASS failures=0
+ordinary_w1_10x10: PASS failures=0
+ordinary_w1_11x12: PASS failures=0
+ordinary_w1_15x17: PASS failures=0
+ordinary_w1_16x16: PASS failures=0
+ordinary_w1_1x257: PASS failures=0
+ordinary_w1_17x19: PASS failures=0
+ordinary_w1_32x33: PASS failures=0
+ordinary_zero_seed: PASS failures=0
+ordinary_seeded_two_applications: PASS failures=0
+inclusive_count64_weight16: PASS failures=0
+weight_just_below16_rounds16: PASS failures=0
+weight_just_above16: PASS failures=0
+count63: PASS failures=0
+count65: PASS failures=0
+loss_weight_0.0: PASS failures=0
+loss_weight_-0.05: PASS failures=0
+flat_normal_z_-1.0: PASS failures=0
+flat_normal_z_1.0: PASS failures=0
+normal_bits_nan: PASS failures=0
+normal_bits_posinf: PASS failures=0
+normal_bits_neginf: PASS failures=0
+depth_bits_nan: PASS failures=0
+depth_bits_posinf: PASS failures=0
+depth_bits_neginf: PASS failures=0
+alpha_bits_nan: PASS failures=0
+alpha_bits_posinf: PASS failures=0
+alpha_bits_neginf: PASS failures=0
+roi_bits_nan: PASS failures=0
+roi_bits_posinf: PASS failures=0
+roi_bits_neginf: PASS failures=0
+alpha_boundary_0: PASS failures=0
+alpha_boundary_1056964607: PASS failures=0
+alpha_boundary_1056964608: PASS failures=0
+alpha_boundary_1056964609: PASS failures=0
+depth_boundary_3212836864: PASS failures=0
+depth_boundary_0: PASS failures=0
+depth_boundary_889599932: PASS failures=0
+depth_boundary_889599933: PASS failures=0
+normal_norm_boundary_1036831948: PASS failures=0
+normal_norm_boundary_1036831949: PASS failures=0
+normal_norm_boundary_1036831950: PASS failures=0
+jump_boundary_1093140479: PASS failures=0
+jump_boundary_1093140480: PASS failures=0
+jump_boundary_1093140481: PASS failures=0
+all_roi_zero: PASS failures=0
+all_roi_negative: PASS failures=0
+all_roi_subnormal: PASS failures=0
+all_roi_minnormal: PASS failures=0
+all_roi_soft: PASS failures=0
+all_roi_over_one: PASS failures=0
+roi_center_excluded_receiver_live: PASS failures=0
+roi_border_zero_receivers_live: PASS failures=0
+cross_below_floor: PASS failures=0
+cross_boundary_near: PASS failures=0
+cross_valid: PASS failures=0
+diagnostic_fx_bits_zero: PASS failures=0
+diagnostic_fx_bits_nan: PASS failures=0
+diagnostic_fx_bits_infinity: PASS failures=0
+diagnostic_weight_bits_zero: PASS failures=0
+diagnostic_weight_bits_nan: PASS failures=0
+diagnostic_weight_bits_infinity: PASS failures=0
+finite_huge_depth: PASS failures=0
+finite_huge_normal: PASS failures=0
+empty_0x0: PASS failures=0
+empty_0x7: PASS failures=0
+unsupported_uint8: PASS failures=0
+unsupported_half: PASS failures=0
+unsupported_layout: PASS failures=0
+DepthConsistency actual-CUDA: 162022 checks; 8 failures; 160158 finite components; 528 raw differences; 4 API gaps
+
+      Start 55: mac_fastgs_forward_cuda_sm75
+54/86 Test #55: mac_fastgs_forward_cuda_sm75 ..........***Failed    0.66 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+sm_75 table rcp c40838144613...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+Projection variant: projection_forward_fastgs_sm75 (pinned FastGS arithmetic, sm_75 tables)
+n64_17x15_cam0_sh0: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 2/255
+n64_17x15_cam1_sh3: active both 64 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 6/255
+n64_33x32_cam0_sh0: active both 61 cudaOnly 0 appleOnly 2; tiles identical 0/6 sameSet 2; pixel color equal 305/3168 T equal 190/1056
+n64_33x32_cam1_sh3: active both 63 cudaOnly 0 appleOnly 1; tiles identical 0/6 sameSet 0; pixel color equal 190/3168 T equal 189/1056
+n64_64x48_cam0_sh0: active both 60 cudaOnly 0 appleOnly 1; tiles identical 0/12 sameSet 4; pixel color equal 1906/9216 T equal 1176/3072
+n64_64x48_cam1_sh3: active both 57 cudaOnly 0 appleOnly 1; tiles identical 3/12 sameSet 4; pixel color equal 3524/9216 T equal 1796/3072
+n257_17x15_cam0_sh3: active both 257 cudaOnly 0 appleOnly 0; tiles identical 0/2 sameSet 1; pixel color equal 0/765 T equal 0/255
+n257_17x15_cam1_sh3: active both 256 cudaOnly 0 appleOnly 1; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n257_33x32_cam0_sh3: active both 244 cudaOnly 0 appleOnly 3; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 1/1056
+n257_33x32_cam1_sh3: active both 251 cudaOnly 0 appleOnly 4; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 15/1056
+n257_64x48_cam0_sh3: active both 221 cudaOnly 0 appleOnly 4; tiles identical 0/12 sameSet 0; pixel color equal 84/9216 T equal 123/3072
+n257_64x48_cam1_sh3: active both 212 cudaOnly 0 appleOnly 5; tiles identical 0/12 sameSet 0; pixel color equal 534/9216 T equal 326/3072
+n1024_17x15_cam0_sh3: active both 1020 cudaOnly 0 appleOnly 3; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_17x15_cam1_sh0: active both 1022 cudaOnly 0 appleOnly 2; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+n1024_33x32_cam0_sh3: active both 979 cudaOnly 0 appleOnly 17; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_33x32_cam1_sh0: active both 1003 cudaOnly 0 appleOnly 7; tiles identical 0/6 sameSet 0; pixel color equal 0/3168 T equal 0/1056
+n1024_64x48_cam0_sh3: active both 891 cudaOnly 0 appleOnly 22; tiles identical 0/12 sameSet 0; pixel color equal 0/9216 T equal 0/3072
+n1024_64x48_cam1_sh0: active both 815 cudaOnly 0 appleOnly 19; tiles identical 0/12 sameSet 0; pixel color equal 7/9216 T equal 20/3072
+edge_n8_17x15_cam0_sh3: active both 2 cudaOnly 1 appleOnly 0; tiles identical 0/2 sameSet 0; pixel color equal 0/765 T equal 0/255
+report: "/Users/ben/work/lichtfeld-local-build-tensor/training/comparison-reports/fastgs-forward-cuda-1790041709305.json"
+FastGS forward actual-CUDA comparison: 321890 words compared, 152348 equal, 169542 differing
+  activity: 3/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.alpha: 4785/26553 equal, max 1005752832 ulp, within1 585, within4 1169, nonfinite 0
+  blend.color: 6550/79659 equal, max 1041244863 ulp, within1 4272, within4 5354, nonfinite 0
+  blend.contributions: 1209/26553 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend.depth_weighted_sum: 2341/26553 equal, max 1025108526 ulp, within1 1328, within4 1644, nonfinite 0
+  blend.transmittance: 3844/26553 equal, max 70318487 ulp, within1 1152, within4 1965, nonfinite 0
+  instances.tile_count: 12/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  instances.tile_sequence: 3/122 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_blend_clamped: 22626/22626 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.color_raw: 22626/22626 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.conic: 22292/22626 equal, max 24 ulp, within1 189, within4 302, nonfinite 0
+  projection.depth: 7542/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.mean2d: 15084/15084 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.opacity: 7542/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tile_box: 29282/30168 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  projection.tiles_touched: 6607/7542 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 56: mac_mrnf_cpu
+55/86 Test #56: mac_mrnf_cpu ..........................   Passed    0.26 sec
+      Start 57: mac_mrnf
+56/86 Test #54: mac_fastgs_forward_cuda_fastgs ........***Failed    1.87 sec
+Vulkan device: Apple M1 Pro, subgroup=32
+Projection variant: fastgs_forward (ported pinned pipeline, sm_75 tables)
+sm_75 table rcp c40838144613...
+sm_75 table sqrt_even dc6925bfdd56...
+sm_75 table sqrt_odd ffc55416e158...
+sm_75 table rsqrt_even c733e1437c71...
+sm_75 table rsqrt_odd fd7b866f4085...
+sm_75 table ex2 b2a42c4a6264...
+sm_75 table ex2_neg 0d10e24ffede...
+sm_75 table lg2 7fd9be9a924e...
+n64_17x15_cam0_sh0: instances 93/93; touched 128/128 sorted 94/94 image 766/766 T 513/513
+n64_17x15_cam1_sh3: instances 91/91; touched 128/128 sorted 92/92 image 766/766 T 513/513
+n64_33x32_cam0_sh0: instances 146/146; touched 128/128 sorted 147/147 image 3169/3169 T 1537/1537
+n64_33x32_cam1_sh3: instances 158/158; touched 128/128 sorted 159/159 image 3070/3169 T 1514/1537
+n64_64x48_cam0_sh0: instances 157/157; touched 128/128 sorted 158/158 image 9217/9217 T 3073/3073
+n64_64x48_cam1_sh3: instances 129/129; touched 128/128 sorted 130/130 image 9217/9217 T 3073/3073
+n257_17x15_cam0_sh3: instances 379/379; touched 514/514 sorted 380/380 image 766/766 T 513/513
+n257_17x15_cam1_sh3: instances 394/394; touched 514/514 sorted 395/395 image 766/766 T 513/513
+n257_33x32_cam0_sh3: instances 617/617; touched 514/514 sorted 618/618 image 3169/3169 T 1537/1537
+n257_33x32_cam1_sh3: instances 585/585; touched 514/514 sorted 586/586 image 3118/3169 T 1495/1537
+n257_64x48_cam0_sh3: instances 590/590; touched 514/514 sorted 591/591 image 9217/9217 T 3073/3073
+n257_64x48_cam1_sh3: instances 569/569; touched 514/514 sorted 570/570 image 9217/9217 T 3073/3073
+n1024_17x15_cam0_sh3: instances 1517/1517; touched 2048/2048 sorted 1518/1518 image 766/766 T 513/513
+n1024_17x15_cam1_sh0: instances 1590/1590; touched 2048/2048 sorted 1591/1591 image 766/766 T 513/513
+n1024_33x32_cam0_sh3: instances 2437/2437; touched 2048/2048 sorted 2438/2438 image 3169/3169 T 1537/1537
+n1024_33x32_cam1_sh0: instances 2432/2432; touched 2048/2048 sorted 2433/2433 image 3132/3169 T 1507/1537
+n1024_64x48_cam0_sh3: instances 2214/2214; touched 2048/2048 sorted 2215/2215 image 9217/9217 T 3073/3073
+n1024_64x48_cam1_sh0: instances 2109/2109; touched 2048/2048 sorted 2110/2110 image 9217/9217 T 3041/3073
+edge_n8_17x15_cam0_sh3: instances 5/5; touched 16/16 sorted 6/6 image 766/766 T 513/513
+report: "/Users/ben/work/lichtfeld-local-build-tensor/training/comparison-reports/fastgs-forward-cuda-1790041709571.json"
+FastGS forward actual-CUDA comparison: 608208 words compared, 607486 equal, 722 differing
+  blend_on_cuda_inputs.alpha: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.depth_map: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.final_transmittance: 31251/31251 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.image: 79678/79678 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  blend_on_cuda_inputs.n_contributions: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.alpha: 26561/26572 equal, max 4 ulp, within1 9, within4 11, nonfinite 0
+  fastgs.color: 32331/32331 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.conic_opacity: 31997/32331 equal, max 24 ulp, within1 189, within4 302, nonfinite 0
+  fastgs.depth_keys: 8097/8097 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.depth_map: 26509/26572 equal, max 3 ulp, within1 60, within4 63, nonfinite 0
+  fastgs.depths: 8097/8097 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.final_transmittance: 31124/31251 equal, max 4 ulp, within1 61, within4 127, nonfinite 0
+  fastgs.image: 79491/79678 equal, max 3 ulp, within1 162, within4 187, nonfinite 0
+  fastgs.instance_indices: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.instance_keys: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.mean2d_bbox: 32331/32331 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.n_contributions: 26572/26572 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.n_touched_tiles: 16156/16156 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.offsets: 16156/16156 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.screen_bounds: 16175/16175 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.sorted_indices: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.sorted_keys: 16231/16231 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  fastgs.tile_ranges: 263/263 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.depth_bits: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.key_end_bit: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+  meta.n_instances: 19/19 equal, max 0 ulp, within1 0, within4 0, nonfinite 0
+
+      Start 58: mac_mrnf_cuda
+57/86 Test #58: mac_mrnf_cuda .........................***Failed    0.53 sec
+PASS cpu parameters: defaults, parse, windows, refusals
+PASS cpu bounds
+PASS cpu gumbel
+PASS cpu models: LAS split, decay, noise
+PASS cpu lfkp: mrnf v3 round trip and refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL mac_mrnf_cuda_fixture.hpp absent: the actual-CUDA oracle has not produced a fixture (cuda-reference qualification gate)
+
+      Start 59: mac_igs_cpu
+58/86 Test #57: mac_mrnf ..............................   Passed    0.69 sec
+      Start 60: mac_igs
+59/86 Test #59: mac_igs_cpu ...........................   Passed    0.24 sec
+      Start 61: mac_igs_cuda
+60/86 Test #61: mac_igs_cuda ..........................***Failed    0.30 sec
+PASS cpu parameters: defaults, parse, refusals
+PASS cpu budget schedule
+PASS cpu normalize
+PASS cpu select
+PASS cpu lfkp: igs+ v1 round trip and refusals
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL mac_igs_cuda_fixture.hpp absent: the actual-CUDA oracle has not produced a fixture (cuda-reference qualification gate)
+
+      Start 62: mac_sparsity_cpu
+61/86 Test #62: mac_sparsity_cpu ......................   Passed    0.23 sec
+      Start 63: mac_sparsity
+62/86 Test #60: mac_igs ...............................   Passed    0.63 sec
+      Start 64: mac_sparsity_cuda
+63/86 Test #64: mac_sparsity_cuda .....................***Failed    0.28 sec
+PASS cpu parameters
+PASS cpu prune_z
+PASS cpu admm models
+Vulkan device: Apple M1 Pro, subgroup=32
+FAIL mac_sparsity_cuda_fixture.hpp absent: the actual-CUDA oracle has not produced a fixture (cuda-reference qualification gate)
+
+      Start 65: mac_mcmc_cpu
+64/86 Test #63: mac_sparsity ..........................   Passed    0.33 sec
+      Start 66: mac_mcmc
+65/86 Test #65: mac_mcmc_cpu ..........................   Passed    0.26 sec
+      Start 67: mac_mcmc_cuda
+66/86 Test #67: mac_mcmc_cuda .........................   Passed    0.41 sec
+      Start 68: mac_lfkp_cpu
+67/86 Test #66: mac_mcmc ..............................   Passed    0.69 sec
+      Start 69: mac_lfkp_inspector_roundtrip
+68/86 Test #68: mac_lfkp_cpu ..........................   Passed    0.23 sec
+      Start 70: mac_quantized_optimizer_cpu
+69/86 Test #70: mac_quantized_optimizer_cpu ...........   Passed    0.21 sec
+      Start 71: mac_quantized_optimizer
+70/86 Test #71: mac_quantized_optimizer ...............   Passed    0.79 sec
+      Start 72: mac_fastgs_backward_cuda_fastgs
+71/86 Test #69: mac_lfkp_inspector_roundtrip ..........   Passed    1.37 sec
+      Start 73: mac_fastgs_normal_cuda_fastgs
+72/86 Test #72: mac_fastgs_backward_cuda_fastgs .......   Passed   46.56 sec
+      Start 74: mac_fastgs_trainer
+73/86 Test #73: mac_fastgs_normal_cuda_fastgs .........   Passed   55.53 sec
+      Start 75: mac_normal_trainer_wiring_cpu
+74/86 Test #75: mac_normal_trainer_wiring_cpu .........   Passed    0.25 sec
+      Start 76: mac_normal_trainer_wiring
+75/86 Test #76: mac_normal_trainer_wiring .............   Passed    1.19 sec
+      Start 77: mac_normal_flatten_cpu
+76/86 Test #77: mac_normal_flatten_cpu ................   Passed    0.24 sec
+      Start 78: mac_normal_flatten
+77/86 Test #78: mac_normal_flatten ....................   Passed    0.56 sec
+      Start 79: mac_ssi_anchor_cpu
+78/86 Test #79: mac_ssi_anchor_cpu ....................   Passed    0.34 sec
+      Start 80: mac_ssi_anchor
+79/86 Test #80: mac_ssi_anchor ........................   Passed    0.46 sec
+      Start 81: mac_primitive_normal_cpu
+80/86 Test #81: mac_primitive_normal_cpu ..............   Passed    0.23 sec
+      Start 82: mac_primitive_normal
+81/86 Test #82: mac_primitive_normal ..................   Passed    2.31 sec
+      Start 83: mac_primitive_normal_cuda
+82/86 Test #83: mac_primitive_normal_cuda .............   Passed    2.81 sec
+      Start 84: mac_primitive_normal_fixture_cpu
+83/86 Test #84: mac_primitive_normal_fixture_cpu ......   Passed    0.34 sec
+      Start 85: mac_comparison_report_harness_cpu
+84/86 Test #85: mac_comparison_report_harness_cpu .....   Passed    1.70 sec
+      Start 86: mac_tensor_core
+85/86 Test #86: mac_tensor_core .......................   Passed    0.20 sec
+86/86 Test #74: mac_fastgs_trainer ....................   Passed   49.82 sec
+
+87% tests passed, 11 tests failed out of 86
+
+Label Time Summary:
+component                       =   4.07 sec*proc (2 tests)
+cuda-reference                  = 115.13 sec*proc (11 tests)
+cuda-reference qualification    =   1.52 sec*proc (4 tests)
+qualification                   = 160.88 sec*proc (10 tests)
+
+Total Test time (real) = 152.66 sec
+
+The following tests FAILED:
+	 47 - mac_normal_consistency (Failed)
+	 48 - mac_normal_consistency_precise (Failed)
+	 50 - mac_normal_prior_depth (Failed)
+	 51 - mac_normal_prior_depth_precise (Failed)
+	 52 - mac_normal_consistency_cuda (Failed)              cuda-reference qualification
+	 53 - mac_fastgs_forward_cuda (Failed)                  cuda-reference qualification
+	 54 - mac_fastgs_forward_cuda_fastgs (Failed)           cuda-reference qualification
+	 55 - mac_fastgs_forward_cuda_sm75 (Failed)             cuda-reference qualification
+	 58 - mac_mrnf_cuda (Failed)                            cuda-reference qualification
+	 61 - mac_igs_cuda (Failed)                             cuda-reference qualification
+	 64 - mac_sparsity_cuda (Failed)                        cuda-reference qualification
+Errors while running CTest
+ctest_status=8 at 01:50:09
+lock released at 01:50:09

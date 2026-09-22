@@ -1,0 +1,244 @@
+{
+  "admission_sha256": "e0e5346eb032e8642c016f894127ec2d10472cc5fb9ed64b33435334820dd9d7",
+  "allowed": false,
+  "policy_revision": "windows-ui-exact-image-v2",
+  "reasons": [
+    "unresolved_pid_9096",
+    "unresolved_pid_8676",
+    "unresolved_pid_7244",
+    "unresolved_pid_2280",
+    "unresolved_pid_14512",
+    "unresolved_pid_14564",
+    "unresolved_pid_6100",
+    "unresolved_pid_14724",
+    "unresolved_pid_4332",
+    "unresolved_pid_12880",
+    "unresolved_pid_17288"
+  ],
+  "report": {
+    "checked_at_utc": "2026-09-22T01:54:34.987139+00:00",
+    "compute_process_count": 11,
+    "elapsed_seconds": 0.10899999999674037,
+    "gpu": {
+      "driver": "610.88",
+      "name": "NVIDIA GeForce RTX 2080",
+      "total_mib": 8192,
+      "used_mib": 135,
+      "utilization_percent": 0
+    },
+    "identities": [
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 9096
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 8676
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 7244
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 2280
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 14512
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 14564
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 6100
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 14724
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 4332
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 12880
+      },
+      {
+        "error": "RuntimeError: Process image is not an allowed System32 UI executable",
+        "pid": 17288
+      }
+    ],
+    "idle_enough": false,
+    "policy": {
+      "allow_resolved_executables": [
+        "C:\\Windows\\System32\\LogonUI.exe",
+        "C:\\Windows\\System32\\dwm.exe"
+      ],
+      "gpu_name": "NVIDIA GeForce RTX 2080",
+      "identity_requirement": "NVML full path == QueryFullProcessImageNameW == GetFinalPathNameByHandleW of the opened executable, exact case-insensitive allowlist match; process active with stable creation time. Record on-disk executable SHA256 and size, not a memory/signature attestation.",
+      "max_executable_bytes": 33554432,
+      "max_process_rows": 32,
+      "max_used_mib": 1024,
+      "max_utilization_percent": 10,
+      "min_free_mib": 256,
+      "mutations": "None: read-only NVIDIA queries, process query handles and executable file reads; no termination, restart, service/driver changes or installation.",
+      "preflight_seconds": 12,
+      "query_seconds_each": 5,
+      "reason": "Coordinator-authorized execution-admission adjustment: follow-up rows were Windows LogonUI.exe and dwm.exe UI contexts. Permit only freshly verified exact System32 executable identities; no numerical-tolerance or source changes.",
+      "revision": "windows-ui-exact-image-v2",
+      "supersedes": "zero-compute-app-rows-v1",
+      "uncertainty": "Any malformed/unknown row, failed query, inaccessible identity/file, unexpected path, exited process, duplicate PID, budget overrun or unknown GPU refuses. No retries."
+    },
+    "process_rows": [
+      {
+        "pid": 9096,
+        "raw_fields": [
+          "9096",
+          " C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 8676,
+        "raw_fields": [
+          "8676",
+          " C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 7244,
+        "raw_fields": [
+          "7244",
+          " C:\\Windows\\explorer.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Windows\\explorer.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 2280,
+        "raw_fields": [
+          "2280",
+          " C:\\Program Files\\WindowsApps\\Microsoft.MicrosoftOfficeHub_19.2609.44031.0_x64__8wekyb3d8bbwe\\M365Copilot.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Program Files\\WindowsApps\\Microsoft.MicrosoftOfficeHub_19.2609.44031.0_x64__8wekyb3d8bbwe\\M365Copilot.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 14512,
+        "raw_fields": [
+          "14512",
+          " C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 14564,
+        "raw_fields": [
+          "14564",
+          " C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 6100,
+        "raw_fields": [
+          "6100",
+          " C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 14724,
+        "raw_fields": [
+          "14724",
+          " C:\\Program Files\\WindowsApps\\Microsoft.549981C3F5F10_4.2308.1005.0_x64__8wekyb3d8bbwe\\Cortana.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Program Files\\WindowsApps\\Microsoft.549981C3F5F10_4.2308.1005.0_x64__8wekyb3d8bbwe\\Cortana.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 4332,
+        "raw_fields": [
+          "4332",
+          " C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 12880,
+        "raw_fields": [
+          "12880",
+          " C:\\Program Files\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Program Files\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+        "reported_used_memory": "[N/A]"
+      },
+      {
+        "pid": 17288,
+        "raw_fields": [
+          "17288",
+          " C:\\Program Files\\Epic Games\\Launcher\\Portal\\Extras\\Overlay\\EOSOverlayRenderer-Win64-Shipping.exe",
+          " [N/A]"
+        ],
+        "reported_executable": "C:\\Program Files\\Epic Games\\Launcher\\Portal\\Extras\\Overlay\\EOSOverlayRenderer-Win64-Shipping.exe",
+        "reported_used_memory": "[N/A]"
+      }
+    ],
+    "queries": [
+      {
+        "command": [
+          "nvidia-smi",
+          "--query-gpu=name,driver_version,utilization.gpu,memory.used,memory.total",
+          "--format=csv,noheader,nounits"
+        ],
+        "exit_code": 0,
+        "raw_stderr": "",
+        "raw_stdout": "NVIDIA GeForce RTX 2080, 610.88, 0, 135, 8192\n"
+      },
+      {
+        "command": [
+          "nvidia-smi",
+          "--query-compute-apps=pid,process_name,used_memory",
+          "--format=csv,noheader,nounits"
+        ],
+        "exit_code": 0,
+        "raw_stderr": "",
+        "raw_stdout": "9096, C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe, [N/A]\n8676, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe, [N/A]\n7244, C:\\Windows\\explorer.exe, [N/A]\n2280, C:\\Program Files\\WindowsApps\\Microsoft.MicrosoftOfficeHub_19.2609.44031.0_x64__8wekyb3d8bbwe\\M365Copilot.exe, [N/A]\n14512, C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe, [N/A]\n14564, C:\\Windows\\SystemApps\\Microsoft.Windows.Search_cw5n1h2txyewy\\SearchApp.exe, [N/A]\n6100, C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe, [N/A]\n14724, C:\\Program Files\\WindowsApps\\Microsoft.549981C3F5F10_4.2308.1005.0_x64__8wekyb3d8bbwe\\Cortana.exe, [N/A]\n4332, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe, [N/A]\n12880, C:\\Program Files\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe, [N/A]\n17288, C:\\Program Files\\Epic Games\\Launcher\\Portal\\Extras\\Overlay\\EOSOverlayRenderer-Win64-Shipping.exe, [N/A]\n"
+      }
+    ],
+    "refusal_reasons": [
+      "unresolved_pid_9096",
+      "unresolved_pid_8676",
+      "unresolved_pid_7244",
+      "unresolved_pid_2280",
+      "unresolved_pid_14512",
+      "unresolved_pid_14564",
+      "unresolved_pid_6100",
+      "unresolved_pid_14724",
+      "unresolved_pid_4332",
+      "unresolved_pid_12880",
+      "unresolved_pid_17288"
+    ]
+  }
+}

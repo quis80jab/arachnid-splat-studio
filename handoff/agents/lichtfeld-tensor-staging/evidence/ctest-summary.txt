@@ -1,0 +1,22 @@
+[361/409] Building CXX object CMakeFiles/lichtfeld_mac_tensor_core_test.dir/tests/mac_tensor_core_test.cpp.o
+[408/409] Linking CXX executable lichtfeld_mac_tensor_core_test
+      Start 86: mac_tensor_core
+85/86 Test #86: mac_tensor_core .......................   Passed    0.20 sec
+87% tests passed, 11 tests failed out of 86
+Total Test time (real) = 152.66 sec
+The following tests FAILED:
+The following tests FAILED:
+	 47 - mac_normal_consistency (Failed)
+	 48 - mac_normal_consistency_precise (Failed)
+	 50 - mac_normal_prior_depth (Failed)
+	 51 - mac_normal_prior_depth_precise (Failed)
+	 52 - mac_normal_consistency_cuda (Failed)              cuda-reference qualification
+	 53 - mac_fastgs_forward_cuda (Failed)                  cuda-reference qualification
+	 54 - mac_fastgs_forward_cuda_fastgs (Failed)           cuda-reference qualification
+	 55 - mac_fastgs_forward_cuda_sm75 (Failed)             cuda-reference qualification
+	 58 - mac_mrnf_cuda (Failed)                            cuda-reference qualification
+	 61 - mac_igs_cuda (Failed)                             cuda-reference qualification
+	 64 - mac_sparsity_cuda (Failed)                        cuda-reference qualification
+Errors while running CTest
+ctest_status=8 at 01:50:09
+lock released at 01:50:09
