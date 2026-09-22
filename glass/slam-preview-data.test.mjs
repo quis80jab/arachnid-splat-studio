@@ -236,3 +236,149 @@ test('completed cache is bounded LRU and invalid frame indexes start no reads',a
   for(const i of [NaN,Infinity,.5,undefined])await assert.rejects(v.frame(i),/Invalid depth frame index/);
   assert.equal(s.calls.length,reads+1);
 });
+
+// ── Native clock pairing for decimated depth (iPad scan-mobile.bag profile) ──
+// Records are authored with explicit chunk/offset identity; pose payloads
+// encode their own physical record (chunk*100+off) so a wrong pairing is
+// visible as a wrong translation, never as an accidental match.
+import {createAccumulator,createAccumulation,frameSequence} from './slam-preview-data.js';
+async function clockFixture({depth:depthRecords,poses:poseRecords,schemas}={}){
+  const entries=list=>list.map(([t,chunk,off])=>({t:String(ns(t)),chunk,off}));
+  const ordinal=list=>{const byChunk=new Map();for(const e of [...list].sort((a,b)=>a.chunk-b.chunk||a.off-b.off)){e.ordinal=byChunk.get(e.chunk)||0;byChunk.set(e.chunk,e.ordinal+1)}return list};
+  const chunkCount=Math.max(...[...depthRecords,...poseRecords].map(r=>r[1]))+1;
+  const index={chunkCount,channels:[
+    {id:0,topic:'/device_0/sensor_0/Depth_0/image/data',schemaId:0,messageEncoding:'ros1'},
+    {id:1,topic:'/device_0/sensor_0/Depth_0/info/camera_info',schemaId:1,messageEncoding:'ros1'},
+    {id:2,topic:'/device_0/sensor_2/Pose_0/pose/transform/data',schemaId:2,messageEncoding:'ros1'},
+  ],schemas:schemas||[{id:0,name:'sensor_msgs/Image'},{id:1,name:'sensor_msgs/CameraInfo'},{id:2,name:'geometry_msgs/Transform'}],
+  timelines:[[0,ordinal(entries(depthRecords))],[1,[{t:String(ns(1)),chunk:0,off:10,ordinal:0}]],[2,ordinal(entries(poseRecords))]]};
+  for(const [,list]of index.timelines)list.sort((a,b)=>BigInt(a.t)<BigInt(b.t)?-1:BigInt(a.t)>BigInt(b.t)?1:a.chunk-b.chunk||a.off-b.off);
+  const calls=[];const s=await BagSource.open({id:'clock',kind:'bag'},{fetchImpl:async url=>{
+    const u=new URL(url,'http://fixture.invalid');if(u.pathname==='/api/bag/index')return {ok:true,json:async()=>index};
+    const channel=Number(u.searchParams.get('channel')),i=Number(u.searchParams.get('index'));calls.push([channel,i]);
+    const e=new Map(index.timelines).get(channel)[i];
+    return {ok:true,json:async()=>({timeMs:Number(BigInt(e.t))/1e6,decoded:channel===0?depth():channel===1?intrinsics:{tx:e.chunk*100+e.off,ty:0,tz:0,qx:0,qy:0,qz:0,qw:1}})};
+  }});s.calls=calls;return s;
+}
+test('decimated depth pairs with the clock-nearest pose only when it is the physically adjacent record',async()=>{
+  // Each depth record is followed by three poses (the real bag: one depth, 21 poses).
+  const s=await clockFixture({depth:[[1000,0,100],[2000,1,100]],poses:[[1001,0,200],[1300,0,300],[1600,0,400],[2001,1,200],[2300,1,300],[2600,1,400]]});
+  const v=await createSlamSource({id:'clock',kind:'bag'},{source:s});
+  assert.deepEqual(v.posePairing,{mode:'native-timestamp',paired:2,unpaired:0,windowMs:150});
+  assert.equal((await v.frame(0)).pose.tx,200);assert.equal((await v.frame(1)).pose.tx,300);
+  assert.deepEqual(s.calls.filter(([id])=>id===2),[[2,0],[2,3]]);
+});
+test('the pairing window follows the recorded pose interval, and frames outside it stay unpaired and unread',async()=>{
+  const s=await clockFixture({depth:[[1000,0,100],[5000,1,100]],poses:[[1001,0,200],[1300,0,300],[1600,0,400],[1900,0,500]]});
+  const v=await createSlamSource({id:'clock',kind:'bag'},{source:s});
+  assert.deepEqual(v.posePairing,{mode:'native-timestamp',paired:1,unpaired:1,windowMs:150});
+  assert.equal((await v.frame(0)).pose.tx,200);assert.equal((await v.frame(1)).pose,null);
+  assert.deepEqual(s.calls.filter(([id])=>id===2),[[2,0]]);
+});
+for(const [name,layout,reason]of [
+  ['sentinel pose clocks',{depth:[[1000,0,100],[2000,1,100]],poses:[[536.870912,0,200],[536.870912,0,300],[536.870912,1,200]]},/not strictly increasing/],
+  ['pose clocks out of physical order',{depth:[[1000,0,100],[2000,1,100]],poses:[[1001,0,200],[2001,0,300],[1300,1,200]]},/not strictly increasing/],
+  ['depth clocks out of physical order',{depth:[[2000,0,100],[1000,1,100]],poses:[[1001,0,200],[1300,0,300],[2001,1,200]]},/depth clocks disagree/],
+  ['clock-nearest pose that is not the adjacent record',{depth:[[1000,0,300]],poses:[[1001,0,100],[1300,0,200]]},/not the physically adjacent/],
+  ['a single pose',{depth:[[1000,0,100],[2000,1,100]],poses:[[1001,0,200]]},/single pose/],
+  ['no pose inside the window',{depth:[[1000,0,100]],poses:[[3000,0,200],[3300,0,300]]},/no pose within/],
+]){
+  test(`unequal depth/pose counts refuse ${name} without proportional guesses`,async()=>{
+    const s=await clockFixture(layout),v=await createSlamSource({id:'clock',kind:'bag'},{source:s});
+    assert.equal(v.posePairing.mode,'unavailable');assert.match(v.posePairing.reason,/unverified/);assert.match(v.posePairing.reason,reason);
+    assert.equal((await v.frame(0)).pose,null);assert.equal(s.calls.some(([id])=>id===2),false);
+  });
+}
+test('lockstep pairing reports its counts and the physical frame sequence',async()=>{
+  const s=await nativeFixture(),v=await createSlamSource({id:'native',kind:'bag'},{source:s});
+  assert.deepEqual(v.posePairing,{mode:'native-ordinal',paired:2,unpaired:0});
+  // Timeline index 1 (t=1000) was written in chunk 1; index 0 (t=2000) in chunk 0.
+  assert.deepEqual([...v.sequence],[0,1].map(i=>s.chanTimeline.get(0).findIndex(e=>e.chunk===i)));
+  assert.deepEqual(frameSequence([{t:1n},{t:2n}]),[0,1]);
+  assert.deepEqual([...(await createSlamSource({id:'json'},{source:fixture()})).sequence],[0,1]);
+});
+
+// ── Accumulation ──
+test('accumulator keeps one point per voxel inside its budget and counts every refusal',()=>{
+  const a=createAccumulator({budget:2,voxel:.1});
+  assert.deepEqual(a.add([[0,0,0,1,2,3],[.05,.05,.05,9,9,9],[NaN,0,0,0,0,0]]),[[0,0,0,1,2,3]]);
+  assert.deepEqual(a.add([[1,0,0,4,5,6],[2,0,0,7,8,9]]),[[1,0,0,4,5,6]]);
+  assert.deepEqual([a.count,a.duplicates,a.dropped,a.full],[2,1,1,true]);
+  assert.deepEqual([...a.positions.slice(0,6)],[0,0,0,1,0,0]);assert.deepEqual([...a.colors.slice(0,6)],[1,2,3,4,5,6]);
+  assert.deepEqual(a.bounds().center,[.5,0,0]);
+  a.clear();assert.deepEqual([a.count,a.duplicates,a.dropped,a.bounds()],[0,0,0,null]);
+  assert.throws(()=>createAccumulator({budget:0}),/budget/);assert.throws(()=>createAccumulator({voxel:-1}),/voxel/);
+});
+const rotatedY90=x=>({translation:{x,y:0,z:0},rotation:{x:0,y:Math.SQRT1_2,z:0,w:Math.SQRT1_2}});
+test('accumulated points are each frame\'s deprojection rotated and translated by its own recorded pose',async()=>{
+  const s=fixture({poseTimes:[1000,2000]}),original=s.indexedMessage;
+  s.indexedMessage=async(id,i)=>id===2?{timeMs:(i+1)*1000,decoded:rotatedY90(10*(i+1))}:original(id,i);
+  const v=await createSlamSource({id:'pose'},{source:s}),pushed=[];
+  const a=createAccumulation(v,{voxel:.01,onFrame:(added,f)=>pushed.push({index:f.index,added}),yieldFrame:()=>Promise.resolve()});
+  await a.start();
+  // Camera points (0,0,-1) and (.5,0,-1); a +90° yaw about Y maps (x,y,z)→(z,y,-x).
+  const near=(p,q)=>p.every((v,i)=>Math.abs(v-q[i])<1e-6);
+  assert.equal(pushed.length,2);assert.deepEqual(pushed.map(p=>p.index),[0,1]);
+  assert.ok(near(pushed[0].added[0].slice(0,3),[9,0,0]));assert.ok(near(pushed[0].added[1].slice(0,3),[9,0,-.5]));
+  assert.ok(near(pushed[1].added[0].slice(0,3),[19,0,0]));assert.ok(near(pushed[1].added[1].slice(0,3),[19,0,-.5]));
+  assert.deepEqual({...a.state},{running:false,paused:false,done:true,cancelled:false,error:null,frames:2,posed:2,skipped:0,points:4,duplicates:0,dropped:0,budget:400000,voxel:.01,total:2,position:1});
+  assert.ok(near(a.bounds().min,[9,0,-.5]));assert.ok(near(a.bounds().max,[19,0,0]));
+});
+test('frames without a usable pose are skipped and counted, never placed at the origin',async()=>{
+  const s=fixture({poseTimes:[1000,9000]}),v=await createSlamSource({id:'skip'},{source:s}),pushed=[];
+  const a=createAccumulation(v,{onFrame:added=>pushed.push(...added),yieldFrame:()=>Promise.resolve()});
+  await a.start();
+  assert.equal(a.state.posed,1);assert.equal(a.state.skipped,1);assert.equal(a.state.points,2);
+  assert.ok(pushed.every(p=>p[0]>=9.5),'only frame 0, translated by its pose, was accumulated');
+  assert.equal(a.addFrame(await v.frame(1)).length,0);assert.equal(a.state.frames,2,'revisited frames are not counted twice');
+});
+test('accumulation is refused up front when the recording has no usable pose pairing',async()=>{
+  const v=await createSlamSource({id:'none'},{source:fixture()});
+  assert.throws(()=>createAccumulation(v),/Accumulation refused: No pose stream/);
+  const s=await nativeFixture({mutate:index=>index.timelines[0][1].pop()}),u=await createSlamSource({id:'native'},{source:s});
+  assert.throws(()=>createAccumulation(u),/Accumulation refused: Native bag pose pairing unverified/);
+});
+test('the budget bounds the renderer feed; dropped points are reported instead of silently lost',async()=>{
+  const s=fixture({count:3,poseTimes:[1000,2000,3000]}),v=await createSlamSource({id:'budget'},{source:s});let fed=0;
+  const a=createAccumulation(v,{budget:3,voxel:.01,onFrame:added=>fed+=added.length,yieldFrame:()=>Promise.resolve()});
+  await a.start();
+  assert.equal(fed,3);assert.equal(a.state.points,3);assert.equal(a.state.dropped,3);assert.equal(a.state.posed,3);
+});
+test('cancellation stops between frames, resumes from its position, and never double counts',async()=>{
+  const s=fixture({count:4,poseTimes:[1000,2000,3000,4000]}),v=await createSlamSource({id:'cancel'},{source:s});
+  const progress=[];let a;
+  // Cancel is requested from a UI-like caller between frames; the loop's own
+  // yield must not await the loop it belongs to.
+  a=createAccumulation(v,{onProgress:st=>progress.push(st.frames),yieldFrame:async()=>{if(a.state.frames===2)void a.cancel()}});
+  await a.start();
+  assert.equal(a.state.frames,2);assert.equal(a.state.cancelled,true);assert.equal(a.state.done,false);assert.equal(a.state.running,false);
+  const reads=s.calls.length;await a.start(a.state.position);
+  assert.equal(a.state.frames,4);assert.equal(a.state.done,true);assert.equal(a.state.posed,4);
+  assert.equal(s.calls.length-reads,2*2,'only the two unvisited frames were read (depth + pose each)');
+  assert.equal(progress.at(-1),4);
+});
+test('pause holds the loop between frames and resume continues it',async()=>{
+  const s=fixture({count:3,poseTimes:[1000,2000,3000]}),v=await createSlamSource({id:'pause'},{source:s});
+  const a=createAccumulation(v,{yieldFrame:()=>Promise.resolve()});
+  const run=a.start();a.pause();await flush();
+  assert.equal(a.state.paused,true);assert.ok(a.state.frames<=1);a.resume();await run;
+  assert.equal(a.state.done,true);assert.equal(a.state.frames,3);
+});
+test('disposing the source aborts a running accumulation without recording an error',async()=>{
+  const s=fixture({count:3,poseTimes:[1000,2000,3000]}),v=await createSlamSource({id:'dispose'},{source:s});
+  const a=createAccumulation(v,{yieldFrame:async()=>{if(a.state.frames===1)v.dispose()}});
+  await a.start();
+  assert.deepEqual([a.state.frames,a.state.cancelled,a.state.error,a.state.running],[1,true,null,false]);
+});
+test('clear resets counts and lets the same frames accumulate again',async()=>{
+  const s=fixture({poseTimes:[1000,2000]}),v=await createSlamSource({id:'clear'},{source:s});
+  const a=createAccumulation(v,{yieldFrame:()=>Promise.resolve()});
+  await a.start();assert.equal(a.state.points,4);await a.clear();
+  assert.deepEqual([a.state.frames,a.state.points,a.state.done,a.bounds()],[0,0,false,null]);
+  await a.start();assert.equal(a.state.points,4);
+});
+test('accumulation steps frames in the bag\'s physical order',async()=>{
+  const s=await nativeFixture(),v=await createSlamSource({id:'native',kind:'bag'},{source:s}),order=[];
+  const a=createAccumulation(v,{onFrame:(added,f)=>order.push(f.timeMs),yieldFrame:()=>Promise.resolve()});
+  await a.start();assert.deepEqual(order,[2000,1000]);assert.equal(a.state.posed,2);
+});

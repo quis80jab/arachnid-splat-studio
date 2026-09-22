@@ -5,6 +5,7 @@ import {mountPoseMap} from './pose-map.js';
 import {mountModelUpload} from './segmentation-models-ui.js';
 import {createFrameRunner,inferenceSpec,resultCaption} from './segmentation-frame-ui.js';
 import {decodePreviewPixels} from './preview-pixels.js';
+import {renderThermalPreview,thermalCaption} from './thermal-preview.js';
 import {topicEntriesForView} from './workspace-imports.js';
 
 const bar=document.createElement('section');bar.id='transport';bar.className='glass';
@@ -73,6 +74,8 @@ async function drawPayload(d,own){
   const data=$('#pre-data');data.textContent=JSON.stringify(d,(_key,value)=>ArrayBuffer.isView(value)?`[${value.byteLength} bytes]`:value,2);data.hidden=false;$('#pre-empty').hidden=true;$('#pre-caption').textContent=d.supported===false?'Message metadata · this ROS schema has no preview decoder':'Decoded topic data';return;
  }
  const bytes=typeof d.data==='string'?Uint8Array.from(atob(d.data),c=>c.charCodeAt(0)):new Uint8Array(d.data);
+ // THERMAL SIDECAR: ATH1 frames are 8-bit AGC JPEGs; PRE shows a false-colour stretch and the honest intensity range.
+ if(d.thermal){const stats=await renderThermalPreview($('#pre-canvas'),new Blob([bytes]),{stale:()=>own!==token});if(!stats)return;$('#pre-empty').hidden=true;$('#pre-caption').textContent=thermalCaption(d,stats);return}
  if(/jpeg|jpg|png/i.test(d.encoding||'')){await drawBitmap('pre',new Blob([bytes]),own);return}
  if(!d.width||!d.height)throw Error('Image dimensions are missing');
  if(d.encoding==='32FC1'){
@@ -104,7 +107,7 @@ async function render({keepPlayhead=false}={}){const own=++token,n=count();curre
    else{$('#post-empty').textContent=pair.reason;$('#post-caption').textContent='Run this configuration to produce an output';status('Source ready','ready')}
    $('#review-note').textContent='Saved run · aerial detections are unvalidated';
   }else{
-   const m=await indexedMessage(src,id,index);if(own!==token)return;const d=decodeMessage(src,id,m);if(!d)throw Error('This message could not be decoded');currentTime=m.timeMs/1000;if(!keepPlayhead||!Number.isFinite(playheadTime))playheadTime=currentTime;syncGap=Math.abs(currentTime-playheadTime);const start=recordingClock?.start??timeline()[0]?.t;$('#scrub').value=Math.max(0,(playheadTime??currentTime)-start);$('#frame-time').textContent=labelTime((playheadTime??currentTime)-start);$('#pre-caption').textContent=d.width?`${d.width} × ${d.height} · ${d.encoding||'image'}`:src.channels.get(id).topic;$('#timeline-context').textContent=syncGap<.0005?'Global clock · exact':`Global clock · nearest ${(syncGap*1000).toFixed(1)} ms`;await drawPayload(d,own);if(own!==token)return;const color=!/depth|camera_info|metadata/i.test(src.channels.get(id).topic)&&!/^(mono16|16UC1|32FC1)$/.test(d.encoding||'')&&!$('#pre-canvas').hidden;currentFrame={color,captureId:file?.id,topic:src.channels.get(id).topic,frameIndex:index,timestampNs:String(src.chanTimeline.get(id)?.[index]?.t??Math.round(currentTime*1e9))};status(d.supported===false?'Metadata only':'Decoded',d.supported===false?'idle':'ready');$('#review-note').textContent='One playhead · every topic stays on the same capture time';
+   const m=await indexedMessage(src,id,index);if(own!==token)return;const d=decodeMessage(src,id,m);if(!d)throw Error('This message could not be decoded');if(!d.thermal&&/ThermalImage$/.test(src.schemas?.get(src.channels.get(id)?.schemaId)?.name||'')&&/jpe?g/i.test(d.encoding||''))d.thermal={radiometric:false,source:'arachnid.sensor.ThermalImage channel'};currentTime=m.timeMs/1000;if(!keepPlayhead||!Number.isFinite(playheadTime))playheadTime=currentTime;syncGap=Math.abs(currentTime-playheadTime);const start=recordingClock?.start??timeline()[0]?.t;$('#scrub').value=Math.max(0,(playheadTime??currentTime)-start);$('#frame-time').textContent=labelTime((playheadTime??currentTime)-start);$('#pre-caption').textContent=d.width?`${d.width} × ${d.height} · ${d.encoding||'image'}`:src.channels.get(id).topic;$('#timeline-context').textContent=syncGap<.0005?'Global clock · exact':`Global clock · nearest ${(syncGap*1000).toFixed(1)} ms`;await drawPayload(d,own);if(own!==token)return;const color=!/depth|camera_info|metadata/i.test(src.channels.get(id).topic)&&!/^(mono16|16UC1|32FC1)$/.test(d.encoding||'')&&!$('#pre-canvas').hidden;currentFrame={color,captureId:file?.id,topic:src.channels.get(id).topic,frameIndex:index,timestampNs:String(src.chanTimeline.get(id)?.[index]?.t??Math.round(currentTime*1e9))};status(d.supported===false?'Metadata only':'Decoded',d.supported===false?'idle':'ready');$('#review-note').textContent='One playhead · every topic stays on the same capture time';
   }
   map.setTime(playheadTime??currentTime,{tolerance:mode==='saved'?1:1.5});if(mode==='mcap'&&file?.id)document.dispatchEvent(new CustomEvent('studio-playhead',{detail:{captureId:file.id,timeMs:(playheadTime??currentTime)*1000}}));updateInferenceControls();await showInferenceResult();
  }catch(e){if(own!==token)return;clearCanvases();$('#pre-empty').textContent=e.message;$('#post-empty').textContent='No matched result';status('Preview unavailable','error')}

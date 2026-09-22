@@ -106,7 +106,7 @@ function posePairing(source,channels,depthTimeline) {
     source.schemas.get(c.schemaId)?.name.replace('/msg/','/')==='geometry_msgs/Transform');
   if(nativePoses.length!==1)return unavailable('multiple native pose streams');
   const poses=source.chanTimeline.get(pose.id)||[];
-  if(poses.length!==depthTimeline.length)return unavailable('depth/pose counts differ; decimation is not inferred');
+  if(!poses.length)return unavailable('empty native pose stream');
   const physical=(timeline,kind)=>timeline.map((entry,index)=>({...entry,index,kind})).sort((a,b)=>a.chunk-b.chunk||a.off-b.off);
   const depths=physical(depthTimeline,0),orderedPoses=physical(poses,1);
   for(const entries of [depths,orderedPoses]){
@@ -120,16 +120,136 @@ function posePairing(source,channels,depthTimeline) {
   }
   // BagSource timelines are timestamp-sorted; Transform clocks may be sentinel
   // or nonmonotonic. Recover physical order using the verified chunk/offsets.
-  // Only complete, consistently interleaved pairs justify native ordinal use.
-  // Sparse/decimated or grouped streams remain camera-frame previews.
   const all=[...depths,...orderedPoses].sort((a,b)=>a.chunk-b.chunk||a.off-b.off),indices=[];
   for(let i=0;i<all.length;i++)if(i&&all[i].chunk===all[i-1].chunk&&all[i].off===all[i-1].off)return unavailable('duplicate physical record identity');
-  for(let i=0;i<all.length;i+=2){
-    const a=all[i],b=all[i+1];
-    if(a.kind!==all[0].kind||a.kind===b.kind)return unavailable('records do not establish lockstep pairs');
-    const d=a.kind===0?a:b,p=a.kind===1?a:b;indices[d.index]=p.index;
+  if(poses.length===depthTimeline.length){
+    // Only complete, consistently interleaved pairs justify native ordinal use.
+    // Grouped streams of equal length remain camera-frame previews.
+    for(let i=0;i<all.length;i+=2){
+      const a=all[i],b=all[i+1];
+      if(a.kind!==all[0].kind||a.kind===b.kind)return unavailable('records do not establish lockstep pairs');
+      const d=a.kind===0?a:b,p=a.kind===1?a:b;indices[d.index]=p.index;
+    }
+    return {mode:'native-ordinal',indices,paired:depthTimeline.length,unpaired:0};
   }
-  return {mode:'native-ordinal',indices};
+  // Unequal counts (e.g. iPad scan-mobile.bag keeps every ARKit pose but
+  // decimates depth ~21:1). Pairing is NOT inferred proportionally. It is
+  // accepted only when the recorded clocks are real and the clock-nearest
+  // pose is also the physically adjacent pose record, verified per frame:
+  //  - pose clocks strictly increase in physical order (sentinel 2^29 ns or
+  //    chunk-write clocks fail this),
+  //  - depth clocks do not decrease in physical order,
+  //  - the nearest pose lies within half the median pose interval, and
+  //  - that pose is the record immediately before or after the depth record.
+  // Frames whose nearest pose is outside the window stay unpaired (skipped
+  // by accumulation), never placed at the origin or on a guessed pose.
+  const clock=e=>Number(e.t)/1e9,poseClocks=orderedPoses.map(clock);
+  if(poses.length<2)return unavailable('a single pose cannot establish a clock domain');
+  for(let i=1;i<poseClocks.length;i++)if(!(poseClocks[i]>poseClocks[i-1]))return unavailable('pose clocks are not strictly increasing in physical order');
+  for(let i=1;i<depths.length;i++)if(clock(depths[i])<clock(depths[i-1]))return unavailable('depth clocks disagree with physical order');
+  const intervals=poseClocks.slice(1).map((t,i)=>t-poseClocks[i]).sort((a,b)=>a-b),median=intervals[intervals.length>>1];
+  const window=Math.min(.15,median/2);
+  if(!(window>0))return unavailable('pose clock interval is not measurable');
+  let paired=0,unpaired=0;
+  for(let i=0;i<all.length;i++){
+    const e=all[i];if(e.kind!==0)continue;
+    const near=nearestTimelineIndex(poses,clock(e));
+    if(!near||near.gap>window){unpaired++;continue}
+    let prev=null,next=null;
+    for(let j=i-1;j>=0;j--)if(all[j].kind===1){prev=all[j].index;break}
+    for(let j=i+1;j<all.length;j++)if(all[j].kind===1){next=all[j].index;break}
+    if(near.index!==prev&&near.index!==next)return unavailable('clock-nearest pose is not the physically adjacent record');
+    indices[e.index]=near.index;paired++;
+  }
+  if(!paired)return unavailable('no pose within the verified clock window');
+  return {mode:'native-timestamp',indices,paired,unpaired,windowMs:Math.round(window*1e4)/10};
+}
+
+// Depth frames in the order they were physically written. BagSource exposes
+// chunk/offset identity; other sources step in timeline order.
+export function frameSequence(timeline){
+  if(!timeline.every(e=>Number.isSafeInteger(e.chunk)&&Number.isSafeInteger(e.off)))return timeline.map((_,i)=>i);
+  return timeline.map((e,index)=>({...e,index})).sort((a,b)=>a.chunk-b.chunk||a.off-b.off).map(e=>e.index);
+}
+
+export const ACCUMULATION_DEFAULTS=Object.freeze({budget:400_000,voxel:.02,framePoints:6000});
+// Bounded world cloud. Points arrive already posed (renderer tuples). One
+// point per voxel keeps overlapping frames from spending the budget on
+// duplicates; refused points are counted, never silently lost.
+export function createAccumulator({budget=ACCUMULATION_DEFAULTS.budget,voxel=ACCUMULATION_DEFAULTS.voxel}={}){
+  if(!Number.isSafeInteger(budget)||budget<1)throw Error('Accumulation budget must be a positive integer');
+  if(!Number.isFinite(voxel)||voxel<=0)throw Error('Accumulation voxel size must be positive');
+  const positions=new Float32Array(budget*3),colors=new Uint8Array(budget*3),cells=new Set();
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  let count=0,duplicates=0,dropped=0;
+  return {
+    get count(){return count},get duplicates(){return duplicates},get dropped(){return dropped},get budget(){return budget},get voxel(){return voxel},
+    get full(){return count>=budget},positions,colors,
+    add(points){
+      const added=[];
+      for(const p of points){
+        if(![p[0],p[1],p[2]].every(Number.isFinite))continue;
+        const key=`${Math.floor(p[0]/voxel)},${Math.floor(p[1]/voxel)},${Math.floor(p[2]/voxel)}`;
+        if(cells.has(key)){duplicates++;continue}
+        if(count>=budget){dropped++;continue}
+        cells.add(key);const o=count*3;
+        positions[o]=p[0];positions[o+1]=p[1];positions[o+2]=p[2];colors[o]=p[3];colors[o+1]=p[4];colors[o+2]=p[5];
+        for(let k=0;k<3;k++){if(p[k]<min[k])min[k]=p[k];if(p[k]>max[k])max[k]=p[k]}
+        count++;added.push(p);
+      }
+      return added;
+    },
+    bounds(){
+      if(!count)return null;const center=min.map((v,i)=>(v+max[i])/2);
+      return {min:[...min],max:[...max],center,radius:Math.max(.05,Math.hypot(...max.map((v,i)=>(v-min[i])/2)))};
+    },
+    clear(){count=duplicates=dropped=0;cells.clear();min.fill(Infinity);max.fill(-Infinity)},
+  };
+}
+
+// Sequential posed accumulation over a SLAM source. Frames are stepped in
+// physical order, transformed by their own recorded pose (ScanViewer world
+// frame), voxel-bounded, and handed to `onFrame` incrementally. The loop
+// yields between frames so scrubbing and cancellation stay responsive.
+export function createAccumulation(slam,{budget,voxel,framePoints=ACCUMULATION_DEFAULTS.framePoints,onFrame=()=>{},onProgress=()=>{},yieldFrame=()=>new Promise(r=>setTimeout(r,0))}={}){
+  const pairing=slam.posePairing;
+  if(!pairing||pairing.mode==='unavailable')throw Error('Accumulation refused: '+(pairing?.reason||'no recorded poses'));
+  const acc=createAccumulator({budget,voxel}),sequence=slam.sequence||Array.from({length:slam.count},(_,i)=>i),visited=new Set();
+  const state={running:false,paused:false,done:false,cancelled:false,error:null,frames:0,posed:0,skipped:0,points:0,duplicates:0,dropped:0,budget:acc.budget,voxel:acc.voxel,total:sequence.length,position:0};
+  let stop=false,task=null,resume=null;
+  const sync=()=>{state.points=acc.count;state.duplicates=acc.duplicates;state.dropped=acc.dropped;onProgress({...state})};
+  function ingest(f){
+    if(visited.has(f.index))return [];visited.add(f.index);state.frames++;
+    if(!f.pose){state.skipped++;sync();return []}
+    const added=acc.add(f.viewer.pointsForRenderer(0,{world:true,colorSource:f.hasColor?'rgb':'heatmap',maxPoints:framePoints}));
+    state.posed++;sync();if(added.length)onFrame(added,f);return added;
+  }
+  async function run(from){
+    state.running=true;state.done=false;state.cancelled=false;state.error=null;sync();
+    try{
+      for(let k=from;k<sequence.length;k++){
+        state.position=k;
+        if(stop)break;
+        while(state.paused&&!stop)await new Promise(r=>resume=r);
+        if(stop)break;
+        const f=await slam.frame(sequence[k]);if(stop)break;
+        ingest(f);
+        await yieldFrame();
+      }
+      state.done=!stop;
+    }catch(e){if(e?.name==='AbortError')stop=true;else state.error=e.message}
+    finally{state.running=false;state.paused=false;state.cancelled=stop;stop=false;task=null;sync()}
+  }
+  return {
+    state,accumulator:acc,sequence,
+    start(from=0){if(task)return task;if(!Number.isSafeInteger(from)||from<0)from=0;return task=run(Math.min(from,sequence.length))},
+    pause(){if(task&&!state.paused){state.paused=true;sync()}},
+    resume(){if(state.paused){state.paused=false;const r=resume;resume=null;r?.();sync()}},
+    addFrame:f=>ingest(f),
+    async cancel(){if(!task)return;stop=true;const r=resume;resume=null;r?.();await task},
+    async clear(){await this.cancel();acc.clear();visited.clear();Object.assign(state,{frames:0,posed:0,skipped:0,done:false,cancelled:false,error:null,position:0});sync()},
+    bounds:()=>acc.bounds(),
+  };
 }
 
 export async function createSlamSource(capture,{source,topic}={}) {
@@ -141,7 +261,9 @@ export async function createSlamSource(capture,{source,topic}={}) {
   const live=()=>{if(disposed)throw new DOMException('SLAM source disposed','AbortError')};
   const decoded=async(c,i)=>{live();const m=await indexedMessage(source,c.id,i);live();return {m,d:decodeMessage(source,c.id,m)};};
   const intr=cameraIntrinsics((await decoded(channels.info,0)).d),pairing=posePairing(source,channels,tl);
-  const pairingInfo=Object.freeze({mode:pairing.mode,...(pairing.reason?{reason:pairing.reason}:{})});
+  const pairingInfo=Object.freeze({mode:pairing.mode,...(pairing.reason?{reason:pairing.reason}:{}),
+    ...(pairing.paired!=null?{paired:pairing.paired,unpaired:pairing.unpaired}:{}),...(pairing.windowMs!=null?{windowMs:pairing.windowMs}:{})});
+  const sequence=Object.freeze(frameSequence(tl));
   async function loadFrame(index) {
     const {m,d}=await decoded(channels.depth,index),depth=normalizeDepth(d);
     let color=null, pose=null, colorGap=null;
@@ -151,7 +273,7 @@ export async function createSlamSource(capture,{source,topic}={}) {
       if(/jpeg|jpg|png/i.test(c.encoding||'')){color=await decodeJpegToRGB(raw);live()}
       else {const rgba=decodePreviewPixels(c,raw),rgb=new Uint8Array(c.width*c.height*3);for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}color={width:c.width,height:c.height,rgb};}
     }
-    const pm=pairing.mode==='native-ordinal'?await decoded(channels.pose,pairing.indices[index]):pairing.mode==='timestamp'?await nearest(channels.pose,.15):null;
+    const pm=pairing.indices?(pairing.indices[index]==null?null:await decoded(channels.pose,pairing.indices[index])):pairing.mode==='timestamp'?await nearest(channels.pose,.15):null;
     if(pm)pose=previewPose(pm.d,pm.m.timeMs);
     live();
     const viewer=new ScanViewer({intrinsics:intr,depthFrames:[depth],depthMessages:[{timeMs:m.timeMs}],poseFrames:pose?[pose]:[],colorFrames:color?[color]:[]});
@@ -171,7 +293,7 @@ export async function createSlamSource(capture,{source,topic}={}) {
     }).finally(()=>pending.delete(index));
     pending.set(index,task);return task;
   }
-  return {capture,channels,intrinsics:intr,count:tl.length,frame,posePairing:pairingInfo,
+  return {capture,channels,intrinsics:intr,count:tl.length,frame,posePairing:pairingInfo,sequence,
     atTime:timeMs=>nearestTimelineIndex(tl,timeMs/1000)?.index??0,
     dispose(){disposed=true;cache.clear();pending.clear();}};
 }

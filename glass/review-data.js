@@ -3,8 +3,39 @@ import {wgs84ToEnu, enuToWgs84} from './reused/geo-frame.js';
 
 export function decodeMessage(source, channel, message) {
   if (message.decoded) return message.decoded;
-  const ch = source.channels.get(channel);
-  return decodeArachnidPayload(source.schemas.get(ch.schemaId)?.name, ch.messageEncoding, message.data);
+  const ch = source.channels.get(channel), schema = source.schemas.get(ch.schemaId)?.name;
+  if (ch.messageEncoding === 'ros1') return decodeRos1Preview(schema, message.data);
+  return decodeArachnidPayload(schema, ch.messageEncoding, message.data);
+}
+
+// ros1-encoded MCAP channels (rosbag topics staged by the weaver keep their ROS
+// serialization). Images preview; every other ROS type shows metadata only.
+function rosString(view, offset) {
+  if (offset + 4 > view.byteLength) throw Error('Truncated ROS string');
+  const length = view.getUint32(offset, true), end = offset + 4 + length;
+  if (end > view.byteLength) throw Error('Truncated ROS string data');
+  return {value: new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + offset + 4, length)), next: end};
+}
+export function decodeRos1Preview(type = '', bytes) {
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength), canonical = String(type).replace('/msg/', '/');
+  if (!['sensor_msgs/Image', 'sensor_msgs/CompressedImage'].includes(canonical)) return {type, bytes: data.byteLength, supported: false};
+  if (data.byteLength < 16) throw Error('Truncated ROS image header');
+  let offset = rosString(view, 12).next; // std_msgs/Header: seq, stamp, frame_id
+  if (canonical === 'sensor_msgs/CompressedImage') {
+    const format = rosString(view, offset); offset = format.next;
+    const length = view.getUint32(offset, true);
+    if (offset + 4 + length > data.byteLength) throw Error('Truncated ROS compressed image');
+    const encoding = /compressedDepth/i.test(format.value) ? null : /jpe?g/i.test(format.value) ? 'jpeg' : /png/i.test(format.value) ? 'png' : null;
+    if (!encoding) return {type, bytes: data.byteLength, supported: false, format: format.value};
+    return {type, encoding, format: format.value, compressed: true, data: data.subarray(offset + 4, offset + 4 + length)};
+  }
+  const height = view.getUint32(offset, true), width = view.getUint32(offset + 4, true);
+  const encoding = rosString(view, offset + 8); offset = encoding.next;
+  if (offset + 9 > data.byteLength) throw Error('Truncated ROS image layout');
+  const is_bigendian = view.getUint8(offset), step = view.getUint32(offset + 1, true), length = view.getUint32(offset + 5, true);
+  if (is_bigendian > 1 || offset + 9 + length > data.byteLength || step * height > length) throw Error('Truncated or invalid ROS image pixels');
+  return {type, width, height, encoding: encoding.value, step, is_bigendian, data: data.subarray(offset + 9, offset + 9 + length)};
 }
 
 // Match chunk-local record order, never rounded timestamps (duplicates are valid).

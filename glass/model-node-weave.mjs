@@ -8,6 +8,7 @@ import {fileSignature} from './server-history.mjs';
 import {readBagIndex} from './bag-review.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
 import {runDepthCommand} from './depth-pipeline.mjs';
+import {thermalRecordingExtension} from './thermal-sidecar.mjs';
 
 const ros = await import(pathToFileURL(path.join(APP, 'lib/rosbag.mjs')));
 const U64 = 0xffffffffffffffffn;
@@ -142,8 +143,14 @@ export async function openModelRecording(capture) {
     if (!byTopic.has(entry.ch.topic)) byTopic.set(entry.ch.topic, []);
     byTopic.get(entry.ch.topic).push(entry);
   }
-  return {originNs: entries[0]?.t || '0', topics: [...new Set(index.channels.map(c => c.topic))], count: topic => byTopic.get(topic)?.length || 0,
+  // An attached ATH1 thermal sidecar is exposed as one more source topic
+  // (thermal-sidecar.mjs); its frames carry their own exact clocks and hashes.
+  const thermal = thermalRecordingExtension(capture, index);
+  const clocks = [entries[0]?.t, thermal?.firstNs].filter(Boolean).map(BigInt);
+  return {originNs: clocks.length ? String(clocks.reduce((a, b) => a < b ? a : b)) : '0', topics: [...new Set([...index.channels.map(c => c.topic), ...(thermal ? [thermal.topic] : [])])],
+    count: topic => thermal && topic === thermal.topic ? thermal.count : byTopic.get(topic)?.length || 0,
     async *messages(topic, {decode = true, signal} = {}) {
+      if (thermal && topic === thermal.topic) { yield* thermal.messages({decode, signal}); return; }
       let ordinal = 0;
       for (const entry of byTopic.get(topic) || []) {
         signal?.throwIfAborted();

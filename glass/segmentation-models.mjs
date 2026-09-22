@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {Transform} from 'node:stream';
@@ -17,11 +18,13 @@ export function modelCard(model){
   // A previous Ultralytics-only probe cannot describe the new Transformers runner.
   const stalePth=/\.pth$/i.test(model.name)&&model.probe?.probePolicy!=='glass-safe-checkpoint-v1';
   const p=stalePth||model.probe?.framework==='transformers'&&model.probe.runtimeVersion!=='segformer-v1'?null:model.probe;
-  const probe=p?{ok:p.ok===true,supported:p.supported===true,framework:p.framework,task:p.task,classes:p.classes,imgsz:p.imgsz,reason:p.reason,format:p.format,architecture:p.architecture,assumptions:p.assumptions,runtimeVersion:p.runtimeVersion}:null;
+  const probe=p?{ok:p.ok===true,supported:p.supported===true,framework:p.framework,task:p.task,classes:p.classes,imgsz:p.imgsz,reason:p.reason,format:p.format,architecture:p.architecture,version:p.version,assumptions:p.assumptions,runtimeVersion:p.runtimeVersion}:null;
   const legacyPth=probe?.framework==='ultralytics'&&/\.pth$/i.test(model.name);
   if(legacyPth)probe.reason='This YOLO .pth works in model nodes. Upload it to create a compatible .pt registry copy for the segmentation picker.';
+  const rfdetr=probe?.framework==='rfdetr';
+  if(rfdetr&&probe.supported===true)probe.reason='RF-DETR checkpoints run in NN / Transformer model nodes (adapter RF-DETR or automatic). The segmentation picker stays YOLO / SegFormer.';
   return {id:model.id,name:model.name,source:model.source,sourceLabel:model.sourceLabel,bytes:model.bytes,mtime:model.mtime,probe,
-    sha256:model.provenance?.sha256||null,selectable:!legacyPth&&probe?.ok===true&&probe?.supported===true&&probe?.task==='segment'};
+    sha256:model.provenance?.sha256||null,selectable:!legacyPth&&!rfdetr&&probe?.ok===true&&probe?.supported===true&&probe?.task==='segment'};
 }
 async function hashFile(file){const h=createHash('sha256');for await(const chunk of fs.createReadStream(file))h.update(chunk);return h.digest('hex')}
 // Glass-only extension bridge. Do not mutate the external app's MODEL_EXT or files.
@@ -43,16 +46,27 @@ function pthEntries(api,options){
  return out;
 }
 
+export const rfdetrPython=(env=process.env)=>env.SPLAT_STUDIO_RFDETR_PYTHON||path.join(os.homedir(),'.venvs/rfdetr/bin/python');
 export function createSegmentationModels({siteDir,env=process.env,api=registry,maxBytes=MAX_MODEL_BYTES}={}){
   env={...env,SPLAT_STUDIO_MODEL_PROBE_TOOL:env.SPLAT_STUDIO_MODEL_PROBE_TOOL||fileURLToPath(new URL('./tools/model_node_runtime.py',import.meta.url))};
   let busy=false;
+  // The default (crackseg) interpreter recognizes an RF-DETR container but cannot
+  // build it; it answers a structured handoff and the RF-DETR interpreter re-probes.
+  async function probeAny(file){
+    const first=await api.probeModel(file,{env});
+    if(first?.framework!=='rfdetr'||first?.requiresInterpreter!=='rfdetr')return first;
+    const python=rfdetrPython(env);
+    if(!fs.existsSync(python))return {...first,reason:`${first.reason||'RF-DETR checkpoint'} RF-DETR interpreter not found at ${python}; set SPLAT_STUDIO_RFDETR_PYTHON.`};
+    return api.probeModel(file,{env,python});
+  }
   // We share weights with the parked Electron app, whose runner is still YOLO-only.
   // Keep Glass runtime capabilities separate so that app cannot promise SegFormer.
   const cacheFile=path.join(api.localModelsRoot(env),'.glass-probes.json');let runtimeProbes={};
   try{runtimeProbes=JSON.parse(fs.readFileSync(cacheFile))}catch{}
-  const legacyProbe=p=>p?.framework==='transformers'?{...p,supported:false,reason:'SegFormer requires the Studio Glass Transformers runner'}:p;
+  const glassOnly=p=>p?.framework==='transformers'||p?.framework==='rfdetr';
+  const legacyProbe=p=>glassOnly(p)?{...p,supported:false,reason:p.framework==='rfdetr'?'RF-DETR requires the Studio Glass model-node runner':'SegFormer requires the Studio Glass Transformers runner'}:p;
   function storeValidation(entry,p){
-    if(p?.framework!=='transformers'){api.storeProbe(entry,p,env);return}
+    if(!glassOnly(p)){api.storeProbe(entry,p,env);return}
     runtimeProbes[entry.path]={bytes:entry.bytes,mtime:entry.mtime,probe:p};fs.mkdirSync(path.dirname(cacheFile),{recursive:true});fs.writeFileSync(cacheFile+'.tmp',JSON.stringify(runtimeProbes,null,2));fs.renameSync(cacheFile+'.tmp',cacheFile);
     api.storeProbe(entry,legacyProbe(p),env);
   }
@@ -65,7 +79,7 @@ export function createSegmentationModels({siteDir,env=process.env,api=registry,m
     if(busy)throw fail('A model is being uploaded or checked. Try again when it finishes.',409);
     busy=true;
     try{
-      const entry=find(id),before=fs.statSync(entry.path),result=await api.probeModel(entry.path,{env}),after=fs.statSync(entry.path);
+      const entry=find(id),before=fs.statSync(entry.path),result=await probeAny(entry.path),after=fs.statSync(entry.path);
       if(before.size!==after.size||before.mtimeMs!==after.mtimeMs)throw fail('Model changed during validation. Try again.');
       storeValidation(entry,result);return modelCard({...entry,probe:result});
     }finally{busy=false}
@@ -85,7 +99,7 @@ export function createSegmentationModels({siteDir,env=process.env,api=registry,m
       const sha256=await hashFile(file);
       // Probe the real extension in staging; an incomplete/invalid upload never
       // replaces a working model or appears in the registry's picker.
-      const taken=await api.probeModel(file,{env});
+      const taken=await probeAny(file);
       if(taken?.ok!==true)throw fail('Model validation failed: '+(taken?.reason||'unreadable checkpoint'),422);
       // Ultralytics dispatches by .pt suffix. Normalize only AFTER its safe
       // architecture probe succeeds; preserve bytes and the original upload id.

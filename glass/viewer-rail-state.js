@@ -18,6 +18,23 @@ export function latestFrameQueue(run){
   }
   return value=>new Promise((resolve,reject)=>{pending?.resolve(false);pending={value,resolve,reject};void drain()});
 }
+export const ACCUM_BUDGETS=Object.freeze([100_000,200_000,400_000,800_000]);
+export const ACCUM_VOXELS=Object.freeze([.01,.02,.05]);
+export function accumulationOptions(value={}){
+  return {budget:ACCUM_BUDGETS.includes(Number(value.budget))?Number(value.budget):400_000,voxel:ACCUM_VOXELS.includes(Number(value.voxel))?Number(value.voxel):.02};
+}
+// Honest one-line progress text: frames stepped, frames placed by their own
+// recorded pose, frames skipped for lack of one, and every refused point.
+export function accumulationSummary(state,pairing){
+  if(!state)return pairing?.mode==='unavailable'?`Accumulation unavailable · ${pairing.reason}`:'Not accumulating';
+  const n=v=>Number(v||0).toLocaleString('en-US');
+  const parts=[`${n(state.frames)}/${n(state.total)} frames`,`${n(state.points)} pts`];
+  if(state.skipped)parts.push(`${n(state.skipped)} skipped · no pose`);
+  if(state.dropped)parts.push(`${n(state.dropped)} dropped · budget ${n(state.budget)}`);
+  if(state.duplicates)parts.push(`${n(state.duplicates)} voxel dups`);
+  const head=state.error?`Accumulation failed · ${state.error}`:state.running?(state.paused?'Paused':'Accumulating'):state.cancelled?'Stopped':state.done?(state.posed?'Accumulated':'No frame had a usable pose'):state.frames?'Accumulated':'Ready to accumulate';
+  return `${head} · ${parts.join(' · ')}`;
+}
 export function railLayout(value={},viewportWidth=1440) {
   const max=Math.max(260,Math.min(720,viewportWidth-420));
   return {width:Math.max(260,Math.min(max,Number(value.width)||360)),split:Math.max(.25,Math.min(.75,Number(value.split)||.52)),hidden:value.hidden===true};

@@ -1,0 +1,27 @@
+/* Custom node types: wizard, manager and instance nodes. */
+#custom-node-wizard,#custom-node-manager,#custom-node-picker{width:min(860px,94vw);min-width:0;max-height:90vh;overflow:auto;padding:22px}
+#custom-node-picker{width:min(420px,94vw)}
+.cn-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.cn-heading small{color:#8aa3c8;font-size:10px;letter-spacing:.12em}.cn-heading h2{margin:5px 0 12px}
+.cn-steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}.cn-steps button{font:inherit;font-size:11px;padding:6px 10px;border-radius:4px;border:1px solid #3b4b63;background:#1c2431;color:#93a6c2;cursor:pointer}
+.cn-steps button[aria-current=step]{background:#2c3f5c;color:#e2ecfb;border-color:#5d7ba3}.cn-steps button[data-done=true]{color:#a2e3bf;border-color:#3f6d56}.cn-steps button:disabled{opacity:.5;cursor:default}
+.cn-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.cn-fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#custom-node-wizard label,#custom-node-manager label{display:flex;flex-direction:column;gap:6px;font-size:11px;margin:10px 0;color:#a4b9d6}
+#custom-node-wizard input,#custom-node-wizard select,#custom-node-wizard textarea{width:100%;min-width:0;padding:8px;border:1px solid #455a78;border-radius:4px;background:#171e2a;color:#cbdcf4;font:inherit;font-size:11px}
+#custom-node-wizard textarea{min-height:90px;resize:vertical}#custom-node-wizard textarea.cn-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;min-height:280px;white-space:pre;tab-size:4;line-height:1.5}
+#custom-node-wizard button,#custom-node-manager button,#custom-node-picker button{display:inline-block;width:auto;margin:0;text-align:center;border-radius:4px}
+.cn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.cn-help{font-size:11px;line-height:1.65;color:#8fa6c8;overflow-wrap:anywhere}
+.cn-help.warn{color:#e7b66b}.cn-error{color:#ef8e84;font-size:12px;line-height:1.6;margin:8px 0}.cn-ok{color:#a2e3bf}
+.cn-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0}.cn-choice button{text-align:left;padding:10px;border:1px solid #3b4b63;background:#1c2431;color:#c4d3ea;font:inherit;font-size:11px;line-height:1.5;cursor:pointer}
+.cn-choice button[aria-pressed=true]{border-color:#7fa7ea;background:#26364f;color:#eef4ff}.cn-choice b{display:block;font-size:12px;margin-bottom:2px}
+.cn-panel{margin:12px 0;padding:12px;border:1px solid #35445d;border-radius:4px;background:#1e2634}.cn-panel h3{margin:0 0 8px;font-size:12px;color:#d2dcea;font-weight:500}
+.cn-preview{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.cn-preview img{max-width:320px;max-height:240px;border:1px solid #3b4b63;border-radius:4px;background:#080d15;image-rendering:auto}
+.cn-preview pre,.cn-events{font-size:10px;line-height:1.5;color:#9fb8dc;background:#131a26;padding:8px;border-radius:4px;max-height:220px;overflow:auto;white-space:pre-wrap;flex:1;min-width:200px;margin:0}
+.cn-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}.cn-type{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #35445d;border-radius:4px;background:#1e2634}
+.cn-type .cn-icon{width:34px;height:34px;border-radius:6px;display:grid;place-items:center;font-size:18px;flex:none;background:#2a3446}.cn-type .cn-meta{flex:1;min-width:0}.cn-type .cn-meta b{display:block;color:#e0e7f2}.cn-type .cn-meta small{display:block;color:#8fa6c8;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.cn-type .cn-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cn-review dl{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;font-size:11px;margin:0}.cn-review dt{color:#8fa6c8}.cn-review dd{margin:0;color:#d2dcea;overflow-wrap:anywhere}
+.cn-draft{border-color:#5a6d3d;background:#1f2618}.cn-draft pre{max-height:260px}
+.mcap-node.custom-node{border-left-width:3px!important;border-left-style:solid!important}.custom-node .cn-badge{display:inline-flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.12em;color:#c8ddff}.custom-node .cn-badge span{font-size:14px;letter-spacing:0}
+.custom-node .cn-label{display:block;font-size:10px;color:#e7b66b;margin:4px 0}.custom-node .cn-label[data-kind=onnx]{color:#9fc5ff}
+.topic-model.cn-topic{background:#4a3f67!important;color:#e2d5ff!important;border-color:#7a6aa8!important}
+@media(max-width:600px){.cn-fields,.cn-fields.three{grid-template-columns:1fr}}

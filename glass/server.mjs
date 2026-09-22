@@ -19,6 +19,7 @@ import {createAppleCapabilityAdvertisement} from './apple-capability-advertiseme
 import {createAppleTrainingSnapshots} from './apple-training-snapshot.mjs';
 import {createAppleResumeControls} from './apple-training-resume-controls.mjs';
 import {createAppleTrainingBudget} from './apple-training-budget.mjs';
+import {handleAppleResumeRoute} from './apple-training-resume-launch.mjs';
 import {createHistoryReader,fileSignature} from './server-history.mjs';
 import {createServerLifecycle} from './server-lifecycle.mjs';
 import {createReconstructionService} from './reconstruction-service.mjs';
@@ -34,7 +35,10 @@ import {createModelNodeService} from './model-node-service.mjs';
 import {createModelNodeMaxSource} from './model-node-max-source.mjs';
 import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
-const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace');
+import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs';
+import {createCustomNodeStore,createCustomNodeRunner,dryRunCustomNode,draftAdapterWithClaude,claudeDraftStatus,adapterTemplate,pythonFor,ADAPTER_CONTRACT,CUSTOM_LABEL} from './custom-nodes.mjs';
+import {withThermalChannel,withThermalChannelAligned,isThermalChannel,readThermalMessage,attachThermalSidecar,stageBagForWeave} from './thermal-sidecar.mjs';
+const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace'),PORT=Number(process.env.PORT)||8798;
 fs.mkdirSync(WORK,{recursive:true});
 const workspaces=createWorkspaceStore({dir:path.join(WORK,'workspaces'),normalizeState:normalizeWorkspaceState});
 const {createSourceRegistry}=await import(pathToFileURL(path.join(APP,'lib/sources.mjs')));
@@ -72,11 +76,15 @@ async function startRecovery(spec){
   const output={id:'recovered-'+id,name:'recovered-poses.mcap',path:result.out,kind:'mcap',source:'COLMAP · unscaled recovered poses'};catalog.set(output.id,output);save();const s=fs.statSync(capture.path);Object.assign(job,{state:'done',stage:'verified',result,output:publicItem(output),sourceId:spec.id,sourceTopic:spec.topic,maxFrames:Number(spec.maxFrames)||32,sourceSignature:`${s.size}:${s.mtimeMs}`,finished:new Date().toISOString()});fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify(job,null,2));
  }catch(error){Object.assign(job,{state:'failed',error:error.message})}})());return job;
 }
-const publicItem=item=>({provider:'catalog',id:item.id,name:item.name,kind:item.kind,source:captureCacheIssue(item)?item.source+' · cache replaced — reimport':item.source,cacheIssue:captureCacheIssue(item),bytes:fs.existsSync(item.path)?fs.statSync(item.path).size:0,url:`/api/content/${item.id}`,scanId:item.scanId,siteId:item.siteId});
+const publicItem=item=>({provider:'catalog',id:item.id,name:item.name,kind:item.kind,source:captureCacheIssue(item)?item.source+' · cache replaced — reimport':item.source,cacheIssue:captureCacheIssue(item),bytes:fs.existsSync(item.path)?fs.statSync(item.path).size:0,url:`/api/content/${item.id}`,scanId:item.scanId,siteId:item.siteId,...(item.kind==='bag'&&!captureCacheIssue(item)?{thumbnail:`/api/thumbnail?id=${encodeURIComponent(item.id)}`}:{})});
 function catalogKind(name){const ext=path.extname(name||'').toLowerCase();return ext==='.mcap'?'mcap':ext==='.bag'?'bag':ext==='.srt'?'srt':'video'}
 // Old imports treated rosbag files as videos. Repair the in-memory catalog on load.
 for(const capture of catalog.values())if(path.extname(capture.path).toLowerCase()==='.bag')capture.kind='bag';
-const modelNodeJobs=createModelNodeService({workRoot:WORK,models:segmentationModels,getCapture:item,env:sourceEnv,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
+// Bag thumbnails: bounded ranged reads through the presign broker; cached under workspace/thumbnails.
+const thumbnails=createThumbnailService({dir:path.join(WORK,'thumbnails'),registry,getCapture:id=>{try{return item(id)}catch{return null}},log:line=>console.log(line)});
+// Custom node types (CUSTOM-NODES.md): `custom:<id>` model ids resolve to a validated user script and run through the same service.
+const customNodesRoot=path.join(WORK,'custom-nodes'),customNodes=createCustomNodeStore({dir:customNodesRoot}),customRunner=createCustomNodeRunner({store:customNodes,models:segmentationModels,env:sourceEnv});
+const modelNodeJobs=createModelNodeService({workRoot:WORK,models:customRunner.models,run:customRunner.run,getCapture:item,env:sourceEnv,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
 
 const depthRoot=path.join(WORK,'depth-studies'),depthControllers=new Map(),depthTasks=new Map();
 function depthStudyDir(id){if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Invalid study id');return path.join(depthRoot,id)}
@@ -104,11 +112,7 @@ const appleSnapshots=createAppleTrainingSnapshots({workRoot:WORK,getJob:id=>appl
 const appleResumeControls=createAppleResumeControls({appleTraining});
 const appleBudget=createAppleTrainingBudget({workRoot:WORK});
 const reconstructionJobs=createReconstructionService({workRoot:WORK,getCapture:item});
-const preparationJobs=createPreparationService({workRoot:WORK,getCapture:item,getRecovery:cachedRecovery,
- isBusy:()=>[...jobs.values()].some(j=>j.state==='processing'),
- onRecovery:recovery=>{const output={id:'recovered-'+recovery.id,name:'recovered-poses.mcap',path:recovery.result.out,kind:'mcap',source:'COLMAP · unscaled recovered poses'};catalog.set(output.id,output);save()}});
-// scanstation2 CUDA reference backend (Q:\\lfs-ref\\build LichtFeld-Studio.exe).
-// Additive: the strict reconstruct_v2 Python worker above is untouched.
+// scanstation2 CUDA reference backend (Q:\lfs-ref\build LichtFeld-Studio.exe). Additive; the strict reconstruct_v2 worker is untouched.
 const cudaReconstruction=createCudaReconstructionService({workRoot:WORK,resolveDataset:spec=>{
  const m=/^prepared:([a-f0-9-]{36})$/.exec(String(spec&&spec.datasetId||''));
  if(!m)return null;
@@ -121,6 +125,9 @@ async function cudaRefTargets({fresh=false}={}){
  if(!fresh&&cudaRefCache&&Date.now()-cudaRefCache.at<30000)return cudaRefCache.value;
  const value=(await cudaReconstruction.capabilities({fresh})).targets;cudaRefCache={at:Date.now(),value};return value;
 }
+const preparationJobs=createPreparationService({workRoot:WORK,getCapture:item,getRecovery:cachedRecovery,
+ isBusy:()=>[...jobs.values()].some(j=>j.state==='processing'),
+ onRecovery:recovery=>{const output={id:'recovered-'+recovery.id,name:'recovered-poses.mcap',path:recovery.result.out,kind:'mcap',source:'COLMAP · unscaled recovered poses'};catalog.set(output.id,output);save()}});
 function errorText(error){return typeof error?.message==='string'&&error.message!=='[object Object]'?error.message:typeof error==='string'?error:JSON.stringify(error?.message||error)}
 let s3ProbeCache=null;
 async function probeS3({fresh=false}={}){
@@ -192,7 +199,15 @@ async function receiveCloudImport(spec,{id,signal,progress,spawnGcs}){
   signal.throwIfAborted();
   const provenance={version:2,provider,sourceId:spec.id,importedAt:new Date().toISOString(),bytes,camera:spec.camera||null,role:spec.role||spec.camera||null,groupId:spec.groupId||null,groupKind:spec.groupKind||null,relativePath:path.relative(WORK,full).split(path.sep).join('/')};
   fs.writeFileSync(sidecar,JSON.stringify(provenance,null,2),{flag:'wx',mode:0o600});
-  return await catalogImported(provenance,displayName);
+  const imported=await catalogImported(provenance,displayName);
+  // THERMAL SIDECAR: an S3 bag scan folder may carry thermal.bin; fetch it beside the
+  // bag with its own provenance. A missing or invalid sidecar never fails the bag import.
+  if(provider==='s3'&&/\.bag$/i.test(displayName)){
+   try{progress.phase('thermal sidecar');const attached=await attachThermalSidecar({registry:withDriveAccess(createSourceRegistry({siteDir:WORK,env:sourceEnv,fetchImpl:(address,options={})=>upstreamFetch(address,{...options,signal:AbortSignal.any([signal,options.signal||AbortSignal.timeout(10*60*1000)])})})),capture:catalog.get(imported.id),dir,source:{provider:'s3',id:String(spec.id).replace(/\/[^/]+$/,'/thermal.bin')},signal});
+    catalog.get(imported.id).thermal=attached.catalog;save()}
+   catch(error){console.warn(`thermal.bin not attached for ${displayName}: ${error.message}`)}
+  }
+  return imported;
  }catch(error){for(const file of [sidecar,full])try{fs.unlinkSync(file)}catch{}try{fs.rmdirSync(dir)}catch{}throw error}
 }
 // END IMPORT PROGRESS
@@ -232,7 +247,12 @@ async function startJob(spec){if(lifecycle.stopping)throw Error('Server is shutt
    const verified=await verifyMcap(out,{expect:raw.topics});if(!verified.ok)throw Error(verified.issues.join('; '));result={...raw,verified,bytes:fs.statSync(out).size};
   }else{
    const effectiveSources=await modelNodeJobs.resolveReplacements({sources:spec.sources||[],replacements:spec.replacements||[],startSec:Number(spec.startSec)||0,durationSec:Number(spec.durationSec)||0});
-   const sources=effectiveSources.map(s=>{const c=item(s.id);if(c.kind!=='mcap')throw Error('Topic weaving needs MCAP recordings');if(s.prefix&&!/^\/[A-Za-z0-9_/-]+$/.test(s.prefix))throw Error('Prefix must start with / and contain letters, digits, - or _');return {...s,path:c.path,name:c.name}});
+   const sources=[];
+   for(const s of effectiveSources){const c=item(s.id);if(s.prefix&&!/^\/[A-Za-z0-9_/-]+$/.test(s.prefix))throw Error('Prefix must start with / and contain letters, digits, - or _');
+    // THERMAL SIDECAR: rosbag sources are staged into an indexed MCAP first (ROS bytes and
+    // clocks unchanged, thermal.bin as /thermal/image), then woven by the unchanged weaver.
+    if(c.kind==='bag'){job.stage='staging rosbag';const staged=await stageBagForWeave({capture:c,topics:s.topics,dir,onProgress:p=>Object.assign(job,p)});sources.push({...s,path:staged.path,name:c.name});continue}
+    if(c.kind!=='mcap')throw Error('Topic weaving needs MCAP recordings');sources.push({...s,path:c.path,name:c.name})}
    result=await weaveTopics({sources,out,startSec:Number(spec.startSec)||0,durationSec:Number(spec.durationSec)||0,onProgress:p=>Object.assign(job,p)});
   }
   const output={id:'woven-'+id,name:'woven.mcap',path:out,kind:'mcap',source:'Woven output · verified'};catalog.set(output.id,output);save();Object.assign(job,{state:'done',stage:'verified',result,output:publicItem(output)});
@@ -241,7 +261,23 @@ async function startJob(spec){if(lifecycle.stopping)throw Error('Server is shutt
 async function handleRequest(req,res){try{
  const url=new URL(req.url,'http://127.0.0.1');
  if(lifecycle.stopping)return json(res,503,{error:'Server is shutting down; retry after restart'});
- if(req.headers.origin&&!/^http:\/\/(127\.0\.0\.1|localhost):8798$/.test(req.headers.origin))return json(res,403,{error:'Local app requests only'});
+ // Module scripts send an Origin header; a Studio instance on a free port
+ // (PORT=…) is still the local app: accept the configured port or its own host.
+ if(req.headers.origin&&!new RegExp(`^http://(127\\.0\\.0\\.1|localhost):${PORT}$`).test(req.headers.origin)&&req.headers.origin!==`http://${req.headers.host}`)return json(res,403,{error:'Local app requests only'});
+ if(url.pathname==='/api/custom-nodes'&&req.method==='GET')return json(res,200,{types:customNodes.list(),claude:claudeDraftStatus(sourceEnv),runtime:{python:pythonFor(sourceEnv),exists:fs.existsSync(pythonFor(sourceEnv))},label:CUSTOM_LABEL});
+ if(url.pathname==='/api/custom-nodes'&&req.method==='POST')return json(res,201,customNodes.save(await body(req,2*1024**2)));
+ if(url.pathname==='/api/custom-nodes/contract'&&req.method==='GET'){const raw=url.searchParams.get('definition');return json(res,200,{contract:ADAPTER_CONTRACT,template:adapterTemplate(raw?JSON.parse(raw):{name:'Custom node'})})}
+ if(url.pathname==='/api/custom-nodes/dry-run'&&req.method==='POST'){
+  // Runs local user code: only from this Studio window, never cross-site.
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Run custom node dry runs from this Studio window'});
+  const spec=await body(req,2*1024**2);return json(res,200,await dryRunCustomNode({root:customNodesRoot,definition:spec.definition,script:spec.script,sample:spec.sample,models:segmentationModels,getCapture:item,env:sourceEnv}));
+ }
+ if(url.pathname==='/api/custom-nodes/draft'&&req.method==='POST'){
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Request drafts from this Studio window'});
+  const spec=await body(req,1024**2);return json(res,200,await draftAdapterWithClaude({definition:spec.definition,script:spec.script,notes:spec.notes,env:sourceEnv}));
+ }
+ if(/^\/api\/custom-nodes\/[a-z0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,customNodes.get(url.pathname.split('/')[3]));
+ if(/^\/api\/custom-nodes\/[a-z0-9-]+$/.test(url.pathname)&&req.method==='DELETE')return json(res,200,customNodes.remove(url.pathname.split('/')[3]));
  if(url.pathname==='/api/workspaces'&&req.method==='GET')return json(res,200,{workspaces:workspaces.list()});
  if(url.pathname==='/api/workspaces'&&req.method==='POST')return json(res,200,workspaces.save(await body(req,2*1024**2+4096)));
  if(/^\/api\/workspaces\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,workspaces.get(url.pathname.split('/')[3]));
@@ -275,7 +311,8 @@ async function handleRequest(req,res){try{
  if(url.pathname.startsWith('/api/source-list/')){
   const provider=url.pathname.split('/').at(-1);
   try{
-   const items=await registry.list(provider,{prefix:url.searchParams.get('prefix')||'',query:url.searchParams.get('q')||''});
+   let items=await registry.list(provider,{prefix:url.searchParams.get('prefix')||'',query:url.searchParams.get('q')||''});
+   if(provider==='s3'){items=thumbnails.decorate(items);thumbnails.prefetch(items)}
    return json(res,200,{provider,prefix:url.searchParams.get('prefix')||'',items});
   }catch(error){
    if(provider==='s3'){const s3=await probeS3();return json(res,503,{error:`S3 ${s3.detail}. Use a cached or local recording.`,diagnostic:s3})}
@@ -293,19 +330,33 @@ async function handleRequest(req,res){try{
  if(/^\/api\/source-import\/[a-f0-9-]{36}$/.test(url.pathname)&&req.method==='GET')return json(res,200,captureImports.get(url.pathname.split('/')[3]));
  if(/^\/api\/source-import\/[a-f0-9-]{36}\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,captureImports.cancel(url.pathname.split('/')[3]));
  if(url.pathname==='/api/s3'){
-  try{return json(res,200,{items:await registry.list('s3',{prefix:url.searchParams.get('prefix')||''})})}catch{return json(res,503,{error:'S3 presign broker is unavailable. Use a cached or local recording.'})}
+  try{return json(res,200,{items:thumbnails.decorate(await registry.list('s3',{prefix:url.searchParams.get('prefix')||''}))})}catch{return json(res,503,{error:'S3 presign broker is unavailable. Use a cached or local recording.'})}
  }
+ if(url.pathname==='/api/thumbnail'&&req.method==='GET')return handleThumbnailRequest(thumbnails,url.searchParams,req,res,{json,sendFile});
  if(url.pathname.startsWith('/api/content/')){sendFile(req,res,item(url.pathname.split('/').at(-1)).path);return}
  if(url.pathname==='/api/bag/index'&&req.method==='GET'){
   const capture=item(url.searchParams.get('id'));if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
-  return json(res,200,await readBagIndex(capture.path));
+  return json(res,200,(await withThermalChannelAligned(capture,await readBagIndex(capture.path))).index);
  }
  if(url.pathname==='/api/bag/message'&&req.method==='GET'){
   const capture=item(url.searchParams.get('id'));if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
   const channel=url.searchParams.get('channel'),index=url.searchParams.get('index');
   if(!/^\d+$/.test(channel||'')||!/^\d+$/.test(index||''))throw Error('A channel and frame index are required');
+  if(isThermalChannel(withThermalChannel(capture,await readBagIndex(capture.path)).index,Number(channel)))return json(res,200,readThermalMessage(capture,Number(index)));
   return json(res,200,await readBagMessage(capture.path,Number(channel),Number(index)));
  }
+ // BEGIN THERMAL SIDECAR: status of, and explicit attach for, a cached bag's thermal.bin.
+ if(url.pathname==='/api/bag/thermal'&&req.method==='GET'){
+  const capture=item(url.searchParams.get('id'));if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
+  return json(res,200,(await withThermalChannelAligned(capture,await readBagIndex(capture.path))).thermal);
+ }
+ if(url.pathname==='/api/bag/thermal/attach'&&req.method==='POST'){
+  if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Attach thermal sidecars from this Studio window'});
+  const {id}=await body(req,4096),capture=item(id);if(capture.kind!=='bag')throw Error('Choose a rosbag recording');
+  const attached=await attachThermalSidecar({registry,capture});capture.thermal=attached.catalog;save();
+  return json(res,201,{thermal:(await withThermalChannelAligned(capture,await readBagIndex(capture.path))).thermal,provenance:attached.provenance});
+ }
+ // END THERMAL SIDECAR
  if(url.pathname.startsWith('/api/topics/'))return json(res,200,await describeRecording(item(url.pathname.split('/').at(-1)).path));
  if(url.pathname==='/api/reconstruction'&&req.method==='GET'){
   const capture=item(url.searchParams.get('id'));if(!['mcap','bag'].includes(capture.kind))throw Error('Reconstruction starts from an indexed MCAP or rosbag recording');
@@ -362,6 +413,8 @@ async function handleRequest(req,res){try{
   if(req.headers['sec-fetch-site']==='cross-site'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Preview experimental resume from this Studio window'});
   return json(res,200,await appleResumeControls.previewResume(url.pathname.split('/')[5],await body(req,4096)));
  }
+ // Apple resume: GET .../resume-admission (read-only dry run) and POST .../resume {totalIterations} (4 KB cap).
+ if(await handleAppleResumeRoute({req,res,url,body,json,appleTraining}))return;
  if(url.pathname==='/api/lichtfeld/local'&&req.method==='GET')return json(res,200,await localLichtfeld.capabilities());
  if(/^\/api\/lichtfeld\/runs\/[^/]+\/(local-preview|local-open)$/.test(url.pathname)){
   const runId=url.pathname.split('/')[4],action=url.pathname.split('/')[5];
@@ -449,4 +502,4 @@ const server=http.createServer((req,res)=>{lifecycle.track(handleRequest(req,res
 const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,cudaReconstruction.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();cudaReconstruction.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting()}});
 lifecycle.install();
 reconstructionJobs.reconcileInterrupted();
-server.listen(Number(process.env.PORT)||8798,'127.0.0.1',()=>console.log('Studio review + feed weave: http://127.0.0.1:8798'));
+server.listen(PORT,'127.0.0.1',()=>console.log(`Studio review + feed weave: http://127.0.0.1:${PORT}`));

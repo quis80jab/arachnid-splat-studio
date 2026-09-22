@@ -88,7 +88,19 @@ tracked `glass/` source is ahead of it by `apple-training.mjs`,
 `apple-training-resume-admission.mjs`, its test and this file. Copy them under
 an idle check before any refresh; do not edit the live copy independently.
 
-## Still required before Studio resume can be enabled
+## Launch landed (2026-09-21, later the same day)
+
+`resume(id,{totalIterations})`, the `POST …/resume` / `GET …/resume-admission`
+routes, the UI affordance and one bounded real stop/resume run are described in
+`APPLE-RESUME-LAUNCH-HANDOFF.md` (evidence: `APPLE-RESUME-LAUNCH-EVIDENCE.json`).
+The dry run's public result is unchanged; internally it is
+`admitAppleResume(...).description`, and the launcher retains that call's plan
+in process. The section below records what this admission slice left open at
+the time; the launch handoff states what is now verified and what is still not
+claimed (CUDA checkpoint transfer false, production training false, depth
+continuations refused, no legacy adoption).
+
+## Still required before Studio resume can be enabled (as of the admission slice)
 
 Staging through `createAppleResumeStager` under a held lease, the exact spawn
 of `plan.invocation`, post-run verification/publication for a resumed job

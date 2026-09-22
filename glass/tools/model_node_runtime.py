@@ -8,6 +8,7 @@ See MODEL-ADAPTERS.md for output meanings, supported shapes, and resource caps.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 from contextlib import contextmanager, redirect_stdout
 from dataclasses import dataclass
 import hashlib
@@ -140,7 +141,7 @@ class Request:
 def validate_request(raw):
     require(isinstance(raw, dict), "request must be a JSON object")
     adapter = raw.get("adapter", "auto")
-    require(adapter in ("auto", "depth-anything", "onnx"), "adapter must be auto, depth-anything, or onnx")
+    require(adapter in ("auto", "depth-anything", "onnx", "rfdetr"), "adapter must be auto, depth-anything, onnx, or rfdetr")
     kind = raw.get("output", "overlay")
     require(kind in KINDS, "unsupported output kind")
     size = integer(raw.get("imgsz", 512), "imgsz", 32, 2048)
@@ -160,7 +161,7 @@ def validate_request(raw):
         weights = absolute_path(raw.get("weights"), "weights", file=True, cap=MAX_WEIGHTS_BYTES)
         if adapter == "onnx":
             require(weights.suffix.lower() == ".onnx", "onnx adapter requires an .onnx file")
-        elif weights.suffix.lower() == ".onnx":
+        elif adapter == "auto" and weights.suffix.lower() == ".onnx":
             adapter = "onnx"
         else:
             require(weights.suffix.lower() in (".pt", ".pth"), "Unknown weights format; provide an explicit model adapter")
@@ -451,10 +452,22 @@ def yolo_checkpoint_path(weights):
     if weights.suffix == ".pt":
         yield weights
         return
+    with private_checkpoint_copy(weights, "checkpoint.pt") as target:
+        yield target
+
+
+@contextmanager
+def private_checkpoint_copy(weights, name):
+    """Byte-identical private copy under a neutral filename in a 0700 directory.
+
+    Used for suffix dispatch (YOLO) and to keep a loader from matching a user's
+    filename against any download/registry table (RF-DETR). Never a conversion.
+    """
+    weights = Path(weights)
     before = weights.stat()
     require(0 < before.st_size <= MAX_WEIGHTS_BYTES, "Checkpoint exceeds copy size limit")
-    with tempfile.TemporaryDirectory(prefix="glass-yolo-checkpoint-") as root:
-        target = Path(root) / "checkpoint.pt"
+    with tempfile.TemporaryDirectory(prefix="glass-checkpoint-") as root:
+        target = Path(root) / name
         digest, copied = hashlib.sha256(), 0
         with weights.open("rb") as source, target.open("xb") as destination:
             while block := source.read(1024 * 1024):
@@ -730,11 +743,244 @@ class OnnxAdapter:
                     data=output.tolist())), report=dict(previewMeaning="source RGB; tensor has no spatial preview", outputShape=list(output.shape)))
 
 
+RFDETR_SAFE_LOAD_POLICY = "rfdetr-lightning-container/v1"
+RFDETR_POSITION_KEY = "backbone.0.encoder.encoder.embeddings.position_embeddings"
+
+
+class RfdetrUnavailable(Refusal):
+    """A recognized RF-DETR checkpoint whose runtime is absent from this interpreter."""
+
+    def __init__(self, signature, message):
+        super().__init__(message)
+        self.signature = signature
+
+
+def rfdetr_container(weights):
+    """Strict weights_only load of a PyTorch-Lightning RF-DETR container, or None.
+
+    Supported containers (rfdetr >= 1.7 training stack) hold only tensors, dicts,
+    lists and scalars, so the static scanner must report no unsafe globals. No
+    class is ever added to the allow-list and there is no unrestricted retry;
+    a container that needs one is refused here, before any loader sees it.
+    """
+    import torch
+
+    try:
+        needed = sorted(torch.serialization.get_unsafe_globals_in_checkpoint(str(weights)))
+    except Exception as error:
+        raise Refusal("Unrecognized .pt/.pth checkpoint; provide an explicit architecture adapter") from error
+    require(not needed, f"RF-DETR containers must load with weights_only=True and no added globals; checkpoint references {needed[:5]}")
+    blob = torch.load(str(weights), map_location="cpu", weights_only=True)
+    if not (isinstance(blob, Mapping) and isinstance(blob.get("rfdetr_version"), str)
+            and isinstance(blob.get("model_name"), str) and blob["model_name"].strip()):
+        return None
+    return blob, dict(weightsOnly=True, compatibilityPolicy=RFDETR_SAFE_LOAD_POLICY, compatibilityGlobals=[])
+
+
+def rfdetr_weights(blob):
+    """Network tensors and their origin: `model` (EMA when best_total_source says so) or `state_dict`."""
+    state, key = blob.get("model"), "model"
+    if not (isinstance(state, Mapping) and state):
+        raw, prefix = blob.get("state_dict"), "model."
+        require(isinstance(raw, Mapping) and raw, "RF-DETR checkpoint has neither model nor state_dict tensors")
+        state, key = {k[len(prefix):]: v for k, v in raw.items() if isinstance(k, str) and k.startswith(prefix)}, "state_dict"
+        require(state, "RF-DETR state_dict has no model.-prefixed tensors")
+    require(all(isinstance(k, str) and hasattr(v, "shape") and hasattr(v, "dtype") for k, v in state.items()),
+            "RF-DETR weights must be a mapping of named tensors")
+    source = blob.get("best_total_source")
+    return dict(state), key, source if isinstance(source, str) else None
+
+
+def rfdetr_signature(blob, state):
+    """Checkpoint-declared identity; never inferred from the filename."""
+    args = blob.get("args") if isinstance(blob.get("args"), Mapping) else {}
+    names = args.get("class_names")
+    names = [n for n in names if isinstance(n, str)] if isinstance(names, (list, tuple)) else None
+    head = state.get("class_embed.weight")
+    slots = int(head.shape[0]) if getattr(head, "ndim", 0) == 2 else None
+    step, lightning = blob.get("global_step"), blob.get("pytorch-lightning_version")
+    return dict(modelName=blob["model_name"].strip(), version=blob["rfdetr_version"], classNames=names, classSlots=slots,
+                task="segment" if any(k.startswith("segmentation_head.") for k in state) else "detect",
+                globalStep=step if type(step) is int else None, lightningVersion=lightning if isinstance(lightning, str) else None)
+
+
+def rfdetr_handoff_card(error):
+    signature = error.signature
+    names = signature["classNames"]
+    slots = signature["classSlots"]
+    classes = names if names and slots and len(names) == slots - 1 else [f"class {i}" for i in range(slots - 1)] if slots and slots > 1 else None
+    return dict(ok=False, supported=False, framework="rfdetr", task=signature["task"], architecture=signature["modelName"],
+                version=signature["version"], classes=classes, requiresInterpreter="rfdetr", reason=str(error)[:4000])
+
+
+class RfdetrAdapter:
+    def __init__(self, request, container=None):
+        # Offline: the backbone constructor may otherwise consult the Hugging Face hub.
+        os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+        import torch
+        import segmentation_runtime as segmentation
+
+        loaded = container if container is not None else rfdetr_container(request.weights)
+        require(loaded is not None, "Not an RF-DETR checkpoint: expected rfdetr_version and model_name keys")
+        blob, safe_load = loaded
+        state, weights_key, weights_source = rfdetr_weights(blob)
+        signature = rfdetr_signature(blob, state)
+        model_name = signature["modelName"]
+        try:
+            import importlib.metadata as metadata
+            import rfdetr.variants as variants
+            from rfdetr.detr import RFDETR
+        except ImportError as error:
+            raise RfdetrUnavailable(signature, f"RF-DETR checkpoint recognized ({model_name}, rfdetr {signature['version']}); "
+                                    "the rfdetr package is not installed in this interpreter. Probe and run it with the "
+                                    "RF-DETR interpreter (SPLAT_STUDIO_RFDETR_PYTHON).") from error
+        runtime_version = metadata.version("rfdetr")
+        require(model_name in getattr(variants, "__all__", ()) and hasattr(variants, model_name),
+                f"Unknown RF-DETR variant {model_name!r} for installed rfdetr {runtime_version}; a filename is not an architecture")
+        require(signature["classSlots"] is not None and signature["classSlots"] >= 2,
+                "RF-DETR checkpoint lacks a class_embed head; cannot determine its classes")
+        extra = {}
+        position = state.get(RFDETR_POSITION_KEY)
+        if getattr(position, "ndim", 0) == 3:
+            grid = math.isqrt(int(position.shape[1]) - 1)
+            require(grid * grid + 1 == int(position.shape[1]), "RF-DETR positional embeddings are not a square grid")
+            extra["positional_encoding_size"] = grid  # Load the trained grid exactly; no resampling of weights.
+        self.request = request
+        self.device = segmentation.select_device(request.device)
+        torch.set_num_threads(2)
+        # A neutral filename keeps rfdetr's download/MD5 registry lookups inert; the
+        # bytes were already verified to need no unsafe globals, so rfdetr's own
+        # loader succeeds on its strict weights_only=True attempt (trust_checkpoint=False).
+        with private_checkpoint_copy(request.weights, "checkpoint.pth") as load_path:
+            try:
+                self.wrapper = RFDETR.from_checkpoint(str(load_path), trust_checkpoint=False, device=self.device, **extra)
+            except Refusal:
+                raise
+            except Exception as error:
+                raise Refusal(f"rfdetr {runtime_version} could not build {model_name} from the checkpoint: {str(error)[:1500]}") from error
+        module = self.wrapper.model.model
+        current = module.state_dict()
+        missing, unexpected = sorted(set(state) - set(current)), sorted(set(current) - set(state))
+        require(not missing and not unexpected,
+                f"RF-DETR strict state-dict check failed: missing {missing[:5]}, unexpected {unexpected[:5]}")
+        mismatched = [k for k in state if tuple(current[k].shape) != tuple(state[k].shape)
+                      or not torch.equal(current[k].detach().cpu(), state[k])]
+        require(not mismatched, f"rfdetr adapted {len(mismatched)} tensors while loading (e.g. {mismatched[:3]}); refusing inexact weights")
+        config = self.wrapper.model_config
+        task = "segment" if bool(getattr(config, "segmentation_head", False)) else "detect"
+        require(not getattr(config, "use_grouppose_keypoints", False)
+                and not any(getattr(config, "num_keypoints_per_class", None) or []),
+                "RF-DETR keypoint variants are not supported by this adapter (KeyPoints output)")
+        check_kind(task, request.output)
+        num_classes = int(config.num_classes)
+        require(signature["classSlots"] == num_classes + 1, "RF-DETR class head does not match the constructed configuration")
+        names = signature["classNames"]
+        if names and len(names) == num_classes:
+            classes, names_source = list(names), "args.class_names"
+        else:
+            classes, names_source = [f"class {i}" for i in range(num_classes)], "generated (checkpoint args carry no matching class_names)"
+        self.wrapper.model.class_names = list(classes)
+        if task == "segment":
+            require(num_classes <= 255, "RF-DETR segmentation supports at most 255 classes; label 255 is reserved")
+        patch, windows = int(config.patch_size), int(getattr(config, "num_windows", 1) or 1)
+        block = patch * windows
+        self.resolution = request.imgsz // block * block
+        require(self.resolution >= 96, f"imgsz must round down to a multiple of {block} that is at least 96 for {model_name}")
+        self.num_select = int(getattr(config, "num_select", MAX_INSTANCES))
+        self.info = dict(framework="rfdetr", task=task, architecture=model_name, classes=classes, device=self.device,
+                         adapter="rfdetr", version=signature["version"], rfdetrVersion=runtime_version, safeLoad=safe_load,
+                         weightsKey=weights_key, weightsSource=weights_source, checkpointGlobalStep=signature["globalStep"],
+                         lightningVersion=signature["lightningVersion"], classNamesSource=names_source,
+                         stateDict=dict(strict=True, tensors=len(state), missing=[], unexpected=[], mismatched=[]),
+                         nativeResolution=int(config.resolution), processResolution=self.resolution, blockSize=block,
+                         positionalEncodingSize=int(config.positional_encoding_size),
+                         checkpointPositionalGrid=extra.get("positional_encoding_size"),
+                         numQueries=int(config.num_queries), numSelect=self.num_select, offline=True,
+                         preprocessing=f"rfdetr predict: RGB PIL input, bilinear resize to {self.resolution}x{self.resolution} without antialias, ImageNet mean/std; boxes and masks mapped to native size by rfdetr",
+                         assumptions=["Architecture comes from the checkpoint's model_name and rfdetr's own variant construction; class count from the class_embed head; class names from args.class_names when they match.",
+                                      "Every network tensor equals the checkpoint tensor (strict, exact); the trained positional grid is loaded as-is.",
+                                      "rfdetr keeps detections with score > confidence among its top num_select (query, class) pairs; one query may yield several class instances.",
+                                      "Instance overlap keeps the highest confidence, ties keep first; confidence is an instance score, not a semantic softmax.",
+                                      "imgsz rounds down to a multiple of patch_size*num_windows; results depend on the chosen resolution relative to training."])
+        del state, blob, current
+
+    def predict(self, frame, image):
+        import segmentation_runtime as segmentation
+
+        detections = self.wrapper.predict(image, threshold=self.request.confidence, shape=(self.resolution, self.resolution),
+                                          include_source_image=False)
+        task, classes = self.info["task"], self.info["classes"]
+        data, report = rfdetr_arrays(detections, task, frame.width, frame.height, classes, self.request.confidence)
+        report.update(maxDet=self.num_select, detectionsMayBeCapped=report["selected"] >= self.num_select,
+                      processResolution=self.resolution, coordinates="native-pixels", normalized=False)
+        payload = dict(predictions=rfdetr_predictions(data, task, classes))
+        json_bytes(payload)
+        if task == "segment":
+            labels, mask, stats = yolo_segmentation(data, frame.width, frame.height, classes)
+            report.update(stats, maskReference="report.assets.labels and report.assets.confidence hold the merged instance rasters; per-instance masks are summarized in predictions")
+            return dict(labels=labels, confidence=mask, preview=segmentation.semantic_overlay(image, labels, mask, len(classes)),
+                        payload=payload, report=report)
+        return dict(preview=yolo_preview(image, data, task, classes), payload=payload, report=report)
+
+
+def rfdetr_arrays(detections, task, width, height, classes, threshold):
+    """Validate supervision Detections in native pixels; drop the no-object slot; clip boxes."""
+    boxes = np.asarray(detections.xyxy, dtype=np.float64)
+    scores = np.asarray(detections.confidence if detections.confidence is not None else [], dtype=np.float64)
+    ids = np.asarray(detections.class_id if detections.class_id is not None else [], dtype=np.float64)
+    selected = len(boxes)
+    require(boxes.shape == (selected, 4) and scores.shape == ids.shape == (selected,), "RF-DETR boxes/scores/classes shape mismatch")
+    for value, name in ((boxes, "RF-DETR boxes"), (scores, "RF-DETR scores"), (ids, "RF-DETR class IDs")):
+        finite_array(value, name, empty=True)
+    require(np.all(ids == np.floor(ids)) and np.all(ids >= 0) and np.all(ids <= len(classes)), "invalid RF-DETR class indices")
+    masks = None
+    if task == "segment":
+        masks = getattr(detections, "mask", None)
+        require(masks is not None or selected == 0, "RF-DETR segment returned detections without masks; refusing fabricated segmentation")
+        if masks is not None:
+            masks = np.asarray(masks)
+            require(masks.shape == (selected, height, width), "RF-DETR masks must be native HxW and match the detection count")
+            if masks.dtype != np.bool_:
+                finite_array(masks, "RF-DETR masks", empty=selected == 0)
+                require(np.all((masks >= 0) & (masks <= 1)), "invalid RF-DETR mask values")
+    keep = ids < len(classes)  # index == len(classes) is rfdetr's no-object slot
+    background = int(selected - np.count_nonzero(keep))
+    boxes, scores, ids = boxes[keep], scores[keep], ids[keep]
+    if masks is not None:
+        masks = masks[keep]
+    count = len(boxes)
+    require(count <= MAX_INSTANCES, "RF-DETR instance cap exceeded")
+    require(np.all((scores >= threshold) & (scores <= 1) & (scores >= 0)), "invalid RF-DETR confidence values")
+    limits = np.array([width, height, width, height], dtype=np.float64)
+    clipped = np.clip(boxes, 0, limits)
+    clipped_count = int(np.count_nonzero(np.any(np.abs(clipped - boxes) > 1e-3, axis=1)))
+    require(np.all(clipped[:, 2:] >= clipped[:, :2]), "invalid RF-DETR box coordinates")
+    data = dict(boxes=clipped, scores=scores, ids=ids)
+    if task == "segment":
+        data["masks"] = masks
+    report = dict(selected=int(selected), instances=count, backgroundSlotDropped=background, boxesClipped=clipped_count,
+                  thresholdSemantics="rfdetr keeps score > confidence")
+    return data, report
+
+
+def rfdetr_predictions(data, task, classes):
+    rows = []
+    for index, (box, score, class_id) in enumerate(zip(data["boxes"], data["scores"], data["ids"])):
+        row = dict(name=classes[int(class_id)], **{"class": int(class_id)}, confidence=round(float(score), 8),
+                   box=dict(x1=round(float(box[0]), 3), y1=round(float(box[1]), 3), x2=round(float(box[2]), 3), y2=round(float(box[3]), 3)))
+        if task == "segment" and data.get("masks") is not None:
+            row["maskPixels"] = int(np.count_nonzero(data["masks"][index] > 0.5))
+        rows.append(row)
+    return rows
+
+
 def load_adapter(request):
     if request.adapter == "depth-anything":
         return DepthAnythingAdapter(request)
     if request.adapter == "onnx":
         return OnnxAdapter(request)
+    if request.adapter == "rfdetr":
+        return RfdetrAdapter(request)
     import segmentation_runtime as segmentation
     import torch
 
@@ -750,8 +996,13 @@ def load_adapter(request):
         raise Refusal("Unrecognized .pt/.pth checkpoint; provide an explicit architecture adapter") from error
     supported = {f"ultralytics.nn.tasks.{name}" for name in
                  ("DetectionModel", "SegmentationModel", "ClassificationModel", "PoseModel")}
-    require(bool(set(globals_) & supported), "Unrecognized .pt/.pth architecture or tensor shape: expected a recognized Ultralytics checkpoint or supported SegFormer state dictionary. Bare YOLO state dictionaries require an explicit architecture/config adapter; a file extension is not an architecture.")
-    return YoloAdapter(request)
+    if set(globals_) & supported:
+        return YoloAdapter(request)
+    # RF-DETR containers declare themselves (rfdetr_version + model_name) and need no globals.
+    container = rfdetr_container(request.weights) if not globals_ else None
+    if container is not None:
+        return RfdetrAdapter(request, container)
+    raise Refusal("Unrecognized .pt/.pth architecture or tensor shape: expected a recognized Ultralytics checkpoint, an RF-DETR training checkpoint, or a supported SegFormer state dictionary. Bare YOLO state dictionaries require an explicit architecture/config adapter; a file extension is not an architecture.")
 
 
 def probe_checkpoint(weights):
@@ -771,8 +1022,13 @@ def probe_checkpoint(weights):
         else:
             require(path.suffix.lower() in (".pt", ".pth"), "Choose .pt, .pth or .onnx")
             request = SimpleNamespace(adapter="auto", weights=path, device="cpu", imgsz=512, confidence=.25, output="overlay")
-            adapter = load_adapter(request)
-            card.update(adapter.info, ok=True, supported=True, imgsz=request.imgsz)
+            try:
+                adapter = load_adapter(request)
+            except RfdetrUnavailable as error:
+                # Honest, structured handoff: the registry re-probes with the RF-DETR interpreter.
+                card.update(rfdetr_handoff_card(error))
+            else:
+                card.update(adapter.info, ok=True, supported=True, imgsz=request.imgsz)
         require(sha256(path) == before, "Checkpoint changed during validation")
         card["sha256"] = before
     except Exception as error:

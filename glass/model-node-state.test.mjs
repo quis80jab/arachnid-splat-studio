@@ -64,3 +64,10 @@ test('model output choices respect the declared task',async()=>{
  assert.deepEqual(availableModelOutputs('onnx',{onnxTask:'tensor'}).map(x=>x[0]),['json']);
  assert.deepEqual(availableModelOutputs('onnx',{onnxTask:'depth'}).map(x=>x[0]),['overlay','depth','json']);
 });
+test('RF-DETR adapter offers instance outputs for segmentation and boxes only for detection',async()=>{
+ const {availableModelOutputs}=await import('./model-node-state.js');
+ assert.deepEqual(availableModelOutputs('rfdetr',{task:'segment'}).map(x=>x[0]),['overlay','labels','confidence','json']);
+ assert.deepEqual(availableModelOutputs('rfdetr',{task:'detect'}).map(x=>x[0]),['overlay','json']);
+ const c={...config(),adapter:'rfdetr',modelId:'local/checkpoint_best_total.pth'};assert.equal(modelNodeProblem(c),'');assert.equal(modelNodeRequest(c).adapter,'rfdetr');
+ assert.equal(modelNodeProblem({...c,modelId:''}),'Upload or select model weights.');
+});

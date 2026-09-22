@@ -352,3 +352,19 @@ for (const builtin of [false, true]) test(`real runtime writer with a fixture ad
     const confidence = fs.readFileSync(service.artifact(job.id, 'prediction/000001-raw-confidence.bin')); assert.equal(confidence.readFloatLE(), 1);
   }
 });
+
+test('RF-DETR runs in its own interpreter: explicit adapter, auto with a recognized registry probe, and the env override', async t => {
+  for (const [spec, probe, env, expected] of [
+    [{adapter: 'rfdetr'}, {ok: true}, {}, '/.venvs/rfdetr/bin/python'],
+    [{adapter: 'auto'}, {ok: true, framework: 'rfdetr'}, {}, '/.venvs/rfdetr/bin/python'],
+    [{adapter: 'rfdetr'}, {ok: true}, {SPLAT_STUDIO_RFDETR_PYTHON: '/opt/custom/rfdetr-python'}, '/opt/custom/rfdetr-python'],
+    [{adapter: 'auto'}, {ok: true, framework: 'ultralytics'}, {}, '/.venvs/crackseg/bin/python'],
+  ]) {
+    const requests = [], f = await setup(t, {source: {count: 1}, runtime: {requests}, env});
+    const base = f.options.models.resolveFile; f.options.models.resolveFile = id => ({...base(id), probe});
+    const job = await f.finish(f.submit(spec)); assert.equal(job.state, 'done', job.error);
+    assert.equal(requests.length, 1); assert.equal(requests[0].request.adapter, spec.adapter); assert.ok(requests[0].bin.endsWith(expected), requests[0].bin);
+  }
+  const f = await setup(t, {source: {count: 1}});
+  await assert.rejects(async () => f.submit({adapter: 'rf-detr'}), /Unsupported adapter/);
+});
