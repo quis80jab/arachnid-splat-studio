@@ -1,0 +1,56 @@
+{
+ "schema": 1,
+ "archived": "2026-09-21",
+ "source_root": "/Users/ben/work/lichtfeld-tensor-gpu-staging",
+ "policy": "Coordinator archive of the C03/C04 GPU Tensor backend worker staging: findings, sources, tests, reports; large binaries stay local.",
+ "omitted_preserved_locally": [
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/probe.cubin",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 9448
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/rcp_table_sm75.f32",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 33554432
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-sh-rounding-staging/rcp-capture/attempt/remote-stdout.json",
+   "reason": "generated payload, media, binary or non-source asset",
+   "bytes": 13331247
+  }
+ ],
+ "files": [
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-gpu-staging/FINDINGS-20260921.md",
+   "path": "handoff/agents/lichtfeld-tensor-gpu-staging/FINDINGS-20260921.md",
+   "bytes": 3851,
+   "sha256": "4bd09c7ccd575f00d13a449dd58da3a1621b9a3a549609e14009fd71e3e8a9ee"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-gpu-staging/evidence/ctest-summary.txt",
+   "path": "handoff/agents/lichtfeld-tensor-gpu-staging/evidence/ctest-summary.txt",
+   "bytes": 1251,
+   "sha256": "4091c20e330701e5c05c5ece42da4c4764a36d974e7ef0cff550cf5fb44b178d"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-gpu-staging/evidence/full-build-ctest.log",
+   "path": "handoff/agents/lichtfeld-tensor-gpu-staging/evidence/full-build-ctest.log",
+   "bytes": 56291,
+   "sha256": "d10cc4d0cceb2f5ea6fc9df6625f4ccc37d572835322f2431507b7e972c6e11f"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-gpu-staging/evidence/gpu-build-ctest.log",
+   "path": "handoff/agents/lichtfeld-tensor-gpu-staging/evidence/gpu-build-ctest.log",
+   "bytes": 1090,
+   "sha256": "e1d4b5a509a2413227151159b129f0047b7021a647d306aad0005d96b1b8c3c7"
+  },
+  {
+   "source": "/Users/ben/work/lichtfeld-tensor-gpu-staging/evidence/mac_tensor_gpu-35checks.log",
+   "path": "handoff/agents/lichtfeld-tensor-gpu-staging/evidence/mac_tensor_gpu-35checks.log",
+   "bytes": 224,
+   "sha256": "adcd30d777fca73f24e94eaa506a6404296ea74b3a17dbabd4feb8c4a992dc0b"
+  }
+ ],
+ "omitted": []
+}

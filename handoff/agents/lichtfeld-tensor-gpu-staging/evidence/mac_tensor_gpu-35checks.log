@@ -1,0 +1,4 @@
+Vulkan device: Apple M1 Pro, subgroup=32
+GPU device: Apple M1 Pro
+mac_tensor_gpu: 35 checks, 0 failures | residue: max transcendental ulp=2, max sum float-vs-double=5.84126e-06, max matmul float-vs-double=4.76837e-07
+exit=0
