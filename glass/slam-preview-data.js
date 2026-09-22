@@ -297,3 +297,236 @@ export async function createSlamSource(capture,{source,topic}={}) {
     atTime:timeMs=>nearestTimelineIndex(tl,timeMs/1000)?.index??0,
     dispose(){disposed=true;cache.clear();pending.clear();}};
 }
+
+// ============================ ADVANCED SLAM VIEWER ============================
+// The advanced viewer has three independently-sourced typed inputs:
+//   depth  — the recording's own depth topic, a metric-grounded /arachnid/depth_grounded stream,
+//            or a per-feed NN output that REPLACES the depth feed.
+//   pose   — COLMAP-recovered poses (/arachnid/pose_refined) as the metric anchor, the iPad/native
+//            ARKit track Umeyama-aligned into COLMAP's frame to fill gaps, or either alone.
+//   colour — the RGB (default) or thermal image topic used to colour the posed points.
+// Its returned object matches createSlamSource()'s shape, so viewer-rail.js and the accumulation
+// engine consume it unchanged. External poses are injected via ScanViewer.setExternalPoses().
+
+// ---- external pose tracks: client-side analogue of recorded-pose-recovery.readPoseTrack ----
+// Reads a JSON PoseStamped stream (COLMAP /arachnid/pose_refined, or an ARKit pose MCAP) into the
+// [{tx,ty,tz,qx,qy,qz,qw,timeMs}] shape ScanViewer.setExternalPoses() consumes.
+export async function readExternalPoseTrack(source, topic, {maxPoses = 20000} = {}) {
+  const entry = [...source.channels].find(([, c]) => c.topic === topic);
+  if (!entry) throw Error(`Pose topic is absent: ${topic}`);
+  const [id] = entry, timeline = source.chanTimeline.get(id) || [];
+  if (!timeline.length) throw Error(`Pose topic ${topic} has no messages`);
+  const n = Math.min(timeline.length, maxPoses), poses = [];
+  for (let i = 0; i < n; i++) {
+    const m = await indexedMessage(source, id, i);
+    const p = previewPose(decodeMessage(source, id, m), m.timeMs);
+    if (p) poses.push(p);
+  }
+  if (poses.length < 2) throw Error(`Pose topic ${topic} yielded too few valid poses (${poses.length})`);
+  poses.sort((a, b) => a.timeMs - b.timeMs);
+  return poses;
+}
+
+const NEAR_SORTED = (times, t) => {
+  if (!times.length) return -1;
+  let lo = 0, hi = times.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (times[mid] < t) lo = mid + 1; else hi = mid; }
+  const cands = [lo - 1, lo].filter(i => i >= 0 && i < times.length);
+  let best = cands[0];
+  for (const i of cands) if (Math.abs(times[i] - t) < Math.abs(times[best] - t)) best = i;
+  return best;
+};
+export function nearestPose(track, timeMs, windowMs = 150) {
+  if (!Array.isArray(track) || !track.length) return null;
+  const i = NEAR_SORTED(track.map(p => p.timeMs), timeMs);
+  return i >= 0 && Math.abs(track[i].timeMs - timeMs) <= windowMs ? track[i] : null;
+}
+
+// ---- Sim3 (Horn/Umeyama) alignment of two pose tracks ----
+function quatNormalize(q) { const n = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / n, q[1] / n, q[2] / n, q[3] / n]; }
+function quatMul(a, b) { // [x,y,z,w] ⊗ [x,y,z,w]
+  return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+    a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+    a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+    a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+}
+export function rotateByQuat(q, v) { // q [x,y,z,w] rotates vector v
+  const [x, y, z, w] = q, [vx, vy, vz] = v;
+  const tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx);
+  return [vx + w * tx + (y * tz - z * ty), vy + w * ty + (z * tx - x * tz), vz + w * tz + (x * ty - y * tx)];
+}
+// Symmetric-matrix Jacobi eigensolver; returns the unit eigenvector of the largest eigenvalue.
+function eigenMaxSym(A) {
+  const n = A.length, a = A.map(r => r.slice()), V = A.map((_, i) => A.map((__, j) => (i === j ? 1 : 0)));
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += a[p][q] * a[p][q];
+    if (off < 1e-22) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(a[p][q]) < 1e-20) continue;
+      const theta = (a[q][q] - a[p][p]) / (2 * a[p][q]);
+      const sgn = theta >= 0 ? 1 : -1, t = sgn / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+    }
+  }
+  let best = 0; for (let i = 1; i < n; i++) if (a[i][i] > a[best][best]) best = i;
+  return V.map(row => row[best]);
+}
+// Least-squares similarity (scale s, rotation quat, translation t) with dst ≈ s·R·src + t (Horn).
+export function similarityFromPairs(src, dst) {
+  const n = src.length; if (n < 3 || dst.length !== n) throw Error('similarity fit needs ≥3 correspondences');
+  const mean = pts => pts.reduce((m, p) => [m[0] + p[0] / n, m[1] + p[1] / n, m[2] + p[2] / n], [0, 0, 0]);
+  const mx = mean(src), my = mean(dst);
+  const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; let varX = 0;
+  for (let k = 0; k < n; k++) {
+    const a = [src[k][0] - mx[0], src[k][1] - mx[1], src[k][2] - mx[2]];
+    const b = [dst[k][0] - my[0], dst[k][1] - my[1], dst[k][2] - my[2]];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) S[i][j] += a[i] * b[j];
+    varX += a[0] * a[0] + a[1] * a[1] + a[2] * a[2];
+  }
+  const [Sxx, Sxy, Sxz] = S[0], [Syx, Syy, Syz] = S[1], [Szx, Szy, Szz] = S[2];
+  const N = [
+    [Sxx + Syy + Szz, Syz - Szy, Szx - Sxz, Sxy - Syx],
+    [Syz - Szy, Sxx - Syy - Szz, Sxy + Syx, Szx + Sxz],
+    [Szx - Sxz, Sxy + Syx, -Sxx + Syy - Szz, Syz + Szy],
+    [Sxy - Syx, Szx + Sxz, Syz + Szy, -Sxx - Syy + Szz]];
+  const e = eigenMaxSym(N);                 // [w,x,y,z] (Horn convention)
+  const q = quatNormalize([e[1], e[2], e[3], e[0]]);   // -> [x,y,z,w]
+  // Scale from the least-squares projection of dst onto R·src; translation closes the centroids.
+  let num = 0; for (let k = 0; k < n; k++) {
+    const a = rotateByQuat(q, [src[k][0] - mx[0], src[k][1] - mx[1], src[k][2] - mx[2]]);
+    const b = [dst[k][0] - my[0], dst[k][1] - my[1], dst[k][2] - my[2]];
+    num += a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  }
+  const s = varX > 1e-12 ? num / varX : 1;
+  const rm = rotateByQuat(q, mx).map(v => v * s);
+  return {q, s, t: [my[0] - rm[0], my[1] - rm[1], my[2] - rm[2]]};
+}
+
+// Fuse COLMAP (metric anchor) with an iPad/native track: align the iPad track into COLMAP's frame
+// over their time-overlap (Sim3), keep COLMAP where present, and fill uncovered times with the
+// aligned iPad poses. Degenerate/short overlaps fall back to COLMAP alone with a stated reason.
+export function fusePoseTracks(colmap, ipad, {windowMs = 60, minPairs = 3} = {}) {
+  const c = Array.isArray(colmap) ? [...colmap].sort((a, b) => a.timeMs - b.timeMs) : [];
+  const p = Array.isArray(ipad) ? [...ipad].sort((a, b) => a.timeMs - b.timeMs) : [];
+  if (!c.length) return {track: p, mode: p.length ? 'ipad' : 'none', fused: false, reason: 'no COLMAP poses'};
+  if (!p.length) return {track: c, mode: 'colmap', fused: false, reason: 'no iPad/native poses'};
+  const pTimes = p.map(v => v.timeMs), src = [], dst = [];
+  for (const cp of c) { const j = NEAR_SORTED(pTimes, cp.timeMs); if (j >= 0 && Math.abs(p[j].timeMs - cp.timeMs) <= windowMs) { src.push([p[j].tx, p[j].ty, p[j].tz]); dst.push([cp.tx, cp.ty, cp.tz]); } }
+  if (src.length < minPairs) return {track: c, mode: 'colmap', fused: false, reason: `only ${src.length} time-overlapping pose pairs (<${minPairs}); using COLMAP alone`};
+  let fit; try { fit = similarityFromPairs(src, dst); } catch (e) { return {track: c, mode: 'colmap', fused: false, reason: 'Sim3 alignment failed: ' + e.message}; }
+  const {q, s, t} = fit;
+  if (!(s > 0) || ![...q, ...t].every(Number.isFinite)) return {track: c, mode: 'colmap', fused: false, reason: 'Sim3 alignment degenerate; using COLMAP alone'};
+  let se = 0; for (let k = 0; k < src.length; k++) { const a = rotateByQuat(q, src[k]); const e = [a[0] * s + t[0] - dst[k][0], a[1] * s + t[1] - dst[k][1], a[2] * s + t[2] - dst[k][2]]; se += e[0] ** 2 + e[1] ** 2 + e[2] ** 2; }
+  const rmse = Math.sqrt(se / src.length);
+  const aligned = p.map(v => { const a = rotateByQuat(q, [v.tx, v.ty, v.tz]); const qr = quatNormalize(quatMul(q, [v.qx, v.qy, v.qz, v.qw]));
+    return {tx: a[0] * s + t[0], ty: a[1] * s + t[1], tz: a[2] * s + t[2], qx: qr[0], qy: qr[1], qz: qr[2], qw: qr[3], timeMs: v.timeMs}; });
+  const cTimes = c.map(v => v.timeMs);
+  const filled = aligned.filter(v => { const j = NEAR_SORTED(cTimes, v.timeMs); return !(j >= 0 && Math.abs(cTimes[j] - v.timeMs) <= windowMs); });
+  const track = [...c, ...filled].sort((a, b) => a.timeMs - b.timeMs);
+  return {track, mode: 'fused', fused: true, scale: s, rmseModelUnits: rmse, matched: src.length, filled: filled.length, colmap: c.length, ipad: p.length};
+}
+
+// Resolve the depth image channel + its intrinsics for a depth feed. A grounded/topic depth stream
+// carries its own CameraInfo; a bare NN depth output does not, so borrow the base capture's depth
+// CameraInfo only when its resolution matches (calibration is never invented for mismatched dims).
+async function advancedDepthChannels(depthSource, depthTopic, baseSource, decode) {
+  try { const dch = previewChannels(depthSource, depthTopic); return {depthCh: dch.depth, infoD: (await decode(depthSource, dch.info.id, 0)).d}; }
+  catch (ownError) {
+    const chs = [...depthSource.channels].map(([id, c]) => ({id, ...c, schema: depthSource.schemas.get(c.schemaId)?.name || ''}));
+    const image = c => /Image$/.test(c.schema) && !/camera_info|metadata|confidence/i.test(c.topic);
+    const depthCh = chs.find(c => c.topic === depthTopic && image(c)) || chs.find(c => image(c) && /depth/i.test(c.topic + c.schema));
+    if (!depthCh) throw ownError;
+    if (!baseSource) throw Error('This depth feed carries no CameraInfo; connect a grounded depth stream or the original recording so calibration is available.');
+    const base = previewChannels(baseSource, undefined);
+    const infoD = (await decode(baseSource, base.info.id, 0)).d;
+    const probe = normalizeDepth((await decode(depthSource, depthCh.id, 0)).d);
+    if (infoD.width !== probe.width || infoD.height !== probe.height) throw Error('NN depth output resolution differs from the recording calibration; a matching CameraInfo is required.');
+    return {depthCh, infoD};
+  }
+}
+
+/** Build an advanced SLAM source from a resolved detail. `detail`:
+ *   { capture, depth:{mode, ref, topic}, color:{ref, topic}|null,
+ *     pose:{ mode:'colmap'|'ipad'|'fused'|'none', colmap:{ref,topic}|null, ipad:{ref,topic}|null } }
+ * where each `ref` is `{url, kind, id?, name?}`. `open(ref)` returns a source (deduped by url). */
+export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200} = {}) {
+  if (!detail?.depth?.ref || !detail.depth.topic) throw Error('The advanced SLAM viewer needs a depth feed');
+  const opener = open || (async ref => ref.kind === 'bag' ? BagSource.open(ref) : IndexedMcapSource.open(ref.url));
+  const cacheByUrl = new Map(), owned = [];
+  const source = async ref => {
+    if (!ref) return null;
+    if (cacheByUrl.has(ref.url)) return cacheByUrl.get(ref.url);
+    const s = await opener(ref); cacheByUrl.set(ref.url, s); owned.push(s); return s;
+  };
+  let disposed = false; const live = () => { if (disposed) throw new DOMException('SLAM source disposed', 'AbortError'); };
+  const decoded = async (src, id, i) => { live(); const m = await indexedMessage(src, id, i); live(); return {m, d: decodeMessage(src, id, m)}; };
+
+  const depthSource = await source(detail.depth.ref);
+  const baseSource = detail.capture?.ref ? await source(detail.capture.ref) : null;
+  const {depthCh, infoD} = await advancedDepthChannels(depthSource, detail.depth.topic, baseSource, decoded);
+  const intr = cameraIntrinsics(infoD);
+  const tl = depthSource.chanTimeline.get(depthCh.id) || [];
+  if (!tl.length) throw Error('The depth feed is empty');
+
+  // Colour channel (RGB default / thermal sidecar). Optional — missing colour renders the heatmap.
+  let colorSource = null, colorCh = null;
+  if (detail.color?.ref && detail.color.topic) {
+    colorSource = await source(detail.color.ref);
+    const entry = [...colorSource.channels].find(([, c]) => c.topic === detail.color.topic);
+    if (entry) colorCh = {id: entry[0], ...entry[1]};
+  }
+
+  // Pose track — COLMAP, iPad, or the Sim3 fusion of both. Injected via setExternalPoses().
+  let track = [], poseMode = 'none', poseInfo = {};
+  const loadTrack = async ref => ref && ref.topic ? readExternalPoseTrack(await source(ref.ref || ref), ref.topic) : [];
+  const poseSpec = detail.pose || {mode: 'none'};
+  try {
+    if (poseSpec.mode === 'fused') {
+      const [cTrack, iTrack] = await Promise.all([loadTrack(poseSpec.colmap), loadTrack(poseSpec.ipad)]);
+      const fused = fusePoseTracks(cTrack, iTrack); track = fused.track; poseMode = fused.mode;
+      poseInfo = {fused: fused.fused, ...(fused.reason ? {reason: fused.reason} : {}), ...(fused.scale != null ? {scale: fused.scale, rmse: fused.rmseModelUnits, matched: fused.matched, filled: fused.filled} : {})};
+    } else if (poseSpec.mode === 'ipad') { track = await loadTrack(poseSpec.ipad); poseMode = track.length ? 'ipad' : 'none'; }
+    else if (poseSpec.mode === 'colmap') { track = await loadTrack(poseSpec.colmap); poseMode = track.length ? 'colmap' : 'none'; }
+  } catch (e) { poseMode = 'none'; poseInfo = {reason: e.message}; }
+  const posePairing = Object.freeze(track.length
+    ? {mode: poseMode, paired: track.length, unpaired: 0, windowMs: poseWindowMs, ...poseInfo}
+    : {mode: 'unavailable', reason: poseInfo.reason || 'No external pose track for the advanced viewer'});
+
+  const cache = new Map(), pending = new Map(), maxFrames = 8;
+  async function loadFrame(index) {
+    const {m, d} = await decoded(depthSource, depthCh.id, index), depth = normalizeDepth(d);
+    let color = null, colorGap = null;
+    if (colorCh) {
+      const near = nearestTimelineIndex(colorSource.chanTimeline.get(colorCh.id), m.timeMs / 1000);
+      if (near && near.gap <= 0.15) {
+        const c = (await decoded(colorSource, colorCh.id, near.index)).d, raw = bytes(c.data); colorGap = near.gap;
+        if (c.data) {
+          if (/jpeg|jpg|png/i.test(c.encoding || '')) { color = await decodeJpegToRGB(raw); live(); }
+          else { const rgba = decodePreviewPixels(c, raw), rgb = new Uint8Array(c.width * c.height * 3); for (let i = 0, j = 0; i < rgba.length; i += 4) { rgb[j++] = rgba[i]; rgb[j++] = rgba[i + 1]; rgb[j++] = rgba[i + 2]; } color = {width: c.width, height: c.height, rgb}; }
+        }
+      }
+    }
+    const pose = nearestPose(track, m.timeMs, poseWindowMs);
+    live();
+    const viewer = new ScanViewer({intrinsics: intr, depthFrames: [depth], depthMessages: [{timeMs: m.timeMs}], poseFrames: [], colorFrames: color ? [color] : []});
+    if (pose) viewer.setExternalPoses([pose]);
+    return {viewer, pose, index, timeMs: m.timeMs, colorGap, hasColor: !!color};
+  }
+  function frame(index) {
+    try { live(); if (!Number.isSafeInteger(index)) throw Error('Invalid depth frame index'); } catch (error) { return Promise.reject(error); }
+    index = Math.max(0, Math.min(tl.length - 1, index));
+    if (cache.has(index)) { const r = cache.get(index); cache.delete(index); cache.set(index, r); return Promise.resolve(r); }
+    if (pending.has(index)) return pending.get(index);
+    if (pending.size >= maxFrames) return Promise.reject(Error('SLAM preview is busy; retry this frame shortly'));
+    const task = Promise.resolve().then(() => loadFrame(index)).then(result => { live(); cache.set(index, result); while (cache.size > maxFrames) cache.delete(cache.keys().next().value); return result; }).finally(() => pending.delete(index));
+    pending.set(index, task); return task;
+  }
+  return {capture: detail.capture, channels: {depth: depthCh, info: {}, color: colorCh, pose: null}, intrinsics: intr,
+    count: tl.length, frame, posePairing, sequence: Object.freeze(frameSequence(tl)), advanced: true,
+    poseTrack: track, depthMode: detail.depth.mode, poseMode,
+    atTime: timeMs => nearestTimelineIndex(tl, timeMs / 1000)?.index ?? 0,
+    dispose() { disposed = true; cache.clear(); pending.clear(); for (const s of owned) try { s.dispose?.(); } catch {} }};
+}

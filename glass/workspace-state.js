@@ -67,10 +67,22 @@ export function normalizeGraph(raw,{captures,models,sources=[]}){
  const slam=list(raw?.slam,100).map(n=>({id:identifier(n.id),captureId:identifier(n.captureId),topic:n.topic?topic(n.topic):null,box:normalizeNodeBox(n.box)}));
  if(slam.some(n=>!ids.has(n.captureId)))bad('SLAM node refers to absent recording');
  if(new Set(slam.map(n=>n.id)).size!==slam.length)bad('Duplicate SLAM node');
+ // Advanced SLAM viewer: a 3-port node (depth/pose/colour). Feed connectivity is carried by the
+ // edges; the node persists only its non-edge config (pose fusion mode, the iPad fill track, and
+ // which feeds toggle their NN output in).
+ const slamViewers=list(raw?.slamViewers,100).map(n=>({id:identifier(n.id),captureId:identifier(n.captureId),box:normalizeNodeBox(n.box),
+  poseMode:['colmap','ipad','fused'].includes(n.poseMode)?n.poseMode:'colmap',
+  poseFill:n.poseFill&&typeof n.poseFill==='object'&&!Array.isArray(n.poseFill)?{captureId:identifier(n.poseFill.captureId),topic:topic(n.poseFill.topic)}:null,
+  nn:{depth:!!(n.nn&&n.nn.depth),color:!!(n.nn&&n.nn.color)}}));
+ if(slamViewers.some(n=>!ids.has(n.captureId)))bad('SLAM viewer refers to absent recording');
+ if(slamViewers.some(n=>n.poseFill&&!ids.has(n.poseFill.captureId)))bad('SLAM viewer fill track refers to absent recording');
+ if(new Set(slamViewers.map(n=>n.id)).size!==slamViewers.length)bad('Duplicate SLAM viewer');
+ const slamViewerIds=new Set(slamViewers.map(n=>n.id));
  const endpoint=e=>{
   if(e?.kind==='weave')return {kind:'weave'};
   if(e?.kind==='model'&&modelIds.has(e.nodeId)){if(e.port!=null&&e.port!=='depth-reference')bad('Unknown model input port');return {kind:'model',nodeId:e.nodeId,...(e.port?{port:e.port}:{})}}
   if(e?.kind==='slam'&&slam.some(n=>n.id===e.nodeId))return {kind:'slam',nodeId:e.nodeId};
+  if(e?.kind==='slam-viewer'&&slamViewerIds.has(e.nodeId)){if(!['depth','pose','color'].includes(e.port))bad('Unknown SLAM viewer input port');return {kind:'slam-viewer',nodeId:e.nodeId,port:e.port}}
   if(['topic','capture'].includes(e?.kind)&&ids.has(e.captureId)){
    if(e.kind==='topic'&&captures.find(c=>c.captureId===e.captureId).removedTopics.includes(e.topic))bad('Edge refers to removed topic');
    return {kind:e.kind,captureId:e.captureId,...(e.kind==='topic'?{topic:topic(e.topic)}:{})};
@@ -82,14 +94,16 @@ export function normalizeGraph(raw,{captures,models,sources=[]}){
   for(const m of models){if(m.depthEnhancement&&m.depthReferenceConnected&&m.depthSourceTopic)rows.push({from:{kind:'topic',captureId:m.captureId,topic:m.depthSourceTopic},to:{kind:'model',nodeId:m.nodeId,port:'depth-reference'}});if(m.inputConnected&&!(m.depthEnhancement&&m.requiresAlignedColor))rows.push({from:{kind:'topic',captureId:m.captureId,topic:m.topic},to:{kind:'model',nodeId:m.nodeId}});if(m.connected)rows.push({from:{kind:'model',nodeId:m.nodeId},to:{kind:'weave'}})}
  }
  const edges=list(rows,4000).map(e=>{const from=endpoint(e.from),to=endpoint(e.to),m=to.kind==='model'?models.find(m=>m.nodeId===to.nodeId):null;if(!to.port&&m?.depthEnhancement&&m.requiresAlignedColor&&from.topic===m.depthSourceTopic)to.port='depth-reference';return {from,to}}),keys=new Set(),inputs=new Set();
- for(const e of edges){if(!((e.from.kind==='topic'&&['model','weave','slam'].includes(e.to.kind))||(e.from.kind==='model'&&e.to.kind==='weave')||(e.from.kind==='capture'&&e.to.kind==='slam')))bad('Incompatible graph ports');
+ for(const e of edges){if(!((e.from.kind==='topic'&&['model','weave','slam','slam-viewer'].includes(e.to.kind))||(e.from.kind==='model'&&['weave','slam-viewer'].includes(e.to.kind))||(e.from.kind==='capture'&&['slam','slam-viewer'].includes(e.to.kind))))bad('Incompatible graph ports');
   if(e.from.port)bad('Depth reference is an input, not an output');const k=edgeKey(e);if(keys.has(k))bad('Duplicate graph edge');keys.add(k);
-  if(['model','slam'].includes(e.to.kind)){const input=e.to.kind+e.to.nodeId+(e.to.port||'input');if(inputs.has(input))bad('Input already connected');inputs.add(input);
-   const n=e.to.kind==='model'?models.find(m=>m.nodeId===e.to.nodeId):slam.find(n=>n.id===e.to.nodeId);
-   if(n.captureId!==e.from.captureId||(e.to.kind==='model'&&(e.to.port==='depth-reference'?(!n.depthEnhancement||n.depthSourceTopic!==e.from.topic):n.topic!==e.from.topic)))bad('Graph input disagrees with node source');
+  if(['model','slam','slam-viewer'].includes(e.to.kind)){const input=e.to.kind+e.to.nodeId+(e.to.port||'input');if(inputs.has(input))bad('Input already connected');inputs.add(input);
+   // The advanced viewer's three feeds may come from different recordings (grounded depth, a
+   // COLMAP pose MCAP, a thermal sidecar), so it is exempt from the single-capture input check.
+   if(e.to.kind!=='slam-viewer'){const n=e.to.kind==='model'?models.find(m=>m.nodeId===e.to.nodeId):slam.find(n=>n.id===e.to.nodeId);
+    if(n.captureId!==e.from.captureId||(e.to.kind==='model'&&(e.to.port==='depth-reference'?(!n.depthEnhancement||n.depthSourceTopic!==e.from.topic):n.topic!==e.from.topic)))bad('Graph input disagrees with node source');}
   }
  }
- return {version:1,edges,slam};
+ return {version:1,edges,slam,slamViewers};
 }
 export function shareWorkspaceDocument(name,state){
  const normalized=normalizeWorkspaceState(state), mapping=new Map(normalized.captures.map((c,i)=>[c.captureId,`media-${i+1}`]));

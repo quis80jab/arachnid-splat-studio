@@ -20,27 +20,138 @@ mountReconstructionWorkerIndicator(document.querySelector('header'));
 const edges=document.createElementNS('http://www.w3.org/2000/svg','svg');edges.id='edges';plane.prepend(edges);
 let links=[],collector=null,activeRecord=null,nextLane=0,loadingWorkspace=false;
 const slamNodes=new Map();
+const slamViewerNodes=new Map();
 const css=document.createElement('link');css.rel='stylesheet';css.href='./graph-interactions.css';document.head.append(css);
 const graph=mountGraphInteractions({space,plane,getZoom:()=>window.getGraphZoom(),onConnect:connectPorts,onChange:()=>document.dispatchEvent(new Event('workspace-change'))});
 window.fitGraphNodes=nodes=>{const boxes=nodes.filter(n=>n.isConnected&&!n.hidden).map(n=>({x:n.offsetLeft,y:n.offsetTop,width:n.offsetWidth,height:n.offsetHeight}));const fit=fitCanvasBounds(boxes,{width:space.clientWidth,height:space.clientHeight});if(!fit)return;plane.style.minWidth=fit.planeWidth+'px';plane.style.minHeight=fit.planeHeight+'px';window.setGraphOrigin(fit.origin);window.setGraphZoom(fit.zoom);space.scrollLeft=fit.scrollLeft;space.scrollTop=fit.scrollTop;document.dispatchEvent(new Event('graph-layout'));document.dispatchEvent(new Event('workspace-change'))};
 let recordingSelection=null;window.getStudioRecordingSelection=()=>recordingSelection;
 function announceRecording(record,topic=null,event='studio-recording-selected'){const detail={capture:record.item,source:record.source,topic:topic||''};recordingSelection=detail;window.studioRecordingSelection=detail;document.dispatchEvent(new CustomEvent(event,{detail,bubbles:true}))}
 function registerPort(node,direction,endpoint,label,element){const p=element||document.createElement('button');p.type='button';p.textContent=direction==='out'?'›':'‹';if(!element)node.append(p);p.dataset.graphInput=endpoint.port||'input';graph.registerPort(p,{direction,endpoint,label,node});return p}
-function semantic(node){if(node.dataset.kind==='collector')return {kind:'weave'};if(node.dataset.kind==='model')return {kind:'model',nodeId:node.dataset.modelNodeId};if(node.dataset.kind==='slam-preview')return {kind:'slam',nodeId:node.dataset.slamId};if(node.dataset.topic)return {kind:'topic',captureId:node.dataset.captureId,topic:node.dataset.topic};if(node.dataset.captureId)return {kind:'capture',captureId:node.dataset.captureId};return null}
+function semantic(node){if(node.dataset.kind==='collector')return {kind:'weave'};if(node.dataset.kind==='model')return {kind:'model',nodeId:node.dataset.modelNodeId};if(node.dataset.kind==='slam-preview')return {kind:'slam',nodeId:node.dataset.slamId};if(node.dataset.kind==='slam-viewer')return {kind:'slam-viewer',nodeId:node.dataset.slamViewerId};if(node.dataset.topic)return {kind:'topic',captureId:node.dataset.captureId,topic:node.dataset.topic};if(node.dataset.captureId)return {kind:'capture',captureId:node.dataset.captureId};return null}
 function editableEdges(){return links.filter(l=>l.edge&&l.a.isConnected&&l.b.isConnected).map(l=>l.edge)}
 function syncWeave(){weave.setTopicConnections(connectedTopics(editableEdges()));document.dispatchEvent(new Event('workspace-change'))}
 function removeLink(link,{notify=true}={}){if(!links.includes(link))return;links=links.filter(l=>l!==link);link.path.remove();link.remove?.remove();if(notify)link.onDisconnect?.();redraw();syncWeave()}
 function disconnectNode(node){for(const link of [...links])if(link.a===node||link.b===node)removeLink(link)}
 function disconnectTopic(captureId,topic){for(const link of [...links])if(link.edge?.from.kind==='topic'&&link.edge.from.captureId===captureId&&link.edge.from.topic===topic&&link.edge.to.kind==='weave')removeLink(link)}
 async function connectTopic(record,topic){if(!['mcap','bag'].includes(record.item.kind))throw Error('Only MCAP and rosbag topics can be woven');const node=record.topics.get(topic);if(!node)throw Error('Topic is absent from this graph');await weave.add(record.item,[],{quiet:true,description:{topics:[...record.source.channels].map(([id,c])=>({topic:c.topic,count:record.source.chanTimeline.get(id)?.length||0}))}});connect(node,ensureCollector(),'topic-weave-edge');syncWeave()}
-async function connectPorts(output,input){if(loadingWorkspace)throw Error('Workspace is opening. Connect after restoration finishes.');const a=output.endpoint,b=input.endpoint;if(a.kind==='topic'){const record=[...imports.records.values()].find(r=>r.item.id===a.captureId);if(!record)throw Error('Recording is unavailable');if(b.kind==='weave')return connectTopic(record,a.topic);if(b.kind==='model')return b.port==='depth-reference'?modelNodes.attachDepthReference(b.nodeId,record,a.topic):customNodes.has(b.nodeId)?customNodes.attachInput(b.nodeId,record,a.topic):modelNodes.attachInput(b.nodeId,record,a.topic);if(b.kind==='slam')return attachSlam(slamNodes.get(b.nodeId),record,a.topic)}if(a.kind==='model'&&b.kind==='weave')return customNodes.has(a.nodeId)?customNodes.connectOutput(a.nodeId):modelNodes.connectOutput(a.nodeId);if(a.kind==='capture'&&b.kind==='slam'){const record=[...imports.records.values()].find(r=>r.item.id===a.captureId);return attachSlam(slamNodes.get(b.nodeId),record,null)}throw Error('These ports cannot be connected')}
+async function connectPorts(output,input){if(loadingWorkspace)throw Error('Workspace is opening. Connect after restoration finishes.');const a=output.endpoint,b=input.endpoint;if(a.kind==='topic'){const record=[...imports.records.values()].find(r=>r.item.id===a.captureId);if(!record)throw Error('Recording is unavailable');if(b.kind==='weave')return connectTopic(record,a.topic);if(b.kind==='model')return b.port==='depth-reference'?modelNodes.attachDepthReference(b.nodeId,record,a.topic):customNodes.has(b.nodeId)?customNodes.attachInput(b.nodeId,record,a.topic):modelNodes.attachInput(b.nodeId,record,a.topic);if(b.kind==='slam')return attachSlam(slamNodes.get(b.nodeId),record,a.topic);if(b.kind==='slam-viewer')return attachSlamFeed(slamViewerNodes.get(b.nodeId),record,a.topic,b.port)}if(a.kind==='model'&&b.kind==='weave')return customNodes.has(a.nodeId)?customNodes.connectOutput(a.nodeId):modelNodes.connectOutput(a.nodeId);if(a.kind==='model'&&b.kind==='slam-viewer')return attachSlamModelFeed(slamViewerNodes.get(b.nodeId),a.nodeId,b.port);if(a.kind==='capture'){const record=[...imports.records.values()].find(r=>r.item.id===a.captureId);if(b.kind==='slam')return attachSlam(slamNodes.get(b.nodeId),record,null);if(b.kind==='slam-viewer')return attachSlamFeed(slamViewerNodes.get(b.nodeId),record,null,b.port)}throw Error('These ports cannot be connected')}
 function removeTopic(record,topic){const n=record.topics.get(topic);if(!n)return;disconnectNode(n);record.removedTopics.add(topic);record.topics.delete(topic);record.nodes.delete(n);record.dataTopics=record.dataTopics.filter(v=>v!==n);n.remove();redraw();document.dispatchEvent(new Event('workspace-change'))}
 function attachSlam(entry,record,topic,{announce=true}={}){if(!entry||!record)throw Error('SLAM source unavailable');for(const l of [...links])if(l.b===entry.node&&l.edge)removeLink(l);entry.record=record;entry.topic=topic;connect(topic?record.topics.get(topic):record.node,entry.node,'slam-input-edge',{onDisconnect:()=>{entry.connected=false}});entry.connected=true;if(announce)announceRecording(record,topic,'studio-slam-preview')}
 function addSlam(record,topic=null,saved=null){const id=saved?.id||crypto.randomUUID(),source=(topic?record.topics.get(topic):null)||record.node;const node=card('SLAM preview','Inspect available poses and supported image feeds. This preview does not run reconstruction.',source.offsetLeft+390,source.offsetTop+100,'slam-preview');node.dataset.slamId=id;node.classList.add('slam-preview');const entry={id,node,record,topic,connected:false};slamNodes.set(id,entry);registerPort(node,'in',{kind:'slam',nodeId:id},'SLAM recording / topic input');const open=document.createElement('button');open.className='btn';open.textContent='Open SLAM preview';open.onclick=()=>entry.connected?announceRecording(entry.record,entry.topic,'studio-slam-preview'):window.toast('Connect a recording or topic to this preview');node.querySelector('.body').append(open);node.querySelector('.head button').onclick=()=>{disconnectNode(node);node.remove();slamNodes.delete(id);document.dispatchEvent(new Event('workspace-change'))};if(saved)place(node,saved.box);else{attachSlam(entry,record,topic);placeCreatedNode(entry)}return entry}
 
+// ===================== ADVANCED SLAM VIEWER (3 typed inputs) =====================
+// depth ⊕ pose ⊕ colour → an accumulated posed point cloud. Each feed is a topic, a metric-
+// grounded /arachnid/depth_grounded stream, or an NN output that replaces the feed (toggleable).
+const GROUNDED_DEPTH_TOPIC='/arachnid/depth_grounded';
+const recordItem=id=>[...imports.records.values()].find(r=>r.item.id===id)?.item||null;
+function detachSlamFeedEdge(entry,port){for(const l of [...links])if(l.b===entry.node&&l.edge?.to.kind==='slam-viewer'&&l.edge.to.port===port)removeLink(l,{notify:false});entry.edges[port]=null}
+function attachSlamFeed(entry,record,topic,port){
+ if(!entry)throw Error('Advanced SLAM viewer unavailable');
+ if(!['depth','pose','color'].includes(port))throw Error('Unknown SLAM viewer feed port');
+ if(!record)throw Error('Recording is unavailable');
+ let t=topic;
+ if(!t){const pick=re=>[...record.topics.keys()].find(k=>re.test(k));t=port==='depth'?pick(/depth/i):port==='color'?pick(/color|rgb|thermal|image/i):pick(/pose/i);if(!t)throw Error(`No ${port} topic in ${record.item.name}; connect a specific topic`)}
+ const source=record.topics.get(t);if(!source)throw Error('Topic is absent from this graph');
+ detachSlamFeedEdge(entry,port);
+ entry.feeds[port]={type:'topic',captureId:record.item.id,topic:t,grounded:t===GROUNDED_DEPTH_TOPIC};
+ entry.edges[port]=connect(source,entry.node,`slam-${port}-edge`,{onDisconnect:()=>{entry.feeds[port]=null;entry.edges[port]=null;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}});
+ updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
+}
+function attachSlamModelFeed(entry,modelNodeId,port){
+ if(!entry)throw Error('Advanced SLAM viewer unavailable');
+ if(!['depth','color'].includes(port))throw Error(port==='pose'?'The pose feed takes a pose source, not a model output':'Unknown SLAM viewer feed port');
+ if(!modelNodes.describe(modelNodeId))throw Error('Only NN / Transformer model nodes can replace a SLAM feed');
+ const modelNode=plane.querySelector(`[data-model-node-id="${modelNodeId}"]`);if(!modelNode)throw Error('Model node is not in the graph');
+ detachSlamFeedEdge(entry,port);
+ entry.feeds[port]={type:'model',modelNodeId,nnEnabled:true};
+ entry.edges[port]=connect(modelNode,entry.node,`slam-${port}-edge`,{onDisconnect:()=>{entry.feeds[port]=null;entry.edges[port]=null;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}});
+ updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
+}
+function resolveSlamFeed(feed,port){
+ if(!feed)return null;
+ if(feed.type==='topic'){const it=recordItem(feed.captureId);if(!it)throw Error(`The ${port} recording is no longer imported`);return {ref:{url:it.url,kind:it.kind,id:it.id,name:it.name},topic:feed.topic,mode:feed.grounded||feed.topic===GROUNDED_DEPTH_TOPIC?'grounded':'topic'}}
+ if(feed.type==='model'){const info=modelNodes.describe(feed.modelNodeId);if(!info)throw Error(`The ${port} model node is unavailable`);
+  if(feed.nnEnabled){if(!info.done||!info.output)throw Error(`Run the ${port} NN (or its “Run on max”) before using its output`);return {ref:{url:info.output.url,kind:info.output.kind,id:info.output.id,name:info.output.name},topic:info.outputTopic,mode:'model'}}
+  const it=recordItem(info.captureId);if(!it)throw Error(`The ${port} model's source recording is no longer imported`);return {ref:{url:it.url,kind:it.kind,id:it.id,name:it.name},topic:info.topic,mode:info.topic===GROUNDED_DEPTH_TOPIC?'grounded':'topic'}}
+ return null;
+}
+function resolveSlamViewerDetail(entry){
+ const base=entry.record?.item;if(!base)throw Error('This viewer has no base recording');
+ const depth=resolveSlamFeed(entry.feeds.depth,'depth');if(!depth)throw Error('Connect a depth feed (sensor topic, grounded stream, or NN output)');
+ const color=resolveSlamFeed(entry.feeds.color,'color');
+ const anchor=resolveSlamFeed(entry.feeds.pose,'pose');
+ const fill=entry.poseFill?(()=>{const it=recordItem(entry.poseFill.captureId);return it?{ref:{url:it.url,kind:it.kind,id:it.id,name:it.name},topic:entry.poseFill.topic}:null})():null;
+ let pose;
+ if(entry.poseMode==='ipad')pose={mode:'ipad',ipad:fill||anchor};
+ else if(entry.poseMode==='fused')pose={mode:'fused',colmap:anchor,ipad:fill};
+ else pose=anchor?{mode:'colmap',colmap:anchor}:{mode:'none'};
+ if(entry.poseMode!=='fused'&&!anchor&&!fill)pose={mode:'none'};
+ return {capture:{id:base.id,name:base.name,source:base.source,ref:{url:base.url,kind:base.kind,id:base.id,name:base.name}},
+  depth:{mode:depth.mode,ref:depth.ref,topic:depth.topic},color:color?{ref:color.ref,topic:color.topic}:null,pose};
+}
+function openSlamViewer(entry){try{const detail=resolveSlamViewerDetail(entry);entry.connected=true;document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail,bubbles:true}))}catch(e){window.toast(e.message);entry.node.querySelector('[data-slam-status]').textContent=e.message}}
+async function groundDepth(entry){
+ const feed=entry.feeds.depth,status=entry.node.querySelector('[data-slam-status]');
+ if(!feed||feed.type!=='topic'||feed.grounded)return window.toast('Connect a sensor depth topic to ground first');
+ const btn=entry.node.querySelector('[data-ground]');btn.disabled=true;status.textContent='Grounding depth · Depth Anything + recorded metric depth…';
+ try{
+  const r=await fetch('/api/depth/ground/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:feed.captureId,topic:feed.topic,model:'da3-small',maxFrames:8})});
+  let job=await r.json();if(!r.ok)throw Error(job.error||'Grounding refused');
+  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Grounding failed');if(!entry.node.isConnected)return;if(job.stage)status.textContent='Grounding · '+job.stage}
+  if(job.state!=='done')throw Error(job.error||'Grounding failed');
+  const grounded=job.output;if(!grounded)throw Error('Grounding produced no catalog output');
+  const record=await openCapture(grounded);
+  const gtopic=job.depthTopic||GROUNDED_DEPTH_TOPIC,source=record.topics.get(gtopic);
+  detachSlamFeedEdge(entry,'depth');
+  entry.feeds.depth={type:'topic',captureId:grounded.id,topic:gtopic,grounded:true};
+  if(source)entry.edges.depth=connect(source,entry.node,'slam-depth-edge',{onDisconnect:()=>{entry.feeds.depth=null;entry.edges.depth=null;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}});
+  status.textContent=`Grounded metric depth ready · ${job.frames||''} frames`;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
+ }catch(e){status.textContent='Grounding failed · '+e.message;window.toast(e.message)}finally{btn.disabled=false}
+}
+function updateSlamViewer(entry){
+ const q=s=>entry.node.querySelector(s);
+ const label=port=>{const f=entry.feeds[port];if(!f)return 'not connected';if(f.type==='topic')return `${f.grounded?'grounded · ':''}${f.topic}`;const info=modelNodes.describe(f.modelNodeId);return `NN ${f.nnEnabled?'on':'off'} · ${f.nnEnabled?(info?.done?info.outputTopic:'run pending'):(info?.topic||'source')}`};
+ q('[data-feed="depth"]').textContent='Depth: '+label('depth');
+ q('[data-feed="pose"]').textContent='Pose: '+(entry.feeds.pose?(entry.feeds.pose.topic||'connected'):'not connected')+` · ${entry.poseMode}`;
+ q('[data-feed="color"]').textContent='Colour: '+label('color');
+ q('[data-ground]').hidden=!(entry.feeds.depth?.type==='topic'&&!entry.feeds.depth.grounded);
+ for(const port of ['depth','color']){const b=q(`[data-nn="${port}"]`),isModel=entry.feeds[port]?.type==='model';b.hidden=!isModel;if(isModel)b.textContent=`NN ${entry.feeds[port].nnEnabled?'on':'off'}`}
+ const fillSel=q('[data-pose-fill]'),prev=entry.poseFill?`${entry.poseFill.captureId}::${entry.poseFill.topic}`:'';
+ fillSel.replaceChildren(new Option('iPad fill…',''));
+ for(const r of imports.records.values()){if(!r.source)continue;for(const [,c] of r.source.channels){const schema=r.source.schemas.get(c.schemaId)?.name||'';if(/PoseStamped$/.test(schema)||/pose_refined|(?:^|\/)pose(?:$|\/)/i.test(c.topic))fillSel.append(new Option(`${r.item.name} · ${c.topic}`,`${r.item.id}::${c.topic}`))}}
+ fillSel.value=[...fillSel.options].some(o=>o.value===prev)?prev:'';fillSel.hidden=entry.poseMode==='colmap';
+ q('[data-pose-mode]').value=entry.poseMode;q('[data-open]').disabled=!entry.feeds.depth;
+}
+function addSlamViewer(record,saved=null){
+ const id=saved?.id||crypto.randomUUID(),anchor=record.node;
+ const node=card('Advanced SLAM viewer','Depth ⊕ pose ⊕ colour · accumulated posed point cloud.',anchor.offsetLeft+430,anchor.offsetTop+170,'slam-viewer');
+ node.dataset.slamViewerId=id;node.classList.add('slam-viewer','slam-preview');node.style.width='300px';node.style.minHeight='170px';
+ node.querySelector('.body').innerHTML=`<span class="slam-viewer-badge">ADVANCED SLAM</span>
+  <div class="slam-feed"><small data-feed="depth">Depth: not connected</small><span class="slam-feed-actions"><button class="btn" data-ground hidden>Ground depth</button><button class="btn" data-nn="depth" hidden>NN off</button></span></div>
+  <div class="slam-feed"><small data-feed="pose">Pose: not connected</small><span class="slam-feed-actions"><select data-pose-mode aria-label="Pose source mode"><option value="colmap">COLMAP</option><option value="ipad">iPad / native</option><option value="fused">Fused</option></select><select data-pose-fill aria-label="iPad fill track"><option value="">iPad fill…</option></select></span></div>
+  <div class="slam-feed"><small data-feed="color">Colour: not connected</small><span class="slam-feed-actions"><button class="btn" data-nn="color" hidden>NN off</button></span></div>
+  <p data-slam-status class="node-note">Connect depth, pose and colour feeds, then open the viewer.</p>
+  <div class="slam-viewer-actions"><button class="btn primary" data-open disabled>Open advanced SLAM</button></div>`;
+ const entry={id,node,record,feeds:{depth:null,pose:null,color:null},edges:{depth:null,pose:null,color:null},poseMode:saved?.poseMode||'colmap',poseFill:saved?.poseFill||null,connected:false};
+ slamViewerNodes.set(id,entry);
+ registerPort(node,'in',{kind:'slam-viewer',nodeId:id,port:'depth'},'Depth feed · metric-grounded or sensor depth topic').style.top='30%';
+ registerPort(node,'in',{kind:'slam-viewer',nodeId:id,port:'pose'},'Pose feed · COLMAP / iPad / fused').style.top='52%';
+ registerPort(node,'in',{kind:'slam-viewer',nodeId:id,port:'color'},'Colour feed · RGB or thermal').style.top='74%';
+ node.querySelector('[data-open]').onclick=()=>openSlamViewer(entry);
+ node.querySelector('[data-ground]').onclick=()=>groundDepth(entry);
+ node.querySelector('[data-pose-mode]').onchange=e=>{entry.poseMode=e.target.value;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))};
+ node.querySelector('[data-pose-fill]').onchange=e=>{const v=e.target.value;entry.poseFill=v?{captureId:v.split('::')[0],topic:v.split('::').slice(1).join('::')}:null;document.dispatchEvent(new Event('workspace-change'))};
+ for(const port of ['depth','color'])node.querySelector(`[data-nn="${port}"]`).onclick=()=>{const f=entry.feeds[port];if(f?.type==='model'){f.nnEnabled=!f.nnEnabled;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}};
+ node.querySelector('.head button').onclick=()=>{disconnectNode(node);node.remove();slamViewerNodes.delete(id);document.dispatchEvent(new Event('workspace-change'))};
+ node.querySelector('[data-pose-mode]').value=entry.poseMode;
+ if(saved)place(node,saved.box);else placeCreatedNode({node,record});
+ updateSlamViewer(entry);redraw();
+ return entry;
+}
+
 export function curve(x1,y1,x2,y2){let p=[];for(let i=0;i<=80;i++){const t=i/80,s=35*t**4-84*t**5+70*t**6-20*t**7;p.push(`${i?'L':'M'}${x1+(x2-x1)*t},${y1+(y2-y1)*s}`)}return p.join(' ')}
-function redraw(){if(space.hidden)return;const r=plane.getBoundingClientRect(),z=window.getGraphZoom();edges.setAttribute('width',plane.scrollWidth);edges.setAttribute('height',plane.scrollHeight);links=links.filter(l=>{if(l.a.isConnected&&l.b.isConnected)return true;l.path.remove();l.remove?.remove();return false});for(const l of links){const visible=!l.a.hidden&&!l.b.hidden;l.path.style.visibility=visible?'visible':'hidden';if(l.remove)l.remove.hidden=!visible;const a=(l.a.querySelector('[data-graph-port="out"]')||l.a).getBoundingClientRect(),b=(l.b.querySelector(l.edge?.to.port==='depth-reference'?'[data-graph-input="depth-reference"]':'[data-graph-port="in"]')||l.b).getBoundingClientRect();const x1=(a.right-r.left)/z,y1=(a.top-r.top+a.height/2)/z,x2=(b.left-r.left)/z,y2=(b.top-r.top+b.height/2)/z;l.path.setAttribute('d',curve(x1,y1,x2,y2));if(l.remove)Object.assign(l.remove.style,{left:((x1+x2)/2-10)+'px',top:((y1+y2)/2-10)+'px'})}}
-function connect(a,b,kind='',{onDisconnect}={}){if(!a||!b)return null;const from=semantic(a),to=kind==='model-depth-reference-edge'?{...semantic(b),port:'depth-reference'}:semantic(b),edge=from&&to&&['topic-weave-edge','model-input-edge','model-depth-reference-edge','model-output-edge','slam-input-edge'].includes(kind)?{from,to}:null;const previous=edge&&links.find(l=>l.edge&&edgeKey(l.edge)===edgeKey(edge));if(previous)return previous.path;const path=document.createElementNS(edges.namespaceURI,'path');if(kind)path.classList.add(kind);edges.append(path);const l={a,b,path,edge,onDisconnect};links.push(l);if(edge){path.classList.add('graph-edge');path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label','Disconnect '+kind.replaceAll('-',' '));path.addEventListener('keydown',e=>{if(['Delete','Backspace','Enter'].includes(e.key)){e.preventDefault();removeLink(l)}});const remove=document.createElement('button');remove.className='graph-edge-remove';remove.dataset.edgeRemove='';remove.textContent='×';remove.title='Disconnect '+kind.replaceAll('-',' ');remove.setAttribute('aria-label',remove.title);remove.onclick=()=>removeLink(l);plane.append(remove);l.remove=remove;path.disconnect=()=>removeLink(l,{notify:false})}redraw();return path}
+function redraw(){if(space.hidden)return;const r=plane.getBoundingClientRect(),z=window.getGraphZoom();edges.setAttribute('width',plane.scrollWidth);edges.setAttribute('height',plane.scrollHeight);links=links.filter(l=>{if(l.a.isConnected&&l.b.isConnected)return true;l.path.remove();l.remove?.remove();return false});for(const l of links){const visible=!l.a.hidden&&!l.b.hidden;l.path.style.visibility=visible?'visible':'hidden';if(l.remove)l.remove.hidden=!visible;const a=(l.a.querySelector('[data-graph-port="out"]')||l.a).getBoundingClientRect(),b=(l.b.querySelector(l.edge?.to.port?`[data-graph-input="${l.edge.to.port}"]`:'[data-graph-port="in"]')||l.b).getBoundingClientRect();const x1=(a.right-r.left)/z,y1=(a.top-r.top+a.height/2)/z,x2=(b.left-r.left)/z,y2=(b.top-r.top+b.height/2)/z;l.path.setAttribute('d',curve(x1,y1,x2,y2));if(l.remove)Object.assign(l.remove.style,{left:((x1+x2)/2-10)+'px',top:((y1+y2)/2-10)+'px'})}}
+function connect(a,b,kind='',{onDisconnect}={}){if(!a||!b)return null;const portForKind={'model-depth-reference-edge':'depth-reference','slam-depth-edge':'depth','slam-pose-edge':'pose','slam-color-edge':'color'}[kind];const from=semantic(a),to=portForKind?{...semantic(b),port:portForKind}:semantic(b),edge=from&&to&&['topic-weave-edge','model-input-edge','model-depth-reference-edge','model-output-edge','slam-input-edge','slam-depth-edge','slam-pose-edge','slam-color-edge'].includes(kind)?{from,to}:null;const previous=edge&&links.find(l=>l.edge&&edgeKey(l.edge)===edgeKey(edge));if(previous)return previous.path;const path=document.createElementNS(edges.namespaceURI,'path');if(kind)path.classList.add(kind);edges.append(path);const l={a,b,path,edge,onDisconnect};links.push(l);if(edge){path.classList.add('graph-edge');path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label','Disconnect '+kind.replaceAll('-',' '));path.addEventListener('keydown',e=>{if(['Delete','Backspace','Enter'].includes(e.key)){e.preventDefault();removeLink(l)}});const remove=document.createElement('button');remove.className='graph-edge-remove';remove.dataset.edgeRemove='';remove.textContent='×';remove.title='Disconnect '+kind.replaceAll('-',' ');remove.setAttribute('aria-label',remove.title);remove.onclick=()=>removeLink(l);plane.append(remove);l.remove=remove;path.disconnect=()=>removeLink(l,{notify:false})}redraw();return path}
 const observer=new ResizeObserver(redraw);observer.observe(space);space.addEventListener('pointermove',redraw);space.addEventListener('pointerup',redraw);space.addEventListener('scroll',redraw);document.querySelectorAll('#plus,#minus,#tidy').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(redraw)));
 document.addEventListener('graph-layout',redraw);
 function card(title,sub,x,y,kind){const c=window.panel(title);c.classList.add('mcap-node');Object.assign(c.style,{left:x+'px',top:y+'px',width:'265px',minHeight:'120px'});c.dataset.kind=kind;c.querySelector('.body').textContent=sub;observer.observe(c);return c}
@@ -222,7 +333,7 @@ const imports=createWorkspaceImports({
   const {source:src,item}=record;const node=record.node;node.classList.remove('busy');node.classList.add('complete');node.dataset.captureId=item.id;node.title=item.source||item.name;
   node.querySelector('.head b').textContent=item.name;node.querySelector('.body').textContent=`${(item.bytes/1048576).toFixed(1)} MB · ${item.kind.toUpperCase()}\n${src.channels.size} topics · ${src.chunkCount} chunks`;
   actionButton(record,'View topics',()=>focusRecord(record));
-  actionButton(record,'SLAM preview',()=>addSlam(record));registerPort(node,'out',{kind:'capture',captureId:item.id},'Recording output · connect to SLAM preview');
+  actionButton(record,'SLAM preview',()=>addSlam(record));actionButton(record,'Advanced SLAM',()=>addSlamViewer(record));registerPort(node,'out',{kind:'capture',captureId:item.id},'Recording output · connect to SLAM preview');
   actionButton(record,'Build dataset',()=>showReconstruction(item,{focusPrepare:true}));
   actionButton(record,'Run LichtFeld',()=>showReconstruction(item)).classList.add('primary');
   actionButton(record,'View splats',()=>showReconstruction(item,{focusResults:true}));
@@ -262,7 +373,7 @@ const imports=createWorkspaceImports({
  },
  failed(record,error){record.node.classList.remove('busy');record.node.classList.add('error');record.node.querySelector('.body').textContent=`Import failed · ${error.message}`;actionButton(record,'Retry import',()=>{const item=record.item;imports.discard(record);openCapture(item)})},
  focus:focusRecord,
- remove(record){modelNodes.removeRecord(record);customNodes.removeRecord(record);for(const entry of [...slamNodes.values()])if(entry.record===record){disconnectNode(entry.node);entry.node.remove();slamNodes.delete(entry.id)}for(const node of record.nodes){disconnectNode(node);node.remove()}if(activeRecord===record){activeRecord=null;recordingSelection=null;window.studioRecordingSelection=null;clearRecording()}weave.remove(record.item.id);refreshRecordingChoices();document.querySelector('#empty').hidden=!!space.querySelector('.card');redraw()}
+ remove(record){modelNodes.removeRecord(record);customNodes.removeRecord(record);for(const entry of [...slamNodes.values()])if(entry.record===record){disconnectNode(entry.node);entry.node.remove();slamNodes.delete(entry.id)}for(const entry of [...slamViewerNodes.values()])if(entry.record===record){disconnectNode(entry.node);entry.node.remove();slamViewerNodes.delete(entry.id)}for(const node of record.nodes){disconnectNode(node);node.remove()}if(activeRecord===record){activeRecord=null;recordingSelection=null;window.studioRecordingSelection=null;clearRecording()}weave.remove(record.item.id);refreshRecordingChoices();document.querySelector('#empty').hidden=!!space.querySelector('.card');redraw()}
 });
 async function openCapture(item,focusTopic=null){
  library.close();document.querySelector('#modal').close();
@@ -279,7 +390,7 @@ const input=document.querySelector('#input');input.accept='.mcap,.bag,.mp4,.mov,
 space.ondrop=async e=>{e.preventDefault();space.classList.remove('over');try{const dragged=dragPayload(e);if(dragged.length)await dropSources(dragged,'flow');else await upload([...e.dataTransfer.files],'flow')}catch(error){window.toast(error.message)}};
 document.querySelector('#import').onclick=()=>{chooseAction='open';document.querySelector('#modal').close();input.click()};
 document.querySelector('#files').onclick=()=>{chooseAction='open';input.click()};
-function clearWorkspace(){for(const transfer of activeTransfers)transfer.cancel();modelNodes.clear();customNodes.clear();imports.clear();for(const note of space.querySelectorAll('[data-kind="notes"]'))note.remove();collector?.remove();activeRecord=null;recordingSelection=null;window.studioRecordingSelection=null;nextLane=0;collector=null;graph.clear();for(const entry of slamNodes.values())entry.node.remove();slamNodes.clear();weave.clear();links=[];plane.querySelectorAll('.graph-edge-remove').forEach(n=>n.remove());edges.replaceChildren();document.querySelector('#empty').hidden=false;clearRecording();restoreWorkspaceReviews([]);document.dispatchEvent(new CustomEvent('studio-view',{detail:'flow'}))}
+function clearWorkspace(){for(const transfer of activeTransfers)transfer.cancel();modelNodes.clear();customNodes.clear();imports.clear();for(const note of space.querySelectorAll('[data-kind="notes"]'))note.remove();collector?.remove();activeRecord=null;recordingSelection=null;window.studioRecordingSelection=null;nextLane=0;collector=null;graph.clear();for(const entry of slamNodes.values())entry.node.remove();slamNodes.clear();for(const entry of slamViewerNodes.values())entry.node.remove();slamViewerNodes.clear();weave.clear();links=[];plane.querySelectorAll('.graph-edge-remove').forEach(n=>n.remove());edges.replaceChildren();document.querySelector('#empty').hidden=false;clearRecording();restoreWorkspaceReviews([]);document.dispatchEvent(new CustomEvent('studio-view',{detail:'flow'}))}
 document.querySelector('#recording-choice').onchange=e=>{const record=imports.records.get(e.target.value);if(record)focusRecord(record)};
 const button=document.createElement('button');button.className='btn';button.textContent='Recordings';button.onclick=()=>showLibrary();document.querySelector('header').insertBefore(button,document.querySelector('#layout'));
 document.querySelector('#empty h1').textContent='Start with a recording.';document.querySelector('#empty p').textContent='Drop an MCAP or bag here, or select one from Sources. Each import becomes connected topic nodes.';
@@ -307,7 +418,7 @@ function captureWorkspace(){
  const w=weave.capture(),captures=new Map();
  for(const record of imports.records.values())if(record.state==='ready')captures.set(record.item.id,{captureId:record.item.id,ref:{id:record.item.id},identity:{name:record.item.name,kind:record.item.kind,bytes:record.item.bytes},inFlow:true,sourceBox:boxOf(record.node),dataBox:boxOf(record.dataNode),dataExpanded:!!record.dataExpanded,removedTopics:[...record.removedTopics],topics:[...record.topics].map(([topic,node])=>({topic,box:boxOf(node),expanded:node.classList.contains('data-expanded')}))});
  for(const s of w.sources)if(!captures.has(s.item.id))captures.set(s.item.id,{captureId:s.item.id,ref:{id:s.item.id},identity:s.item,inFlow:false});
- return normalizeWorkspaceState({captures:[...captures.values()],models:[...modelNodes.capture(),...customNodes.capture()],graph:{version:1,edges:editableEdges(),slam:[...slamNodes.values()].map(n=>({id:n.id,captureId:n.record.item.id,topic:n.topic,box:boxOf(n.node)}))},weave:w,reviews:captureWorkspaceReviews(),view:captureWorkspaceView(),panes:panes.capture(),canvas:{zoom:window.getGraphZoom(),origin:window.getGraphOrigin(),scrollLeft:space.scrollLeft,scrollTop:space.scrollTop},collector:boxOf(collector),notes:[...space.querySelectorAll('[data-kind="notes"]')].map(n=>({id:n.dataset.noteId,text:n.querySelector('.body').textContent,box:boxOf(n)}))});
+ return normalizeWorkspaceState({captures:[...captures.values()],models:[...modelNodes.capture(),...customNodes.capture()],graph:{version:1,edges:editableEdges(),slam:[...slamNodes.values()].map(n=>({id:n.id,captureId:n.record.item.id,topic:n.topic,box:boxOf(n.node)})),slamViewers:[...slamViewerNodes.values()].map(n=>({id:n.id,captureId:n.record.item.id,box:boxOf(n.node),poseMode:n.poseMode,poseFill:n.poseFill,nn:{depth:n.feeds.depth?.type==='model'?!!n.feeds.depth.nnEnabled:false,color:n.feeds.color?.type==='model'?!!n.feeds.color.nnEnabled:false}}))},weave:w,reviews:captureWorkspaceReviews(),view:captureWorkspaceView(),panes:panes.capture(),canvas:{zoom:window.getGraphZoom(),origin:window.getGraphOrigin(),scrollLeft:space.scrollLeft,scrollTop:space.scrollTop},collector:boxOf(collector),notes:[...space.querySelectorAll('[data-kind="notes"]')].map(n=>({id:n.dataset.noteId,text:n.querySelector('.body').textContent,box:boxOf(n)}))});
 }
 async function applyWorkspace(raw,catalogItems){
  const state=normalizeWorkspaceState(raw),mapping=new Map(state.captures.map(c=>[c.captureId,c.ref?.id])),actual=new Map();
@@ -325,6 +436,11 @@ async function applyWorkspace(raw,catalogItems){
   for(const record of imports.records.values()){const configs=state.models.filter(m=>mapping.get(m.captureId)===record.item.id).map(m=>({...m,captureId:record.item.id,inputConnected:savedGraph.edges.some(e=>e.to.kind==='model'&&e.to.nodeId===m.nodeId&&!e.to.port),depthReferenceConnected:savedGraph.edges.some(e=>e.to.kind==='model'&&e.to.nodeId===m.nodeId&&e.to.port==='depth-reference'),connected:m.captureId===record.item.id&&savedGraph.edges.some(e=>e.from.kind==='model'&&e.from.nodeId===m.nodeId),...(m.captureId!==record.item.id?{lastJobId:null}:{})}));await modelNodes.restore(record,configs.filter(m=>!m.customNodeId));await customNodes.restore(record,configs.filter(m=>m.customNodeId))}
   for(const edge of savedGraph.edges)if(edge.from.kind==='topic'&&edge.to.kind==='weave'){const record=[...imports.records.values()].find(r=>r.item.id===edge.from.captureId);if(record)await connectTopic(record,edge.from.topic)}
   for(const saved of savedGraph.slam){const record=[...imports.records.values()].find(r=>r.item.id===saved.captureId);if(!record)continue;const entry=addSlam(record,saved.topic,saved),edge=savedGraph.edges.find(e=>e.to.kind==='slam'&&e.to.nodeId===saved.id);if(edge)attachSlam(entry,record,edge.from.topic||null,{announce:false})}
+  for(const saved of savedGraph.slamViewers||[]){const record=[...imports.records.values()].find(r=>r.item.id===saved.captureId);if(!record)continue;const entry=addSlamViewer(record,saved);
+   for(const port of ['depth','pose','color']){const edge=savedGraph.edges.find(e=>e.to.kind==='slam-viewer'&&e.to.nodeId===saved.id&&e.to.port===port);if(!edge)continue;
+    try{if(edge.from.kind==='model')attachSlamModelFeed(entry,edge.from.nodeId,port);else{const r=[...imports.records.values()].find(x=>x.item.id===edge.from.captureId);if(r)attachSlamFeed(entry,r,edge.from.topic||null,port)}}catch{}}
+   if(saved.nn){if(entry.feeds.depth?.type==='model')entry.feeds.depth.nnEnabled=!!saved.nn.depth;if(entry.feeds.color?.type==='model')entry.feeds.color.nnEnabled=!!saved.nn.color}
+   updateSlamViewer(entry)}
   syncWeave();
   for(const note of state.notes){const n=window.panel('Notes');n.dataset.noteId=note.id;n.querySelector('.body').textContent=note.text;place(n,note.box)}
   if(state.collector)place(ensureCollector(),state.collector);

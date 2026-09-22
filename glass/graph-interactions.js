@@ -38,7 +38,7 @@ export function fitCanvasBounds(boxes,{width,height,padding=16,maxZoom=1}={}){
  return {zoom,origin:{x:Math.max(0,width/(2*zoom)-cx),y:Math.max(0,height/(2*zoom)-cy)},scrollLeft:Math.max(0,cx*zoom-width/2),scrollTop:Math.max(0,cy*zoom-height/2),planeWidth:Math.max(2800,right+width/zoom),planeHeight:Math.max(1400,bottom+height/zoom)};
 }
 export function connectedTopics(edges){const sources=new Map();for(const e of edges)if(e.from.kind==='topic'&&e.to.kind==='weave'){const s=sources.get(e.from.captureId)||new Set();s.add(e.from.topic);sources.set(e.from.captureId,s)}return [...sources].map(([captureId,topics])=>({captureId,topics:[...topics]}))}
-export function remapGraph(graph,mapping){const map=e=>e.captureId?{...e,captureId:mapping.get(e.captureId)||e.captureId}:{...e};return {...graph,edges:graph.edges.map(e=>({from:map(e.from),to:map(e.to)})),slam:graph.slam.map(n=>({...n,captureId:mapping.get(n.captureId)||n.captureId}))}}
+export function remapGraph(graph,mapping){const map=e=>e.captureId?{...e,captureId:mapping.get(e.captureId)||e.captureId}:{...e};return {...graph,edges:graph.edges.map(e=>({from:map(e.from),to:map(e.to)})),slam:graph.slam.map(n=>({...n,captureId:mapping.get(n.captureId)||n.captureId})),slamViewers:(graph.slamViewers||[]).map(n=>({...n,captureId:mapping.get(n.captureId)||n.captureId,poseFill:n.poseFill?{...n.poseFill,captureId:mapping.get(n.poseFill.captureId)||n.poseFill.captureId}:null}))}}
 export function mountGraphInteractions({space,plane,getZoom=()=>1,onConnect=()=>{},onChange=()=>{},onSelect=()=>{},document:doc=space.ownerDocument}){
  let selected=new Set(),gesture=null,pending=null,suppressClick=false,z=20;
  const ports=new WeakMap(),listeners=[];

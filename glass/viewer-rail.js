@@ -1,5 +1,5 @@
 import {mountPointCloudRenderer} from './reused/pc-renderer.js';
-import {createSlamSource,createAccumulation,pointBounds,previewChannels} from './slam-preview-data.js';
+import {createSlamSource,createAdvancedSlamSource,createAccumulation,pointBounds,previewChannels} from './slam-preview-data.js';
 import {railLayout,splatChoices,revisionGate,samePreviewSelection,latestFrameQueue,accumulationSummary,accumulationOptions,ACCUM_BUDGETS,ACCUM_VOXELS} from './viewer-rail-state.js';
 
 const STORAGE='studio-viewer-rail-v1',ACCUM_STORAGE='studio-viewer-accum-v1';
@@ -180,6 +180,21 @@ async function refreshSplat(){const c=capture,owns=refreshGate.begin();if(!c)ret
 refresh.onclick=refreshSplat;
 async function selectCapture(detail,{force=false}={}){
   const c=detail?.capture;if(!c?.id)return;
+  // Advanced SLAM viewer: three resolved feeds (grounded/topic depth, COLMAP/iPad/fused pose,
+  // rgb/thermal colour). The advanced source matches createSlamSource()'s shape, so the renderer,
+  // accumulation, splat panel and playhead paths below are unchanged.
+  if(detail.depth||detail.pose||detail.color){
+    const key=JSON.stringify({d:detail.depth,p:detail.pose,co:detail.color});
+    if(!force&&selection?.advancedKey===key)return;
+    const captureChanged=c.id!==capture?.id;selection={captureId:c.id,advanced:true,advancedKey:key};
+    capture=c;source=null;generation++;const g=generation;clearBag();if(captureChanged)clearSplat();name.textContent=c.name;name.title=c.source||c.name;
+    empty.textContent='Opening depth, pose and colour feeds…';status(bag,'Resolving advanced SLAM inputs…','processing');if(captureChanged)void refreshSplat();
+    try{const next=await createAdvancedSlamSource(detail);if(g!==generation){next.dispose();return;}slam=next;accumLabel();
+      status(bag,`Advanced SLAM · depth ${next.depthMode||'topic'} · pose ${next.poseMode||'none'}`,'processing');
+      await drawFrame(latestTime?.captureId===c.id?latestTime.timeMs:null,{fitView:true});}
+    catch(e){if(g!==generation)return;empty.textContent=e.message;status(bag,'No advanced SLAM geometry · '+e.message,'error');accumLabel();}
+    return;
+  }
   const nextSource=detail.source||(c.id===capture?.id?source:null);
   let topic=detail.topic||'';try{if(nextSource)topic=previewChannels(nextSource,topic).depth.topic}catch{}
   const nextSelection={captureId:c.id,topic,source:nextSource};

@@ -1,0 +1,158 @@
+// Metric-grounding producer: dense Depth-Anything depth, scaled+shifted per frame to agree with
+// the recorded metric depth topic (LiDAR / D455), emitted as a verified /arachnid/depth_grounded
+// MCAP (Z16 + CameraInfo) and registered as a catalog item. This is the metric anchor for the
+// advanced SLAM viewer's depth feed ("Depth = depth-topic ⊕ Depth-Anything, metric-grounded").
+//
+// Pipeline: runDepthStudy() -> relative SSI depth at colour resolution + a registered-sensor
+// sample report -> tools/depth_ground.py (robust affine on ALL valid pixels, full-frame apply,
+// Z16 encode) -> writeGroundedMcap() (McapWriter + verifyMcap + reopen check, the same discipline
+// as recover-pose.mjs / model-node-service.writeVerifiedMcap).
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {APP, openRecording} from './weave.mjs';
+import {runDepthCommand, runDepthStudy} from './depth-pipeline.mjs';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(path.join(APP, 'package.json'));
+const {McapWriter} = require('@mcap/core');
+const {verifyMcap} = await import(pathToFileURL(path.join(APP, 'lib/assembler.mjs')));
+
+export const GROUNDED_DEPTH_TOPIC = '/arachnid/depth_grounded';
+export const GROUNDED_INFO_TOPIC = '/arachnid/depth_grounded/camera_info';
+const DEPTH_SCHEMA = 'arachnid.sensor.DepthImage';
+const INFO_SCHEMA = 'arachnid.sensor.CameraInfo';
+const DEPTH_SCALE_M = 0.001;
+const MAX_PIXELS = 32e6;
+
+const u64 = value => {
+  const n = BigInt(value);
+  if (n < 0n || n > 0xffffffffffffffffn) throw Error('MCAP clock must fit an unsigned u64');
+  return n;
+};
+
+/** Resolve pinhole intrinsics for the grounded depth resolution from a recorded camera_info-like
+ * object. Scales fx/fy/cx/cy when the calibration resolution differs from the frame resolution.
+ * Calibration is never invented: an object with no fx/fy/cx/cy and no K is refused. */
+export function groundedCameraInfo(camera, width, height) {
+  if (!camera || typeof camera !== 'object') throw Error('Grounding needs the colour camera_info to build depth calibration');
+  let {fx, fy, cx, cy} = camera;
+  if ((fx == null || fy == null || cx == null || cy == null) && Array.isArray(camera.K) && camera.K.length === 9) {
+    fx ??= camera.K[0]; fy ??= camera.K[4]; cx ??= camera.K[2]; cy ??= camera.K[5];
+  }
+  if (![fx, fy, cx, cy].every(v => Number.isFinite(v)) || fx <= 0 || fy <= 0) throw Error('Recorded camera_info has no usable pinhole intrinsics; calibration cannot be invented');
+  const cw = Number.isFinite(camera.width) && camera.width > 0 ? camera.width : width;
+  const ch = Number.isFinite(camera.height) && camera.height > 0 ? camera.height : height;
+  const sx = width / cw, sy = height / ch;
+  const scaled = {fx: fx * sx, fy: fy * sy, cx: cx * sx, cy: cy * sy};
+  return {width, height, ...scaled,
+    K: [scaled.fx, 0, scaled.cx, 0, scaled.fy, scaled.cy, 0, 0, 1],
+    distortion_model: 'none', D: [0, 0, 0, 0, 0]};
+}
+
+/** Write and verify the grounded-depth MCAP. `frames` are the depth_ground.py per-frame records
+ * (each with an absolute `z16File`, width/height and exact source clocks). Returns
+ * {out, signature?, verified, depthTopic, infoTopic}. */
+export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSignature} = {}) {
+  if (!Array.isArray(frames) || !frames.length) throw Error('No grounded frames to write');
+  const first = frames[0];
+  const info = groundedCameraInfo(camera, first.width, first.height);
+  const ordered = [...frames].sort((a, b) => (u64(a.logTimeNs) < u64(b.logTimeNs) ? -1 : u64(a.logTimeNs) > u64(b.logTimeNs) ? 1 : 0));
+  const temporary = outFile + '.part';
+  let fd = fs.openSync(temporary, 'wx'), position = 0n;
+  try {
+    const writer = new McapWriter({writable: {position: () => position, write: async data => {
+      signal?.throwIfAborted();
+      let offset = 0;
+      while (offset < data.length) { const n = fs.writeSync(fd, data, offset, data.length - offset, Number(position)); if (!n) throw Error('MCAP write made no progress'); offset += n; position += BigInt(n); }
+    }}, useStatistics: true, useChunks: true, useChunkIndex: true, useMessageIndex: true, useSummaryOffsets: true, chunkSize: 4 * 1024 * 1024});
+    await writer.start({profile: 'arachnid', library: 'splat-studio/depth-ground'});
+    const infoSchema = await writer.registerSchema({name: INFO_SCHEMA, encoding: 'jsonschema', data: Buffer.from(JSON.stringify({type: 'object', required: ['width', 'height', 'fx', 'fy', 'cx', 'cy']}))});
+    const depthSchema = await writer.registerSchema({name: DEPTH_SCHEMA, encoding: 'jsonschema', data: Buffer.from(JSON.stringify({type: 'object', required: ['width', 'height', 'encoding', 'data', 'step', 'depth_scale_m']}))});
+    const infoChannel = await writer.registerChannel({topic: GROUNDED_INFO_TOPIC, schemaId: infoSchema, messageEncoding: 'json', metadata: new Map([['distortion_model', 'none']])});
+    const depthChannel = await writer.registerChannel({topic: GROUNDED_DEPTH_TOPIC, schemaId: depthSchema, messageEncoding: 'json',
+      metadata: new Map([['depth_scale_m', String(DEPTH_SCALE_M)], ['grounding', 'per-frame robust affine vs recorded metric depth topic'], ['metric', 'true']])});
+    // One CameraInfo at the first frame's clock; the calibration is constant for the stream.
+    await writer.addMessage({channelId: infoChannel, sequence: 0, logTime: u64(first.logTimeNs), publishTime: u64(first.publishTimeNs ?? first.logTimeNs),
+      data: Buffer.from(JSON.stringify(info))});
+    for (const frame of ordered) {
+      signal?.throwIfAborted();
+      if (!Number.isSafeInteger(frame.width) || !Number.isSafeInteger(frame.height) || frame.width < 1 || frame.height < 1 || frame.width * frame.height > MAX_PIXELS) throw Error('Grounded frame has invalid dimensions');
+      const z16 = fs.readFileSync(frame.z16File);
+      if (z16.length !== frame.width * frame.height * 2) throw Error(`Grounded Z16 byte count differs from ${frame.width}x${frame.height}`);
+      const payload = {width: frame.width, height: frame.height, encoding: 'mono16', is_bigendian: 0, isBigEndian: false,
+        step: frame.width * 2, depth_scale_m: DEPTH_SCALE_M, depthScaleM: DEPTH_SCALE_M, metric: true, units: 'meters',
+        timestamp_ns: String(frame.timestamp_ns ?? frame.logTimeNs), data: z16.toString('base64'),
+        source: {topic: frame.sourceTopic || null, name: frame.name, fit: frame.fit || null}};
+      await writer.addMessage({channelId: depthChannel, sequence: Number(frame.sequence ?? 0) >>> 0,
+        logTime: u64(frame.logTimeNs), publishTime: u64(frame.publishTimeNs ?? frame.logTimeNs), data: Buffer.from(JSON.stringify(payload))});
+    }
+    await writer.addMetadata({name: 'arachnid.depth_grounded.provenance', metadata: new Map([
+      ['depthTopic', GROUNDED_DEPTH_TOPIC], ['cameraInfoTopic', GROUNDED_INFO_TOPIC],
+      ['metricAnchor', 'recorded sensor depth topic (LiDAR/D455)'],
+      ['applied', 'metric = relative*a + b over the full dense Depth-Anything frame'], ['depth_scale_m', String(DEPTH_SCALE_M)]])});
+    await writer.end();
+    fs.closeSync(fd); fd = undefined;
+    signal?.throwIfAborted();
+    const verified = await verifyMcap(temporary, {expect: [{topic: GROUNDED_DEPTH_TOPIC, count: ordered.length}, {topic: GROUNDED_INFO_TOPIC, count: 1}]});
+    if (!verified.ok) throw Error('Grounded MCAP indexed verification failed: ' + verified.issues.join('; '));
+    // Reopen and confirm the channels/schemas are exactly what the SLAM previewer expects.
+    const opened = await openRecording(temporary);
+    try {
+      const channels = [...opened.reader.channelsById.values()];
+      const depthCh = channels.find(c => c.topic === GROUNDED_DEPTH_TOPIC);
+      const infoCh = channels.find(c => c.topic === GROUNDED_INFO_TOPIC);
+      if (!depthCh || !infoCh) throw Error('Reopened grounded MCAP is missing the depth or camera_info channel');
+      if (opened.reader.schemasById.get(depthCh.schemaId)?.name !== DEPTH_SCHEMA || opened.reader.schemasById.get(infoCh.schemaId)?.name !== INFO_SCHEMA) throw Error('Reopened grounded MCAP schemas differ from the grounded contract');
+    } finally { await opened.close(); }
+    fs.renameSync(temporary, outFile);
+    return {out: outFile, verified: {ok: true, frameCount: ordered.length, chunkCount: verified.chunkCount, indexedReopen: true},
+      depthTopic: GROUNDED_DEPTH_TOPIC, infoTopic: GROUNDED_INFO_TOPIC, ...(fileSignature ? {signature: fileSignature(outFile)} : {})};
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+    fs.rmSync(temporary, {force: true});
+  }
+}
+
+/** Run the full grounding producer for one capture + colour topic. Produces a study (Depth
+ * Anything relative depth + registered sensor sample report), grounds each frame against the
+ * sensor, and writes the verified /arachnid/depth_grounded MCAP.
+ *
+ * Returns recoverPose-shaped {out, frames, depthTopic, infoTopic, verified, provenance, report}. */
+export async function runDepthGround({capture, topic, outDir, model = 'da3-small', maxFrames = 8,
+  signal, onProgress = () => {}, env = process.env,
+  pythonPath = process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs', 'depth-anything', 'bin', 'python'),
+  runStudy = runDepthStudy, command = runDepthCommand} = {}) {
+  if (!capture || !['mcap', 'bag'].includes(capture.kind)) throw Error('Grounding needs an MCAP or rosbag recording with a registered metric depth topic');
+  if (fs.existsSync(outDir)) throw Error('Grounding output already exists');
+  fs.mkdirSync(outDir, {recursive: true});
+
+  const studyDir = path.join(outDir, 'study');
+  onProgress({stage: 'Depth Anything 3 · relative depth at colour resolution'});
+  const study = await runStudy({capture, topic, outDir: studyDir, model, maxFrames, signal, onProgress});
+  signal?.throwIfAborted();
+  const sampleReport = path.join(studyDir, 'inputs', 'inputs.json');
+  const predictionDir = path.join(studyDir, 'prediction');
+  if (!fs.existsSync(sampleReport) || !fs.existsSync(path.join(predictionDir, 'report.json'))) throw Error('Depth study did not produce a prediction and sample report');
+  if (!study?.inputs?.registration?.registered) throw Error('This recording has no registered metric depth (LiDAR/D455). Grounding requires a sensor depth topic registered to the colour camera; use a rig bag with registered depth.');
+
+  onProgress({stage: 'Grounding relative depth against recorded metric depth'});
+  const groundDir = path.join(outDir, 'grounded');
+  await command(pythonPath, [path.join(ROOT, 'tools', 'depth_ground.py'), '--sample-report', sampleReport, '--prediction', predictionDir, '--out', groundDir],
+    {cwd: ROOT, env, signal, onProgress, timeoutMs: 10 * 60 * 1000});
+  signal?.throwIfAborted();
+
+  const report = JSON.parse(fs.readFileSync(path.join(groundDir, 'report.json'), 'utf8'));
+  if (!Array.isArray(report.frames) || !report.frames.length) throw Error('Grounding produced no frames');
+  const frames = report.frames.map(f => ({...f, z16File: path.join(groundDir, f.z16Path), sourceTopic: topic}));
+
+  onProgress({stage: 'Writing and verifying grounded metric-depth MCAP'});
+  const mcapOut = path.join(outDir, 'depth_grounded.mcap');
+  const written = await writeGroundedMcap(mcapOut, {frames, camera: report.camera, signal});
+  return {out: written.out, frames: frames.length, depthTopic: written.depthTopic, infoTopic: written.infoTopic,
+    verified: written.verified, report,
+    provenance: {captureId: capture.id, name: capture.name, topic, model, maxFrames,
+      metricAnchor: 'recorded sensor depth topic', pose_source: null, scale_source: 'sensor-depth'}};
+}

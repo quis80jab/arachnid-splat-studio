@@ -11,6 +11,7 @@ import {recoverPose} from './recover-pose.mjs';
 import {normalizeLibrary} from './library-state.js';
 import {FRONTEND,inspectCapture,recoveredModel,prepareRecoveredDataset} from './reconstruction.mjs';
 import {DEPTH_MODELS,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateDepthStudyArtifacts} from './depth-pipeline.mjs';
+import {runDepthGround} from './depth-ground.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {ingestVideoToMcap} from './video-ingest.mjs';
@@ -98,6 +99,28 @@ function startDepthStudy(spec){
  catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{try{if(fs.existsSync(dir)){const resultFile=path.join(dir,'result.json'),previous=fs.existsSync(resultFile)?JSON.parse(fs.readFileSync(resultFile)):{};fs.writeFileSync(resultFile+'.server-tmp',JSON.stringify({...previous,...job},null,2));fs.renameSync(resultFile+'.server-tmp',resultFile)}}finally{depthControllers.delete(id);depthTasks.delete(id)}}});
  depthTasks.set(id,task);task.catch(error=>console.error('Could not persist depth job:',error.message));return job;
+}
+// Metric-grounding producer: dense Depth-Anything depth scaled+shifted to the recorded metric
+// depth topic → a verified /arachnid/depth_grounded MCAP, registered as a catalog capture the
+// advanced SLAM viewer's depth feed can consume. Mirrors startDepthStudy's job lifecycle.
+const groundRoot=path.join(WORK,'depth-grounded'),groundControllers=new Map(),groundTasks=new Map();
+function groundStudyDir(id){if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Invalid grounding id');return path.join(groundRoot,id)}
+function startDepthGround(spec){
+ if(lifecycle.stopping)throw Error('Server is shutting down');
+ const capture=item(spec.id);if(!['mcap','bag'].includes(capture.kind))throw Error('Choose an MCAP or rosbag recording');
+ if(typeof spec.topic!=='string'||!spec.topic.startsWith('/'))throw Error('Choose a colour topic to ground');
+ const maxFrames=Number(spec.maxFrames)||8,model=spec.model||'da3-small',sourceSignature=fileSignature(capture.path);
+ const id=randomUUID(),dir=groundStudyDir(id),controller=new AbortController(),job={id,kind:'depth-ground',state:'processing',stage:'Reading capture',started:new Date().toISOString()};
+ jobs.set(id,job);groundControllers.set(id,controller);
+ const task=Promise.resolve().then(async()=>{try{
+   const result=await runDepthGround({capture,topic:spec.topic,outDir:dir,model,maxFrames,signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
+   controller.signal.throwIfAborted();if(fileSignature(capture.path)!==sourceSignature)throw Error('Capture changed during grounding');
+   const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:`Metric-grounded depth · ${spec.topic}`,sourceCaptureId:capture.id};
+   catalog.set(output.id,output);save();
+   Object.assign(job,{state:'done',stage:'Grounded metric depth ready',output:publicItem(output),depthTopic:result.depthTopic,infoTopic:result.infoTopic,frames:result.frames,verified:result.verified,provenance:{...result.provenance,fileSignature:sourceSignature},finished:new Date().toISOString()});
+ }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
+ finally{groundControllers.delete(id);groundTasks.delete(id)}});
+ groundTasks.set(id,task);task.catch(error=>console.error('Could not persist grounding job:',error.message));return job;
 }
 const trainedRoot=path.join(WORK,'lichtfeld-test');
 const viewerRoot=process.env.SPLAT_STUDIO_LICHTFELD_VIEWER||path.join(os.homedir(),'dev','arachnid-lichtfeld','src','visualizer','gui','resources','viewer');
@@ -449,6 +472,13 @@ async function handleRequest(req,res){try{
  if(url.pathname==='/api/depth/run'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
   return json(res,202,startDepthStudy(await body(req)));
+ }
+ if(url.pathname==='/api/depth/ground/run'&&req.method==='POST'){
+  if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
+  return json(res,202,startDepthGround(await body(req)));
+ }
+ if(/^\/api\/depth\/ground\/studies\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST'){
+  const id=url.pathname.split('/')[5],controller=groundControllers.get(id);if(!controller)return json(res,409,{error:'This grounding is not processing'});controller.abort();return json(res,202,{id,state:'cancelling'});
  }
  if(/^\/api\/depth\/studies\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST'){
   const id=url.pathname.split('/')[4],controller=depthControllers.get(id);if(!controller)return json(res,409,{error:'This depth study is not processing'});controller.abort();return json(res,202,{id,state:'cancelling'});
