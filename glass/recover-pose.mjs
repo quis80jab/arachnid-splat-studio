@@ -9,9 +9,13 @@ const {readImagesBin,cameraCenter,cameraQuaternion}=await import(pathToFileURL(p
 const {verifyMcap}=await import(pathToFileURL(path.join(APP,'lib/assembler.mjs')));
 const {McapWriter}=createRequire(path.join(APP,'package.json'))('@mcap/core');
 
-export function sampleIndices(count,limit){
+export const MAX_RECOVERY_FRAMES=400;
+// Adaptive uniform sampling across the whole capture. The ceiling is raised
+// from 120 so denser reconstructions are possible; more frames = slower COLMAP
+// but better geometry. Default stays 32 when no limit is given.
+export function sampleIndices(count,limit,max=MAX_RECOVERY_FRAMES){
   if(!Number.isInteger(count)||count<8)throw Error('At least eight color frames are needed for pose recovery');
-  const n=Math.min(count,Math.max(8,Math.min(120,Math.round(limit)||32)));
+  const n=Math.min(count,Math.max(8,Math.min(max,Math.round(limit)||32)));
   return new Set(Array.from({length:n},(_,i)=>Math.round(i*(count-1)/(n-1))));
 }
 export function recoveryGate({extracted,registered,meanReprojPx,points}){
@@ -59,7 +63,7 @@ export async function recoverPose({file,kind=path.extname(file).toLowerCase()===
   await command(colmap,['feature_extractor','--database_path',db,'--image_path',images,'--ImageReader.single_camera','1',...cameraArgs,'--FeatureExtraction.use_gpu','0','--FeatureExtraction.num_threads','2','--FeatureExtraction.max_image_size','1280','--SiftExtraction.max_num_features','8192','--SiftExtraction.peak_threshold','0.004'],{dir,stage:'features',onProgress,signal});
   await command(colmap,['sequential_matcher','--database_path',db,'--FeatureMatching.use_gpu','0','--FeatureMatching.num_threads','2','--SequentialMatching.num_threads','2','--SequentialMatching.overlap','10'],{dir,stage:'matching',onProgress,signal});
   // Reuse the proven low-parallax initialization from slam_aerial.sh. No GPS is invented.
-  await command(colmap,['mapper','--database_path',db,'--image_path',images,'--output_path',sparse,'--Mapper.num_threads','2','--Mapper.multiple_models','0','--Mapper.init_min_tri_angle','2','--Mapper.init_min_num_inliers','30','--Mapper.abs_pose_min_num_inliers','12','--Mapper.filter_min_tri_angle','0.5','--Mapper.min_model_size','8','--Mapper.max_runtime_seconds','600',...(known?['--Mapper.ba_refine_focal_length','0','--Mapper.ba_refine_extra_params','0']:[])],{dir,stage:'reconstruction',onProgress,signal});
+  await command(colmap,['mapper','--database_path',db,'--image_path',images,'--output_path',sparse,'--Mapper.num_threads','2','--Mapper.multiple_models','0','--Mapper.init_min_tri_angle','2','--Mapper.init_min_num_inliers','30','--Mapper.abs_pose_min_num_inliers','12','--Mapper.filter_min_tri_angle','0.5','--Mapper.min_model_size','8','--Mapper.max_runtime_seconds',String(Math.min(3600,Math.max(600,Math.round(manifest.length*12)))),...(known?['--Mapper.ba_refine_focal_length','0','--Mapper.ba_refine_extra_params','0']:[])],{dir,stage:'reconstruction',onProgress,signal});
   signal?.throwIfAborted();
   const models=fs.readdirSync(sparse).filter(n=>fs.existsSync(path.join(sparse,n,'images.bin')));
   if(models.length!==1)throw Error('COLMAP could not recover one connected model. More camera movement or overlapping frames are needed.');

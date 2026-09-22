@@ -64,7 +64,7 @@ test('reuse current matching recovery; a changed sample budget requests a new on
 });
 test('invalid inputs and server shutdown refuse before starting recovery',t=>{
   const f=fixture(t);
-  for(const spec of [{id:'capture'}, {id:'capture',topic:'/color',maxFrames:7},{id:'capture',topic:'/color',maxFrames:121},{id:'capture',topic:'/color',maxFrames:'32'},{id:'capture',topic:'/color',command:'sh'}])assert.throws(()=>f.service.submit(spec));
+  for(const spec of [{id:'capture'}, {id:'capture',topic:'/color',maxFrames:7},{id:'capture',topic:'/color',maxFrames:401},{id:'capture',topic:'/color',maxFrames:7.5},{id:'capture',topic:'/color',maxFrames:'32'},{id:'capture',topic:'/color',command:'sh'}])assert.throws(()=>f.service.submit(spec));
   f.capture.kind='video';assert.throws(()=>f.submit(),/MCAP or rosbag/);f.capture.kind='bag';
   f.service.stopAccepting();assert.throws(()=>f.submit(),/shutting down/);assert.equal(f.calls.length,0);
 });

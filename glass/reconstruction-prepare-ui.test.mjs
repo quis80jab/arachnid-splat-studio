@@ -39,8 +39,8 @@ test('MCAP and bag preparation uses only actual audited color channels and bound
     assert.equal(h.control.getState().maxFrames,32);assert.equal(h.control.getState().topic,color);
     const state={...h.control.getState(),name:'scan.'+extension};
     assert.deepEqual(buildPreparePayload(state),{id:captureId,topic:color,maxFrames:32});
-    for(const maxFrames of [8,32,120,'64'])assert.equal(buildPreparePayload({...state,maxFrames}).maxFrames,Number(maxFrames));
-    for(const maxFrames of [7,121,8.5,Infinity,NaN,''])assert.throws(()=>buildPreparePayload({...state,maxFrames}),/8 to 120/);
+    for(const maxFrames of [8,32,120,400,'64'])assert.equal(buildPreparePayload({...state,maxFrames}).maxFrames,Number(maxFrames));
+    for(const maxFrames of [7,401,8.5,Infinity,NaN,''])assert.throws(()=>buildPreparePayload({...state,maxFrames}),/8 to 400/);
     assert.throws(()=>buildPreparePayload({...state,topic:'/sensor/depth'}),/recorded color/);
     assert.throws(()=>buildPreparePayload({...state,topics:[]}),/no recorded color/);h.control.dispose();
   }

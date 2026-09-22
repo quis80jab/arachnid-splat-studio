@@ -32,7 +32,7 @@ export function prepareRefusal(state){
   if(!state.topics.length)return 'This recording has no recorded color channel with frames to prepare.';
   if(!state.topics.some(topic=>topic.topic===state.topic))return 'Select a recorded color channel.';
   const count=Number(state.maxFrames);
-  if(!Number.isSafeInteger(count)||count<8||count>120)return 'Sample frames must be a whole number from 8 to 120.';
+  if(!Number.isSafeInteger(count)||count<8||count>400)return 'Sample frames must be a whole number from 8 to 400.';
   return '';
 }
 export function buildPreparePayload(state){
@@ -169,7 +169,7 @@ export function mountReconstructionPrepare(parent,capture,{onCompleted,onRetryAu
   section.append(el('h3','Prepare dataset'),el('p','Sample color frames → recover camera poses with COLMAP → prepare a LichtFeld dataset. Choose Run LichtFeld separately when ready.','muted'));
   const fields=el('div',null,'reconstruction-prepare-fields');
   const topicLabel=el('label','Recorded color channel'),topic=el('select');topic.setAttribute('aria-label','Preparation color channel');topicLabel.append(topic);
-  const countLabel=el('label','Sample frames'),count=el('input');count.type='number';count.min='8';count.max='120';count.step='1';count.value='32';count.setAttribute('aria-label','Preparation sample frames');countLabel.append(count);fields.append(topicLabel,countLabel);
+  const countLabel=el('label','Sample frames'),count=el('input');count.type='number';count.min='8';count.max='400';count.step='1';count.value='32';count.setAttribute('aria-label','Preparation sample frames');const countHint=el('small','More frames = slower COLMAP, better geometry (8–400; 32 is a fast default).');countHint.className='prepare-hint';countLabel.append(count,countHint);fields.append(topicLabel,countLabel);
   const actions=el('div',null,'reconstruction-run-actions'),prepare=el('button','Prepare dataset','btn primary'),cancel=el('button','Cancel preparation','btn'),refresh=el('button','Refresh preparation','btn'),retryAudit=el('button','Retry recording audit','btn');
   for(const button of [prepare,cancel,refresh,retryAudit])button.type='button';actions.append(prepare,cancel,refresh,retryAudit);
   const status=el('p',null,'reconstruction-prepare-status'),warning=el('p',null,'reconstruction-warning');status.setAttribute('role','status');status.setAttribute('aria-live','polite');

@@ -40,7 +40,7 @@ export function createPreparationService({workRoot,getCapture,getRecovery=()=>nu
     if(!spec||typeof spec!=='object'||Array.isArray(spec)||Object.keys(spec).some(k=>!['id','topic','maxFrames'].includes(k)))throw failure('Expected a capture, color topic and frame limit');
     if(typeof spec.topic!=='string'||!spec.topic||spec.topic.length>1024)throw failure('Choose a color topic');
     const maxFrames=spec.maxFrames??32;
-    if(!Number.isInteger(maxFrames)||maxFrames<8||maxFrames>120)throw failure('Choose 8–120 frames for dataset preparation');
+    if(!Number.isInteger(maxFrames)||maxFrames<8||maxFrames>400)throw failure('Choose 8–400 frames for dataset preparation');
     const capture={...getCapture(spec.id)};
     if(!['mcap','bag'].includes(capture.kind))throw failure('Choose an MCAP or rosbag recording');
     const signature=fileSignature(capture.path),stat=fs.statSync(capture.path),id=randomUUID(),controller=new AbortController();

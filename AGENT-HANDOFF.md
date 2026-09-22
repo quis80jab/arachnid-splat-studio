@@ -161,6 +161,15 @@ Routes `server.mjs`: `GET /api/model-nodes/max-source?captureId=`; `POST /api/mo
 
 Tests `glass/model-node-max-source.test.mjs` (10): selection, discover (target / already-max / no-folder / dedupe), runOnMax (import+verify+run, reuse existing, topic-absent 422 with no run, already-max 409, shape validation). Full suite: **1510 pass / 0 fail / 6 pre-existing skips** (1516). Limitations: needs S3 for discovery; importing the full scan is a long deliberate action (8 GB/30-min bounds); topic verification is by name.
 
+## Studio COLMAP prepare — higher frame cap (2026-09-22)
+
+Worker on `claude/studio-video-ingest` (committed; not pushed, not deployed). Raises the pose-recovery sample ceiling 120→**400** with adaptive uniform sampling and a COLMAP mapper runtime that scales with frame count so denser runs finish; gate unchanged. Doc `glass/COLMAP-FRAME-CAP.md`.
+
+- `recover-pose.mjs`: `MAX_RECOVERY_FRAMES=400`; `sampleIndices(count,limit,max=400)` keeps the uniform sampler, min 8, default 32; mapper `--Mapper.max_runtime_seconds=clamp(frames*12,600,3600)` (was 600).
+- `reconstruction-prepare.mjs`: submit accepts 8–400 (was 8–120).
+- `reconstruction-prepare-ui.js`: input max 400 + "more frames = slower, better geometry" note; default 32.
+- Tests `recover-pose-sample.test.mjs`: cap accepts higher counts, uniform spread, default/cap/min behavior, gate thresholds unchanged; prepare/prepare-ui bound tests updated to 8–400. Full suite **1515 pass / 0 fail / 6 skips** (1521).
+
 ## Prompt to give the next agent
 
 > Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,
