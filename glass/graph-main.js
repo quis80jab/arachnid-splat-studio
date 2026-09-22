@@ -71,7 +71,7 @@ document.addEventListener('weave-output-state',e=>{if(!collector?.isConnected)re
 document.addEventListener('weave-complete',e=>{if(!collector?.isConnected)return;collector.classList.add('complete');collector.querySelector('.collector-note').textContent=`Verified output · ${e.detail.result.messages??'all'} messages`;window.toast('Woven MCAP verified and ready')});
 async function catalog(){const r=await fetch('/api/catalog');if(!r.ok)throw Error('Capture service unavailable');return r.json()}
 function sourceStatus(text,tone=''){const node=document.querySelector('#source-status');node.textContent=text;node.dataset.tone=tone}
-function canOpen(item){return ['mcap','bag'].includes(item.kind)||['mcap','bag'].includes(item.sourceType)||/\.(mcap|bag)$/i.test(item.name||'')}
+function canOpen(item){return ['mcap','bag','video'].includes(item.kind)||['mcap','bag','video'].includes(item.sourceType)||/\.(mcap|bag|mp4|mov|m4v|webm|mkv|avi|mpg|mpeg)$/i.test(item.name||'')}
 function dragPayload(event){try{return JSON.parse(event.dataTransfer.getData(SOURCE_MIME)||'[]')}catch{return []}}
 function beginDrag(event,items){event.dataTransfer.effectAllowed='copyMove';event.dataTransfer.setData(SOURCE_MIME,JSON.stringify(items));event.dataTransfer.setData('text/plain',items.map(item=>item.name).join('\n'))}
 async function placeInCollection(items,collection){if(collection==='favorites')await updateLibrary(items,{star:true});else if(collection!=='all')await updateLibrary(items,{folder:collection});else await updateLibrary(items,{folder:null});sourceStatus(`${items.length} item${items.length===1?'':'s'} moved to ${collection==='favorites'?'Favorites':collection==='all'?'All':libraryState.folders.find(folder=>folder.id===collection)?.name||'folder'}`,'ready')}
@@ -269,7 +269,7 @@ async function upload(files,action='flow'){
  }
  await loadSources();
 }
-const input=document.querySelector('#input');input.accept='.mcap,.bag,.mp4,.mov,.m4v,.srt';input.onchange=async e=>{const action=chooseAction;chooseAction='open';try{await upload([...e.target.files],action==='weave'?'weave':'flow')}catch(error){window.toast(error.message)}e.target.value=''};
+const input=document.querySelector('#input');input.accept='.mcap,.bag,.mp4,.mov,.m4v,.webm,.mkv,.srt';input.onchange=async e=>{const action=chooseAction;chooseAction='open';try{await upload([...e.target.files],action==='weave'?'weave':'flow')}catch(error){window.toast(error.message)}e.target.value=''};
 space.ondrop=async e=>{e.preventDefault();space.classList.remove('over');try{const dragged=dragPayload(e);if(dragged.length)await dropSources(dragged,'flow');else await upload([...e.dataTransfer.files],'flow')}catch(error){window.toast(error.message)}};
 document.querySelector('#import').onclick=()=>{chooseAction='open';document.querySelector('#modal').close();input.click()};
 document.querySelector('#files').onclick=()=>{chooseAction='open';input.click()};

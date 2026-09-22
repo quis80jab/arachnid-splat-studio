@@ -13,6 +13,7 @@ import {FRONTEND,inspectCapture,recoveredModel,prepareRecoveredDataset} from './
 import {DEPTH_MODELS,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateDepthStudyArtifacts} from './depth-pipeline.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
+import {ingestVideoToMcap} from './video-ingest.mjs';
 import {createAppleTraining} from './apple-training.mjs';
 import {createAppleCapabilityAdvertisement} from './apple-capability-advertisement.mjs';
 import {createAppleTrainingSnapshots} from './apple-training-snapshot.mjs';
@@ -120,6 +121,11 @@ async function probeS3({fresh=false}={}){
 async function catalogImported(provenance,name){
  const full=path.join(WORK,provenance.relativePath);const id=randomUUID();
  const parts=provenance.provider==='s3'?String(provenance.sourceId||'').split('/'):[];
+ if(catalogKind(full)==='video'){
+  const ingest=await ingestVideoToMcap({videoPath:full,name:path.basename(name||full)});
+  const vrec={id,name:path.basename(name||full),path:ingest.path,kind:'mcap',fileSignature:fileSignature(ingest.path),source:(parts.length>=3?`S3 · ${parts[0]}/${parts[1]}`:`${provenance.provider} import`)+` · video ${ingest.frames}f@${ingest.fps}fps`,scanId:parts[1]||provenance.groupId,siteId:parts[0]||null,sourceVideo:full,thumbnail:ingest.thumbnail};
+  catalog.set(id,vrec);save();return publicItem(vrec);
+ }
  const result={id,name:path.basename(name||full),path:full,kind:catalogKind(full),fileSignature:fileSignature(full),source:parts.length>=3?`S3 · ${parts[0]}/${parts[1]}`:`${provenance.provider} import`,scanId:parts[1]||provenance.groupId,siteId:parts[0]||null};
  catalog.set(id,result);save();return publicItem(result);
 }
@@ -128,7 +134,7 @@ const captureImports=createImportJobStore({idFactory:randomUUID});
 async function receiveCloudImport(spec,{id,signal,progress,spawnGcs}){
  const provider=spec.provider,displayName=path.basename(String(spec.name||spec.id||'capture.mcap'));
  if(!['s3','gdrive','local','gcs'].includes(provider))throw Error('Choose S3, synced Drive, local, or GCS recording');
- if(!/\.(mcap|bag|mp4|mov|m4v|srt|bin)$/i.test(displayName))throw Error('Choose a recording, video, or SRT file');
+ if(!/\.(mcap|bag|mp4|mov|m4v|webm|mkv|srt|bin)$/i.test(displayName))throw Error('Choose a recording, video, or SRT file');
  const dir=path.join(WORK,'inputs',id),full=path.join(dir,displayName),sidecar=full+'.source.json';
  signal.throwIfAborted();fs.mkdirSync(dir,{recursive:true,mode:0o700});let bytes=0,total=null;
  try{
@@ -376,7 +382,7 @@ async function handleRequest(req,res){try{
   return json(res,201,await segmentationModels.upload(req,{name:url.searchParams.get('name'),contentLength:req.headers['content-length']}));
  }
  if(url.pathname==='/api/upload'&&req.method==='POST'){
-  const name=path.basename(url.searchParams.get('name')||'capture.mcap'),ext=path.extname(name).toLowerCase();if(!['.mcap','.bag','.mp4','.mov','.m4v','.srt'].includes(ext))throw Error('Choose MCAP, rosbag, video, or SRT');
+  const name=path.basename(url.searchParams.get('name')||'capture.mcap'),ext=path.extname(name).toLowerCase();if(!['.mcap','.bag','.mp4','.mov','.m4v','.webm','.mkv','.srt'].includes(ext))throw Error('Choose MCAP, rosbag, video, or SRT');
   const length=req.headers['content-length'];if(length!=null&&(!/^\d+$/.test(length)||!Number.isSafeInteger(Number(length))||Number(length)<1||Number(length)>8*1024**3))throw Error('Recording must be non-empty and at most 8 GB');
   const controller=new AbortController(),cancel=()=>{if(!res.writableEnded)controller.abort(new DOMException('Import cancelled','AbortError'))};req.once('aborted',cancel);res.once('close',cancel);
   const id=randomUUID(),dir=path.join(WORK,'inputs',id);fs.mkdirSync(dir,{recursive:true,mode:0o700});const full=path.join(dir,name);let bytes=0;
@@ -384,6 +390,11 @@ async function handleRequest(req,res){try{
   try{await pipeline(req,limit,fs.createWriteStream(full,{flags:'wx',mode:0o600}),{signal:controller.signal});if(!bytes)throw Error('Empty file');if(length!=null&&bytes!==Number(length))throw Error('Upload was incomplete');if(ext==='.mcap')await describeRecording(full);controller.signal.throwIfAborted()}
   catch(e){if(fs.existsSync(full))fs.unlinkSync(full);try{fs.rmdirSync(dir)}catch{}throw e}
   finally{req.removeListener('aborted',cancel);res.removeListener('close',cancel)}
+  if(catalogKind(full)==='video'){
+   const ingest=await ingestVideoToMcap({videoPath:full,name});
+   const vrec={id,name,path:ingest.path,kind:'mcap',fileSignature:fileSignature(ingest.path),source:`Local import · video ${ingest.frames}f@${ingest.fps}fps`,sourceVideo:full,thumbnail:ingest.thumbnail};
+   catalog.set(id,vrec);save();return json(res,200,publicItem(vrec));
+  }
   const result={id,name,path:full,kind:catalogKind(full),fileSignature:fileSignature(full),source:'Local import'};catalog.set(id,result);save();return json(res,200,publicItem(result));
  }
  if(url.pathname==='/api/weave'&&req.method==='POST'){if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'An assembly is already processing'});return json(res,202,await startJob(await body(req)))}

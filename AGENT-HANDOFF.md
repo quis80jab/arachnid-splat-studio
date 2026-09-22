@@ -139,6 +139,18 @@ Worker on `claude/studio-c15` (off `codex/studio-apple-handoff-20260921`; commit
 
 Verification: `cd glass && npm test` → **1496 pass / 0 fail / 6 skipped** (1502). The 6 skips pre-exist (LIVE/real-capture fixtures). The four new suites contribute 22 passing tests, all on temp fixtures; no test imports `server.mjs` (port 8798 never bound). Evidence + findings under `/Users/ben/work/lichtfeld-studio-c15-staging/`.
 
+## Studio video ingest — add a video, run an NN, combine with pose, weave (2026-09-22)
+
+Worker on `claude/studio-video-ingest` (off `codex/studio-apple-handoff-20260921`; committed, **not pushed, not deployed**; live workspace and port 8798 untouched). Fixes Ben's blocker: a video could not become a node / run an NN / weave, because upload tagged it `kind:'video'` while every downstream path gates to `mcap`/`bag`. Full doc: `glass/VIDEO-INGEST.md`.
+
+Design: convert ONCE, don't special-case. `glass/video-ingest.mjs ingestVideoToMcap()` ffprobes + ffmpeg-extracts JPEG frames and writes `<name>.video.mcap` (app `@mcap/core` McapWriter, same as recover-pose) with one topic `/video/image`, ros1 `sensor_msgs/CompressedImage` (`messageEncoding:'ros1'`, md5 `8f7a12909da2c9d3332d540a0977563f`), one JPEG message per frame at a synthetic monotonic clock (`t0=1_600_000_000 s`, `dt=1/fps`, fps capped at 10). Byte layout `u32 seq|u32 sec|u32 nsec|string frame_id|string format|u32 len|jpeg` matches `model-node-weave decodeRos` / app `decodeRosCompressedImage` exactly (round-trip tested). `verifyMcap` gates the rename.
+
+Wiring: `server.mjs` `catalogImported` (cloud/S3/Drive/GCS + async import) and `POST /api/upload` (local) ingest a video and register the produced MCAP as `kind:'mcap'` (retaining `sourceVideo` + first-frame thumbnail); allowlists gained `.webm/.mkv`. `graph-main.js` `canOpen` + `input.accept` accept video, so a dropped/picked video routes through the normal open path and — because the server returns an mcap item — `imports.decode` opens it as an MCAP unchanged (topics, SLAM preview, model-node NN, recover-pose, weave all run). No pipeline special-cased for video.
+
+NN + weave + pose-combine verified: the model-node reader (`openModelRecording('/video/image')`) decodes every frame back to a JPEG at the expected timestamps (that IS the NN input path); `weaveTopics` combines `/video/image` with a pose topic from a separate MCAP (a recovered-poses.mcap / bag). A live NN run additionally needs a model + Python/CoreML runtime (existing model-node suites).
+
+Tests `glass/video-ingest.test.mjs`: ros1 encode round-trip through the app decoder; jpegDimensions/isVideoName; ingest a synthetic ffmpeg `testsrc` clip → `/video/image` has N ros1 CompressedImage messages at expected timestamps, each decodes to a JPEG, verifyMcap passes; combine weaves video+pose. ffmpeg tests skip without `/opt/homebrew/bin/ffmpeg`. Full suite: **1500 pass / 0 fail / 6 pre-existing skips** (1506). Limitations: synthetic timestamps (pose comes from a combined source), fps/size/frame caps, no audio/intrinsics, single-phase upload progress.
+
 ## Prompt to give the next agent
 
 > Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,
