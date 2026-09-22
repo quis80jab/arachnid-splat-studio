@@ -30,6 +30,7 @@ import {withDriveAccess,sourceErrorPayload,openDriveRecovery} from './source-acc
 import {createSegmentationModels} from './segmentation-models.mjs';
 import {createFrameInference,FRAME_BYTES_LIMIT} from './segmentation-inference.mjs';
 import {createModelNodeService} from './model-node-service.mjs';
+import {createModelNodeMaxSource} from './model-node-max-source.mjs';
 import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace');
@@ -180,6 +181,22 @@ async function receiveCloudImport(spec,{id,signal,progress,spawnGcs}){
  }catch(error){for(const file of [sidecar,full])try{fs.unlinkSync(file)}catch{}try{fs.rmdirSync(dir)}catch{}throw error}
 }
 // END IMPORT PROGRESS
+// NN Run-on-max: run the same model-node config against the largest sibling scan.
+const modelNodeMax=createModelNodeMaxSource({
+ getCapture:item,
+ sizeOf:r=>{try{return fs.existsSync(r.path)?fs.statSync(r.path).size:0}catch{return 0}},
+ listS3:prefix=>registry.list('s3',{prefix}),
+ findImported:(siteId,scanId,name)=>[...catalog.values()].find(c=>c.siteId===siteId&&c.scanId===scanId&&c.name===name&&!captureCacheIssue(c))||null,
+ async importCapture({key,name}){
+  const request={provider:'s3',id:key,name};
+  const started=captureImports.start(name,ctx=>receiveCloudImport(request,ctx));lifecycle.track(started.task);await started.task;
+  const job=captureImports.get(started.job.id);
+  if(job.state!=='done'||!job.item)throw Object.assign(Error('Importing the full scan failed'+(job.error?': '+job.error:'')),{status:502});
+  return job.item;
+ },
+ async topicsOf(id){const c=item(id);if(c.kind==='bag'){const idx=await readBagIndex(c.path);return [...new Set(idx.channels.map(ch=>ch.topic))]}const d=await describeRecording(c.path);return d.topics.map(t=>t.topic)},
+ submitRun:spec=>modelNodeJobs.submit(spec)
+});
 const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value))};
 async function body(req,max=200000){const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>max)throw Object.assign(Error('Request too large'),{status:413});chunks.push(chunk)}return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}')}
 async function frameBody(req){const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>FRAME_BYTES_LIMIT)throw Object.assign(Error('Frame exceeds 32 MB'),{status:413});chunks.push(chunk)}return Buffer.concat(chunks)}
@@ -215,6 +232,8 @@ async function handleRequest(req,res){try{
  if(/^\/api\/workspaces\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,workspaces.get(url.pathname.split('/')[3]));
  if(/^\/api\/workspaces\/[a-f0-9-]+\/share$/.test(url.pathname)&&req.method==='GET'){const doc=workspaces.get(url.pathname.split('/')[3]);return json(res,200,shareWorkspaceDocument(doc.name,doc.state))}
  if(url.pathname==='/api/model-nodes/runs'&&req.method==='POST')return json(res,202,modelNodeJobs.submit(await body(req)));
+ if(url.pathname==='/api/model-nodes/max-source'&&req.method==='GET')return json(res,200,await modelNodeMax.discover(url.searchParams.get('captureId')));
+ if(url.pathname==='/api/model-nodes/run-on-max'&&req.method==='POST')return json(res,202,await modelNodeMax.runOnMax(await body(req)));
  if(url.pathname==='/api/model-nodes/runs'&&req.method==='GET')return json(res,200,{jobs:modelNodeJobs.list(url.searchParams.get('captureId'))});
  if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,modelNodeJobs.get(url.pathname.split('/')[4]));
  if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,modelNodeJobs.cancel(url.pathname.split('/')[4]));

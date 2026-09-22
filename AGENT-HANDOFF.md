@@ -151,6 +151,16 @@ NN + weave + pose-combine verified: the model-node reader (`openModelRecording('
 
 Tests `glass/video-ingest.test.mjs`: ros1 encode round-trip through the app decoder; jpegDimensions/isVideoName; ingest a synthetic ffmpeg `testsrc` clip → `/video/image` has N ros1 CompressedImage messages at expected timestamps, each decodes to a JPEG, verifyMcap passes; combine weaves video+pose. ffmpeg tests skip without `/opt/homebrew/bin/ffmpeg`. Full suite: **1500 pass / 0 fail / 6 pre-existing skips** (1506). Limitations: synthetic timestamps (pose comes from a combined source), fps/size/frame caps, no audio/intrinsics, single-phase upload progress.
 
+## Studio NN "Run on max" — run the same NN on the full scan (2026-09-22)
+
+Worker on `claude/studio-video-ingest` (committed on top of video ingest; **not pushed, not deployed**; live workspace/port 8798 untouched). A model node runs on an imported preview/mobile take; "Run on max" runs the SAME config on the SAME topic sourced from the largest original recording in the same S3 scan folder. Full doc: `glass/NN-RUN-ON-MAX.md`.
+
+Module `glass/model-node-max-source.mjs` (injected deps, unit-tested): `pickMaxSibling` picks the largest `.bag`/`.mcap` strictly larger than the current source, preferring the canonical non-preview/non-mobile `scan.bag`; `discover(captureId)` resolves `siteId/scanId`, lists the folder via `registry.list('s3',{prefix})`, and returns `{target:{key,name,bytes}|null, currentBytes, alreadyImportedId, reason}` (null → button hidden; upload/video/local with no scan folder → null); `runOnMax(request)` dedupes or imports the full scan via the isolated `receiveCloudImport` pipeline awaited to ready, verifies the SAME topic is present (else a clear 422 naming topic+scan, no run), then `modelNodeJobs.submit({...request, captureId:<max>})` — only the capture changes.
+
+Routes `server.mjs`: `GET /api/model-nodes/max-source?captureId=`; `POST /api/model-nodes/run-on-max` (returns the run job). UI `model-node-ui.js`: a "Run on max" button next to "Run topic"; on paint `refreshMaxSource` shows+labels it (`Run on full scan · scan.bag 4.6 GB`) when a larger sibling exists, hides otherwise; click confirms then POSTs the normal run request; existing poll/PRE-POST/Add-to-WEAVE unchanged, so the max output weaves like any other (composes with pose).
+
+Tests `glass/model-node-max-source.test.mjs` (10): selection, discover (target / already-max / no-folder / dedupe), runOnMax (import+verify+run, reuse existing, topic-absent 422 with no run, already-max 409, shape validation). Full suite: **1510 pass / 0 fail / 6 pre-existing skips** (1516). Limitations: needs S3 for discovery; importing the full scan is a long deliberate action (8 GB/30-min bounds); topic verification is by name.
+
 ## Prompt to give the next agent
 
 > Read this entire handoff, then the current native `docs/AGENT-HANDOFF.md`,

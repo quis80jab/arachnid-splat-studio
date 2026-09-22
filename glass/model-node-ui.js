@@ -62,7 +62,7 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
     n.node.querySelector('[data-nn-output]').textContent=(n.config.depthEnhancement?'Relative depth from RGB · sensor depth reference only; no depth fusion. ':'')+`${n.config.output} → ${n.config.route==='replace'?'replace '+n.config.topic:n.config.outputTopic}`;
     const frameCount=n.job?.result?.frames?.length??n.job?.result?.frameCount??0;
     n.node.querySelector('[data-nn-status]').textContent=inputProblem(n)||n.job?.error|| (busy?n.job?.stage||'Submitting…':done?`${frameCount} frame${frameCount===1?'':'s'} · ${n.job.report?.model?.device||n.job.result?.model?.device||'verified'}${n.connected?' · connected to WEAVE':''}`:modelNodeProblem(n.config)?(n.config.requiredModel?'Select local weights · '+n.config.requiredModel:'Choose model settings'):'Ready to run');
-    for(const selector of ['[data-nn-run]','[data-nn-preview]','[data-nn-config]'])n.node.querySelector(selector).disabled=busy||(selector!=='[data-nn-config]'&&!!inputProblem(n));
+    for(const selector of ['[data-nn-run]','[data-nn-preview]','[data-nn-config]','[data-nn-run-max]'])n.node.querySelector(selector)&&(n.node.querySelector(selector).disabled=busy||(selector!=='[data-nn-config]'&&!!inputProblem(n)));
     n.node.querySelector('[data-nn-cancel]').hidden=!busy||!!n.submitting;n.node.querySelector('[data-nn-view]').disabled=!done;
     const use=n.node.querySelector('[data-nn-connect]');use.disabled=n.linking||!done||!!modelNodeProblem(n.config)||!!inputProblem(n);use.textContent=n.connected?'Disconnect WEAVE':n.config.route==='replace'?'Replace in WEAVE':'Add to WEAVE';
     n.node.querySelector('.nn-output-port').disabled=use.disabled;
@@ -100,6 +100,26 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
     try{n.job=await json('/api/model-nodes/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});n.submitting=false;if(n.removed)return;paint(n);save(n.record);await poll(n)}
     catch(e){n.submitting=false;if(n.removed)return;n.job={...n.job,state:'failed',error:e.message};paint(n);save(n.record)}
   }
+  async function refreshMaxSource(n){
+    const btn=n.node.querySelector('[data-nn-run-max]');if(!btn||!n.config?.captureId)return;
+    try{const info=await json('/api/model-nodes/max-source?captureId='+encodeURIComponent(n.config.captureId));
+      if(info&&info.target){n.maxTarget=info.target;btn.hidden=false;btn.textContent=`Run on full scan · ${info.target.name} ${(info.target.bytes/1073741824).toFixed(1)} GB`;btn.title=`Import ${info.target.name} (${(info.target.bytes/1073741824).toFixed(1)} GB) and run this NN on the full scan`}
+      else{n.maxTarget=null;btn.hidden=true}}
+    catch{n.maxTarget=null;btn.hidden=true}
+  }
+  async function runOnMax(n){
+    if(!canEdit()){window.toast('Workspace is opening. Run the node after restoration finishes.');return}
+    if(n.submitting||['processing','cancelling'].includes(n.job?.state))return;
+    if(inputProblem(n)){window.toast(inputProblem(n));return}
+    const problem=modelNodeProblem(n.config);if(problem){await configure(n);issue(problem);return}
+    const t=n.maxTarget;if(!t){window.toast('No larger scan is available for this recording.');return}
+    if(!window.confirm(`Run this NN on the full scan ${t.name} (${(t.bytes/1073741824).toFixed(1)} GB)?\nThis imports the full scan and can take a while.`))return;
+    const request=modelNodeRequest(n.config,{});
+    for(const key of ['inputConnected','depthEnhancement','depthSourceTopic','depthReferenceConnected','requiresAlignedColor','requiredModel','width','height'])delete request[key];
+    if(n.connected)disconnectOutput(n);viewResult(null);n.submitting=true;paint(n);
+    try{n.job=await json('/api/model-nodes/run-on-max',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});n.submitting=false;if(n.removed)return;paint(n);save(n.record);await poll(n)}
+    catch(e){n.submitting=false;if(n.removed)return;n.job={...n.job,state:'failed',error:e.message};paint(n);save(n.record)}
+  }
   function view(n){viewTopic(n.record,n.config.topic);viewResult(n.job,{seekProcessed:true});n.node.classList.add('selected');n.node.scrollIntoView({block:'center',inline:'center'})}
   function add(record,topic,{config,job,open=true,restoring=false}={}){
     if(!restoring&&!canEdit()){window.toast('Workspace is opening. Add the node after restoration finishes.');return}
@@ -107,19 +127,19 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
     const count=[...nodes.values()].filter(n=>n.record===record).length;
     config={...modelNodeDefaults(record.item.id,topic,id),inputConnected:true,...structuredClone(config||{})};
     const node=card('NN / Transformer','',Number.isFinite(config.x)?config.x:record.x+725,Number.isFinite(config.y)?config.y:(record.y||20)+count*250,'model');node.style.width=(config.width||310)+'px';if(config.height)node.style.height=config.height+'px';node.classList.add('model-node');node.dataset.modelNodeId=id;
-    node.querySelector('.body').innerHTML='<span class="nn-badge">NN / TRANSFORMER</span><small data-nn-input></small><small data-nn-depth-reference hidden></small><small data-nn-output></small><p data-nn-status role="status"></p><div class="nn-node-actions"><button class="btn" data-nn-config>Settings</button><button class="btn" data-nn-duplicate>Duplicate node</button><button class="btn" data-nn-preview>Preview frame</button><button class="btn primary" data-nn-run>Run topic</button><button class="btn" data-nn-cancel hidden>Cancel</button><button class="btn" data-nn-view disabled>View PRE / POST</button><button class="btn" data-nn-connect disabled>Add to WEAVE</button></div>';
+    node.querySelector('.body').innerHTML='<span class="nn-badge">NN / TRANSFORMER</span><small data-nn-input></small><small data-nn-depth-reference hidden></small><small data-nn-output></small><p data-nn-status role="status"></p><div class="nn-node-actions"><button class="btn" data-nn-config>Settings</button><button class="btn" data-nn-duplicate>Duplicate node</button><button class="btn" data-nn-preview>Preview frame</button><button class="btn primary" data-nn-run>Run topic</button><button class="btn" data-nn-run-max hidden>Run on max</button><button class="btn" data-nn-cancel hidden>Cancel</button><button class="btn" data-nn-view disabled>View PRE / POST</button><button class="btn" data-nn-connect disabled>Add to WEAVE</button></div>';
     const collector=ensureCollector();
     wireCollector(collector);
     const n={record,node,config,job,connected:false};nodes.set(id,n);record.nodes.add(node);if(config.inputConnected&&record.topics.has(topic))n.inputEdge=connect(record.topics.get(topic),node,'model-input-edge',{onDisconnect:()=>disconnectInput(n)});else config.inputConnected=false;
     if(registerPort)registerPort(node,'in',{kind:'model',nodeId:id},'Model RGB input · connect an image topic');
     if(config.depthEnhancement){if(config.depthReferenceConnected!==false&&record.topics.has(config.depthSourceTopic)){config.depthReferenceConnected=true;n.referenceEdge=connect(record.topics.get(config.depthSourceTopic),node,'model-depth-reference-edge',{onDisconnect:()=>disconnectDepthReference(n)})}else config.depthReferenceConnected=false;if(registerPort){const ref=registerPort(node,'in',{kind:'model',nodeId:id,port:'depth-reference'},'Depth reference · sensor depth, not RGB input');ref.style.top='78%'}}
     const port=document.createElement('button');port.className='nn-output-port';port.textContent='●';port.title='Click or drag this output to the Weave collector';port.setAttribute('aria-label','Connect model output to Weave');port.draggable=!registerPort;if(!registerPort)port.onclick=()=>link(n);port.ondragstart=e=>{if(n.job?.state!=='done'){e.preventDefault();return}e.stopPropagation();e.dataTransfer.effectAllowed='link';e.dataTransfer.setData(OUTPUT_MIME,id)};node.append(port);if(registerPort)registerPort(node,'out',{kind:'model',nodeId:id},'Model output · connect to Weave after a completed run',port);
-    node.querySelector('[data-nn-duplicate]').onclick=()=>duplicate(n);node.querySelector('[data-nn-config]').onclick=()=>configure(n);node.querySelector('[data-nn-run]').onclick=()=>run(n,false);node.querySelector('[data-nn-preview]').onclick=()=>run(n,true);node.querySelector('[data-nn-view]').onclick=()=>view(n);node.querySelector('[data-nn-connect]').onclick=()=>link(n);
+    node.querySelector('[data-nn-duplicate]').onclick=()=>duplicate(n);node.querySelector('[data-nn-config]').onclick=()=>configure(n);node.querySelector('[data-nn-run]').onclick=()=>run(n,false);node.querySelector('[data-nn-run-max]').onclick=()=>runOnMax(n);node.querySelector('[data-nn-preview]').onclick=()=>run(n,true);node.querySelector('[data-nn-view]').onclick=()=>view(n);node.querySelector('[data-nn-connect]').onclick=()=>link(n);
     node.querySelector('[data-nn-cancel]').onclick=async()=>{try{n.job=await json(`/api/model-nodes/runs/${n.job.id}/cancel`,{method:'POST'});paint(n)}catch(e){window.toast(e.message)}};
     node.querySelector('.head').addEventListener('dblclick',()=>n.job?.state==='done'?view(n):configure(n));
     node.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();configure(n)};
     node.querySelector('.head button').onclick=()=>{if(n.submitting||['processing','cancelling'].includes(n.job?.state)){window.toast('Cancel this model job before removing its node');return}discard(n);save(record)};
-    node.addEventListener('pointerup',()=>save(record));paint(n);if(!restoring)onCreate(n);save(record);if(open)configure(n);return n;
+    node.addEventListener('pointerup',()=>save(record));paint(n);if(!restoring)onCreate(n);save(record);if(open)configure(n);void refreshMaxSource(n);return n;
   }
   function duplicate(n){if(!canEdit()){window.toast('Workspace is opening. Duplicate after restoration finishes.');return}const id=crypto.randomUUID(),defaults=modelNodeDefaults(n.record.item.id,n.config.topic,id);return add(n.record,n.config.topic,{open:false,config:{...structuredClone(n.config),nodeId:id,route:'add',outputTopic:defaults.outputTopic,x:n.node.offsetLeft+40,y:n.node.offsetTop+60,lastJobId:null,connected:false}})}
   function discard(n){disconnectOutput(n);n.inputEdge?.disconnect?.();n.referenceEdge?.disconnect?.();n.removed=true;nodes.delete(n.config.nodeId);n.node.remove();if(editing===n)dialog.close();redraw()}
