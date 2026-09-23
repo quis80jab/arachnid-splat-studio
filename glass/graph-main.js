@@ -108,15 +108,20 @@ function resolveSlamViewerDetail(entry){
  return {capture:{id:base.id,name:base.name,source:base.source,ref:{url:base.url,kind:base.kind,id:base.id,name:base.name}},
   depth:{mode:depth.mode,ref:depth.ref,topic:depth.topic},color:color?{ref:color.ref,topic:color.topic}:null,pose};
 }
-function openSlamViewer(entry){try{const detail=resolveSlamViewerDetail(entry);entry.connected=true;document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail,bubbles:true}))}catch(e){window.toast(e.message);entry.node.querySelector('[data-slam-status]').textContent=e.message}}
+// A status / progress / error message can grow the viewer node by several lines. Its three input
+// ports are anchored at fixed percentages of the node height, so any height change moves them;
+// repaint the connectors (and their disconnect ✕ controls) synchronously here instead of waiting on
+// the async ResizeObserver, which otherwise leaves the edges misaligned and briefly un-grabbable.
+function setSlamStatus(entry,text){const el=entry.node.querySelector('[data-slam-status]');if(el)el.textContent=text;redraw()}
+function openSlamViewer(entry){try{const detail=resolveSlamViewerDetail(entry);entry.connected=true;document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail,bubbles:true}))}catch(e){window.toast(e.message);setSlamStatus(entry,e.message)}}
 async function groundDepth(entry){
- const feed=entry.feeds.depth,status=entry.node.querySelector('[data-slam-status]');
+ const feed=entry.feeds.depth;
  if(!feed||feed.type!=='topic'||feed.grounded)return window.toast('Connect a sensor depth topic to ground first');
- const btn=entry.node.querySelector('[data-ground]');btn.disabled=true;status.textContent='Grounding depth · Depth Anything + recorded metric depth…';
+ const btn=entry.node.querySelector('[data-ground]');btn.disabled=true;setSlamStatus(entry,'Grounding depth · Depth Anything + recorded metric depth…');
  try{
   const r=await fetch('/api/depth/ground/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:feed.captureId,topic:feed.topic,model:'da3-small',maxFrames:8})});
   let job=await r.json();if(!r.ok)throw Error(job.error||'Grounding refused');
-  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Grounding failed');if(!entry.node.isConnected)return;if(job.stage)status.textContent='Grounding · '+job.stage}
+  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Grounding failed');if(!entry.node.isConnected)return;if(job.stage)setSlamStatus(entry,'Grounding · '+job.stage)}
   if(job.state!=='done')throw Error(job.error||'Grounding failed');
   const grounded=job.output;if(!grounded)throw Error('Grounding produced no catalog output');
   const record=await openCapture(grounded);
@@ -124,29 +129,29 @@ async function groundDepth(entry){
   detachSlamFeedEdge(entry,'depth');
   entry.feeds.depth={type:'topic',captureId:grounded.id,topic:gtopic,grounded:true};
   if(source)entry.edges.depth=connect(source,entry.node,'slam-depth-edge',{onDisconnect:()=>{entry.feeds.depth=null;entry.edges.depth=null;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}});
-  status.textContent=`Grounded metric depth ready · ${job.frames||''} frames`;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
- }catch(e){status.textContent='Grounding failed · '+e.message;window.toast(e.message)}finally{btn.disabled=false}
+  setSlamStatus(entry,`Grounded metric depth ready · ${job.frames||''} frames`);updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
+ }catch(e){setSlamStatus(entry,'Grounding failed · '+e.message);window.toast(e.message)}finally{btn.disabled=false}
 }
 // Turn the viewer's resolved inputs into a trainable metric COLMAP dataset (VIO/ARKit metric poses
 // + grounded-depth seeds). Requires the grounded depth feed, a colour feed and a metric pose mode.
 async function makeDataset(entry){
- const status=entry.node.querySelector('[data-slam-status]'),btn=entry.node.querySelector('[data-make-dataset]');
+ const btn=entry.node.querySelector('[data-make-dataset]');
  let detail;try{detail=resolveSlamViewerDetail(entry)}catch(e){return window.toast(e.message)}
  if(detail.depth.mode!=='grounded')return window.toast('Ground the depth first — the metric dataset seeds from the grounded depth feed');
  if(!detail.color)return window.toast('Connect a colour feed to colour the dataset');
  const poseRef=detail.pose?.vio||detail.pose?.ipad;
  if(!detail.pose?.metric||!poseRef?.ref?.id||!poseRef?.topic)return window.toast('Set the pose mode to VIO or iPad — a metric pose anchor is required (COLMAP alone is scale-ambiguous)');
- btn.disabled=true;status.textContent='Preparing metric LichtFeld dataset…';
+ btn.disabled=true;setSlamStatus(entry,'Preparing metric LichtFeld dataset…');
  try{
   const spec={color:{id:detail.color.ref.id,topic:detail.color.topic},depth:{id:detail.depth.ref.id,topic:detail.depth.topic},
    pose:{id:poseRef.ref.id,topic:poseRef.topic,mode:detail.pose.mode,metric:true},maxFrames:32};
   const r=await fetch('/api/slam-viewer/dataset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(spec)});
   let job=await r.json();if(!r.ok)throw Error(job.error||'Dataset preparation refused');
-  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Dataset preparation failed');if(!entry.node.isConnected)return;if(job.stage)status.textContent='Dataset · '+job.stage}
+  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Dataset preparation failed');if(!entry.node.isConnected)return;if(job.stage)setSlamStatus(entry,'Dataset · '+job.stage)}
   if(job.state!=='done')throw Error(job.error||'Dataset preparation failed');
-  status.textContent=`Metric LichtFeld dataset ready · ${job.datasetId} · ${job.dataset?.frames||''} frames · ${job.dataset?.points3D||''} seeds (${job.dataset?.scaleSource||'vio'})`;
+  setSlamStatus(entry,`Metric LichtFeld dataset ready · ${job.datasetId} · ${job.dataset?.frames||''} frames · ${job.dataset?.points3D||''} seeds (${job.dataset?.scaleSource||'vio'})`);
   document.dispatchEvent(new Event('workspace-change'));
- }catch(e){status.textContent='Dataset failed · '+e.message;window.toast(e.message)}finally{btn.disabled=false}
+ }catch(e){setSlamStatus(entry,'Dataset failed · '+e.message);window.toast(e.message)}finally{btn.disabled=false}
 }
 function updateSlamViewer(entry){
  const q=s=>entry.node.querySelector(s);
@@ -162,6 +167,10 @@ function updateSlamViewer(entry){
  for(const r of imports.records.values()){if(!r.source)continue;for(const [,c] of r.source.channels){const schema=r.source.schemas.get(c.schemaId)?.name||'';if(/PoseStamped$/.test(schema)||/pose_refined|(?:^|\/)pose(?:$|\/)/i.test(c.topic))fillSel.append(new Option(`${r.item.name} · ${c.topic}`,`${r.item.id}::${c.topic}`))}}
  fillSel.value=[...fillSel.options].some(o=>o.value===prev)?prev:'';fillSel.hidden=entry.poseMode==='colmap';
  q('[data-pose-mode]').value=entry.poseMode;q('[data-open]').disabled=!entry.feeds.depth;
+ // Showing/hiding the iPad-fill selector, the Ground / Make-dataset buttons and the feed labels
+ // changes the node height, which moves the %-anchored input ports. Repaint the connectors now so
+ // they track their ports immediately rather than lagging until the async ResizeObserver fires.
+ redraw();
 }
 function addSlamViewer(record,saved=null){
  const id=saved?.id||crypto.randomUUID(),anchor=record.node;
