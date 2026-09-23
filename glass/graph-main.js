@@ -75,17 +75,36 @@ function resolveSlamFeed(feed,port){
   const it=recordItem(info.captureId);if(!it)throw Error(`The ${port} model's source recording is no longer imported`);return {ref:{url:it.url,kind:it.kind,id:it.id,name:it.name},topic:info.topic,mode:info.topic===GROUNDED_DEPTH_TOPIC?'grounded':'topic'}}
  return null;
 }
+// The recording's own metric visual-inertial pose track: iPad ARKit (arachnid PoseStamped) or a
+// native T265/D435i geometry_msgs/Transform pose stream. Excludes COLMAP-refined/recovered poses
+// (those are scale-ambiguous, handled by the COLMAP anchor). Returns a {ref,topic,metric} spec.
+function detectVioPose(record){
+ if(!record?.source)return null;
+ const cands=[];
+ for(const [,c] of record.source.channels){
+  const schema=(record.source.schemas.get(c.schemaId)?.name||'').replace('/msg/','/');
+  const isPose=/PoseStamped$/.test(schema)||(/(?:^|\/)Transform$/.test(schema)&&/pose/i.test(c.topic));
+  if(isPose&&!/refined|recovered/i.test(c.topic))cands.push({topic:c.topic,pref:/arkit|vio|t265|odom|transform/i.test(c.topic)?0:1});
+ }
+ if(!cands.length)return null;
+ cands.sort((a,b)=>a.pref-b.pref);
+ const it=record.item;
+ return {ref:{url:it.url,kind:it.kind,id:it.id,name:it.name},topic:cands[0].topic,metric:true};
+}
 function resolveSlamViewerDetail(entry){
  const base=entry.record?.item;if(!base)throw Error('This viewer has no base recording');
  const depth=resolveSlamFeed(entry.feeds.depth,'depth');if(!depth)throw Error('Connect a depth feed (sensor topic, grounded stream, or NN output)');
  const color=resolveSlamFeed(entry.feeds.color,'color');
  const anchor=resolveSlamFeed(entry.feeds.pose,'pose');
  const fill=entry.poseFill?(()=>{const it=recordItem(entry.poseFill.captureId);return it?{ref:{url:it.url,kind:it.kind,id:it.id,name:it.name},topic:entry.poseFill.topic}:null})():null;
+ const vio=detectVioPose(entry.record);
  let pose;
- if(entry.poseMode==='ipad')pose={mode:'ipad',ipad:fill||anchor};
- else if(entry.poseMode==='fused')pose={mode:'fused',colmap:anchor,ipad:fill};
+ if(entry.poseMode==='ipad')pose={mode:'ipad',ipad:fill||anchor,metric:true};
+ else if(entry.poseMode==='vio')pose={mode:'vio',vio:fill||anchor||vio,metric:true};
+ else if(entry.poseMode==='fused')pose={mode:'fused',colmap:anchor,ipad:fill,vio};
  else pose=anchor?{mode:'colmap',colmap:anchor}:{mode:'none'};
- if(entry.poseMode!=='fused'&&!anchor&&!fill)pose={mode:'none'};
+ if(!['fused','vio'].includes(entry.poseMode)&&!anchor&&!fill)pose={mode:'none'};
+ if(entry.poseMode==='vio'&&!pose.vio)pose={mode:'none'};
  return {capture:{id:base.id,name:base.name,source:base.source,ref:{url:base.url,kind:base.kind,id:base.id,name:base.name}},
   depth:{mode:depth.mode,ref:depth.ref,topic:depth.topic},color:color?{ref:color.ref,topic:color.topic}:null,pose};
 }
@@ -108,6 +127,27 @@ async function groundDepth(entry){
   status.textContent=`Grounded metric depth ready · ${job.frames||''} frames`;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
  }catch(e){status.textContent='Grounding failed · '+e.message;window.toast(e.message)}finally{btn.disabled=false}
 }
+// Turn the viewer's resolved inputs into a trainable metric COLMAP dataset (VIO/ARKit metric poses
+// + grounded-depth seeds). Requires the grounded depth feed, a colour feed and a metric pose mode.
+async function makeDataset(entry){
+ const status=entry.node.querySelector('[data-slam-status]'),btn=entry.node.querySelector('[data-make-dataset]');
+ let detail;try{detail=resolveSlamViewerDetail(entry)}catch(e){return window.toast(e.message)}
+ if(detail.depth.mode!=='grounded')return window.toast('Ground the depth first — the metric dataset seeds from the grounded depth feed');
+ if(!detail.color)return window.toast('Connect a colour feed to colour the dataset');
+ const poseRef=detail.pose?.vio||detail.pose?.ipad;
+ if(!detail.pose?.metric||!poseRef?.ref?.id||!poseRef?.topic)return window.toast('Set the pose mode to VIO or iPad — a metric pose anchor is required (COLMAP alone is scale-ambiguous)');
+ btn.disabled=true;status.textContent='Preparing metric LichtFeld dataset…';
+ try{
+  const spec={color:{id:detail.color.ref.id,topic:detail.color.topic},depth:{id:detail.depth.ref.id,topic:detail.depth.topic},
+   pose:{id:poseRef.ref.id,topic:poseRef.topic,mode:detail.pose.mode,metric:true},maxFrames:32};
+  const r=await fetch('/api/slam-viewer/dataset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(spec)});
+  let job=await r.json();if(!r.ok)throw Error(job.error||'Dataset preparation refused');
+  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Dataset preparation failed');if(!entry.node.isConnected)return;if(job.stage)status.textContent='Dataset · '+job.stage}
+  if(job.state!=='done')throw Error(job.error||'Dataset preparation failed');
+  status.textContent=`Metric LichtFeld dataset ready · ${job.datasetId} · ${job.dataset?.frames||''} frames · ${job.dataset?.points3D||''} seeds (${job.dataset?.scaleSource||'vio'})`;
+  document.dispatchEvent(new Event('workspace-change'));
+ }catch(e){status.textContent='Dataset failed · '+e.message;window.toast(e.message)}finally{btn.disabled=false}
+}
 function updateSlamViewer(entry){
  const q=s=>entry.node.querySelector(s);
  const label=port=>{const f=entry.feeds[port];if(!f)return 'not connected';if(f.type==='topic')return `${f.grounded?'grounded · ':''}${f.topic}`;const info=modelNodes.describe(f.modelNodeId);return `NN ${f.nnEnabled?'on':'off'} · ${f.nnEnabled?(info?.done?info.outputTopic:'run pending'):(info?.topic||'source')}`};
@@ -115,6 +155,7 @@ function updateSlamViewer(entry){
  q('[data-feed="pose"]').textContent='Pose: '+(entry.feeds.pose?(entry.feeds.pose.topic||'connected'):'not connected')+` · ${entry.poseMode}`;
  q('[data-feed="color"]').textContent='Colour: '+label('color');
  q('[data-ground]').hidden=!(entry.feeds.depth?.type==='topic'&&!entry.feeds.depth.grounded);
+ q('[data-make-dataset]').hidden=!(entry.feeds.depth?.type==='topic'&&entry.feeds.depth.grounded);
  for(const port of ['depth','color']){const b=q(`[data-nn="${port}"]`),isModel=entry.feeds[port]?.type==='model';b.hidden=!isModel;if(isModel)b.textContent=`NN ${entry.feeds[port].nnEnabled?'on':'off'}`}
  const fillSel=q('[data-pose-fill]'),prev=entry.poseFill?`${entry.poseFill.captureId}::${entry.poseFill.topic}`:'';
  fillSel.replaceChildren(new Option('iPad fill…',''));
@@ -127,18 +168,19 @@ function addSlamViewer(record,saved=null){
  const node=card('Advanced SLAM viewer','Depth ⊕ pose ⊕ colour · accumulated posed point cloud.',anchor.offsetLeft+430,anchor.offsetTop+170,'slam-viewer');
  node.dataset.slamViewerId=id;node.classList.add('slam-viewer','slam-preview');node.style.width='300px';node.style.minHeight='170px';
  node.querySelector('.body').innerHTML=`<span class="slam-viewer-badge">ADVANCED SLAM</span>
-  <div class="slam-feed"><small data-feed="depth">Depth: not connected</small><span class="slam-feed-actions"><button class="btn" data-ground hidden>Ground depth</button><button class="btn" data-nn="depth" hidden>NN off</button></span></div>
-  <div class="slam-feed"><small data-feed="pose">Pose: not connected</small><span class="slam-feed-actions"><select data-pose-mode aria-label="Pose source mode"><option value="colmap">COLMAP</option><option value="ipad">iPad / native</option><option value="fused">Fused</option></select><select data-pose-fill aria-label="iPad fill track"><option value="">iPad fill…</option></select></span></div>
+  <div class="slam-feed"><small data-feed="depth">Depth: not connected</small><span class="slam-feed-actions"><button class="btn" data-ground hidden>Ground depth</button><button class="btn" data-make-dataset hidden>Make LichtFeld dataset</button><button class="btn" data-nn="depth" hidden>NN off</button></span></div>
+  <div class="slam-feed"><small data-feed="pose">Pose: not connected</small><span class="slam-feed-actions"><select data-pose-mode aria-label="Pose source mode"><option value="colmap">COLMAP</option><option value="ipad">iPad / native</option><option value="vio">VIO (metric)</option><option value="fused">Fused</option></select><select data-pose-fill aria-label="iPad fill track"><option value="">iPad fill…</option></select></span></div>
   <div class="slam-feed"><small data-feed="color">Colour: not connected</small><span class="slam-feed-actions"><button class="btn" data-nn="color" hidden>NN off</button></span></div>
   <p data-slam-status class="node-note">Connect depth, pose and colour feeds, then open the viewer.</p>
   <div class="slam-viewer-actions"><button class="btn primary" data-open disabled>Open advanced SLAM</button></div>`;
  const entry={id,node,record,feeds:{depth:null,pose:null,color:null},edges:{depth:null,pose:null,color:null},poseMode:saved?.poseMode||'colmap',poseFill:saved?.poseFill||null,connected:false};
  slamViewerNodes.set(id,entry);
  registerPort(node,'in',{kind:'slam-viewer',nodeId:id,port:'depth'},'Depth feed · metric-grounded or sensor depth topic').style.top='30%';
- registerPort(node,'in',{kind:'slam-viewer',nodeId:id,port:'pose'},'Pose feed · COLMAP / iPad / fused').style.top='52%';
+ registerPort(node,'in',{kind:'slam-viewer',nodeId:id,port:'pose'},'Pose feed · COLMAP / iPad / VIO (visual, metric) / fused').style.top='52%';
  registerPort(node,'in',{kind:'slam-viewer',nodeId:id,port:'color'},'Colour feed · RGB or thermal').style.top='74%';
  node.querySelector('[data-open]').onclick=()=>openSlamViewer(entry);
  node.querySelector('[data-ground]').onclick=()=>groundDepth(entry);
+ node.querySelector('[data-make-dataset]').onclick=()=>makeDataset(entry);
  node.querySelector('[data-pose-mode]').onchange=e=>{entry.poseMode=e.target.value;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))};
  node.querySelector('[data-pose-fill]').onchange=e=>{const v=e.target.value;entry.poseFill=v?{captureId:v.split('::')[0],topic:v.split('::').slice(1).join('::')}:null;document.dispatchEvent(new Event('workspace-change'))};
  for(const port of ['depth','color'])node.querySelector(`[data-nn="${port}"]`).onclick=()=>{const f=entry.feeds[port];if(f?.type==='model'){f.nnEnabled=!f.nnEnabled;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}};

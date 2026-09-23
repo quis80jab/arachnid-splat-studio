@@ -124,33 +124,136 @@ export async function inspectBagCapture(file){
     thermal:{status:'needs-calibration',reason:'A thermal sidecar and the rig’s boresight calibration are needed for thermal appearance.'}};
 }
 
-export async function sampleMcapColor({file,topic,outDir,maxFrames=8,signal,onProgress=()=>{}}){
-  const source=await openRecording(file),frames=[];let camera=null;
-  const imagesDir=path.join(outDir,'images');fs.mkdirSync(imagesDir,{recursive:true});
+const toBuffer=data=>typeof data==='string'?Buffer.from(data,'base64'):Buffer.isBuffer(data)?data:ArrayBuffer.isView(data)?Buffer.from(data.buffer,data.byteOffset,data.byteLength):Buffer.from(data||[]);
+// A shared MCAP capture clock the depth comparator will accept. MCAP logTime is exact
+// unsigned u64 ns; an epoch-scale value is a wall-clock (Global Time) domain, a hardware
+// counter is not verifiable as a common Global/System clock, so identity depth is refused.
+function mcapCaptureClock(logNs){
+  if(typeof logNs!=='bigint')return null;
+  const sec=Number(logNs/1000000000n);
+  return sec>=946684800&&sec<=4102444800?'Global Time':null;
+}
+
+// Extended: also read the recording's registered sensor DEPTH topic and emit per-frame
+// registered sensor depth. For the canonical iPad mcap `/d455/color` and `/d455/depth` are
+// the SAME grid (colour resampled onto the depth grid at record time — identity registration),
+// so sensorDepth = rawDepthMono16 * depth_scale_m directly, with NO reprojection. Depth is
+// paired to each sampled colour frame by exact MCAP logTime. The report converges on
+// `arachnid.rig-depth-sample/v1` and the per-frame shape sampleRigBag emits, so
+// compare_depth.validate_pair / depth_ground are satisfied unchanged.
+export async function sampleMcapColor({file,topic,depthTopic,outDir,maxFrames=8,maxDeltaMs=30,signal,onProgress=()=>{}}){
+  if(!Number.isFinite(maxDeltaMs)||maxDeltaMs<0||maxDeltaMs>1000)throw Error('maxDeltaMs must be in 0..1000');
+  const source=await openRecording(file),frames=[],warnings=[];let camera=null;
+  const imagesDir=path.join(outDir,'images'),sensorOutDir=path.join(outDir,'sensor-depth');fs.mkdirSync(imagesDir,{recursive:true});
   try{
     const channels=[...source.reader.channelsById.values()];
+    const schemaName=c=>source.reader.schemasById.get(c?.schemaId)?.name;
     const ch=channels.find(c=>c.topic===topic);
-    if(!ch||topicRole({topic:ch.topic,schema:source.reader.schemasById.get(ch.schemaId)?.name})!=='color')throw Error('Select a color image topic');
+    if(!ch||topicRole({topic:ch.topic,schema:schemaName(ch)})!=='color')throw Error('Select a color image topic');
+    // Resolve the paired sensor-depth channel: explicit depthTopic, the sole depth topic, or the
+    // colour topic's sibling (…/color → …/depth). Absent depth ⇒ honest RGB-only (no registration).
+    const depthChannels=channels.filter(c=>c!==ch&&topicRole({topic:c.topic,schema:schemaName(c)})==='depth');
+    let depthChannel=null;
+    if(depthTopic){depthChannel=depthChannels.find(c=>c.topic===depthTopic);if(!depthChannel)throw Error('Depth topic not found or not a depth image: '+depthTopic);}
+    else if(depthChannels.length===1)depthChannel=depthChannels[0];
+    else if(depthChannels.length>1){const sib=topic.replace(/color|rgb/i,m=>/rgb/i.test(m)?'depth':'depth');depthChannel=depthChannels.find(c=>c.topic===sib)||null;}
     const count=Number(source.reader.statistics?.channelMessageCounts.get(ch.id)||0n),selected=evenlySpacedFrames(count,maxFrames);
-    const info=channels.find(c=>c.topic===topic+'/camera_info'||c.topic===topic.replace(/\/image$/,'/camera_info'));
-    if(info)for await(const m of source.reader.readMessages({topics:[info.topic]})){camera=decodeArachnidPayload(source.reader.schemasById.get(info.schemaId)?.name,info.messageEncoding,m.data);break}
-    let ordinal=0;
+    // camera_info sibling: `…/image`→`…/camera_info`, otherwise `<topic>/camera_info`. Never fall
+    // back to the colour topic itself (that would decode a colour frame in place of intrinsics).
+    const infoTopic=/\/image$/.test(topic)?topic.replace(/\/image$/,'/camera_info'):topic+'/camera_info';
+    const info=channels.find(c=>c.topic===infoTopic&&topicRole({topic:c.topic,schema:schemaName(c)})==='calibration');
+    if(info)for await(const m of source.reader.readMessages({topics:[info.topic]})){camera=decodeArachnidPayload(schemaName(info),info.messageEncoding,m.data);break}
+    // Pass 1: record every colour clock (for whole-stream sync counting) and decode the sampled
+    // colour frames → PNG + exact clock + source hash.
+    let ordinal=0;const allColorLogs=[];
     for await(const m of source.reader.readMessages({topics:[topic]})){
-      signal?.throwIfAborted();if(!selected.has(ordinal++))continue;
-      const decoded=decodeArachnidPayload(source.reader.schemasById.get(ch.schemaId)?.name,ch.messageEncoding,m.data),packed=packedImage(decoded);
+      signal?.throwIfAborted();allColorLogs.push(m.logTime);if(!selected.has(ordinal++))continue;
+      const decoded=decodeArachnidPayload(schemaName(ch),ch.messageEncoding,m.data),packed=packedImage(decoded),clock=mcapFrameClock(m);
       const name=String(frames.length+1).padStart(4,'0')+'.png';
       onProgress({stage:`Decoding color ${frames.length+1}/${selected.size}`});
       await runDepthCommand(process.env.FFMPEG_BIN||'/opt/homebrew/bin/ffmpeg',['-v','error',...packed.args,'-frames:v','1','-threads','2',path.join(imagesDir,name)],{cwd:outDir,signal,input:packed.data,timeoutMs:60000});
       const hash=createHash('sha256').update(fs.readFileSync(path.join(imagesDir,name))).digest('hex');
-      frames.push({name,sourceOrdinal:ordinal-1,...mcapFrameClock(m),sequence:m.sequence,width:decoded.width,height:decoded.height,sha256:hash,sourceSha256:hash});
+      frames.push({name,image:'images/'+name,sourceOrdinal:ordinal-1,...clock,sequence:m.sequence,width:decoded.width,height:decoded.height,sha256:hash,sourceSha256:hash,
+        color:{topic,timestampNs:clock.timestamp_ns,sequence:m.sequence,width:decoded.width,height:decoded.height,frameId:decoded.frame_id??null},depth:null,depthRegistered:false});
     }
     if(frames.length!==selected.size)throw Error('Indexed frame count differs from decoded images');
-    const report={schema:'arachnid.depth-inputs/v1',source:file,topic,frames,camera,
-      clocks:{timestampSource:'mcap.logTime',clockDomain:'unknown-recorder',isUtc:false,
-        reason:'Exact MCAP logTime/publishTime are retained; no UTC or capture-header clock mapping has been verified.'},
-      registration:{verified:false,clockDomain:'unknown-recorder',reason:'This export contains RGB. Sensor depth registration is a separate gate.'}};
-    writeJSON(path.join(outDir,'inputs.json'),report);return {imagesDir,reportPath:path.join(outDir,'inputs.json'),frames};
+    // Depth registration (identity): pair each sampled colour frame with the nearest sensor-depth
+    // frame within the tolerance, decode only those, and write float32 metres onto the colour grid.
+    let registration={registered:false,clockDomain:null,maxDeltaMs,reason:depthChannel?'Depth pairing produced no registered frames':'No sensor-depth topic is paired with this colour stream'};
+    let depthCount=0,synchronizedColor=0;
+    if(depthChannel){
+      const depthTimes=[];
+      for await(const m of source.reader.readMessages({topics:[depthChannel.topic]})){signal?.throwIfAborted();depthTimes.push({logTime:m.logTime,seq:m.sequence})}
+      depthCount=depthTimes.length;
+      const tolNs=BigInt(Math.round(maxDeltaMs*1e6));
+      const pairOf=colorLog=>{let best=null;for(const d of depthTimes){const delta=d.logTime-colorLog,ad=delta<0n?-delta:delta;if(!best||ad<best.ad)best={d,delta,ad}}return best&&best.ad<=tolNs?best:null};
+      const pairs=frames.map(f=>({f,match:pairOf(BigInt(f.color.timestampNs))}));
+      // synchronizedColor counts the WHOLE colour stream with a sensor pair within tolerance
+      // (matches sampleRigBag's "K/M frames paired" semantics), not just the sampled frames.
+      synchronizedColor=allColorLogs.reduce((n,ct)=>n+(pairOf(ct)?1:0),0);
+      const clockDomain=mcapCaptureClock(frames.length?BigInt(frames[0].color.timestampNs):undefined);
+      if(!clockDomain){registration={registered:false,clockDomain:null,maxDeltaMs,reason:'MCAP logTime is not an epoch wall-clock; a Global/System common capture clock cannot be verified'};}
+      else{
+        const chosen=new Map();for(const p of pairs)if(p.match)chosen.set(String(p.match.d.logTime),null);
+        if(chosen.size){fs.mkdirSync(sensorOutDir,{recursive:true});
+          for await(const m of source.reader.readMessages({topics:[depthChannel.topic]})){
+            signal?.throwIfAborted();const key=String(m.logTime);if(!chosen.has(key)||chosen.get(key))continue;
+            const d=decodeArachnidPayload(schemaName(depthChannel),depthChannel.messageEncoding,m.data);
+            chosen.set(key,decodeSensorDepth(d));
+          }
+        }
+        let registered=0;
+        for(const {f,match} of pairs){
+          if(!match){warnings.push(`${f.name}: no sensor depth within ${maxDeltaMs} ms`);continue}
+          const decoded=chosen.get(String(match.d.logTime));
+          f.depth={topic:depthChannel.topic,timestampNs:String(match.d.logTime),deltaNs:String(match.delta),deltaMs:Number(match.delta)/1e6,width:decoded?.width??null,height:decoded?.height??null,sequence:match.d.seq};
+          if(!decoded||decoded.error){warnings.push(`${f.name}: ${decoded?.error||'sensor depth decode failed'}`);continue}
+          if(decoded.width!==f.width||decoded.height!==f.height){warnings.push(`${f.name}: depth grid ${decoded.width}x${decoded.height} != colour ${f.width}x${f.height}; identity registration needs a shared grid`);continue}
+          const stem=path.basename(f.name,'.png'),rel='sensor-depth/'+stem+'.f32',binary=Buffer.alloc(decoded.values.length*4);
+          for(let p=0;p<decoded.values.length;p++)binary.writeFloatLE(decoded.values[p],p*4);
+          fs.writeFileSync(path.join(outDir,rel),binary);
+          f.sensorDepth=rel;f.sensorShape=[decoded.height,decoded.width];f.depthRegistered=true;f.rawValid=decoded.valid;f.rawSaturated=decoded.saturated;
+          f.sensorStats={pixels:decoded.values.length,valid:decoded.valid,invalid:decoded.values.length-decoded.valid,validFraction:decoded.valid/decoded.values.length,minM:decoded.valid?decoded.min:null,maxM:decoded.valid?decoded.max:null,metresPerUnit:decoded.scale};
+          registered++;
+        }
+        registration=registered?{registered:true,clockDomain,maxDeltaMs,
+          method:'identity: sensor depth shares the colour grid and MCAP capture clock (colour resampled onto the depth grid at record time); sensorDepth = raw mono16 * depth_scale_m; no reprojection',
+          depthDefinition:'color camera axial Z in metres',metricSource:'recorded sensor depth_scale_m (D455/LiDAR)',
+          accuracyClaim:'Identity registration on a shared grid establishes correspondence; sensor noise remains. This is not ground truth.'}
+          :{registered:false,clockDomain,maxDeltaMs,reason:synchronizedColor?'Paired sensor frames failed identity checks (grid/scale/encoding)':`No colour frame has sensor depth within ${maxDeltaMs} ms`};
+      }
+    }
+    const report={schema:'arachnid.rig-depth-sample/v1',createdAt:new Date().toISOString(),source:{file,bytes:fs.statSync(file).size},
+      topic,depthTopic:depthChannel?.topic??null,camera,
+      counts:{color:count,depth:depthCount,synchronizedColor,sampled:frames.length,registered:frames.filter(f=>f.depthRegistered).length},
+      sampling:'evenly spaced across colour frames; each sampled colour frame is paired to the nearest sensor-depth frame by exact MCAP logTime within the configured tolerance (identity grid), else RGB-only',
+      clocks:{timestampSource:'mcap.logTime',domain:registration.clockDomain,isUtc:registration.clockDomain==='Global Time',
+        reason:'Exact MCAP logTime/publishTime are retained as decimal strings; colour and sensor depth are paired on this shared capture clock.'},
+      registration,frames,warnings,
+      quality:{scope:'identity sensor depth projection onto the shared colour grid; no Depth Anything inference or reconstruction accuracy claim',
+        registeredValues:'float32 little endian colour-camera axial Z metres; zero invalid',holeFilling:false}};
+    writeJSON(path.join(outDir,'inputs.json'),report);
+    return {imagesDir,sensorDir:registration.registered?sensorOutDir:null,reportPath:path.join(outDir,'inputs.json'),registration,frames,report};
   }finally{await source.close()}
+}
+// Decode an arachnid sensor-depth payload (mono16, metres-per-unit) into float32 colour-camera Z
+// metres on its own grid. Zero stays invalid; 65535 is the reserved saturation code. No hole fill.
+function decodeSensorDepth(d){
+  try{
+    const w=d?.width,h=d?.height,scale=d?.depth_scale_m,step=Number.isInteger(d?.step)&&d.step>=w*2?d.step:w*2;
+    if(!Number.isInteger(w)||!Number.isInteger(h)||w<=0||h<=0||w*h>32e6)return {error:'invalid sensor depth dimensions'};
+    if(!['mono16','16UC1'].includes(d.encoding))return {width:w,height:h,error:`unsupported sensor depth encoding ${d.encoding}`};
+    if(!(Number.isFinite(scale)&&scale>0))return {width:w,height:h,error:'sensor depth_scale_m is missing or non-positive'};
+    const bytes=toBuffer(d.data),be=!!(d.is_bigendian||d.isBigEndian);
+    if(bytes.length<step*(h-1)+w*2)return {width:w,height:h,error:'truncated sensor depth image'};
+    const values=new Float32Array(w*h);let valid=0,saturated=0,min=Infinity,max=0;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const q=be?bytes.readUInt16BE(y*step+x*2):bytes.readUInt16LE(y*step+x*2);
+      if(!q)continue;if(q===65535){saturated++;continue}
+      const z=q*scale;values[y*w+x]=z;valid++;if(z<min)min=z;if(z>max)max=z;
+    }
+    return {width:w,height:h,scale,values,valid,saturated,min,max};
+  }catch(error){return {error:error.message}}
 }
 
 export function safeStudyArtifact(root,relative){
@@ -283,18 +386,19 @@ export function validateDepthStudyArtifacts(studyDir,result){
   return report;
 }
 
-export async function runDepthStudy({capture,topic,outDir,model='da3-small',maxFrames=8,signal,onProgress=()=>{}}){
+export async function runDepthStudy({capture,topic,depthTopic,outDir,model='da3-small',maxFrames=8,maxDeltaMs=30,signal,onProgress=()=>{}}){
   if(!DEPTH_MODELS.some(m=>m.id===model))throw Error('Unsupported depth model');boundedFrameCount(maxFrames);
+  if(!Number.isFinite(maxDeltaMs)||maxDeltaMs<0||maxDeltaMs>1000)throw Error('maxDeltaMs must be in 0..1000');
   if(fs.existsSync(outDir))throw Error('Depth study output already exists');fs.mkdirSync(outDir,{recursive:true});
-  const stat=fs.statSync(capture.path),provenance={captureId:capture.id,name:capture.name,bytes:stat.size,mtimeMs:stat.mtimeMs,topic,model,maxFrames};
+  const stat=fs.statSync(capture.path),provenance={captureId:capture.id,name:capture.name,bytes:stat.size,mtimeMs:stat.mtimeMs,topic,depthTopic:depthTopic??null,model,maxFrames,maxDeltaMs};
   writeJSON(path.join(outDir,'request.json'),provenance);
   writeJSON(path.join(outDir,'result.json'),{state:'processing',started:new Date().toISOString(),provenance});
   try{
     let samples;
     if(capture.kind==='bag'){
       const {sampleRigBag}=await import('./tools/rig_bag_sample.mjs');
-      samples=await sampleRigBag({file:capture.path,outDir:path.join(outDir,'inputs'),maxFrames,topic,signal,onProgress});
-    }else if(capture.kind==='mcap')samples=await sampleMcapColor({file:capture.path,topic,outDir:path.join(outDir,'inputs'),maxFrames,signal,onProgress});
+      samples=await sampleRigBag({file:capture.path,outDir:path.join(outDir,'inputs'),maxFrames,topic,depthTopic,maxDeltaMs,signal,onProgress});
+    }else if(capture.kind==='mcap')samples=await sampleMcapColor({file:capture.path,topic,depthTopic,outDir:path.join(outDir,'inputs'),maxFrames,maxDeltaMs,signal,onProgress});
     else throw Error('Depth studies need an MCAP or rosbag recording');
     const inputReport=readJSON(samples.reportPath);writeJSON(path.join(outDir,'inputs','inputs.json'),inputReport);
     signal?.throwIfAborted();onProgress({stage:'Depth Anything 3 · inference'});
@@ -311,7 +415,17 @@ export async function runDepthStudy({capture,topic,outDir,model='da3-small',maxF
       }catch(error){signal?.throwIfAborted();comparison={state:'refused',reason:error.message}}
     }
     signal?.throwIfAborted();
-    const result={state:'done',stage:'Depth prediction ready',model,provenance,report,inputs:inputReport,comparison,
+    // Surface real colour↔depth synchronization so a 0-pair outcome reports the true reason
+    // (e.g. "colour↔depth clock skew > N ms; K/M frames paired") instead of a silent RGB-only.
+    const counts=inputReport.counts||null,registration=inputReport.registration||null;
+    let depthSync=null;
+    if(counts&&Number.isFinite(counts.synchronizedColor)){
+      depthSync={registered:!!registration?.registered,synchronizedColor:counts.synchronizedColor,color:counts.color,depth:counts.depth,registeredFrames:counts.registered,maxDeltaMs};
+      const off=inputReport.clockOffset;
+      if(off?.applied)depthSync.clockOffset={offsetMs:off.offsetMs,appliedToPairing:true,pairedAtZero:off.eligibleAtZero,residualMedianMs:off.medianResidualMs,note:`colour↔depth clock offset ${off.offsetMs.toFixed?off.offsetMs.toFixed(3):off.offsetMs} ms applied → ${counts.synchronizedColor}/${counts.color} frames paired (was ${off.eligibleAtZero})`};
+      if(!registration?.registered)depthSync.reason=registration?.reason||(counts.depth?`colour↔depth clock skew > ${maxDeltaMs} ms and no constant offset aligns them; ${counts.synchronizedColor}/${counts.color} frames paired`:'no sensor-depth topic paired with this colour stream');
+    }
+    const result={state:'done',stage:'Depth prediction ready',model,provenance,report,inputs:inputReport,comparison,counts,registration,depthSync,
       training:{enabled:false,reason:'Relative depth preview. A matching depth-supervised CUDA run and geometry comparison are still required.'},finished:new Date().toISOString()};
     writeJSON(path.join(outDir,'result.json'),result);return result;
   }catch(error){writeJSON(path.join(outDir,'result.json'),{state:signal?.aborted?'cancelled':'failed',error:error.message,provenance,finished:new Date().toISOString()});throw error}

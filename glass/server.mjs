@@ -12,6 +12,7 @@ import {normalizeLibrary} from './library-state.js';
 import {FRONTEND,inspectCapture,recoveredModel,prepareRecoveredDataset} from './reconstruction.mjs';
 import {DEPTH_MODELS,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateDepthStudyArtifacts} from './depth-pipeline.mjs';
 import {runDepthGround} from './depth-ground.mjs';
+import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {ingestVideoToMcap} from './video-ingest.mjs';
@@ -110,17 +111,52 @@ function startDepthGround(spec){
  const capture=item(spec.id);if(!['mcap','bag'].includes(capture.kind))throw Error('Choose an MCAP or rosbag recording');
  if(typeof spec.topic!=='string'||!spec.topic.startsWith('/'))throw Error('Choose a colour topic to ground');
  const maxFrames=Number(spec.maxFrames)||8,model=spec.model||'da3-small',sourceSignature=fileSignature(capture.path);
+ const depthTopic=typeof spec.depthTopic==='string'&&spec.depthTopic.startsWith('/')?spec.depthTopic:undefined;
+ const maxDeltaMs=Number.isFinite(Number(spec.maxDeltaMs))?Number(spec.maxDeltaMs):30;
  const id=randomUUID(),dir=groundStudyDir(id),controller=new AbortController(),job={id,kind:'depth-ground',state:'processing',stage:'Reading capture',started:new Date().toISOString()};
  jobs.set(id,job);groundControllers.set(id,controller);
  const task=Promise.resolve().then(async()=>{try{
-   const result=await runDepthGround({capture,topic:spec.topic,outDir:dir,model,maxFrames,signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
+   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,maxDeltaMs,signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
    controller.signal.throwIfAborted();if(fileSignature(capture.path)!==sourceSignature)throw Error('Capture changed during grounding');
    const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:`Metric-grounded depth · ${spec.topic}`,sourceCaptureId:capture.id};
    catalog.set(output.id,output);save();
-   Object.assign(job,{state:'done',stage:'Grounded metric depth ready',output:publicItem(output),depthTopic:result.depthTopic,infoTopic:result.infoTopic,frames:result.frames,verified:result.verified,provenance:{...result.provenance,fileSignature:sourceSignature},finished:new Date().toISOString()});
+   Object.assign(job,{state:'done',stage:'Grounded metric depth ready',output:publicItem(output),depthTopic:result.depthTopic,infoTopic:result.infoTopic,frames:result.frames,verified:result.verified,counts:result.counts,depthSync:result.depthSync,provenance:{...result.provenance,fileSignature:sourceSignature},finished:new Date().toISOString()});
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{groundControllers.delete(id);groundTasks.delete(id)}});
  groundTasks.set(id,task);task.catch(error=>console.error('Could not persist grounding job:',error.message));return job;
+}
+// "Make LichtFeld dataset" for the advanced SLAM viewer: metric VIO/ARKit poses + grounded-depth
+// seeds → a prepared:<uuid> COLMAP dataset under WORK/reconstruction that inspectPreparedDataset
+// accepts (mode 'slam-metric'). Mirrors startDepthGround's job lifecycle. No training is launched.
+const slamDatasetControllers=new Map(),slamDatasetTasks=new Map();
+function startSlamViewerDataset(spec){
+ if(lifecycle.stopping)throw Error('Server is shutting down');
+ if(!spec||typeof spec!=='object')throw Error('Expected a SLAM-viewer dataset request');
+ const colorSpec=spec.color||{},depthSpec=spec.depth||{},poseSpec=spec.pose||{};
+ const colorCapture=item(colorSpec.id),depthCapture=item(depthSpec.id),poseCapture=item(poseSpec.id);
+ const colorTopic=colorSpec.topic,depthTopic=depthSpec.topic||'/arachnid/depth_grounded',poseTopic=poseSpec.topic;
+ if(typeof colorTopic!=='string'||!colorTopic.startsWith('/'))throw Error('Choose a colour topic');
+ if(typeof poseTopic!=='string'||!poseTopic.startsWith('/'))throw Error('Choose a metric pose topic (VIO/ARKit)');
+ if(!poseSpec.metric)throw Error('The advanced SLAM dataset must be anchored on a metric pose (VIO/ARKit). Set the pose mode to VIO/iPad, or supply a metric-rescaled COLMAP track.');
+ const maxFrames=Number(spec.maxFrames)||32,seedStride=Number(spec.seedStride)||4,maxSeedDepthM=Number(spec.maxSeedDepthM)||20;
+ const id=randomUUID(),outDir=path.join(WORK,'reconstruction',id),controller=new AbortController();
+ const sig={color:fileSignature(colorCapture.path),depth:fileSignature(depthCapture.path),pose:fileSignature(poseCapture.path)};
+ const job={id,kind:'slam-viewer-dataset',state:'processing',stage:'Preparing metric SLAM dataset',datasetId:'prepared:'+id,started:new Date().toISOString()};
+ jobs.set(id,job);slamDatasetControllers.set(id,controller);
+ const task=Promise.resolve().then(async()=>{try{
+   const derived={id:colorCapture.id,name:colorCapture.name,path:colorCapture.path,bytes:fs.statSync(colorCapture.path).size,mtimeMs:fs.statSync(colorCapture.path).mtimeMs,format:colorCapture.kind==='bag'?'bag':'mcap'};
+   const result=await prepareSlamViewerDataset({
+     colorCapture:{path:colorCapture.path,kind:colorCapture.kind,id:colorCapture.id,name:colorCapture.name},colorTopic,
+     depthCapture:{path:depthCapture.path},depthTopic,
+     poseCapture:{path:poseCapture.path,kind:poseCapture.kind},poseTopic,poseMode:poseSpec.mode||'vio',poseMetric:!!poseSpec.metric,
+     outDir,maxFrames,seedStride,maxSeedDepthM,source:derived,signal:controller.signal,
+     onProgress:p=>{if(p.stage)job.stage=p.stage}});
+   controller.signal.throwIfAborted();
+   for(const [k,c] of [['colour',colorCapture],['grounded depth',depthCapture],['pose',poseCapture]])if(fileSignature(c.path)!==sig[k==='grounded depth'?'depth':k==='colour'?'color':'pose'])throw Error(`The ${k} recording changed during dataset preparation`);
+   Object.assign(job,{state:'done',stage:'Metric SLAM dataset ready',datasetId:'prepared:'+id,dataset:{frames:result.summary.images,cameras:result.summary.cameras,points3D:result.summary.points3D,scaleSource:result.scale_source,mode:result.mode,metric:true,poseMode:result.poseMode,maxSelfProjectionResidualPx:result.maxSelfProjectionResidualPx,framesSkipped:result.framesSkipped},warnings:result.warnings,finished:new Date().toISOString()});
+ }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
+ finally{slamDatasetControllers.delete(id);slamDatasetTasks.delete(id)}});
+ slamDatasetTasks.set(id,task);task.catch(error=>console.error('Could not persist SLAM dataset job:',error.message));return job;
 }
 const trainedRoot=path.join(WORK,'lichtfeld-test');
 const viewerRoot=process.env.SPLAT_STUDIO_LICHTFELD_VIEWER||path.join(os.homedir(),'dev','arachnid-lichtfeld','src','visualizer','gui','resources','viewer');
@@ -472,6 +508,10 @@ async function handleRequest(req,res){try{
  if(url.pathname==='/api/depth/run'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
   return json(res,202,startDepthStudy(await body(req)));
+ }
+ if(url.pathname==='/api/slam-viewer/dataset'&&req.method==='POST'){
+  if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
+  return json(res,202,startSlamViewerDataset(await body(req)));
  }
  if(url.pathname==='/api/depth/ground/run'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});

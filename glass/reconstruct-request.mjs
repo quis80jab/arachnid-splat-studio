@@ -126,7 +126,7 @@ async function coreDataset(datasetDir){
   if(!Array.isArray(frameMeta.frames))fail('Missing frame metadata');
   const metaMap=new Map(frameMeta.frames.map(f=>[f.name,f]));
   if(metaMap.size!==frameMeta.frames.length||!equal([...metaMap.keys()].sort(),images.map(i=>i.name).sort())||!equal(files.filter(f=>f.path.startsWith('images/')).map(f=>f.path.slice(7)).sort(),images.map(i=>i.name).sort()))fail('Images, poses and complete frame metadata disagree');
-  const kind=geo.scale_source==='arkit'?'rgb-depth-seeded':geo.scale_source==='none'?'rgb-sfm':fail('Unsupported scale provenance');
+  const kind=geo.scale_source==='arkit'?'rgb-depth-seeded':(geo.scale_source==='vio'||geo.scale_source==='grounded-depth')?'slam-metric':geo.scale_source==='none'?'rgb-sfm':fail('Unsupported scale provenance');
   const bag=kind==='rgb-sfm'&&sourceFormat(frameMeta.source)==='bag';
   if(bag&&(frameMeta.source.clockSource!==BAG_CLOCK||frameMeta.source.publishTimeSource!==BAG_PUBLISH_CLOCK))fail('Invalid ROS bag source clock provenance');
   const testEvery=kind==='rgb-depth-seeded'?({64:8,256:32}[images.length]||fail('Unknown Tank preparation profile')):8;
@@ -140,7 +140,13 @@ async function coreDataset(datasetDir){
     for(const k of ['testEvery','indexBase','binaryImageOrder','train','heldout'])if(!equal(splitAudit[k],split[k]))fail('Prepared evaluation split changed: '+k);
     if(splitAudit.imagesBinSha256!==lookup.get('sparse/0/images.bin').sha256||splitAudit.points3DBinSha256!==lookup.get('sparse/0/points3D.bin').sha256)fail('Prepared split binary hashes changed');
   }else if(kind==='rgb-depth-seeded')fail('Tank preparation requires its locked evaluation audit');
-  const obs=observations(contained(root,'sparse/0/images.bin'),images,points),heldIds=new Set(split.heldoutImageIds);
+  const heldIds=new Set(split.heldoutImageIds);
+  // SLAM-metric seeds are track-less metric-position 3DGS init points (no SfM observations), so the
+  // reciprocal observation invariant does not apply; every other kind must still pass it.
+  const obs=kind==='slam-metric'?null:observations(contained(root,'sparse/0/images.bin'),images,points);
+  if(kind==='slam-metric'){
+    if(images.some(i=>i.numPoints2D!==0)||points.some(p=>p.track.length!==0))fail('SLAM-metric model must carry poses without 2D observations and track-less metric seeds');
+  }
   if(kind==='rgb-depth-seeded'){
     if(heldout.some(i=>i.numPoints2D!==0)||points.some(p=>p.track.length!==1||p.track.some(t=>heldIds.has(t.imageId))))fail('Heldout RGB-D seed leakage or unsupported seed tracks');
   }
@@ -148,8 +154,9 @@ async function coreDataset(datasetDir){
     component(image.name);const f=metaMap.get(image.name),c=cameraMap.get(image.cameraId);
     if(!c||image.imageId<1||![...image.qvec,...image.tvec].every(Number.isFinite)||Math.abs(Math.hypot(...image.qvec)-1)>1e-3)fail('Invalid pose or missing camera');
     if(!Number.isSafeInteger(f.sourceOrdinal)||f.sourceOrdinal<0)fail('Missing genuine source frame ordinal');
-    const timestamp_ns=exactNs(f.timestamp_ns),clock=kind==='rgb-sfm'?{domain:'unknown-recorder',source:bag?BAG_CLOCK:'mcap.logTime',isUtc:false,...(bag?{publishTimeSource:BAG_PUBLISH_CLOCK}:{})}:{domain:'stored-image-header',source:'exact recorded image header mapped into derived MCAP',isUtc:false};
+    const timestamp_ns=exactNs(f.timestamp_ns),clock=kind==='rgb-sfm'?{domain:'unknown-recorder',source:bag?BAG_CLOCK:'mcap.logTime',isUtc:false,...(bag?{publishTimeSource:BAG_PUBLISH_CLOCK}:{})}:kind==='slam-metric'?{domain:'metric-vio',source:'exact recorded clock; poses from the VIO/ARKit metric track',isUtc:false}:{domain:'stored-image-header',source:'exact recorded image header mapped into derived MCAP',isUtc:false};
     if(kind==='rgb-sfm'&&(exactNs(f.logTime)!==timestamp_ns||!['colmap-tuned','colmap','slam','arkit','odometry','existing'].includes(f.pose_source)))fail('Frame clock/pose provenance mismatch');
+    if(kind==='slam-metric'&&!['vio','ipad','arkit','slam','odometry','colmap-tuned','fused','existing'].includes(f.pose_source))fail('Unsupported SLAM-metric pose provenance');
     if(kind==='rgb-sfm')exactNs(f.publishTime);
     if(bag){
       if(f.publishTime!==f.logTime)fail('ROS bag derived publish time must equal record time');
@@ -171,15 +178,15 @@ async function coreDataset(datasetDir){
     }
     return {imageId:image.imageId,cameraId:image.cameraId,name:image.name,width:c.width,height:c.height,sourceOrdinal:f.sourceOrdinal,timestamp_ns,clock,
       split:heldIds.has(image.imageId)?'heldout':'train',imageSha256:item.sha256,poseSource:f.pose_source,
-      ...(kind==='rgb-sfm'?{publishTime_ns:f.publishTime,...(bag?{sourceColorPayloadSha256:f.sourceColorPayloadSha256}:{})}:{sourceColorPayloadSha256:f.sourceColorPayloadSha256,sourceDepthPayloadSha256:f.sourceDepthPayloadSha256,sourcePosePayloadSha256:f.sourcePosePayloadSha256})};
+      ...(kind==='rgb-sfm'?{publishTime_ns:f.publishTime,...(bag?{sourceColorPayloadSha256:f.sourceColorPayloadSha256}:{})}:kind==='slam-metric'?{metric:true,seedCount:image.numPoints2D===0?f.seedCount??null:image.numPoints2D}:{sourceColorPayloadSha256:f.sourceColorPayloadSha256,sourceDepthPayloadSha256:f.sourceDepthPayloadSha256,sourcePosePayloadSha256:f.sourcePosePayloadSha256})};
   });
   if(new Set(frames.map(f=>f.sourceOrdinal)).size!==frames.length)fail('Duplicate source frame ordinals');
   const dataset={root:'dataset',inventory:files,summary:{images:images.length,cameras:cameras.length,points3D:points.length},cameras,frames,evaluation:split,
     calibrationSha256:lookup.get('sparse/0/cameras.bin').sha256,posesSha256:lookup.get('sparse/0/images.bin').sha256,
-    scale:{source:geo.scale_source,units:kind==='rgb-depth-seeded'?'meters':'relative',externallyVerified:false},
+    scale:{source:geo.scale_source,units:['rgb-depth-seeded','slam-metric'].includes(kind)?'meters':'relative',externallyVerified:false},
     initialization:{kind,points3D:points.length,pointsSha256:lookup.get('sparse/0/points3D.bin').sha256,trainOnlySeed:kind==='rgb-depth-seeded',structuralPosesUseAllFrames:true,
       heldoutSeedTracks:kind==='rgb-depth-seeded'?0:points.reduce((n,p)=>n+p.track.filter(t=>heldIds.has(t.imageId)).length,0),
-      label:kind==='rgb-depth-seeded'?'RGB training with train-only RGB-D-seeded points; shared recorded ARKit poses include heldout cameras.':'RGB SfM initialization; COLMAP structural poses and triangulated geometry used the full capture, including heldout frames.',
+      label:kind==='rgb-depth-seeded'?'RGB training with train-only RGB-D-seeded points; shared recorded ARKit poses include heldout cameras.':kind==='slam-metric'?'Metric SLAM-viewer initialization: VIO/ARKit metric poses with grounded-metric-depth-seeded points (track-less 3DGS init); poses and depth are metres-consistent.':'RGB SfM initialization; COLMAP structural poses and triangulated geometry used the full capture, including heldout frames.',
       independentReconstructionEvaluation:false},
     metadata:{geo,framesSha256:lookup.get('meta/frames.json').sha256,evaluationSha256:lookup.get('meta/evaluation-split.json')?.sha256??null}};
   return {root,dataset,frameMeta,metaMap,images,points,obs,splitAudit};
@@ -196,6 +203,15 @@ async function auditPrepared(datasetDir){
     if(!equal(prep.inventory.map(f=>f.path).sort(),expected.map(f=>'dataset/'+f.path).sort()))fail('Incomplete preparation inventory');
     for(const f of prep.inventory){const actual=lookup.get(f.path?.replace(/^dataset\//,''));if(!actual||actual.bytes!==f.bytes||actual.sha256!==f.sha256)fail('Dataset modified since preparation')}
     const argv=prior.trainer?.argv||[],at=argv.indexOf('--test-every');if(at!==-1&&argv[at+1]!=='8')fail('Orin prepared evaluation interval differs from audited profile');
+    source=prior.source;
+  }else if(core.dataset.initialization.kind==='slam-metric'){
+    // SLAM-viewer metric dataset: its own provenance block (VIO/ARKit metric poses + grounded-depth
+    // seeds). NOT the tank locked-evaluation audit; no report.json/evaluation-split.json required.
+    const p=contained(parent,'preparation.json'),prep=json(p);evidence.push({name:'preparation.json',...await hashFile(p)});
+    if(prior.mode!=='slam-metric'||prep.state!=='prepared'||prep.mode!=='slam-metric'||!['vio','grounded-depth'].includes(prep.scale_source)||prep.scale_source!==core.dataset.scale.source||!prep.contract?.conformant||!Array.isArray(prep.inventory)||!equal(prior.source,core.frameMeta.source))fail('Invalid SLAM-metric preparation audit');
+    const expected=core.dataset.inventory.filter(f=>!f.path.startsWith('meta/'));
+    if(!equal(prep.inventory.map(f=>f.path).sort(),expected.map(f=>'dataset/'+f.path).sort()))fail('Incomplete SLAM-metric preparation inventory');
+    for(const f of prep.inventory){const actual=lookup.get(f.path?.replace(/^dataset\//,''));if(!actual||actual.bytes!==f.bytes||actual.sha256!==f.sha256)fail('Dataset modified since preparation')}
     source=prior.source;
   }else{
     const p=contained(parent,'report.json'),report=json(p);evidence.push({name:'report.json',...await hashFile(p)});

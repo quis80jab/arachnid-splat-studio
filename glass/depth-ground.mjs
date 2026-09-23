@@ -121,7 +121,7 @@ export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSi
  * sensor, and writes the verified /arachnid/depth_grounded MCAP.
  *
  * Returns recoverPose-shaped {out, frames, depthTopic, infoTopic, verified, provenance, report}. */
-export async function runDepthGround({capture, topic, outDir, model = 'da3-small', maxFrames = 8,
+export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, maxDeltaMs = 30,
   signal, onProgress = () => {}, env = process.env,
   pythonPath = process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs', 'depth-anything', 'bin', 'python'),
   runStudy = runDepthStudy, command = runDepthCommand} = {}) {
@@ -131,12 +131,15 @@ export async function runDepthGround({capture, topic, outDir, model = 'da3-small
 
   const studyDir = path.join(outDir, 'study');
   onProgress({stage: 'Depth Anything 3 · relative depth at colour resolution'});
-  const study = await runStudy({capture, topic, outDir: studyDir, model, maxFrames, signal, onProgress});
+  const study = await runStudy({capture, topic, depthTopic, outDir: studyDir, model, maxFrames, maxDeltaMs, signal, onProgress});
   signal?.throwIfAborted();
   const sampleReport = path.join(studyDir, 'inputs', 'inputs.json');
   const predictionDir = path.join(studyDir, 'prediction');
   if (!fs.existsSync(sampleReport) || !fs.existsSync(path.join(predictionDir, 'report.json'))) throw Error('Depth study did not produce a prediction and sample report');
-  if (!study?.inputs?.registration?.registered) throw Error('This recording has no registered metric depth (LiDAR/D455). Grounding requires a sensor depth topic registered to the colour camera; use a rig bag with registered depth.');
+  if (!study?.inputs?.registration?.registered) {
+    const why = study?.depthSync?.reason || study?.inputs?.registration?.reason;
+    throw Error('This recording has no registered metric depth (LiDAR/D455). Grounding requires a sensor depth topic registered to the colour camera' + (why ? ` (${why})` : '; use a rig bag or mcap with a registered depth topic') + '.');
+  }
 
   onProgress({stage: 'Grounding relative depth against recorded metric depth'});
   const groundDir = path.join(outDir, 'grounded');
@@ -152,7 +155,7 @@ export async function runDepthGround({capture, topic, outDir, model = 'da3-small
   const mcapOut = path.join(outDir, 'depth_grounded.mcap');
   const written = await writeGroundedMcap(mcapOut, {frames, camera: report.camera, signal});
   return {out: written.out, frames: frames.length, depthTopic: written.depthTopic, infoTopic: written.infoTopic,
-    verified: written.verified, report,
-    provenance: {captureId: capture.id, name: capture.name, topic, model, maxFrames,
+    verified: written.verified, report, counts: study.counts || null, depthSync: study.depthSync || null,
+    provenance: {captureId: capture.id, name: capture.name, topic, depthTopic: study.provenance?.depthTopic ?? depthTopic ?? null, model, maxFrames, maxDeltaMs,
       metricAnchor: 'recorded sensor depth topic', pose_source: null, scale_source: 'sensor-depth'}};
 }

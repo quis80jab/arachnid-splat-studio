@@ -149,6 +149,30 @@ export function nearestDepth(color,depths,maxDeltaMs=30){
   let best=null;const t=BigInt(color.timestampNs);for(const d of depths)if(!best||abs(BigInt(d.timestampNs)-t)<abs(BigInt(best.timestampNs)-t))best=d;
   if(!best)return null;const delta=BigInt(best.timestampNs)-t;return abs(delta)<=BigInt(Math.round(maxDeltaMs*1e6))?{...best,deltaNs:String(delta),deltaMs:Number(delta)/1e6}:null;
 }
+function nearestTimeNs(sorted,t){
+  if(!sorted.length)return null;let lo=0,hi=sorted.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(sorted[mid]<t)lo=mid+1;else hi=mid;}
+  let best=sorted[lo];for(const i of [lo-1,lo])if(i>=0&&i<sorted.length){const cur=sorted[i]>t?sorted[i]-t:t-sorted[i],bd=best>t?best-t:t-best;if(cur<bd)best=sorted[i]}
+  return best;
+}
+/** Estimate a CONSTANT colour↔depth clock offset (depth ≈ colour + offset) that maximizes the count
+ * of colour frames with a depth sample inside the tight residual window `maxDeltaMs`, and report it.
+ * The common rig-bag failure is a constant skew (colour and depth on the same domain but not
+ * co-timestamped); applying the found offset makes those bags pair. A candidate offset comes from
+ * each depth frame's nearest colour (robust to depth decimation); it is only ADOPTED when it beats
+ * offset 0, so it never worsens pairing. Genuine drift / unrelated clocks yield no improving offset
+ * (applied:false) and must be reported honestly, never faked. */
+export function estimateClockOffsetNs(colorTimes,depthTimes,maxDeltaMs=30){
+  const cmp=(a,b)=>a<b?-1:a>b?1:0;
+  const cSorted=[...colorTimes].sort(cmp),dSorted=[...depthTimes].sort(cmp),tolNs=BigInt(Math.round(maxDeltaMs*1e6));
+  if(!cSorted.length||!dSorted.length)return {offsetNs:0n,eligible:0,eligibleAtZero:0,medianResidualNs:null,samples:0,applied:false};
+  const eligibleAt=off=>{let n=0;for(const c of cSorted){const t=c+off,near=nearestTimeNs(dSorted,t);if(near!=null){const r=near>t?near-t:t-near;if(r<=tolNs)n++}}return n};
+  const deltas=dSorted.map(d=>d-nearestTimeNs(cSorted,d)).sort(cmp),median=deltas[deltas.length>>1];
+  const eligibleAtZero=eligibleAt(0n);let best={offsetNs:0n,eligible:eligibleAtZero};
+  const e=eligibleAt(median);if(e>best.eligible)best={offsetNs:median,eligible:e};
+  const resid=dSorted.map(d=>{const t=d-best.offsetNs,near=nearestTimeNs(cSorted,t);return near==null?0n:(t>near?t-near:near-t)}).sort(cmp);
+  return {offsetNs:best.offsetNs,eligible:best.eligible,eligibleAtZero,medianResidualNs:resid.length?resid[resid.length>>1]:null,samples:dSorted.length,applied:best.offsetNs!==0n};
+}
 async function fileHash(file,signal){const h=createHash('sha256');for await(const bytes of fs.createReadStream(file)){abort(signal);h.update(bytes)}return h.digest('hex')}
 function writeJson(file,value){fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
 
@@ -185,9 +209,16 @@ export async function sampleRigBag({file,outDir,maxFrames=8,onProgress=()=>{},si
     }
     const order=(a,b)=>BigInt(a.timestampNs)<BigInt(b.timestampNs)?-1:BigInt(a.timestampNs)>BigInt(b.timestampNs)?1:a.recordOffset-b.recordOffset;
     colorFrames.sort(order);depthFrames.sort(order);if(!colorFrames.length)throw Error('bag contains no color frames');
-    const eligible=depth?colorFrames.filter(f=>nearestDepth(f,depthFrames,maxDeltaMs)):colorFrames;
+    // Find + apply a constant colour↔depth clock offset so constant-skew bags pair. The stored
+    // depth.timestampNs is then expressed in the colour capture clock (offset-corrected) and deltas
+    // are the small post-offset residuals, so compare_depth.validate_pair passes with maxDeltaMs as
+    // the residual tolerance. The raw depth clock is retained per frame as rawTimestampNs.
+    const clockOffset=depth&&depthFrames.length?estimateClockOffsetNs(colorFrames.map(f=>BigInt(f.timestampNs)),depthFrames.map(f=>BigInt(f.timestampNs)),maxDeltaMs):{offsetNs:0n,eligible:0,eligibleAtZero:0,medianResidualNs:null,samples:0,applied:false};
+    const alignedDepth=clockOffset.applied?depthFrames.map(d=>({...d,rawTimestampNs:d.timestampNs,timestampNs:String(BigInt(d.timestampNs)-clockOffset.offsetNs),clockOffsetNs:String(clockOffset.offsetNs)})):depthFrames;
+    const eligible=depth?colorFrames.filter(f=>nearestDepth(f,alignedDepth,maxDeltaMs)):colorFrames;
     const pool=eligible.length?eligible:colorFrames,selected=evenlySpacedFrames(pool,maxFrames),warnings=[];
-    if(depth&&eligible.length<maxFrames)warnings.push(`Only ${eligible.length} color frames have synchronized depth within ${maxDeltaMs} ms`);
+    if(depth&&clockOffset.applied)warnings.push(`Measured colour↔depth clock offset ${(Number(clockOffset.offsetNs)/1e6).toFixed(3)} ms and applied it → ${eligible.length}/${colorFrames.length} colour frames paired within ${maxDeltaMs} ms residual (was ${clockOffset.eligibleAtZero} at offset 0)`);
+    if(depth&&eligible.length<maxFrames)warnings.push(`Only ${eligible.length} color frames have synchronized depth within ${maxDeltaMs} ms${clockOffset.applied?' residual after offset':''}`);
     let calibration=null,registration={registered:false,reason:'No depth topic'},unitM=null;
     if(depth){try{
       const cr=streamRoot(color.topic),dr=streamRoot(depth.topic),ci=metadata.get(cr+'/info/camera_info'),di=metadata.get(dr+'/info/camera_info');
@@ -201,10 +232,13 @@ export async function sampleRigBag({file,outDir,maxFrames=8,onProgress=()=>{},si
       calibration={color:colorCamera,depth:depthCamera,colorTf,depthTf,depthToColor:transform,depthUnitM:unitM,evidence:[ci,di,ct[0],dt[0],units].map(({data,...rest})=>rest)};
       const cd=[...(clockDomains.get(cr+'/image/metadata')||[])],dd=[...(clockDomains.get(dr+'/image/metadata')||[])];
       if(cd.length!==1||dd.length!==1||cd[0]!==dd[0]||!/global|system/i.test(cd[0]))throw Error(`unverified common capture clock: color=${cd.join(',')} depth=${dd.join(',')}`);
-      registration={registered:true,reason:'Recorded extrinsics and distortion-aware projection into color camera',method:'depth pixel centers -> color projection -> nearest pixel with nearest-Z occlusion test; no hole fill',depthDefinition:'color camera axial Z in metres',clockDomain:cd[0],maxDeltaMs,metricSource:'recorded D455 depth units',accuracyClaim:'Calibration establishes correspondence; sensor noise and temporal motion remain. This is not ground truth.'};
+      registration={registered:true,reason:'Recorded extrinsics and distortion-aware projection into color camera',method:'depth pixel centers -> color projection -> nearest pixel with nearest-Z occlusion test; no hole fill',depthDefinition:'color camera axial Z in metres',clockDomain:cd[0],maxDeltaMs,metricSource:'recorded D455 depth units',
+        clockOffsetMs:Number(clockOffset.offsetNs)/1e6,clockOffsetNs:String(clockOffset.offsetNs),clockOffsetApplied:clockOffset.applied,residualMedianMs:clockOffset.medianResidualNs!=null?Number(clockOffset.medianResidualNs)/1e6:null,
+        clockNote:clockOffset.applied?'depth.timestampNs is expressed in the colour capture clock (constant offset applied); deltas are post-offset residuals within maxDeltaMs; raw depth clock retained as rawTimestampNs':'colour and depth are co-timestamped on a common clock; no offset applied',
+        accuracyClaim:'Calibration establishes correspondence; sensor noise and temporal motion remain. This is not ground truth.'};
     }catch(error){registration={registered:false,reason:error.message};warnings.push('Sensor comparison refused: '+error.message)}}
     fs.mkdirSync(staging,{recursive:true});for(const d of ['images','sensor-raw','sensor-depth'])fs.mkdirSync(path.join(staging,d));
-    const pairs=selected.map(color=>({color,depth:nearestDepth(color,depthFrames,maxDeltaMs)})),needed=new Map();
+    const pairs=selected.map(color=>({color,depth:nearestDepth(color,alignedDepth,maxDeltaMs)})),needed=new Map();
     for(const p of pairs)for(const f of [p.color,p.depth])if(f){const set=needed.get(f.chunkPos)||new Set();set.add(f.recordOffset);needed.set(f.chunkPos,set)}
     const pixels=new Map();for(const [pos,offsets]of needed){abort(signal);for(const m of await exactMessages(src,pos))if(offsets.has(m.recordOffset))pixels.set(`${pos}:${m.recordOffset}`,exactImage(m.data))}
     const frames=[];
@@ -227,7 +261,7 @@ export async function sampleRigBag({file,outDir,maxFrames=8,onProgress=()=>{},si
     }
     const sourceSha256=await fileHash(file,signal),after=fs.statSync(file);if(initial.size!==after.size||initial.mtimeMs!==after.mtimeMs)throw Error('source changed while sampling');
     let provenance=null;try{const p=JSON.parse(fs.readFileSync(file+'.source.json'));provenance={provider:p.provider,sourceId:p.sourceId,bytes:p.bytes,importedAt:p.importedAt};}catch{}
-    const report={schema:'arachnid.rig-depth-sample/v1',createdAt:new Date().toISOString(),source:{file,bytes:initial.size,sha256:sourceSha256,provenance},topics:index.topics,indexVia:index.via,counts:{color:colorFrames.length,depth:depthFrames.length,synchronizedColor:eligible.length,sampled:frames.length,registered:frames.filter(f=>f.depthRegistered).length},sampling:'nearest frame to evenly spaced capture-header times across color frames having sensor depth within the configured tolerance; if none, RGB-only extraction',clocks:{export:'exact ROS u32 sec/u32 nsec combined via BigInt and stored as decimal strings',bagLog:'relative recorder elapsed time; never relabeled UTC',captureHeader:'original device timestamp, domains recorded below',previewIndex:'shared index uses Number; its approximate times are not used for sampling or exported frame clocks',domains:Object.fromEntries([...clockDomains].map(([k,v])=>[k,[...v]]))},calibration,registration,frames,warnings,quality:{scope:'sampled sensor projection only; no Depth Anything inference or reconstruction accuracy claim',registeredValues:'float32 little endian color-camera axial Z metres; zero invalid',pngValues:'uint16 millimetres; zero invalid; values >=65.535m excluded from PNG only',rawValues:'uint16 recorded depth units; zero and 65535 excluded',holeFilling:false},references:['https://github.com/IntelRealSense/librealsense/blob/master/src/device.cpp#L204-L216','https://github.com/IntelRealSense/librealsense/blob/master/src/media/ros/ros_writer.cpp#L116-L129','https://github.com/IntelRealSense/librealsense/blob/master/src/rs.cpp#L3938-L4043']};
+    const report={schema:'arachnid.rig-depth-sample/v1',createdAt:new Date().toISOString(),source:{file,bytes:initial.size,sha256:sourceSha256,provenance},topics:index.topics,indexVia:index.via,counts:{color:colorFrames.length,depth:depthFrames.length,synchronizedColor:eligible.length,sampled:frames.length,registered:frames.filter(f=>f.depthRegistered).length},clockOffset:{offsetMs:Number(clockOffset.offsetNs)/1e6,offsetNs:String(clockOffset.offsetNs),applied:clockOffset.applied,eligible:clockOffset.eligible,eligibleAtZero:clockOffset.eligibleAtZero,medianResidualMs:clockOffset.medianResidualNs!=null?Number(clockOffset.medianResidualNs)/1e6:null,samples:clockOffset.samples},sampling:'nearest frame to evenly spaced capture-header times across color frames having sensor depth within the configured tolerance; if none, RGB-only extraction',clocks:{export:'exact ROS u32 sec/u32 nsec combined via BigInt and stored as decimal strings',bagLog:'relative recorder elapsed time; never relabeled UTC',captureHeader:'original device timestamp, domains recorded below',previewIndex:'shared index uses Number; its approximate times are not used for sampling or exported frame clocks',domains:Object.fromEntries([...clockDomains].map(([k,v])=>[k,[...v]]))},camera:calibration?.color??null,calibration,registration,frames,warnings,quality:{scope:'sampled sensor projection only; no Depth Anything inference or reconstruction accuracy claim',registeredValues:'float32 little endian color-camera axial Z metres; zero invalid',pngValues:'uint16 millimetres; zero invalid; values >=65.535m excluded from PNG only',rawValues:'uint16 recorded depth units; zero and 65535 excluded',holeFilling:false},references:['https://github.com/IntelRealSense/librealsense/blob/master/src/device.cpp#L204-L216','https://github.com/IntelRealSense/librealsense/blob/master/src/media/ros/ros_writer.cpp#L116-L129','https://github.com/IntelRealSense/librealsense/blob/master/src/rs.cpp#L3938-L4043']};
     writeJson(path.join(staging,'report.json'),report);writeJson(path.join(staging,'calibration.json'),calibration);
     abort(signal);if(fs.existsSync(outDir))throw Error('sample output appeared during execution');fs.renameSync(staging,outDir);installed=true;
     return {imagesDir:path.join(outDir,'images'),sensorDir:registration.registered?path.join(outDir,'sensor-depth'):null,rawSensorDir:path.join(outDir,'sensor-raw'),reportPath:path.join(outDir,'report.json'),registration,frames,report};

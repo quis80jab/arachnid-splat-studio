@@ -110,7 +110,7 @@ export function pairFramesToPoses(frames, poses, {toleranceNs = DEFAULT_PAIR_TOL
 // ---------------------------------------------------------------------------
 // COLMAP fixed-pose model (round-trip validated against the readers)
 // ---------------------------------------------------------------------------
-function rotationFromCameraToWorld(q) {           // q = [x,y,z,w], camera->world
+export function rotationFromCameraToWorld(q) {    // q = [x,y,z,w], camera->world
   const n = Math.hypot(...q) || 1, [x, y, z, w] = q.map(v => v / n);
   return [
     [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],

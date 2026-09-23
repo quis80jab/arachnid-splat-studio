@@ -1,4 +1,4 @@
-import {ScanViewer, IndexedMcapSource, decodeJpegToRGB} from './reader/scan-viewer.js';
+import {ScanViewer, IndexedMcapSource, decodeJpegToRGB, decodeTransform} from './reader/scan-viewer.js';
 import {BagSource} from './bag-source.js';
 import {indexedMessage, decodeMessage, nearestTimelineIndex} from './review-data.js';
 import {decodePreviewPixels} from './preview-pixels.js';
@@ -57,7 +57,12 @@ export function normalizeDepth(d) {
 }
 
 export function previewPose(d,timeMs) {
-  const t=d.translation, q=d.rotation;
+  if(!d||typeof d!=='object')return null;
+  // Accept every recorded pose shape: arachnid PoseStamped (translation/rotation), geometry_msgs
+  // Transform decoded flat (tx..qw), ROS Pose/PoseStamped/Odometry (position/orientation, nested
+  // under pose / pose.pose / transform). Mirrors recorded-pose-recovery.decodeJsonPose.
+  const t=d.translation??d.position??d.transform?.translation??d.pose?.position??d.pose?.pose?.position;
+  const q=d.rotation??d.orientation??d.transform?.rotation??d.pose?.orientation??d.pose?.pose?.orientation;
   const p=t&&q?{tx:t.x,ty:t.y,tz:t.z,qx:q.x,qy:q.y,qz:q.z,qw:q.w,timeMs}:{...d,timeMs};
   if(!['tx','ty','tz','qx','qy','qz','qw','timeMs'].every(k=>Number.isFinite(p[k])))return null;
   const norm=Math.hypot(p.qx,p.qy,p.qz,p.qw);
@@ -314,12 +319,17 @@ export async function createSlamSource(capture,{source,topic}={}) {
 export async function readExternalPoseTrack(source, topic, {maxPoses = 20000} = {}) {
   const entry = [...source.channels].find(([, c]) => c.topic === topic);
   if (!entry) throw Error(`Pose topic is absent: ${topic}`);
-  const [id] = entry, timeline = source.chanTimeline.get(id) || [];
+  const [id, ch] = entry, timeline = source.chanTimeline.get(id) || [];
   if (!timeline.length) throw Error(`Pose topic ${topic} has no messages`);
+  const schema = (source.schemas.get(ch.schemaId)?.name || '').replace('/msg/', '/');
+  // Native T265/D435i VIO track is geometry_msgs/Transform — a raw 56-byte struct with no Header;
+  // decodeMessage/decodeRos1Preview does not decode it, so decode it directly (flat tx..qw).
+  const isTransform = /(?:^|\/)Transform$/.test(schema);
   const n = Math.min(timeline.length, maxPoses), poses = [];
   for (let i = 0; i < n; i++) {
     const m = await indexedMessage(source, id, i);
-    const p = previewPose(decodeMessage(source, id, m), m.timeMs);
+    const decoded = isTransform ? decodeTransform(bytes(m.data)) : decodeMessage(source, id, m);
+    const p = previewPose(decoded, m.timeMs);
     if (p) poses.push(p);
   }
   if (poses.length < 2) throw Error(`Pose topic ${topic} yielded too few valid poses (${poses.length})`);
@@ -405,28 +415,53 @@ export function similarityFromPairs(src, dst) {
   return {q, s, t: [my[0] - rm[0], my[1] - rm[1], my[2] - rm[2]]};
 }
 
-// Fuse COLMAP (metric anchor) with an iPad/native track: align the iPad track into COLMAP's frame
-// over their time-overlap (Sim3), keep COLMAP where present, and fill uncovered times with the
-// aligned iPad poses. Degenerate/short overlaps fall back to COLMAP alone with a stated reason.
-export function fusePoseTracks(colmap, ipad, {windowMs = 60, minPairs = 3} = {}) {
-  const c = Array.isArray(colmap) ? [...colmap].sort((a, b) => a.timeMs - b.timeMs) : [];
-  const p = Array.isArray(ipad) ? [...ipad].sort((a, b) => a.timeMs - b.timeMs) : [];
-  if (!c.length) return {track: p, mode: p.length ? 'ipad' : 'none', fused: false, reason: 'no COLMAP poses'};
-  if (!p.length) return {track: c, mode: 'colmap', fused: false, reason: 'no iPad/native poses'};
-  const pTimes = p.map(v => v.timeMs), src = [], dst = [];
-  for (const cp of c) { const j = NEAR_SORTED(pTimes, cp.timeMs); if (j >= 0 && Math.abs(p[j].timeMs - cp.timeMs) <= windowMs) { src.push([p[j].tx, p[j].ty, p[j].tz]); dst.push([cp.tx, cp.ty, cp.tz]); } }
-  if (src.length < minPairs) return {track: c, mode: 'colmap', fused: false, reason: `only ${src.length} time-overlapping pose pairs (<${minPairs}); using COLMAP alone`};
-  let fit; try { fit = similarityFromPairs(src, dst); } catch (e) { return {track: c, mode: 'colmap', fused: false, reason: 'Sim3 alignment failed: ' + e.message}; }
-  const {q, s, t} = fit;
-  if (!(s > 0) || ![...q, ...t].every(Number.isFinite)) return {track: c, mode: 'colmap', fused: false, reason: 'Sim3 alignment degenerate; using COLMAP alone'};
-  let se = 0; for (let k = 0; k < src.length; k++) { const a = rotateByQuat(q, src[k]); const e = [a[0] * s + t[0] - dst[k][0], a[1] * s + t[1] - dst[k][1], a[2] * s + t[2] - dst[k][2]]; se += e[0] ** 2 + e[1] ** 2 + e[2] ** 2; }
-  const rmse = Math.sqrt(se / src.length);
-  const aligned = p.map(v => { const a = rotateByQuat(q, [v.tx, v.ty, v.tz]); const qr = quatNormalize(quatMul(q, [v.qx, v.qy, v.qz, v.qw]));
-    return {tx: a[0] * s + t[0], ty: a[1] * s + t[1], tz: a[2] * s + t[2], qx: qr[0], qy: qr[1], qz: qr[2], qw: qr[3], timeMs: v.timeMs}; });
-  const cTimes = c.map(v => v.timeMs);
-  const filled = aligned.filter(v => { const j = NEAR_SORTED(cTimes, v.timeMs); return !(j >= 0 && Math.abs(cTimes[j] - v.timeMs) <= windowMs); });
-  const track = [...c, ...filled].sort((a, b) => a.timeMs - b.timeMs);
-  return {track, mode: 'fused', fused: true, scale: s, rmseModelUnits: rmse, matched: src.length, filled: filled.length, colmap: c.length, ipad: p.length};
+// Fuse COLMAP (scale-ambiguous anchor) with the recording's metric secondary tracks — a native VIO
+// track (T265/ARKit, preferred because it is metric) and/or an iPad/native fill track. Each
+// secondary is aligned into COLMAP's frame over its time-overlap (Sim3, reusing similarityFromPairs),
+// COLMAP is kept where present, and uncovered times are filled with the aligned secondaries (VIO
+// first). With no COLMAP the metric VIO track (else iPad) is returned directly. Degenerate/short
+// overlaps fall back to COLMAP alone with a stated reason.
+export function fusePoseTracks(colmap, ipad, vio = [], {windowMs = 60, minPairs = 3} = {}) {
+  // Back-compat: fusePoseTracks(colmap, ipad, {windowMs, minPairs}).
+  let opts = {windowMs, minPairs};
+  if (vio && !Array.isArray(vio)) { opts = {windowMs: vio.windowMs ?? windowMs, minPairs: vio.minPairs ?? minPairs}; vio = []; }
+  const win = opts.windowMs, minP = opts.minPairs;
+  const asSorted = a => Array.isArray(a) ? [...a].sort((x, y) => x.timeMs - y.timeMs) : [];
+  const c = asSorted(colmap), i = asSorted(ipad), v = asSorted(vio);
+  if (!c.length) {
+    if (v.length) return {track: v, mode: 'vio', fused: false, reason: 'no COLMAP poses; using VIO (metric) alone'};
+    if (i.length) return {track: i, mode: 'ipad', fused: false, reason: 'no COLMAP poses'};
+    return {track: [], mode: 'none', fused: false, reason: 'no poses'};
+  }
+  const alignInto = track => {
+    const tTimes = track.map(p => p.timeMs), src = [], dst = [];
+    for (const cp of c) { const j = NEAR_SORTED(tTimes, cp.timeMs); if (j >= 0 && Math.abs(track[j].timeMs - cp.timeMs) <= win) { src.push([track[j].tx, track[j].ty, track[j].tz]); dst.push([cp.tx, cp.ty, cp.tz]); } }
+    if (src.length < minP) return {ok: false, reason: `only ${src.length} time-overlapping pose pairs (<${minP})`};
+    let fit; try { fit = similarityFromPairs(src, dst); } catch (e) { return {ok: false, reason: 'Sim3 alignment failed: ' + e.message}; }
+    const {q, s, t} = fit;
+    if (!(s > 0) || ![...q, ...t].every(Number.isFinite)) return {ok: false, reason: 'Sim3 alignment degenerate'};
+    let se = 0; for (let k = 0; k < src.length; k++) { const a = rotateByQuat(q, src[k]); const e = [a[0] * s + t[0] - dst[k][0], a[1] * s + t[1] - dst[k][1], a[2] * s + t[2] - dst[k][2]]; se += e[0] ** 2 + e[1] ** 2 + e[2] ** 2; }
+    const aligned = track.map(p => { const a = rotateByQuat(q, [p.tx, p.ty, p.tz]); const qr = quatNormalize(quatMul(q, [p.qx, p.qy, p.qz, p.qw]));
+      return {tx: a[0] * s + t[0], ty: a[1] * s + t[1], tz: a[2] * s + t[2], qx: qr[0], qy: qr[1], qz: qr[2], qw: qr[3], timeMs: p.timeMs}; });
+    return {ok: true, aligned, scale: s, rmse: Math.sqrt(se / src.length), matched: src.length};
+  };
+  const secondaries = [{name: 'vio', track: v}, {name: 'ipad', track: i}].filter(x => x.track.length);
+  if (!secondaries.length) return {track: c, mode: 'colmap', fused: false, reason: 'no iPad/native or VIO poses'};
+  const contributions = {}; let track = [...c];
+  for (const {name, track: sec} of secondaries) {
+    const r = alignInto(sec);
+    if (!r.ok) { contributions[name] = {fused: false, reason: r.reason}; continue; }
+    const cov = track.map(p => p.timeMs).sort((a, b) => a - b);
+    const filled = r.aligned.filter(p => { const j = NEAR_SORTED(cov, p.timeMs); return !(j >= 0 && Math.abs(cov[j] - p.timeMs) <= win); });
+    track = [...track, ...filled];
+    contributions[name] = {fused: true, scale: r.scale, rmse: r.rmse, matched: r.matched, filled: filled.length};
+  }
+  const firstFused = secondaries.map(s => s.name).find(n => contributions[n]?.fused);
+  if (!firstFused) return {track: c, mode: 'colmap', fused: false, reason: secondaries.map(s => `${s.name}: ${contributions[s.name].reason}`).join('; ') + '; using COLMAP alone'};
+  track.sort((a, b) => a.timeMs - b.timeMs);
+  const cc = contributions[firstFused];
+  return {track, mode: 'fused', fused: true, colmap: c.length, ipad: i.length, vio: v.length, contributions,
+    scale: cc.scale, rmseModelUnits: cc.rmse, matched: cc.matched, filled: Object.values(contributions).reduce((n, x) => n + (x.filled || 0), 0)};
 }
 
 // Resolve the depth image channel + its intrinsics for a depth feed. A grounded/topic depth stream
@@ -446,6 +481,17 @@ async function advancedDepthChannels(depthSource, depthTopic, baseSource, decode
     if (infoD.width !== probe.width || infoD.height !== probe.height) throw Error('NN depth output resolution differs from the recording calibration; a matching CameraInfo is required.');
     return {depthCh, infoD};
   }
+}
+
+// A VIO/ARKit track is device visual-inertial odometry recovered from the VISUAL stream: it works
+// with NO separate IMU topic (inertial fusion is internal to the device / COLMAP is pure visual).
+// We never hard-require a raw arachnid.sensor.Imu channel; if one is present we note it as an
+// optional refinement source. Keeps the pose source honest about what it actually is.
+export function describeVisualTracking(source, label) {
+  let imuTopic = null;
+  try { for (const [, c] of (source?.channels || [])) { const s = source.schemas?.get(c.schemaId)?.name || ''; if (/(?:^|[./])Imu$|sensor_msgs\/(?:msg\/)?Imu/.test(s) || /(?:^|\/)imu(?:$|\/)/i.test(c.topic)) { imuTopic = c.topic; break; } } } catch {}
+  return {tracking: `${label}: visual-inertial, metric; recovered from the visual track — no separate IMU stream required (inertial fusion is internal to the device).`,
+    inertial: imuTopic ? {available: true, topic: imuTopic, use: 'optional refinement'} : {available: false, note: 'none recorded; the visual track is sufficient'}};
 }
 
 /** Build an advanced SLAM source from a resolved detail. `detail`:
@@ -479,20 +525,24 @@ export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200
     if (entry) colorCh = {id: entry[0], ...entry[1]};
   }
 
-  // Pose track — COLMAP, iPad, or the Sim3 fusion of both. Injected via setExternalPoses().
-  let track = [], poseMode = 'none', poseInfo = {};
+  // Pose track — COLMAP (scale-ambiguous), the metric VIO/ARKit track, an iPad fill track, or the
+  // Sim3 fusion of COLMAP with those. Injected via setExternalPoses(). poseMetric flags a track in
+  // true metric scale (VIO/ARKit) — Part C anchors the LichtFeld dataset on it.
+  let track = [], poseMode = 'none', poseInfo = {}, poseMetric = false;
   const loadTrack = async ref => ref && ref.topic ? readExternalPoseTrack(await source(ref.ref || ref), ref.topic) : [];
   const poseSpec = detail.pose || {mode: 'none'};
   try {
     if (poseSpec.mode === 'fused') {
-      const [cTrack, iTrack] = await Promise.all([loadTrack(poseSpec.colmap), loadTrack(poseSpec.ipad)]);
-      const fused = fusePoseTracks(cTrack, iTrack); track = fused.track; poseMode = fused.mode;
-      poseInfo = {fused: fused.fused, ...(fused.reason ? {reason: fused.reason} : {}), ...(fused.scale != null ? {scale: fused.scale, rmse: fused.rmseModelUnits, matched: fused.matched, filled: fused.filled} : {})};
-    } else if (poseSpec.mode === 'ipad') { track = await loadTrack(poseSpec.ipad); poseMode = track.length ? 'ipad' : 'none'; }
+      const [cTrack, iTrack, vTrack] = await Promise.all([loadTrack(poseSpec.colmap), loadTrack(poseSpec.ipad), loadTrack(poseSpec.vio)]);
+      const fused = fusePoseTracks(cTrack, iTrack, vTrack); track = fused.track; poseMode = fused.mode;
+      poseInfo = {fused: fused.fused, ...(fused.reason ? {reason: fused.reason} : {}), ...(fused.scale != null ? {scale: fused.scale, rmse: fused.rmseModelUnits, matched: fused.matched, filled: fused.filled} : {}), ...(fused.contributions ? {contributions: fused.contributions} : {})};
+      poseMetric = poseMode === 'vio';   // a fused COLMAP anchor stays in COLMAP's scale; only a pure-VIO fallback is metric
+    } else if (poseSpec.mode === 'vio') { const ref = poseSpec.vio; track = await loadTrack(ref); poseMode = track.length ? 'vio' : 'none'; poseMetric = track.length > 0; if (track.length) poseInfo = {...poseInfo, ...describeVisualTracking(cacheByUrl.get((ref?.ref || ref)?.url), 'device VIO track (T265 / ARKit)')}; }
+    else if (poseSpec.mode === 'ipad') { const ref = poseSpec.ipad; track = await loadTrack(ref); poseMode = track.length ? 'ipad' : 'none'; poseMetric = track.length > 0; if (track.length) poseInfo = {...poseInfo, ...describeVisualTracking(cacheByUrl.get((ref?.ref || ref)?.url), 'iPad ARKit track')}; }
     else if (poseSpec.mode === 'colmap') { track = await loadTrack(poseSpec.colmap); poseMode = track.length ? 'colmap' : 'none'; }
   } catch (e) { poseMode = 'none'; poseInfo = {reason: e.message}; }
   const posePairing = Object.freeze(track.length
-    ? {mode: poseMode, paired: track.length, unpaired: 0, windowMs: poseWindowMs, ...poseInfo}
+    ? {mode: poseMode, metric: poseMetric, paired: track.length, unpaired: 0, windowMs: poseWindowMs, ...poseInfo}
     : {mode: 'unavailable', reason: poseInfo.reason || 'No external pose track for the advanced viewer'});
 
   const cache = new Map(), pending = new Map(), maxFrames = 8;
@@ -526,7 +576,7 @@ export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200
   }
   return {capture: detail.capture, channels: {depth: depthCh, info: {}, color: colorCh, pose: null}, intrinsics: intr,
     count: tl.length, frame, posePairing, sequence: Object.freeze(frameSequence(tl)), advanced: true,
-    poseTrack: track, depthMode: detail.depth.mode, poseMode,
+    poseTrack: track, depthMode: detail.depth.mode, poseMode, poseMetric,
     atTime: timeMs => nearestTimelineIndex(tl, timeMs / 1000)?.index ?? 0,
     dispose() { disposed = true; cache.clear(); pending.clear(); for (const s of owned) try { s.dispose?.(); } catch {} }};
 }

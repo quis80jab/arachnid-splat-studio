@@ -166,7 +166,7 @@ test('exact MCAP recorder clocks are declared unknown rather than inferred UTC',
   }
   for(const time of [Number(1781310295957772288n),-1n,0x10000000000000000n])assert.throws(()=>mcapFrameClock({logTime:time,publishTime:0n}),/exact unsigned/);
 });
-test('sampling an actual generated MCAP writes an explicit unknown-clock report',async t=>{
+test('sampling a colour-only MCAP writes an honest RGB-only (no depth registration) report',async t=>{
   const bin='/opt/homebrew/bin/ffmpeg';if(!fs.existsSync(bin)){t.skip('ffmpeg is needed for this decode integration test');return}
   const {McapWriter}=createRequire(path.join(APP,'package.json'))('@mcap/core');
   const root=temp(t),file=path.join(root,'source.mcap'),chunks=[];let position=0n;
@@ -180,7 +180,9 @@ test('sampling an actual generated MCAP writes an explicit unknown-clock report'
   try{
     const sampled=await sampleMcapColor({file,topic:'/d455/color',outDir:path.join(root,'sample'),maxFrames:1});
     const report=JSON.parse(fs.readFileSync(sampled.reportPath));
-    assert.equal(report.registration.clockDomain,'unknown-recorder');assert.equal(report.clocks.isUtc,false);
+    assert.equal(report.schema,'arachnid.rig-depth-sample/v1');
+    assert.equal(report.registration.registered,false);assert.match(report.registration.reason,/no sensor-depth topic/i);
+    assert.equal(report.frames[0].depthRegistered,false);assert.equal(report.frames[0].depth,null);assert.equal(report.clocks.isUtc,false);
     assert.equal(report.frames[0].timestamp_ns,'42');assert.equal(report.frames[0].publish_time_ns,'17');
     assert.equal(report.frames[0].timestampSource,'mcap.logTime');assert.equal(report.frames[0].isUtc,false);
     assert.equal(report.frames[0].sourceSha256,createHash('sha256').update(fs.readFileSync(path.join(sampled.imagesDir,'0001.png'))).digest('hex'));
