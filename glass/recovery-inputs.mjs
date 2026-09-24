@@ -22,9 +22,12 @@ export function recoveryImage(decoded){
   const row=width*format[1],step=decoded.step||row;
   if(!Number.isInteger(step)||step<row||original.length<step*(height-1)+row)throw Error('Incomplete color image or invalid row stride');
   const input=step===row?original.subarray(0,row*height):Buffer.concat(Array.from({length:height},(_,y)=>original.subarray(y*step,y*step+row)));
-  return {width,height,sourceColorPayloadSha256,input,args:['-f','rawvideo','-pixel_format',format[0],'-video_size',`${width}x${height}`,'-i','pipe:0']};
+  return {width,height,sourceColorPayloadSha256,input,channels:format[1],args:['-f','rawvideo','-pixel_format',format[0],'-video_size',`${width}x${height}`,'-i','pipe:0']};
 }
 
+// Pose-like streams a failed COLMAP run could fall back to (existing-pose
+// preparation). A single static transform is calibration, not a track.
+const POSE_SCHEMA=/^(?:geometry_msgs\/(?:msg\/)?Pose(?:WithCovariance)?Stamped|nav_msgs\/(?:msg\/)?Odometry|arachnid\.geometry\.PoseStamped)$/;
 // Bags have one recorded message clock. The derived MCAP's publish time uses
 // that clock explicitly; it is not evidence of a second timestamp in the bag.
 export async function openRecoverySource({file,kind,topic,signal}){
@@ -35,7 +38,18 @@ export async function openRecoverySource({file,kind,topic,signal}){
     const type=index.schemas.find(s=>s.id===channel.schemaId)?.name;
     if(!/^sensor_msgs\/(?:Compressed)?Image$/.test(type||''))throw Error('Choose a color image topic');
     const timeline=new Map(index.timelines).get(channel.id)||[];
-    return {count:timeline.length,camera:null,close:async()=>{},async *selected(ordinals){
+    // RealSense bags record the color calibration beside the stream
+    // (.../Color_0/image/data -> .../Color_0/info/camera_info).
+    const infoTopics=new Set([topic.replace(/\/image\/data$/,'/info/camera_info'),topic.replace(/\/image(?:_raw)?$/,'/camera_info'),topic+'/camera_info']);
+    const info=index.channels.find(c=>c.topic!==topic&&infoTopics.has(c.topic)&&index.schemas.find(s=>s.id===c.schemaId)?.name==='sensor_msgs/CameraInfo');
+    let camera=null;
+    if(info&&(new Map(index.timelines).get(info.id)||[]).length){
+      const d=(await readBagMessage(file,info.id,0)).decoded;
+      if([d.width,d.height,d.fx,d.fy,d.cx,d.cy].every(Number.isFinite)&&d.fx>0&&d.fy>0)
+        camera={width:d.width,height:d.height,fx:d.fx,fy:d.fy,cx:d.cx,cy:d.cy,distortion_model:d.distortion_model||'unknown',D:Array.isArray(d.D)?d.D:null,topic:info.topic};
+    }
+    const timelines=new Map(index.timelines),poseTopics=index.channels.filter(c=>POSE_SCHEMA.test(index.schemas.find(s=>s.id===c.schemaId)?.name||'')&&(timelines.get(c.id)||[]).length>=8).map(c=>c.topic);
+    return {count:timeline.length,camera,poseTopics,close:async()=>{},async *selected(ordinals){
       for(const ordinal of ordinals){
         signal?.throwIfAborted();
         const message=await readBagMessage(file,channel.id,ordinal);
@@ -48,12 +62,14 @@ export async function openRecoverySource({file,kind,topic,signal}){
   try{
     const {reader}=recording,channel=[...reader.channelsById.values()].find(c=>c.topic===topic);
     if(!channel)throw Error('Color topic is missing');
-    const info=[...reader.channelsById.values()].find(c=>c.topic===topic+'/camera_info'||c.topic===topic.replace(/\/image$/,'/camera_info'));
+    // A topic without an /image suffix must not match itself as its own calibration.
+    const info=[...reader.channelsById.values()].find(c=>c.topic!==topic&&(c.topic===topic+'/camera_info'||c.topic===topic.replace(/\/image$/,'/camera_info')));
     let camera=null;
     if(info)for await(const m of reader.readMessages({topics:[info.topic]})){
-      signal?.throwIfAborted();camera=decodeArachnidPayload(reader.schemasById.get(info.schemaId)?.name,info.messageEncoding,m.data);break;
+      signal?.throwIfAborted();camera=decodeArachnidPayload(reader.schemasById.get(info.schemaId)?.name,info.messageEncoding,m.data);if(camera&&typeof camera==='object')camera={...camera,topic:info.topic};break;
     }
-    return {count:Number(reader.statistics?.channelMessageCounts.get(channel.id)||0n),camera,close:()=>recording.close(),async *selected(ordinals){
+    const poseTopics=[...reader.channelsById.values()].filter(c=>POSE_SCHEMA.test(reader.schemasById.get(c.schemaId)?.name||'')&&Number(reader.statistics?.channelMessageCounts.get(c.id)||0n)>=8).map(c=>c.topic);
+    return {count:Number(reader.statistics?.channelMessageCounts.get(channel.id)||0n),camera,poseTopics,close:()=>recording.close(),async *selected(ordinals){
       let ordinal=0;
       for await(const m of reader.readMessages({topics:[topic]})){
         signal?.throwIfAborted();

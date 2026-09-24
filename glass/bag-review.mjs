@@ -248,6 +248,19 @@ async function loadChunk(owner, src, chunk) {
   return cached;
 }
 
+// The shared decoder keeps only K. Pose recovery also needs the distortion
+// model and D, so it can use recorded intrinsics as fixed only when they are
+// a plain pinhole (all D coefficients zero).
+function cameraInfoDistortion(bytes) {
+  const modelAt = stringEnd(bytes, 12) + 8, modelEnd = stringEnd(bytes, modelAt);
+  const distortion_model = bytes.toString('utf8', modelAt + 4, modelEnd);
+  if (modelEnd + 4 > bytes.length) throw fail('Truncated ROS camera distortion');
+  const n = bytes.readUInt32LE(modelEnd);
+  if (n > 16 || modelEnd + 4 + n * 8 > bytes.length) throw fail('Invalid ROS camera distortion length');
+  const D = Array.from({length: n}, (_, i) => bytes.readDoubleLE(modelEnd + 4 + i * 8));
+  return {distortion_model, D};
+}
+
 function stringEnd(bytes, offset) {
   if (offset + 4 > bytes.length) throw fail('Truncated ROS string');
   const end = offset + 4 + bytes.readUInt32LE(offset);
@@ -300,7 +313,7 @@ function decode(type, bytes) {
     return {type, encoding, format: image.format, compressed: true, data: image.data.toString('base64')};
   }
   if (canonical === 'sensor_msgs/CameraInfo') {
-    const info = decodeRosCameraInfo(bytes);
+    const info = {...decodeRosCameraInfo(bytes), ...cameraInfoDistortion(bytes)};
     return {type, bytes: bytes.length, ...info, json: info};
   }
   return metadata(type, bytes);

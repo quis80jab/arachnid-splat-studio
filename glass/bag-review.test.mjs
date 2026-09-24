@@ -108,7 +108,7 @@ test('APP fixture fallback uses exact message headers and retains padded color/d
   assert.equal(depth.encoding, '16UC1');
   assert.equal(Buffer.from(depth.data, 'base64').readUInt16LE(8), 28);
   const info = (await readBagMessage(source, 2, 0)).decoded;
-  assert.deepEqual(info.json, {width: 848, height: 480, fx: 421.5, fy: 421.5, cx: 424, cy: 240});
+  assert.deepEqual(info.json, {width: 848, height: 480, fx: 421.5, fy: 421.5, cx: 424, cy: 240, distortion_model: 'plumb_bob', D: [0, 0, 0, 0, 0]});
   assert.deepEqual((await readBagMessage(source, 3, 0)).decoded, {type: 'diagnostic_msgs/KeyValue', bytes: 9, supported: false});
   assert.ok(reads.every(r => r.length < source.size));
 });
