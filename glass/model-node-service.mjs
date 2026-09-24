@@ -491,7 +491,9 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
     if (typeof relative !== 'string' || !has(job._proof.artifacts, relative)) throw fail('Unknown model-node artifact', 404);
     return safePath(dirFor(id), relative);
   }
-  return {submit, get, list, cancel, artifact, stopAccepting: () => { accepting = false; },
+  // Full rehash of a completed run's sealed artifacts and weights (annotation exports gate on it).
+  async function validate(id) { return publicJob(await validateJob(id)); }
+  return {submit, get, list, cancel, artifact, validate, stopAccepting: () => { accepting = false; },
     managedGroup: {label: 'Model nodes', tasks, controllers, timeoutMs: 6000},
     resolveReplacements: createModelNodeReplacementResolver({getJob: getInternal, getCapture, validateJob})};
 }

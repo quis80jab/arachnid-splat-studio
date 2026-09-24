@@ -35,6 +35,7 @@ import {createSegmentationModels} from './segmentation-models.mjs';
 import {createFrameInference,FRAME_BYTES_LIMIT} from './segmentation-inference.mjs';
 import {createModelNodeService} from './model-node-service.mjs';
 import {createModelNodeMaxSource} from './model-node-max-source.mjs';
+import {createAnnotationService,settingsFromQuery} from './annotation-node-service.mjs';
 import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
 import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs';
@@ -87,6 +88,9 @@ const thumbnails=createThumbnailService({dir:path.join(WORK,'thumbnails'),regist
 // Custom node types (CUSTOM-NODES.md): `custom:<id>` model ids resolve to a validated user script and run through the same service.
 const customNodesRoot=path.join(WORK,'custom-nodes'),customNodes=createCustomNodeStore({dir:customNodesRoot}),customRunner=createCustomNodeRunner({store:customNodes,models:segmentationModels,env:sourceEnv});
 const modelNodeJobs=createModelNodeService({workRoot:WORK,models:customRunner.models,run:customRunner.run,getCapture:item,env:sourceEnv,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
+// Annotation node: overlays + per-frame counts + colored/masked/JSON training exports
+// from a verified model-node JSON run. Exports register in the catalog like model-node outputs.
+const annotationJobs=createAnnotationService({workRoot:WORK,modelNodes:modelNodeJobs,listModelRuns:captureId=>modelNodeJobs.list(captureId),registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
 
 const depthRoot=path.join(WORK,'depth-studies'),depthControllers=new Map(),depthTasks=new Map();
 function depthStudyDir(id){if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Invalid study id');return path.join(depthRoot,id)}
@@ -348,6 +352,17 @@ async function handleRequest(req,res){try{
  if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,modelNodeJobs.get(url.pathname.split('/')[4]));
  if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,modelNodeJobs.cancel(url.pathname.split('/')[4]));
  if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+\/artifact$/.test(url.pathname)&&req.method==='GET'){sendFile(req,res,modelNodeJobs.artifact(url.pathname.split('/')[4],url.searchParams.get('path')));return}
+ // BEGIN ANNOTATION NODE: new endpoints only; model-node routes above are unchanged.
+ if(url.pathname==='/api/annotations/runs'&&req.method==='GET')return json(res,200,{runs:annotationJobs.eligibleRuns(url.searchParams.get('captureId'))});
+ if(/^\/api\/annotations\/source\/[a-f0-9-]{36}$/.test(url.pathname)&&req.method==='GET')return json(res,200,annotationJobs.summary(url.pathname.split('/')[4],settingsFromQuery(k=>url.searchParams.get(k))));
+ if(/^\/api\/annotations\/source\/[a-f0-9-]{36}\/frames\/\d+\.png$/.test(url.pathname)&&req.method==='GET'){const parts=url.pathname.split('/');const png=annotationJobs.renderFrame(parts[4],Number(parts[6].slice(0,-4)),settingsFromQuery(k=>url.searchParams.get(k)),url.searchParams.get('product')||'colored');res.writeHead(200,{'Content-Type':'image/png','Content-Length':png.length,'Cache-Control':'no-store'});res.end(png);return}
+ if(url.pathname==='/api/annotations/exports'&&req.method==='POST')return json(res,202,annotationJobs.submit(await body(req)));
+ if(url.pathname==='/api/annotations/exports'&&req.method==='GET')return json(res,200,{jobs:annotationJobs.list(url.searchParams.get('runId'))});
+ if(/^\/api\/annotations\/exports\/[a-f0-9-]{36}$/.test(url.pathname)&&req.method==='GET')return json(res,200,annotationJobs.get(url.pathname.split('/')[4]));
+ if(/^\/api\/annotations\/exports\/[a-f0-9-]{36}\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,annotationJobs.cancel(url.pathname.split('/')[4]));
+ if(/^\/api\/annotations\/exports\/[a-f0-9-]{36}\/artifact$/.test(url.pathname)&&req.method==='GET'){sendFile(req,res,annotationJobs.artifact(url.pathname.split('/')[4],url.searchParams.get('path')));return}
+ if(/^\/api\/annotations\/exports\/[a-f0-9-]{36}\/dataset\.tar$/.test(url.pathname)&&req.method==='GET'){const id=url.pathname.split('/')[4],archive=annotationJobs.datasetArchive(id);res.writeHead(200,{'Content-Type':'application/x-tar','Content-Length':archive.size,'Content-Disposition':`attachment; filename="${archive.name}"`,'Cache-Control':'no-store'});if(req.method==='HEAD'){res.end();return}try{await annotationJobs.writeArchive(id,res);res.end()}catch(error){res.destroy(error)}return}
+ // END ANNOTATION NODE
  if(url.pathname==='/api/segmentation/run'&&req.method==='POST')return json(res,202,segmentationFrames.submit(JSON.parse(url.searchParams.get('spec')||'{}'),await frameBody(req)));
  if(/^\/api\/segmentation\/runs\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,segmentationFrames.get(url.pathname.split('/')[4]));
  if(/^\/api\/segmentation\/runs\/[a-f0-9-]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,segmentationFrames.cancel(url.pathname.split('/')[4]));
@@ -569,7 +584,7 @@ async function handleRequest(req,res){try{
  sendFile(req,res,full);
  }catch(error){const status=error.status??error.statusCode;if(!res.headersSent)json(res,Number.isInteger(status)&&status>=400&&status<600?status:400,sourceErrorPayload(error));else res.destroy()}}
 const server=http.createServer((req,res)=>{lifecycle.track(handleRequest(req,res))});
-const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,cudaReconstruction.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();cudaReconstruction.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting()}});
+const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,cudaReconstruction.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup,annotationJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();cudaReconstruction.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting();annotationJobs.stopAccepting()}});
 lifecycle.install();
 reconstructionJobs.reconcileInterrupted();
 server.listen(PORT,'127.0.0.1',()=>console.log(`Studio review + feed weave: http://127.0.0.1:${PORT}`));
