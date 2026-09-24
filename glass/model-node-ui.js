@@ -26,7 +26,9 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
   document.addEventListener('model-node-settings',e=>{const n=nodes.get(e.detail);if(n)configure(n)});
   document.addEventListener('model-node-preview',e=>{const n=nodes.get(e.detail);if(n&&!['processing','cancelling'].includes(n.job?.state))void run(n,true)});
   document.addEventListener('weave-model-disconnected',e=>{for(const n of nodes.values())if(n.job?.id===e.detail)disconnectOutput(n)});
-  async function json(url,options){const r=await fetch(url,options),data=await r.json();if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);return data}
+  async function json(url,options){const r=await fetch(url,options);let data=null;try{data=await r.json()}catch{}
+    if(!r.ok){const method=(options?.method||'GET').toUpperCase(),path=url.split('?')[0];throw Object.assign(Error(data?.error||`${method} ${path} → HTTP ${r.status}${r.status===403?' · forbidden by the gateway/auth proxy':''}`),{status:r.status,endpoint:`${method} ${path}`})}
+    if(data===null)throw Error(`${url.split('?')[0]} returned a non-JSON response`);return data}
   const issue=text=>{$('[data-error]').textContent=text;$('[data-error]').hidden=!text};
   function save(record){
     const configs=[...nodes.values()].filter(n=>n.record===record&&!n.removed).map(n=>({...n.config,x:n.node.offsetLeft,y:n.node.offsetTop,lastJobId:n.job?.id||n.config.lastJobId||null,connected:!!n.connected}));
@@ -61,7 +63,7 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
     n.node.querySelector('.head b').textContent=modelName(n);n.node.querySelector('[data-nn-input]').textContent=n.config.inputConnected===false?'RGB input disconnected':n.config.topic;const ref=n.node.querySelector('[data-nn-depth-reference]');ref.hidden=!n.config.depthEnhancement;ref.textContent=n.config.depthEnhancement?`Depth reference${n.config.depthReferenceConnected===false?' (disconnected)':''}: ${n.config.depthSourceTopic}`:'';
     n.node.querySelector('[data-nn-output]').textContent=(n.config.depthEnhancement?'Relative depth from RGB · sensor depth reference only; no depth fusion. ':'')+`${n.config.output} → ${n.config.route==='replace'?'replace '+n.config.topic:n.config.outputTopic}`;
     const frameCount=n.job?.result?.frames?.length??n.job?.result?.frameCount??0;
-    n.node.querySelector('[data-nn-status]').textContent=inputProblem(n)||n.job?.error|| (busy?n.job?.stage||'Submitting…':done?`${frameCount} frame${frameCount===1?'':'s'} · ${n.job.report?.model?.device||n.job.result?.model?.device||'verified'}${n.connected?' · connected to WEAVE':''}`:modelNodeProblem(n.config)?(n.config.requiredModel?'Select local weights · '+n.config.requiredModel:'Choose model settings'):'Ready to run');
+    n.node.querySelector('[data-nn-status]').textContent=inputProblem(n)||n.maxNotice||n.job?.error|| (busy?n.job?.stage||'Submitting…':done?`${frameCount} frame${frameCount===1?'':'s'} · ${n.job.report?.model?.device||n.job.result?.model?.device||'verified'}${n.connected?' · connected to WEAVE':''}`:modelNodeProblem(n.config)?(n.config.requiredModel?'Select local weights · '+n.config.requiredModel:'Choose model settings'):'Ready to run');
     for(const selector of ['[data-nn-run]','[data-nn-preview]','[data-nn-config]','[data-nn-run-max]'])n.node.querySelector(selector)&&(n.node.querySelector(selector).disabled=busy||(selector!=='[data-nn-config]'&&!!inputProblem(n)));
     n.node.querySelector('[data-nn-cancel]').hidden=!busy||!!n.submitting;n.node.querySelector('[data-nn-view]').disabled=!done;
     const use=n.node.querySelector('[data-nn-connect]');use.disabled=n.linking||!done||!!modelNodeProblem(n.config)||!!inputProblem(n);use.textContent=n.connected?'Disconnect WEAVE':n.config.route==='replace'?'Replace in WEAVE':'Add to WEAVE';
@@ -96,29 +98,40 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
     // transport's currentFrame. Capture its identity before doing that.
     const request=modelNodeRequest(n.config,{preview,startSec:preview&&sameRecording?current.relativeSec:undefined,frameIndex:preview&&sameTopic?current.frameIndex:undefined});
     for(const key of ['inputConnected','depthEnhancement','depthSourceTopic','depthReferenceConnected','requiresAlignedColor','requiredModel','width','height'])delete request[key];
-    if(n.connected)disconnectOutput(n);viewResult(null);n.submitting=true;paint(n);
+    if(n.connected)disconnectOutput(n);viewResult(null);n.submitting=true;n.maxNotice='';paint(n);
     try{n.job=await json('/api/model-nodes/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});n.submitting=false;if(n.removed)return;paint(n);save(n.record);await poll(n)}
     catch(e){n.submitting=false;if(n.removed)return;n.job={...n.job,state:'failed',error:e.message};paint(n);save(n.record)}
   }
+  // "Run on max" is ALWAYS visible. Discovery only labels it; when discovery or the run is refused
+  // (e.g. a gateway 403, no S3 scan folder, already the full scan) the node shows why instead of the
+  // button disappearing. Endpoints: GET /api/model-nodes/max-source, POST /api/model-nodes/run-on-max,
+  // then the normal GET /api/model-nodes/runs/:id polling (+ POST …/cancel).
+  const GB=b=>(b/1073741824).toFixed(1);
   async function refreshMaxSource(n){
-    const btn=n.node.querySelector('[data-nn-run-max]');if(!btn||!n.config?.captureId)return;
+    const btn=n.node.querySelector('[data-nn-run-max]');if(!btn||!n.config?.captureId)return null;
+    btn.hidden=false;
     try{const info=await json('/api/model-nodes/max-source?captureId='+encodeURIComponent(n.config.captureId));
-      if(info&&info.target){n.maxTarget=info.target;btn.hidden=false;btn.textContent=`Run on full scan · ${info.target.name} ${(info.target.bytes/1073741824).toFixed(1)} GB`;btn.title=`Import ${info.target.name} (${(info.target.bytes/1073741824).toFixed(1)} GB) and run this NN on the full scan`}
-      else{n.maxTarget=null;btn.hidden=true}}
-    catch{n.maxTarget=null;btn.hidden=true}
+      n.maxError='';
+      if(info&&info.target){n.maxTarget=info.target;btn.textContent=`Run on max · ${info.target.name} ${GB(info.target.bytes)} GB`;btn.title=`Import ${info.target.name} (${GB(info.target.bytes)} GB) and run this NN on the full scan`}
+      else{n.maxTarget=null;n.maxReason=({'already-max':'this source is already the largest scan in its folder','no-scan-folder':'this recording has no S3 scan folder to find a larger source in','s3-unavailable':`S3 is unavailable, so the full scan cannot be located${info?.detail?': '+info.detail:''}`})[info?.reason]||info?.reason||'no larger scan is available';btn.textContent='Run on max';btn.title=`No larger scan: ${n.maxReason}`}}
+    catch(e){n.maxTarget=null;n.maxError=`Run on max unavailable · ${e.message}`;btn.textContent='Run on max';btn.title=n.maxError}
+    document.dispatchEvent(new Event('workspace-change'));
+    return n.maxTarget;
   }
   async function runOnMax(n){
     if(!canEdit()){window.toast('Workspace is opening. Run the node after restoration finishes.');return}
     if(n.submitting||['processing','cancelling'].includes(n.job?.state))return;
     if(inputProblem(n)){window.toast(inputProblem(n));return}
     const problem=modelNodeProblem(n.config);if(problem){await configure(n);issue(problem);return}
-    const t=n.maxTarget;if(!t){window.toast('No larger scan is available for this recording.');return}
-    if(!window.confirm(`Run this NN on the full scan ${t.name} (${(t.bytes/1073741824).toFixed(1)} GB)?\nThis imports the full scan and can take a while.`))return;
+    const t=n.maxTarget||await refreshMaxSource(n);
+    const refuse=text=>{n.maxNotice=text;paint(n);window.toast(text)};
+    if(!t)return refuse(n.maxError||`Run on max refused · ${n.maxReason||'no larger scan is available for this recording'}`);
+    if(!window.confirm(`Run this NN on the full scan ${t.name} (${GB(t.bytes)} GB)?\nThis imports the full scan and can take a while.`))return;
     const request=modelNodeRequest(n.config,{});
     for(const key of ['inputConnected','depthEnhancement','depthSourceTopic','depthReferenceConnected','requiresAlignedColor','requiredModel','width','height'])delete request[key];
-    if(n.connected)disconnectOutput(n);viewResult(null);n.submitting=true;paint(n);
+    if(n.connected)disconnectOutput(n);viewResult(null);n.submitting=true;n.maxNotice='';paint(n);
     try{n.job=await json('/api/model-nodes/run-on-max',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});n.submitting=false;if(n.removed)return;paint(n);save(n.record);await poll(n)}
-    catch(e){n.submitting=false;if(n.removed)return;n.job={...n.job,state:'failed',error:e.message};paint(n);save(n.record)}
+    catch(e){n.submitting=false;if(n.removed)return;n.job={...n.job,state:'failed',error:`Run on max failed · ${e.message}`};paint(n);save(n.record)}
   }
   function view(n){viewTopic(n.record,n.config.topic);viewResult(n.job,{seekProcessed:true});n.node.classList.add('selected');n.node.scrollIntoView({block:'center',inline:'center'})}
   function add(record,topic,{config,job,open=true,restoring=false}={}){
@@ -127,7 +140,7 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
     const count=[...nodes.values()].filter(n=>n.record===record).length;
     config={...modelNodeDefaults(record.item.id,topic,id),inputConnected:true,...structuredClone(config||{})};
     const node=card('NN / Transformer','',Number.isFinite(config.x)?config.x:record.x+725,Number.isFinite(config.y)?config.y:(record.y||20)+count*250,'model');node.style.width=(config.width||310)+'px';if(config.height)node.style.height=config.height+'px';node.classList.add('model-node');node.dataset.modelNodeId=id;
-    node.querySelector('.body').innerHTML='<span class="nn-badge">NN / TRANSFORMER</span><small data-nn-input></small><small data-nn-depth-reference hidden></small><small data-nn-output></small><p data-nn-status role="status"></p><div class="nn-node-actions"><button class="btn" data-nn-config>Settings</button><button class="btn" data-nn-duplicate>Duplicate node</button><button class="btn" data-nn-preview>Preview frame</button><button class="btn primary" data-nn-run>Run topic</button><button class="btn" data-nn-run-max hidden>Run on max</button><button class="btn" data-nn-cancel hidden>Cancel</button><button class="btn" data-nn-view disabled>View PRE / POST</button><button class="btn" data-nn-connect disabled>Add to WEAVE</button></div>';
+    node.querySelector('.body').innerHTML='<span class="nn-badge">NN / TRANSFORMER</span><small data-nn-input></small><small data-nn-depth-reference hidden></small><small data-nn-output></small><p data-nn-status role="status"></p><div class="nn-node-actions"><button class="btn" data-nn-config>Settings</button><button class="btn" data-nn-duplicate>Duplicate node</button><button class="btn" data-nn-preview>Preview frame</button><button class="btn primary" data-nn-run>Run topic</button><button class="btn" data-nn-run-max>Run on max</button><button class="btn" data-nn-cancel hidden>Cancel</button><button class="btn" data-nn-view disabled>View PRE / POST</button><button class="btn" data-nn-connect disabled>Add to WEAVE</button></div>';
     const collector=ensureCollector();
     wireCollector(collector);
     const n={record,node,config,job,connected:false};nodes.set(id,n);record.nodes.add(node);if(config.inputConnected&&record.topics.has(topic))n.inputEdge=connect(record.topics.get(topic),node,'model-input-edge',{onDisconnect:()=>disconnectInput(n)});else config.inputConnected=false;
@@ -192,5 +205,10 @@ export function mountModelNodes({card,connect,redraw,ensureCollector,weave,viewT
     // SLAM-viewer per-feed NN: resolve a model node's raw input vs verified output so a feed can
     // toggle the NN in/out. `output` is the registered model-<id> catalog item (has url) when done.
     describe(id){const n=nodes.get(id);if(!n)return null;return {captureId:n.config.captureId,topic:n.config.topic,outputTopic:n.config.outputTopic,route:n.config.route,done:n.job?.state==='done',output:n.job?.output?structuredClone(n.job.output):null}},
-    has(id){return nodes.has(id)},addDepthEnhancement(record,topic){if(!canEdit()){window.toast('Workspace is opening. Add the node after restoration finishes.');return}const rgb=sameCameraRgb(record,topic);return add(record,rgb||topic,{open:false,config:{adapter:'depth-anything',modelId:'da3-small',output:'depth',depthEnhancement:true,depthSourceTopic:topic,depthReferenceConnected:true,inputConnected:!!rgb,requiresAlignedColor:!rgb}})},capture(){return [...nodes.values()].map(n=>({...n.config,x:n.node.offsetLeft,y:n.node.offsetTop,width:n.node.offsetWidth,height:n.node.offsetHeight,lastJobId:n.job?.id||n.config.lastJobId||null,connected:!!n.connected}))},viewNode(id){const n=nodes.get(id);if(n?.job?.state==='done')view(n)},removeRecord(record){for(const n of [...nodes.values()])if(n.record===record)discard(n)},clear({forget=false}={}){for(const n of [...nodes.values()]){discard(n);if(forget)try{localStorage.removeItem(modelNodeStorageKey(n.record.item.id))}catch{}}}};
+    has(id){return nodes.has(id)},
+    // Recording-workspace view of this recording's nodes (status + run / run on max / view).
+    list(captureId){return [...nodes.values()].filter(n=>!n.removed&&n.config.captureId===captureId).map(n=>{const busy=!!n.submitting||['processing','cancelling'].includes(n.job?.state),done=n.job?.state==='done';
+      return {id:n.config.nodeId,name:modelName(n),adapter:n.config.adapter,output:n.config.output,topic:n.config.topic,busy,done,state:n.job?.state||'idle',job:n.job||null,
+        status:n.node.querySelector('[data-nn-status]')?.textContent||'',maxLabel:n.node.querySelector('[data-nn-run-max]')?.textContent||'Run on max',maxTitle:n.node.querySelector('[data-nn-run-max]')?.title||'',maxError:n.maxNotice||n.maxError||''}})},
+    runNode(id){const n=nodes.get(id);if(n)return run(n,false)},runOnMaxNode(id){const n=nodes.get(id);if(n)return runOnMax(n)},configureNode(id){const n=nodes.get(id);if(n)return configure(n)},addDepthEnhancement(record,topic){if(!canEdit()){window.toast('Workspace is opening. Add the node after restoration finishes.');return}const rgb=sameCameraRgb(record,topic);return add(record,rgb||topic,{open:false,config:{adapter:'depth-anything',modelId:'da3-small',output:'depth',depthEnhancement:true,depthSourceTopic:topic,depthReferenceConnected:true,inputConnected:!!rgb,requiresAlignedColor:!rgb}})},capture(){return [...nodes.values()].map(n=>({...n.config,x:n.node.offsetLeft,y:n.node.offsetTop,width:n.node.offsetWidth,height:n.node.offsetHeight,lastJobId:n.job?.id||n.config.lastJobId||null,connected:!!n.connected}))},viewNode(id){const n=nodes.get(id);if(n?.job?.state==='done')view(n)},removeRecord(record){for(const n of [...nodes.values()])if(n.record===record)discard(n)},clear({forget=false}={}){for(const n of [...nodes.values()]){discard(n);if(forget)try{localStorage.removeItem(modelNodeStorageKey(n.record.item.id))}catch{}}}};
 }
