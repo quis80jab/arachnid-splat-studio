@@ -1935,7 +1935,10 @@ class ScanViewer {
     // colors by 255 (legacy contract from the SLAM live-stream where
     // RGB arrived as uint8 bytes). Skipping this scale makes every
     // point ~0.004 brightness — invisible on the dark background.
-    const heatRGB = (zCam) => {
+    // opts.depthRamp (optional, browser Studio only): the shared depth colormap t(0 near..1 far) ->
+    // [r,g,b] 0-255, so point-cloud depth colours match every 2D depth view. Callers that pass it
+    // must also pass a distinct opts.colorKey so the render cache never mixes ramps.
+    const heatRGB = typeof opts.depthRamp === "function" ? (zCam) => opts.depthRamp((zCam - near) / denom) : (zCam) => {
       let t = (zCam - near) / denom;
       if (t < 0) t = 0; else if (t > 1) t = 1;
       if (t < 0.5) { const s = t * 2;         return [(1 - s) * 255, s * 255, 0]; }

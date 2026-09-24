@@ -51,10 +51,16 @@ awaited to readiness (importCapture), `describeRecording`/`readBagIndex`
 
 ## UI — `glass/model-node-ui.js`
 
-- A **"Run on max"** button next to "Run topic" on the NN node. On node paint,
-  `refreshMaxSource(n)` calls the discovery endpoint: when a larger sibling
-  exists the button is shown and labelled with the target
-  (`Run on full scan · scan.bag 4.6 GB`); otherwise it is hidden.
+- A **"Run on max"** button next to "Run topic" on the NN node, and on every NN node listed
+  in the recording workspace (Depth and Reconstruction & LichtFeld sections). It is **always
+  visible**. `refreshMaxSource(n)` calls the discovery endpoint only to label it
+  (`Run on max · scan.bag 4.6 GB`). When discovery finds no larger scan, or any call is refused
+  (for example an auth gateway answering 403), the button stays visible and the node shows the
+  reason, e.g. `Run on max unavailable · GET /api/model-nodes/max-source → HTTP 403`.
+- Endpoints the control needs: `GET /api/model-nodes/max-source?captureId=…`,
+  `POST /api/model-nodes/run-on-max`, then `GET /api/model-nodes/runs/:id` (polling) and
+  `POST /api/model-nodes/runs/:id/cancel` (Cancel). The normal run path also uses
+  `POST /api/model-nodes/runs`, and `GET /api/model-nodes/runs/:id/artifact` serves PRE/POST.
 - Clicking confirms (big/long) then POSTs the same run request to
   `/api/model-nodes/run-on-max`; the node's normal job polling, PRE/POST view and
   **Add to WEAVE** work unchanged, so a completed max run weaves like any other
