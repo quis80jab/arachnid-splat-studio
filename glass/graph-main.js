@@ -114,43 +114,66 @@ function resolveSlamViewerDetail(entry){
 // the async ResizeObserver, which otherwise leaves the edges misaligned and briefly un-grabbable.
 function setSlamStatus(entry,text){const el=entry.node.querySelector('[data-slam-status]');if(el)el.textContent=text;redraw()}
 function openSlamViewer(entry){try{const detail=resolveSlamViewerDetail(entry);entry.connected=true;document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail,bubbles:true}))}catch(e){window.toast(e.message);setSlamStatus(entry,e.message)}}
+// Grounding core, shared by the Advanced SLAM graph node and the recording workspace Depth section.
+const groundedBy=new Map();// source captureId -> [{captureId,topic,name,item}]
+async function pollJob(job,{onStage,alive=()=>true,label='Job'}={}){
+ while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);let next=null;try{next=await jr.json()}catch{}if(!jr.ok)throw Error(next?.error||`GET /api/jobs/${job.id} → HTTP ${jr.status}`);job=next;if(!alive())return null;if(job.stage)onStage?.(job.stage)}
+ if(job.state!=='done')throw Error(job.error||`${label} failed`);return job;
+}
+async function postJson(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data=null;try{data=await r.json()}catch{}if(!r.ok)throw Error(data?.error||`POST ${url} → HTTP ${r.status}${r.status===403?' · forbidden by the gateway/auth proxy':''}`);return data}
+// /api/depth/ground/run takes the COLOUR topic as `topic` (Depth Anything input) and the recorded
+// metric depth as `depthTopic`. (The node previously sent the depth topic as `topic`, which the
+// server refuses with "Select a color image topic".)
+function groundingColorTopic(captureId,depthTopic,preferred){
+ const record=[...imports.records.values()].find(r=>r.item.id===captureId);if(!record)throw Error('Recording is unavailable');
+ if(preferred&&record.topics.get(preferred)?.dataset.rgbInput==='true')return preferred;
+ const rgb=[...record.topics].filter(([,n])=>n.dataset.rgbInput==='true').map(([t])=>t);
+ const camera=/^(.*)\/depth(?:\/|$)/i.exec(depthTopic||'')?.[1];
+ const same=camera?rgb.find(t=>t.startsWith(camera+'/')):null;
+ const pick=same||rgb.find(t=>/color|rgb/i.test(t))||rgb[0];if(!pick)throw Error('Grounding needs an RGB colour topic in the same recording');return pick;
+}
+async function runGrounding({captureId,topic,depthTopic,model='da3-small',maxFrames=8,onStage,alive}){
+ const colorTopic=groundingColorTopic(captureId,depthTopic,topic);
+ const job=await pollJob(await postJson('/api/depth/ground/run',{id:captureId,topic:colorTopic,...(depthTopic?{depthTopic}:{}),model,maxFrames}),{onStage,alive,label:'Grounding'});if(!job)return null;
+ const grounded=job.output;if(!grounded)throw Error('Grounding produced no catalog output');
+ const record=await openCapture(grounded),gtopic=job.depthTopic||GROUNDED_DEPTH_TOPIC;
+ const list=groundedBy.get(captureId)||[];if(!list.some(g=>g.captureId===grounded.id))list.unshift({captureId:grounded.id,topic:gtopic,name:grounded.name,item:grounded});groundedBy.set(captureId,list);
+ return {job,grounded,record,topic:gtopic,frames:job.frames};
+}
 async function groundDepth(entry){
  const feed=entry.feeds.depth;
  if(!feed||feed.type!=='topic'||feed.grounded)return window.toast('Connect a sensor depth topic to ground first');
  const btn=entry.node.querySelector('[data-ground]');btn.disabled=true;setSlamStatus(entry,'Grounding depth · Depth Anything + recorded metric depth…');
  try{
-  const r=await fetch('/api/depth/ground/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:feed.captureId,topic:feed.topic,model:'da3-small',maxFrames:8})});
-  let job=await r.json();if(!r.ok)throw Error(job.error||'Grounding refused');
-  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Grounding failed');if(!entry.node.isConnected)return;if(job.stage)setSlamStatus(entry,'Grounding · '+job.stage)}
-  if(job.state!=='done')throw Error(job.error||'Grounding failed');
-  const grounded=job.output;if(!grounded)throw Error('Grounding produced no catalog output');
-  const record=await openCapture(grounded);
-  const gtopic=job.depthTopic||GROUNDED_DEPTH_TOPIC,source=record.topics.get(gtopic);
+  const colorFeed=entry.feeds.color?.type==='topic'&&entry.feeds.color.captureId===feed.captureId?entry.feeds.color.topic:null;
+  const g=await runGrounding({captureId:feed.captureId,topic:colorFeed,depthTopic:feed.topic,model:'da3-small',maxFrames:8,onStage:s=>setSlamStatus(entry,'Grounding · '+s),alive:()=>entry.node.isConnected});if(!g)return;
+  const source=g.record.topics.get(g.topic);
   detachSlamFeedEdge(entry,'depth');
-  entry.feeds.depth={type:'topic',captureId:grounded.id,topic:gtopic,grounded:true};
+  entry.feeds.depth={type:'topic',captureId:g.grounded.id,topic:g.topic,grounded:true};
   if(source)entry.edges.depth=connect(source,entry.node,'slam-depth-edge',{onDisconnect:()=>{entry.feeds.depth=null;entry.edges.depth=null;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}});
-  setSlamStatus(entry,`Grounded metric depth ready · ${job.frames||''} frames`);updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
+  setSlamStatus(entry,`Grounded metric depth ready · ${g.frames||''} frames`);updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'));
  }catch(e){setSlamStatus(entry,'Grounding failed · '+e.message);window.toast(e.message)}finally{btn.disabled=false}
 }
 // Turn the viewer's resolved inputs into a trainable metric COLMAP dataset (VIO/ARKit metric poses
 // + grounded-depth seeds). Requires the grounded depth feed, a colour feed and a metric pose mode.
+async function runMakeDataset(entry,{onStage,alive}={}){
+ const detail=resolveSlamViewerDetail(entry);
+ if(detail.depth.mode!=='grounded')throw Error('Ground the depth first — the metric dataset seeds from the grounded depth feed');
+ if(!detail.color)throw Error('Connect a colour feed to colour the dataset');
+ const poseRef=detail.pose?.vio||detail.pose?.ipad;
+ if(!detail.pose?.metric||!poseRef?.ref?.id||!poseRef?.topic)throw Error('Set the pose mode to VIO or iPad — a metric pose anchor is required (COLMAP alone is scale-ambiguous)');
+ const spec={color:{id:detail.color.ref.id,topic:detail.color.topic},depth:{id:detail.depth.ref.id,topic:detail.depth.topic},
+  pose:{id:poseRef.ref.id,topic:poseRef.topic,mode:detail.pose.mode,metric:true},maxFrames:32};
+ const job=await pollJob(await postJson('/api/slam-viewer/dataset',spec),{onStage,alive,label:'Dataset preparation'});
+ document.dispatchEvent(new Event('workspace-change'));return job;
+}
 async function makeDataset(entry){
  const btn=entry.node.querySelector('[data-make-dataset]');
- let detail;try{detail=resolveSlamViewerDetail(entry)}catch(e){return window.toast(e.message)}
- if(detail.depth.mode!=='grounded')return window.toast('Ground the depth first — the metric dataset seeds from the grounded depth feed');
- if(!detail.color)return window.toast('Connect a colour feed to colour the dataset');
- const poseRef=detail.pose?.vio||detail.pose?.ipad;
- if(!detail.pose?.metric||!poseRef?.ref?.id||!poseRef?.topic)return window.toast('Set the pose mode to VIO or iPad — a metric pose anchor is required (COLMAP alone is scale-ambiguous)');
+ try{resolveSlamViewerDetail(entry)}catch(e){return window.toast(e.message)}
  btn.disabled=true;setSlamStatus(entry,'Preparing metric LichtFeld dataset…');
  try{
-  const spec={color:{id:detail.color.ref.id,topic:detail.color.topic},depth:{id:detail.depth.ref.id,topic:detail.depth.topic},
-   pose:{id:poseRef.ref.id,topic:poseRef.topic,mode:detail.pose.mode,metric:true},maxFrames:32};
-  const r=await fetch('/api/slam-viewer/dataset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(spec)});
-  let job=await r.json();if(!r.ok)throw Error(job.error||'Dataset preparation refused');
-  while(job.state==='processing'){await new Promise(x=>setTimeout(x,1200));const jr=await fetch('/api/jobs/'+job.id);job=await jr.json();if(!jr.ok)throw Error(job.error||'Dataset preparation failed');if(!entry.node.isConnected)return;if(job.stage)setSlamStatus(entry,'Dataset · '+job.stage)}
-  if(job.state!=='done')throw Error(job.error||'Dataset preparation failed');
+  const job=await runMakeDataset(entry,{onStage:s=>setSlamStatus(entry,'Dataset · '+s),alive:()=>entry.node.isConnected});if(!job)return;
   setSlamStatus(entry,`Metric LichtFeld dataset ready · ${job.datasetId} · ${job.dataset?.frames||''} frames · ${job.dataset?.points3D||''} seeds (${job.dataset?.scaleSource||'vio'})`);
-  document.dispatchEvent(new Event('workspace-change'));
  }catch(e){setSlamStatus(entry,'Dataset failed · '+e.message);window.toast(e.message)}finally{btn.disabled=false}
 }
 function updateSlamViewer(entry){
@@ -351,18 +374,23 @@ function layoutDataFeeds(record){
  for(const node of record.dataTopics){node.hidden=!record.dataExpanded;if(record.dataExpanded){if(!node.dataset.dataPlaced){node.style.left=group.offsetLeft+'px';node.style.top=y+'px';node.dataset.dataPlaced='true'}y=Math.max(y,node.offsetTop+node.offsetHeight+6)}}
  redraw();document.dispatchEvent(new Event('workspace-change'));
 }
-function recoveryNode(record,color){
- if(record.recovery?.isConnected){record.recovery.scrollIntoView({block:'nearest',inline:'nearest'});return}
- const node=card('Recover poses · COLMAP','Reconstruct camera poses from this color topic.',record.x+650,320,'recovery');record.recovery=node;record.nodes.add(node);connect(color.node,node,'recovery-edge');
- const run=document.createElement('button');run.className='btn inspect';run.textContent='Recover from 32 frames';const note=document.createElement('small');note.className='node-note';note.textContent='Relative scale until anchored · no GPS is invented';node.querySelector('.body').append(run,note);
- run.onclick=async()=>{run.disabled=true;node.classList.add('busy');try{
-  const response=await fetch('/api/recover-pose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:record.item.id,topic:color.topic,maxFrames:32})});let job=await response.json();if(!response.ok)throw Error(job.error);
-  while(job.state==='processing'){await new Promise(resolve=>setTimeout(resolve,1000));const response=await fetch('/api/jobs/'+job.id);job=await response.json();if(!response.ok)throw Error(job.error);if(!record.node.isConnected)return;note.textContent=job.stage}
-  if(job.state!=='done')throw Error(job.error||'Pose recovery failed');if(!record.node.isConnected)return;
-  record.track=job.result.track;if(activeRecord===record)showRecoveredTrack(record.track);note.textContent=job.result.gate.reason;node.classList.add('complete');
-  const recovered=await openCapture(job.output);if(recovered?.node)connect(node,recovered.node);await weave.add(job.output,undefined,{quiet:true});
- }catch(error){note.textContent=error.message;node.classList.add('error')}finally{node.classList.remove('busy');run.disabled=false;redraw()}};
- redraw();
+// COLMAP pose recovery from the MCAP colour topic (Poses section of the recording workspace).
+const recoveryStates=new Map();// captureId -> {state,stage,error,gate}
+async function runPoseRecovery(record,topic,{maxFrames=32,onStage}={}){
+ if(!record?.item)throw Error('Recording is unavailable');if(!topic)throw Error('Choose a colour topic');
+ const state={state:'processing',stage:'Submitting'};recoveryStates.set(record.item.id,state);
+ try{
+  const job=await pollJob(await postJson('/api/recover-pose',{id:record.item.id,topic,maxFrames}),{onStage:s=>{state.stage=s;onStage?.(s)},alive:()=>record.node.isConnected,label:'Pose recovery'});
+  if(!job)throw Error('Recording was removed');
+  record.track=job.result.track;if(activeRecord===record)showRecoveredTrack(record.track);
+  Object.assign(state,{state:'done',gate:job.result?.gate?.reason||''});
+  const recovered=await openCapture(job.output);if(recovered?.node)connect(record.node,recovered.node);await weave.add(job.output,undefined,{quiet:true});
+  redraw();document.dispatchEvent(new Event('workspace-change'));return job;
+ }catch(error){Object.assign(state,{state:'failed',error:error.message});throw error}
+}
+function openRecordingWorkspace(record,section='viewers'){
+ if(record?.source)focusRecord(record);
+ document.dispatchEvent(new CustomEvent('studio-workspace-open',{detail:{section}}));
 }
 const imports=createWorkspaceImports({
  keyOf:item=>[...imports.records.values()].find(record=>record.item.id===item.id&&(record.item.provider||'catalog')===(item.provider||'catalog'))?.key||sourceKey(item),
@@ -383,11 +411,11 @@ const imports=createWorkspaceImports({
  async ready(record){
   const {source:src,item}=record;const node=record.node;node.classList.remove('busy');node.classList.add('complete');node.dataset.captureId=item.id;node.title=item.source||item.name;
   node.querySelector('.head b').textContent=item.name;node.querySelector('.body').textContent=`${(item.bytes/1048576).toFixed(1)} MB · ${item.kind.toUpperCase()}\n${src.channels.size} topics · ${src.chunkCount} chunks`;
+  // One recording workspace (right rail) replaces the scattered per-feature pages: viewers +
+  // advanced SLAM, depth, poses/COLMAP and reconstruction/LichtFeld are toggle sections there.
+  actionButton(record,'Open workspace',()=>openRecordingWorkspace(record)).classList.add('primary');
   actionButton(record,'View topics',()=>focusRecord(record));
-  actionButton(record,'SLAM preview',()=>addSlam(record));actionButton(record,'Advanced SLAM',()=>addSlamViewer(record));registerPort(node,'out',{kind:'capture',captureId:item.id},'Recording output · connect to SLAM preview');
-  actionButton(record,'Build dataset',()=>showReconstruction(item,{focusPrepare:true}));
-  actionButton(record,'Run LichtFeld',()=>showReconstruction(item)).classList.add('primary');
-  actionButton(record,'View splats',()=>showReconstruction(item,{focusResults:true}));
+  actionButton(record,'SLAM preview',()=>addSlam(record));registerPort(node,'out',{kind:'capture',captureId:item.id},'Recording output · connect to SLAM preview');
   let topicY=record.y,color=null;const ordered=topicEntriesForView(src),nonvisual=ordered.filter(([,c])=>!topicIsVisual(c,src.schemas?.get(c.schemaId)?.name||''));record.dataTopics=[];record.dataExpanded=false;
   if(nonvisual.length){const group=card('Data feeds',`${nonvisual.length} non-visual topics`,record.x+310,record.y+14+(ordered.length-nonvisual.length)*35,'data-feeds');group.classList.add('data-feeds');group.style.width='350px';group.querySelector('.head button').hidden=true;group.querySelector('.body').innerHTML='<span class="data-summary">Poses, calibration, IMU and metadata. Kept in the recording and available to WEAVE.</span><button class="btn" data-toggle-feeds aria-expanded="false"></button>';group.querySelector('[data-toggle-feeds]').onclick=()=>{record.dataExpanded=!record.dataExpanded;layoutDataFeeds(record)};record.dataNode=group;record.nodes.add(group);connect(node,group)}
   for(const [id,channel]of ordered){
@@ -415,7 +443,6 @@ const imports=createWorkspaceImports({
   if(record.dataNode)record.dataNode.style.top=(topicY+12)+'px';
   const newCollector=!collector?.isConnected,clusterRight=Math.max(...[...record.nodes].filter(n=>!n.hidden).map(n=>n.offsetLeft+n.offsetWidth));
   ensureCollector({x:clusterRight+48,y:record.node.offsetTop});record.fitCollector=newCollector?collector:null;
-  if(color&&item.kind==='mcap')actionButton(record,'Recover poses · COLMAP',()=>recoveryNode(record,color));
   // Registration with Weave must never turn an import into a navigation action.
   if(['mcap','bag'].includes(item.kind))try{await weave.add(item,[],{quiet:true,description:{topics:[...src.channels].map(([id,c])=>({topic:c.topic,count:src.chanTimeline.get(id)?.length||0}))}})}catch(error){sourceStatus(`Topics ready · collector: ${error.message}`,'error')}
   // THERMAL SIDECAR: cached S3 bags without thermal.bin get an explicit attach action.
@@ -459,6 +486,26 @@ addNN.onclick=()=>{
  document.querySelector('#modal').close();modelNodes.add(record,topic);
 };
 
+// Recording workspace API (recording-workspace.js). Read-mostly views of graph state + the shared
+// job cores; the workspace never manipulates graph DOM directly.
+window.studioWorkspaceApi={
+ record:id=>[...imports.records.values()].find(r=>r.item.id===id&&r.state==='ready')||null,
+ records:()=>[...imports.records.values()].filter(r=>r.state==='ready'&&r.source),
+ focusTopic:(record,topic)=>focusRecord(record,topic),
+ openCapture,
+ modelNodes:captureId=>[...modelNodes.list(captureId),...(customNodes.list?.(captureId)||[])],
+ runNode:id=>modelNodes.runNode(id),runOnMax:id=>modelNodes.runOnMaxNode(id),viewNode:id=>modelNodes.viewNode(id),configureNode:id=>modelNodes.configureNode(id),
+ addDepthEnhancement:(record,topic)=>modelNodes.addDepthEnhancement(record,topic),
+ detectVio:captureId=>{const r=[...imports.records.values()].find(x=>x.item.id===captureId);return r?detectVioPose(r):null},
+ groundedFor:captureId=>{const out=[...(groundedBy.get(captureId)||[])],base=[...imports.records.values()].find(r=>r.item.id===captureId)?.item.name.replace(/\.[^.]+$/,'');for(const r of imports.records.values())if(r.state==='ready'&&(r.item.sourceCaptureId===captureId||(/^grounded-/.test(r.item.id)&&base&&r.item.name===`${base}-grounded.mcap`))&&r.topics?.has(GROUNDED_DEPTH_TOPIC)&&!out.some(g=>g.captureId===r.item.id))out.push({captureId:r.item.id,topic:GROUNDED_DEPTH_TOPIC,name:r.item.name,item:r.item});return out},
+ groundDepth:({captureId,topic,depthTopic,model,maxFrames,onStage})=>runGrounding({captureId,topic,depthTopic,model,maxFrames,onStage}),
+ resolveAdvanced:entry=>resolveSlamViewerDetail(entry),
+ makeDataset:(entry,{onStage}={})=>runMakeDataset(entry,{onStage}),
+ recoverPoses:(record,topic,options)=>runPoseRecovery(record,topic,options),
+ recoveryState:captureId=>recoveryStates.get(captureId)||null,
+ showReconstruction:(item,options)=>showReconstruction(item,options),
+};
+document.dispatchEvent(new Event('studio-workspace-api'));
 const panes=mountPaneControls({onChange:()=>document.dispatchEvent(new Event('workspace-change'))});
 document.addEventListener('studio-window-menu',()=>panes.openMenu());
 document.addEventListener('studio-map-focus',e=>{const state=panes.capture();panes.restore({...state,maximized:e.detail?'map':null,...(e.detail?{visible:{...state.visible,review:true,map:true}}:{})});document.dispatchEvent(new Event('workspace-change'))});
