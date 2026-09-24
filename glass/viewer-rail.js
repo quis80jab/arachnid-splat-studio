@@ -26,6 +26,7 @@ sections.section('viewers','Viewers','RGB · depth · thermal · 3D SLAM');
 sections.section('depth','Depth','model · run · ground · legend');
 sections.section('poses','Poses','recorded · VIO · COLMAP');
 sections.section('reconstruction','Reconstruction & LichtFeld','budget · voxel · dataset · train · results');
+sections.section('annotations','Annotations','overlay · counts per frame · colored / masked / JSON export');
 function pane(title,id){
   const p=node('section','viewer-rail-pane');p.id=id;
   const h=node('header','viewer-pane-head'),titleNode=node('strong','',title),dot=node('span','viewer-state-dot');dot.dataset.state='idle';

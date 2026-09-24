@@ -315,6 +315,20 @@ export function mountRecordingWorkspace(sections,{viewers,reconstruction}={}){
     document.addEventListener('workspace-change',()=>{if(R.open)renderNodeList(nnBox,recordNow(),()=>true,'NN nodes · run on max','No NN node on this recording yet. Add one from an image topic (NN＋) or the Depth section.')});
   }
 
+  // ======== ANNOTATIONS ======== (annotation-workspace.js is imported on first open)
+  const A=sections.get('annotations');
+  if(A){
+    let mounted=null,pending=null;
+    document.addEventListener('annotation-select',e=>{pending=e.detail;mounted?.select(e.detail)});
+    A.refresh=()=>mounted?.refresh();
+    A.onOpen(async()=>{
+      if(!mounted){A.body.replaceChildren(el('p','rw-empty','Loading annotations…'));
+        try{const {mountAnnotationSection}=await import('./annotation-workspace.js');mounted=mountAnnotationSection(A,{recordNow,current:()=>current});if(pending)mounted.select(pending)}
+        catch(e){A.body.replaceChildren(el('p','rw-error','Annotations unavailable · '+e.message));return}}
+      mounted.refresh();
+    });
+  }
+
   // A list of model nodes with an always-visible "Run on max" that explains itself when refused.
   function renderNodeList(box,record,filter,title,empty){
     box.replaceChildren(el('h4','',title));const a=api();if(!a||!record){box.append(el('p','rw-empty','Select a recording first.'));return}

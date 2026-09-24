@@ -1,0 +1,37 @@
+/* Annotation node (graph card) + recording workspace "Annotations" section. ARACHNID instrument style:
+   near-black panels, mono type, green signal accent (#00ff88), amber/red for state. */
+.annotation-node{border-left:3px solid #00ff88!important;overflow:visible}
+.annotation-node>.body{white-space:normal;padding:10px!important;display:flex;flex-direction:column;gap:6px}
+.annot-badge{font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#00ff88}
+.annotation-node .body>small{color:#aab5c5;font-size:10px;overflow-wrap:anywhere}
+.annot-fields{display:grid;grid-template-columns:1.6fr .8fr .8fr;gap:6px}
+.annot-fields label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#9aa7b8;min-width:0}
+.annot-fields select,.annot-fields input{font:10px 'IBM Plex Mono',monospace;padding:4px;background:#11151a;color:#dde7f3;border:1px solid #39424f;min-width:0}
+.annot-chips{display:flex;flex-wrap:wrap;gap:4px}
+.annot-chip{display:inline-flex;align-items:center;gap:4px;font:10px 'IBM Plex Mono',monospace;color:#dde7f3;border:1px solid color-mix(in srgb,var(--chip) 60%,#2a3038);border-left:6px solid var(--chip);border-radius:3px;padding:2px 6px 2px 3px;background:#15191e;cursor:pointer}
+.annot-chip input{margin:0;accent-color:var(--chip)}
+.annot-chip:has(input:not(:checked)){opacity:.5}
+.annot-counts{margin:0;font:11px 'IBM Plex Mono',monospace;color:#00ff88;line-height:1.5;overflow-wrap:anywhere}
+.annot-status{margin:0;font-size:10px;line-height:1.5;color:#aebdce;overflow-wrap:anywhere}.annot-status:empty,.annot-counts:empty{display:none}
+.annot-status[data-tone=error]{color:#ff9c8a}.annot-status[data-tone=warn]{color:#e6c46f}.annot-status[data-tone=ready]{color:#7fe0ae}.annot-status[data-tone=processing]{color:#ffc07a}
+#edges .annotation-input-edge{stroke:#00ff88;stroke-width:2;stroke-dasharray:6 4}
+/* Workspace section */
+.annot-conf-value{font:11px 'IBM Plex Mono',monospace;color:#00ff88;align-self:center;min-width:34px}
+.annot-viewer .annot-preview{width:100%;height:auto;border-radius:3px;background:#090b0e;border:1px solid #2c323b}
+.annot-frame-counts{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:11px 'IBM Plex Mono',monospace;color:#e3e9f1}
+.annot-count{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:3px;background:#15191e;border:1px solid #2f3640}
+.annot-count i{width:8px;height:8px;border-radius:2px;background:var(--chip);display:inline-block}
+.annot-frame-counts b{color:#00ff88;font-weight:500}
+.annot-timeline{width:100%;height:46px;border-radius:3px;cursor:pointer;display:block;border:1px solid #2c323b}
+.annot-timeline:focus-visible{outline:1px solid #00ff88}
+.annot-slider{width:100%;accent-color:#00ff88}
+.annot-frame-label{font:10px 'IBM Plex Mono',monospace;color:#8e9aab}
+.annot-table-box summary{cursor:pointer;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9fb0c6;text-transform:uppercase;padding:4px 0}
+.annot-table{width:100%;border-collapse:collapse;font:10px 'IBM Plex Mono',monospace;color:#cfd8e3;display:block;max-height:240px;overflow:auto}
+.annot-table th{position:sticky;top:0;background:#1a1e24;color:#9fb0c6;text-align:right;padding:3px 6px;font-weight:500}
+.annot-table td{text-align:right;padding:2px 6px;border-top:1px solid #242a32}
+.annot-table tr[data-index]{cursor:pointer}.annot-table tr[data-index]:hover td{background:#222831}
+.annot-table tr.current td{background:#12301f;color:#00ff88}
+.annot-links{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.annot-links a.small-btn{text-decoration:none}
+.annot-path{font:9px 'IBM Plex Mono',monospace;color:#8e9aab;overflow-wrap:anywhere;flex-basis:100%}
