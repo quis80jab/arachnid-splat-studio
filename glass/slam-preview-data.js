@@ -1,3 +1,4 @@
+import {pointCloudDepthOptions} from './depth-colormap.js';
 import {ScanViewer, IndexedMcapSource, decodeJpegToRGB, decodeTransform} from './reader/scan-viewer.js';
 import {BagSource} from './bag-source.js';
 import {indexedMessage, decodeMessage, nearestTimelineIndex} from './review-data.js';
@@ -226,7 +227,7 @@ export function createAccumulation(slam,{budget,voxel,framePoints=ACCUMULATION_D
   function ingest(f){
     if(visited.has(f.index))return [];visited.add(f.index);state.frames++;
     if(!f.pose){state.skipped++;sync();return []}
-    const added=acc.add(f.viewer.pointsForRenderer(0,{world:true,colorSource:f.hasColor?'rgb':'heatmap',maxPoints:framePoints}));
+    const added=acc.add(f.viewer.pointsForRenderer(0,{world:true,colorSource:f.hasColor?'rgb':'heatmap',maxPoints:framePoints,...pointCloudDepthOptions()}));
     state.posed++;sync();if(added.length)onFrame(added,f);return added;
   }
   async function run(from){

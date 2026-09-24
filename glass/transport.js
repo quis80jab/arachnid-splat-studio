@@ -7,6 +7,7 @@ import {createFrameRunner,inferenceSpec,resultCaption} from './segmentation-fram
 import {decodePreviewPixels} from './preview-pixels.js';
 import {renderThermalPreview,thermalCaption} from './thermal-preview.js';
 import {topicEntriesForView} from './workspace-imports.js';
+import {paintDepth,renderDepthLegend,depthValuesFromMessage,float32Depth,onDepthRangeChange,clearDepthRange} from './depth-colormap.js';
 
 const bar=document.createElement('section');bar.id='transport';bar.className='glass';
 bar.innerHTML=`<div id="dock-resize" role="separator" aria-label="Resize review dock" aria-orientation="horizontal" tabindex="0"></div>
@@ -36,6 +37,13 @@ document.querySelector('header').insertBefore(viewToggle,document.querySelector(
 const dialog=document.createElement('dialog');dialog.id='model-dialog';dialog.innerHTML=`<div class="transport-row"><h2>Segmentation model</h2><button class="btn" id="model-close">Close</button></div><label>Model<select id="models"><option value="">None</option></select></label><label>Confidence <input id="confidence" type="range" min="0.05" max="0.95" step="0.05" value="0.25"><output id="confidence-value">0.25</output></label><div class="model-result"><b>Result provenance</b><p id="model-provenance">No saved operation for this MCAP frame.</p></div><label>Input size<select id="segment-size" aria-label="Segmentation input size"><option value="256">256 px</option><option value="384">384 px</option><option value="512" selected>512 px</option><option value="640">640 px</option><option value="768">768 px</option><option value="1024">1024 px</option></select></label><p class="runner-note">Run the color frame in view. Semantic classes use different colors; the result stays bound to this frame and these model settings.</p><div class="transport-row"><button id="model-run-frame" class="btn primary" disabled>Run this frame</button><button id="model-cancel-frame" class="btn" hidden>Cancel</button></div><p id="segment-run-status" role="status" aria-live="polite"></p><button class="btn" id="model-locate">Show this frame on the map ↗</button>`;document.body.append(dialog);
 const large=document.createElement('dialog');large.id='image-dialog';large.innerHTML='<div class="transport-row"><h2 id="large-title">Frame</h2><button class="btn" id="large-close">Close</button></div><canvas></canvas>';document.body.append(large);
 const $=s=>document.querySelector(s);
+// One shared depth colormap + metre legend for PRE (sensor/grounded depth) and POST (Depth Anything).
+const preDepthLegend=document.createElement('div');preDepthLegend.id='pre-depth-legend';preDepthLegend.hidden=true;$('#pre-caption').after(preDepthLegend);
+const postDepthLegend=document.createElement('div');postDepthLegend.id='post-depth-legend';postDepthLegend.hidden=true;$('#post-caption').after(postDepthLegend);
+const depthViews={pre:null,post:null};
+function paintDepthSide(side,view){const res=paintDepth($(`#${side}-canvas`),{...view,viewId:'dock-'+side});$(`#${side}-canvas`).hidden=false;$(`#${side}-empty`).hidden=true;const legend=side==='pre'?preDepthLegend:postDepthLegend;legend.hidden=false;renderDepthLegend(legend,{range:res.range,metric:view.metric,label:view.label});return res}
+function dropDepthSide(side){depthViews[side]=null;clearDepthRange('dock-'+side);(side==='pre'?preDepthLegend:postDepthLegend).hidden=true}
+let depthRepaintQueued=false;onDepthRangeChange(()=>{if(depthRepaintQueued)return;depthRepaintQueued=true;setTimeout(()=>{depthRepaintQueued=false;for(const side of ['pre','post'])if(depthViews[side]&&!$(`#${side}-canvas`).hidden)paintDepthSide(side,depthViews[side])},0)});
 const resultLegend=document.createElement('div');resultLegend.className='segment-legend';resultLegend.setAttribute('aria-label','Segmentation class coverage');resultLegend.hidden=true;$('#post-caption').after(resultLegend);
 let src,file,id,index=0,mode='mcap',token=0,recordingGeneration=0,playing=false,timer=null,marks=[],model='',modelLabel='',confidence=.25,summary=null,savedTrack=null,currentTrack=null,currentTime=null,playheadTime=null,recordingClock=null,syncGap=0;
 let workspaceReviews=new Map();
@@ -63,7 +71,7 @@ function saveMarkers(){localStorage.setItem(storageKey(),JSON.stringify(marks));
 function markerList(){const box=$('#markers');box.replaceChildren();for(const mark of marks.filter(m=>m.topic===id)){let wrap=document.createElement('span');wrap.className='marker-group';let b=document.createElement('button');b.className='marker';b.textContent=`◆ ${mark.name} · ${mark.frame+1}`;b.onclick=()=>{stop();if(mode==='mcap'&&Number.isFinite(mark.time)){const match=nearestTimelineIndex(src?.chanTimeline.get(id),mark.time);if(match){playheadTime=mark.time;index=match.index;syncGap=match.gap;render({keepPlayhead:true})}}else{index=mark.frame;render()}};let del=document.createElement('button');del.className='marker-delete';del.textContent='×';del.setAttribute('aria-label',`Delete marker ${mark.name}`);del.onclick=()=>{marks=marks.filter(m=>m!==mark);saveMarkers();markerList()};wrap.append(b,del);box.append(wrap)}}
 function labelTime(seconds){if(!Number.isFinite(seconds))return 'Time unavailable';let s=Math.max(0,seconds);return `${String(Math.floor(s/60)).padStart(2,'0')}:${(s%60).toFixed(3).padStart(6,'0')}`}
 function status(text,state='ready'){$('#decode-state').textContent=text;$('#review-dot').className='status-dot '+state}
-function clearCanvases(){resultLegend.hidden=true;$('#pre-data').hidden=true;for(const side of ['pre','post']){$(`#${side}-canvas`).hidden=true;$(`#${side}-empty`).hidden=false}}
+function clearCanvases(){resultLegend.hidden=true;dropDepthSide('pre');dropDepthSide('post');$('#pre-data').hidden=true;for(const side of ['pre','post']){$(`#${side}-canvas`).hidden=true;$(`#${side}-empty`).hidden=false}}
 function activeModelNode(){return modelNodePreview?.request?.nodeId&&modelNodePreview.request.captureId===file?.id&&modelNodePreview.request.topic===src?.channels?.get(id)?.topic?modelNodePreview:null}
 function modelControls(){updateInferenceControls();$('#confidence').value=confidence;$('#confidence-value').value=confidence.toFixed(2);$('#model-choice').textContent='Segmentation · '+(model?(modelLabel||model).replace(/\.(pt|onnx)$/i,''):'None')+' ⌄';const active=activeModelNode();if(active)$('#model-choice').textContent='NN · '+active.request.modelId.split('/').at(-1)+' ⌄';$('#exit-node-review').hidden=!active;$('#model-provenance').textContent=mode==='saved'&&summary?summaryModelLine(summary):'No saved operation for this MCAP frame.'}
 async function drawBitmap(side,blob,own){const bitmap=await createImageBitmap(blob);if(own!==token){bitmap.close();return false}const canvas=$(`#${side}-canvas`);canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();canvas.hidden=false;$(`#${side}-empty`).hidden=true;return true}
@@ -78,19 +86,10 @@ async function drawPayload(d,own){
  if(d.thermal){const stats=await renderThermalPreview($('#pre-canvas'),new Blob([bytes]),{stale:()=>own!==token});if(!stats)return;$('#pre-empty').hidden=true;$('#pre-caption').textContent=thermalCaption(d,stats);return}
  if(/jpeg|jpg|png/i.test(d.encoding||'')){await drawBitmap('pre',new Blob([bytes]),own);return}
  if(!d.width||!d.height)throw Error('Image dimensions are missing');
- if(d.encoding==='32FC1'){
-  const step=d.step||d.width*4;if(step<d.width*4||bytes.length<step*(d.height-1)+d.width*4)throw Error('Incomplete float depth pixels');
-  const raw=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),canvas=$('#pre-canvas'),ctx=canvas.getContext('2d');canvas.width=d.width;canvas.height=d.height;
-  let lo=Infinity,hi=-Infinity,valid=0;for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){const v=raw.getFloat32(y*step+x*4,!d.is_bigendian);if(Number.isFinite(v)&&v>0){lo=Math.min(lo,v);hi=Math.max(hi,v);valid++}}
-  const im=ctx.createImageData(d.width,d.height);for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){const v=raw.getFloat32(y*step+x*4,!d.is_bigendian),i=(y*d.width+x)*4,ok=Number.isFinite(v)&&v>0,t=ok?(v-lo)/Math.max(1e-12,hi-lo):0;im.data[i]=ok?30+180*t:0;im.data[i+1]=ok?175-80*t:0;im.data[i+2]=ok?205-155*t:0;im.data[i+3]=255}ctx.putImageData(im,0,0);canvas.hidden=false;$('#pre-empty').hidden=true;
-  $('#pre-caption').textContent=`${d.width} × ${d.height} · float depth · ${d.metric===true?d.units||'metric':d.units||'relative units'} · ${(100*valid/(d.width*d.height)).toFixed(1)}% valid`;return;
- }
- if(/^(mono16|16UC1)$/.test(d.encoding||'')){
-  const canvas=$('#pre-canvas'),ctx=canvas.getContext('2d');canvas.width=d.width;canvas.height=d.height;
-  const step=d.step||d.width*2;if(bytes.length<step*(d.height-1)+d.width*2)throw Error('Incomplete depth pixels');
-  const raw=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),im=ctx.createImageData(d.width,d.height);let lo=65535,hi=0;
-  for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){const v=raw.getUint16(y*step+x*2,!d.is_bigendian);if(v){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
-  for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){const v=raw.getUint16(y*step+x*2,!d.is_bigendian),i=(y*d.width+x)*4,t=(v-lo)/Math.max(1,hi-lo);im.data[i]=v?30+180*t:0;im.data[i+1]=v?175-80*t:0;im.data[i+2]=v?205-155*t:0;im.data[i+3]=255}ctx.putImageData(im,0,0);canvas.hidden=false;$('#pre-empty').hidden=true;$('#pre-caption').textContent=`${d.width} × ${d.height} · depth display · zero is invalid`;return;
+ if(d.encoding==='32FC1'||/^(mono16|16UC1)$/.test(d.encoding||'')){
+  const depth=depthValuesFromMessage(d,bytes),view={...depth,label:depth.metric?'sensor / grounded':'depth'};depthViews.pre=view;
+  const res=paintDepthSide('pre',view);
+  $('#pre-caption').textContent=`${d.width} × ${d.height} · ${d.encoding} depth · ${depth.note} · ${(100*res.validFraction).toFixed(1)}% valid · zero is invalid`;return;
  }
  const pixels=decodePreviewPixels(d,bytes);
  const canvas=$('#pre-canvas'),ctx=canvas.getContext('2d');canvas.width=d.width;canvas.height=d.height;
@@ -196,10 +195,18 @@ async function showModelNodeResult(){
  const frame=modelPreviewFrame(job,currentFrame);if(!frame){$('#post-empty').textContent='This frame was not processed by the selected model node';$('#post-caption').textContent='Scrub to a processed frame, or run the entire topic';return true}
  const own=token;
  try{
-  if(frame.preview){await drawUrl('post',frame.preview,own);if(own!==token)return true}
+  let drewDepth=false;
+  if(job.request.output==='depth'&&frame.preview){
+   // Draw the float32 prediction with the shared depth colormap, not the runtime's own preview PNG.
+   const url=String(frame.preview).replace(/-preview\.png$/,'.bin');
+   if(url!==frame.preview)try{const r=await fetch(url);if(!r.ok)throw Error(`HTTP ${r.status}`);const buf=await r.arrayBuffer();if(own!==token)return true;
+    const metric=job.output?.metric===true||job.request?.metric===true;depthViews.post={width:frame.width,height:frame.height,values:float32Depth(buf,frame.width,frame.height),metric,label:metric?'Depth Anything':'Depth Anything'};paintDepthSide('post',depthViews.post);drewDepth=true}
+   catch(e){$('#post-caption').dataset.depthNote=`float32 depth unavailable (${e.message}); showing the runtime preview, whose colours are NOT the shared depth colormap`}
+  }
+  if(!drewDepth&&frame.preview){await drawUrl('post',frame.preview,own);if(own!==token)return true}
   else{$('#post-empty').textContent='Structured model output · open the report below'}
-  $('#post-caption').textContent=`${job.model?.name||job.request.modelId} · ${job.request.output} · frame ${frame.sourceOrdinal+1}`;
-  $('#review-note').textContent=job.request.output==='depth'?'Depth Anything / model prediction · relative units; no metric scale assumed':'NN / Transformer output · matched source topic, frame and capture time';
+  $('#post-caption').textContent=`${job.model?.name||job.request.modelId} · ${job.request.output} · frame ${frame.sourceOrdinal+1}${drewDepth?(depthViews.post.metric?' · metres':' · RELATIVE depth, not metres'):''}${!drewDepth&&$('#post-caption').dataset.depthNote?' · '+$('#post-caption').dataset.depthNote:''}`;delete $('#post-caption').dataset.depthNote;
+  $('#review-note').textContent=job.request.output==='depth'?'Depth Anything / model prediction · relative units, same colormap as sensor depth; ground it (Workspace → Depth) to compare in metres':'NN / Transformer output · matched source topic, frame and capture time';
   resultLegend.replaceChildren();resultLegend.hidden=false;
   const report=document.createElement('a');report.href=`/api/model-nodes/runs/${job.id}/artifact?path=prediction/result.json`;report.target='_blank';report.rel='noopener';report.textContent='Model report';
   const mcap=document.createElement('a');mcap.href=job.output.url;mcap.download=job.output.name;mcap.textContent='Output MCAP';resultLegend.append(report,mcap);status('Model node rendered','ready');return true;
