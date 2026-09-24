@@ -44,7 +44,9 @@ export function createModelNodeMaxSource({getCapture, sizeOf, listS3, findImport
     const capture = getCapture(captureId);                 // throws for unknown ids
     const currentBytes = Number(sizeOf(capture)) || 0;
     if (!capture.siteId || !capture.scanId) return {target: null, currentBytes, reason: 'no-scan-folder'};
-    const prefix = `${capture.siteId}/${capture.scanId}/`;
+    // The S3 source lister accepts exactly `site` or `site/scan` (no trailing slash);
+    // `site/scan/` splits into three segments and is refused as an invalid tree path.
+    const prefix = `${capture.siteId}/${capture.scanId}`;
     let items;
     try { items = await listS3(prefix); } catch (e) { return {target: null, currentBytes, reason: 's3-unavailable', detail: e.message}; }
     const max = pickMaxSibling(items, currentBytes);

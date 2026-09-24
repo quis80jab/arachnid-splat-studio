@@ -106,3 +106,13 @@ test('runOnMax validates the request shape', async () => {
 test('createModelNodeMaxSource requires every dependency', () => {
   assert.throws(() => createModelNodeMaxSource({getCapture: () => {}}), /requires/);
 });
+
+test('discover lists the S3 scan folder as site/scan with no trailing slash', async () => {
+  const seen = [];
+  const {svc} = harness({listS3: async prefix => { seen.push(prefix); return siblings; }});
+  await svc.discover('cap-mobile');
+  assert.deepEqual(seen, ['siteA/scan1']);
+  // Mirror the S3 lister's own rule: at most two segments, each non-empty and safe.
+  const segments = seen[0].split('/');
+  assert.ok(segments.length <= 2 && segments.every(x => /^[A-Za-z0-9_.-]+$/.test(x)));
+});
