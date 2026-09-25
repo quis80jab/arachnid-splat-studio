@@ -28,6 +28,9 @@ sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nn_tiling as tiles  # noqa: E402  (pure numpy; tile geometry, seam merge, semantic stitching)
+
 SCHEMA = "arachnid.model-node/v1"
 MAX_FRAMES = 4096
 MAX_PIXELS = 16_777_216
@@ -38,6 +41,8 @@ MAX_FILE_BYTES = 128 * 1024 * 1024
 MAX_WEIGHTS_BYTES = 4 * 1024 ** 3
 MAX_TOTAL_PIXELS = 4_000_000_000
 MAX_INSTANCES = 300
+MAX_TILED_INSTANCES = 3000     # after cross-tile merge; the 8 MiB JSON cap still bounds the payload
+TILE_BATCH = 4                 # tiles per forward pass (bounds retina-mask memory)
 KINDS = {"overlay", "labels", "confidence", "depth", "json"}
 TASK_OUTPUTS = {
     "segment": {"overlay", "labels", "confidence", "json"},
@@ -136,6 +141,7 @@ class Request:
     frames: tuple[Frame, ...]
     out_dir: Path
     onnx: dict
+    tiling: dict | None = None
 
 
 def validate_request(raw):
@@ -193,8 +199,13 @@ def validate_request(raw):
     require(isinstance(options, dict), "onnx must be an object")
     if adapter == "onnx":
         options = validate_onnx_options(options)
+    try:
+        tiling = tiles.parse_tiling(raw.get("tiling"))
+    except tiles.TilingRefusal as error:
+        raise Refusal(str(error)) from error
+    require(tiling is None or adapter != "depth-anything", "tiling applies to detection/segmentation models, not Depth Anything")
     return Request(adapter, model_id, weights, sha256(weights) if weights else None,
-                   kind, size, conf, device, tuple(frames), out_dir, options)
+                   kind, size, conf, device, tuple(frames), out_dir, options, tiling)
 
 
 def validate_onnx_options(options):
@@ -233,6 +244,19 @@ def semantic_product(logits, image, confidence, classes):
     mask, labels, report = segmentation.postprocess_logits(logits, width, height, confidence, classes)
     preview = segmentation.semantic_overlay(image, labels, mask, len(classes))
     return dict(preview=preview, labels=labels, confidence=mask, report=report)
+
+
+def native_probabilities(logits, size):
+    """(1,C,h,w) logits -> (C,H,W) float32 softmax at (W,H), resized before softmax like postprocess_logits."""
+    import torch
+    import torch.nn.functional as functional
+
+    width, height = size
+    with torch.inference_mode():
+        native = functional.interpolate(logits.detach().float().cpu(), size=(height, width), mode="bilinear", align_corners=False)
+        probs = native.softmax(dim=1)[0].numpy()
+    finite_array(probs, "tile class probabilities")
+    return probs
 
 
 def resize_plane(value, width, height):
@@ -329,6 +353,23 @@ class SegformerAdapter:
         product = semantic_product(logits, image, self.request.confidence, self.info["classes"])
         product["report"]["logitsShape"] = list(logits.shape)
         return product
+
+    def tile_probabilities(self, crops):
+        """Per-tile softmax at tile pixel size; tiles are batched through one processor/forward call."""
+        import torch
+        import segmentation_runtime as segmentation
+
+        for start in range(0, len(crops), TILE_BATCH):
+            chunk = crops[start:start + TILE_BATCH]
+            pixels = self.processor(images=chunk, return_tensors="pt")["pixel_values"]
+            require(tuple(pixels.shape) == (len(chunk), 3, self.request.imgsz, self.request.imgsz), "unexpected SegFormer processor shape")
+            finite_array(pixels, "SegFormer processor pixels")
+            with torch.inference_mode():
+                logits = self.model(pixel_values=pixels.to(self.device)).logits
+            for i, crop in enumerate(chunk):
+                one = logits[i:i + 1]
+                segmentation.validate_logits(one, len(self.info["classes"]), ((self.request.imgsz + 3) // 4,) * 2)
+                yield native_probabilities(one, crop.size)
 
 
 def yolo_arrays(result, task, width, height, classes, threshold):
@@ -548,6 +589,29 @@ class YoloAdapter:
         return dict(preview=yolo_preview(image, data, task, classes), payload=payload, report=report)
 
 
+    def tile_instances(self, crops, threshold):
+        """Detections per tile in tile pixels, with the tile's Ultralytics summary rows."""
+        task, classes = self.info["task"], self.info["classes"]
+        require(task in ("segment", "detect"), f"tiling supports YOLO detection/segmentation, not {task}")
+        maximum = min(MAX_INSTANCES, MAX_ELEMENTS // max(c.size[0] * c.size[1] for c in crops))
+        out = []
+        for start in range(0, len(crops), TILE_BATCH):
+            chunk = crops[start:start + TILE_BATCH]
+            results = self.model.predict(source=chunk, imgsz=self.request.imgsz, conf=threshold, device=self.device,
+                                         batch=len(chunk), max_det=maximum, retina_masks=True, verbose=False,
+                                         save=False, save_txt=False, save_crop=False, show=False)
+            require(len(results) == len(chunk), "YOLO must return one result per tile")
+            for crop, result in zip(chunk, results):
+                width, height = crop.size
+                result = result.cpu()
+                data, report = yolo_arrays(result, task, width, height, classes, threshold)
+                rows = result.summary(normalize=False, decimals=8)
+                require(len(rows) == len(data["boxes"]), "YOLO summary rows differ from its boxes")
+                out.append(dict(boxes=data["boxes"], scores=data["scores"], ids=data["ids"], masks=data.get("masks"),
+                                rows=rows, capped=report["instances"] >= maximum))
+        return out
+
+
 class DepthAnythingAdapter:
     def __init__(self, request):
         import depth_anything_export as depth_runtime
@@ -742,6 +806,25 @@ class OnnxAdapter:
         return dict(preview=image.copy(), payload=dict(tensor=dict(shape=list(output.shape), dtype=str(output.dtype),
                     data=output.tolist())), report=dict(previewMeaning="source RGB; tensor has no spatial preview", outputShape=list(output.shape)))
 
+    def tile_probabilities(self, crops):
+        """ONNX segmentation logits per tile (batch 1), resized to tile pixels before softmax."""
+        import torch
+
+        require(self.info["task"] == "segment", "tiling supports ONNX segmentation only")
+        for crop in crops:
+            pixels = normalize_onnx(crop, self.options, self.width, self.height, self.dtype)
+            require(pixels.shape == self.shape, "ONNX preprocessed input shape mismatch")
+            output = finite_array(self.session.run([self.output.name], {self.input.name: pixels})[0], "ONNX output")
+            chw = onnx_chw(output, self.options["outputLayout"], "ONNX segmentation logits")
+            require(chw.dtype.kind == "f" and 1 <= chw.shape[0] <= 256,
+                    "ONNX segmentation requires floating logits with 1..256 channels; label maps need a dedicated adapter")
+            if chw.shape[0] == 1:
+                chw = np.concatenate((np.zeros_like(chw), chw), axis=0)
+            classes = [f"class {i}" for i in range(len(chw))]
+            require(not self.info["classes"] or self.info["classes"] == classes, "ONNX class count changed across tiles")
+            self.info["classes"] = classes
+            yield native_probabilities(torch.from_numpy(np.array(chw, dtype=np.float32, copy=True))[None], crop.size)
+
 
 RFDETR_SAFE_LOAD_POLICY = "rfdetr-lightning-container/v1"
 RFDETR_POSITION_KEY = "backbone.0.encoder.encoder.embeddings.position_embeddings"
@@ -923,6 +1006,23 @@ class RfdetrAdapter:
         return dict(preview=yolo_preview(image, data, task, classes), payload=payload, report=report)
 
 
+def rfdetr_tile_instances(adapter, crops, threshold):
+    """RF-DETR detections per tile (tile pixels) with the same rows untiled runs emit."""
+    task, classes = adapter.info["task"], adapter.info["classes"]
+    out = []
+    for start in range(0, len(crops), TILE_BATCH):
+        chunk = crops[start:start + TILE_BATCH]
+        detections = adapter.wrapper.predict(chunk if len(chunk) > 1 else chunk[0], threshold=threshold,
+                                             shape=(adapter.resolution, adapter.resolution), include_source_image=False)
+        detections = detections if isinstance(detections, list) else [detections]
+        require(len(detections) == len(chunk), "RF-DETR must return one result per tile")
+        for crop, found in zip(chunk, detections):
+            data, report = rfdetr_arrays(found, task, crop.size[0], crop.size[1], classes, threshold)
+            out.append(dict(boxes=data["boxes"], scores=data["scores"], ids=data["ids"], masks=data.get("masks"),
+                            rows=rfdetr_predictions(data, task, classes), capped=report["selected"] >= adapter.num_select))
+    return out
+
+
 def rfdetr_arrays(detections, task, width, height, classes, threshold):
     """Validate supervision Detections in native pixels; drop the no-object slot; clip boxes."""
     boxes = np.asarray(detections.xyxy, dtype=np.float64)
@@ -972,6 +1072,79 @@ def rfdetr_predictions(data, task, classes):
             row["maskPixels"] = int(np.count_nonzero(data["masks"][index] > 0.5))
         rows.append(row)
     return rows
+
+
+def tiled_predict(adapter, frame, image, request):
+    """Tiled inference with the same product contract as adapter.predict (native-frame coordinates).
+
+    Instance models run per tile at the model input size, map boxes/masks/polygons into frame
+    pixels, apply per-class gates, drop seam-cut duplicates the neighbouring overlap covers,
+    then class-aware NMS (or stitch) across tiles. Semantic models blend per-tile softmax
+    over the overlaps (no hard seams) before argmax.
+    """
+    import segmentation_runtime as segmentation
+
+    tiling = request.tiling
+    width, height = frame.width, frame.height
+    grid = tiles.tile_grid(width, height, *tiling["grid"], tiling["overlap"])
+    card = tiles.grid_card(grid, width, height, tiling)
+    crops = [image.crop((t.x0, t.y0, t.x1, t.y1)) for t in grid]
+    task = adapter.info["task"]
+    if hasattr(adapter, "tile_probabilities") and task == "segment":
+        stitcher = None
+        for tile, probs in zip(grid, adapter.tile_probabilities(crops)):
+            if stitcher is None:
+                classes = adapter.info["classes"]
+                require(width * height * len(classes) <= MAX_ELEMENTS, "native segmentation probabilities exceed element cap; use smaller frames")
+                stitcher = tiles.SemanticStitcher(grid, width, height, len(classes), tiles.effective_merge(tiling["merge"], "semantic"))
+            stitcher.add(tile, probs)
+        classes = adapter.info["classes"]
+        labels, confidence = stitcher.result()
+        mask = tiles.semantic_mask(labels, confidence, classes, request.confidence, tiling)
+        report = segmentation.coverage(labels, mask, classes)
+        report.update(confidence=dict(min=float(confidence.min()), max=float(confidence.max()), mean=float(confidence.mean())),
+                      maskMeaning="uint8 winning blended softmax confidence (rounded probability*255); 0 means below the (per-class) threshold",
+                      labelsMeaning="All native-resolution argmax class indices of overlap-blended tile probabilities; threshold never erases labels",
+                      labelsNoPrediction=None, segmentationType="semantic",
+                      tiling=dict(card, effectiveMerge=stitcher.mode,
+                                  stitch={"stitch": "feathered linear overlap blend of per-tile softmax, then argmax",
+                                          "mean": "unweighted mean of per-tile softmax, then argmax",
+                                          "max": "per-pixel max of per-tile softmax, then argmax"}[stitcher.mode]))
+        return dict(preview=segmentation.semantic_overlay(image, labels, mask, len(classes)), labels=labels, confidence=mask, report=report)
+    if task not in ("segment", "detect") or not (isinstance(adapter, (YoloAdapter, RfdetrAdapter)) or hasattr(adapter, "tile_instances")):
+        raise Refusal(f"Tiling supports YOLO / RF-DETR detection and segmentation, SegFormer and ONNX segmentation; this model is {adapter.info.get('adapter')} {task}")
+    classes = adapter.info["classes"]
+    base = tiles.model_threshold(tiling, request.confidence)
+    raw = rfdetr_tile_instances(adapter, crops, base) if isinstance(adapter, RfdetrAdapter) else adapter.tile_instances(crops, base)
+    require(len(raw) == len(grid), "tiled model returned a different tile count")
+    found, capped = [], 0
+    for tile, r in zip(grid, raw):
+        found += tiles.instances_from_tile(tile, width, height, r["boxes"], r["scores"], r["ids"],
+                                           r["masks"] if task == "segment" else None, r["rows"])
+        capped += bool(r["capped"])
+    raw_count = len(found)
+    mode = tiles.effective_merge(tiling["merge"], "instance")
+    gated = [i for i in found if i.score >= tiles.class_threshold(tiling, classes, i.cls, request.confidence)]
+    kept, dropped = tiles.drop_seam_cut(gated, grid, width, height) if mode == "stitch" else (gated, 0)
+    merged, suppressed = tiles.merge_instances(kept, mode, tiling["nmsIou"], grid)
+    require(len(merged) <= MAX_TILED_INSTANCES, f"tiled instances exceed {MAX_TILED_INSTANCES} after merging")
+    rows = tiles.finalize_rows(merged, polygon=tiles.mask_outline)
+    payload = dict(predictions=rows)
+    json_bytes(payload)
+    report = dict(coordinates="native-pixels", normalized=False, instances=len(merged), maxDet=None,
+                  detectionsMayBeCapped=capped > 0,
+                  tiling=dict(card, effectiveMerge=mode, rawInstances=raw_count, belowClassGate=raw_count - len(gated), seamCutDropped=dropped,
+                              mergedAway=suppressed, tilesAtDetectionCap=capped, modelThreshold=base))
+    if task == "segment":
+        labels, confidence = tiles.rasterize_instances(merged, width, height, len(classes))
+        report.update(segmentation.coverage(labels, confidence, classes), segmentationType="instance", labelsNoPrediction=255,
+                      labelsMeaning="Highest-confidence covering instance after cross-tile merge; ties keep first; 255 means no prediction",
+                      maskMeaning="Maximum accepted instance confidence per native pixel, rounded *255; zero means no prediction")
+        return dict(labels=labels, confidence=confidence, preview=segmentation.semantic_overlay(image, labels, confidence, len(classes)),
+                    payload=payload, report=report)
+    data = dict(boxes=np.array([i.box for i in merged]).reshape(-1, 4), scores=np.array([i.score for i in merged]),
+                ids=np.array([i.cls for i in merged]))
+    return dict(preview=yolo_preview(image, data, task, classes), payload=payload, report=report)
 
 
 def load_adapter(request):
@@ -1144,7 +1317,7 @@ def run(raw, *, emit=None, adapter_factory=None):
                 require(source.size == (frame.width, frame.height), "source image dimensions changed")
                 image = source.convert("RGB")
             with redirect_stdout(sys.stderr):
-                product = adapter.predict(frame, image)
+                product = tiled_predict(adapter, frame, image, request) if request.tiling else adapter.predict(frame, image)
             require(isinstance(product, dict), f"frame {frame.key}: missing prediction")
             rows.append(write_product(staging, frame, product, request, adapter.info))
             del product, image
@@ -1158,7 +1331,7 @@ def run(raw, *, emit=None, adapter_factory=None):
         require(isinstance(checkpoint_hash, str) and re.fullmatch(r"[a-f0-9]{64}", checkpoint_hash),
                 "adapter did not identify its checkpoint SHA-256")
         info = dict(adapter.info, modelId=adapter.info.get("modelId", request.model_id),
-                    requestedDevice=request.device, imgsz=request.imgsz,
+                    requestedDevice=request.device, imgsz=request.imgsz, tiling=request.tiling,
                     weightsSha256=checkpoint_hash, checkpointSha256=checkpoint_hash,
                     checkpointKey=adapter.info.get("checkpointKey", f"sha256:{checkpoint_hash}"), batchSize=1)
         info.setdefault("assumptions", [])

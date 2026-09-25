@@ -22,6 +22,7 @@ bar.innerHTML=`<div id="dock-resize" role="separator" aria-label="Resize review 
   <section class="timeline-panel" aria-label="Frame transport and markers"><div class="transport-row"><b id="frame-label">No frame</b><span id="decode-state" role="status"></span></div>
   <div class="time-labels"><span id="frame-time">00:00.000</span><small id="timeline-context">Recording timeline</small></div>
   <input id="scrub" aria-label="Frame scrubber" type="range" min="0" value="0" disabled>
+  <div id="nn-run-bar" hidden role="group" aria-label="NN run progress"><div class="nn-run-row"><b id="nn-run-title">NN</b><span id="nn-run-stage" role="status"></span><span class="grow"></span><span id="nn-run-pct"></span><button class="small-btn" id="nn-run-open" hidden title="Open the full-res output MCAP as its own recording and play it">Open full-res result</button><button class="small-btn" id="nn-run-cancel">Cancel</button><button class="small-btn" id="nn-run-dismiss" aria-label="Hide NN run progress">×</button></div><div class="nn-run-track"><div id="nn-run-fill"></div></div><canvas id="nn-run-coverage" height="12" aria-label="Frames processed on the recording timeline"></canvas><small id="nn-run-note"></small></div>
   <div class="transport-row playback"><button id="previous" class="btn" aria-label="Previous frame">‹</button><button id="play" class="btn">Play</button><button id="next" class="btn" aria-label="Next frame">›</button><button id="mark" class="btn">＋ Marker</button><button id="locate-frame" class="small-btn">Locate on map ↗</button></div>
   <form id="marker-form" hidden><input id="marker-name" aria-label="Marker name" placeholder="What needs a closer look?" maxlength="80"><button class="btn">Save</button><button type="button" class="small-btn" id="marker-cancel">×</button></form>
   <div id="markers" aria-label="Saved frame markers"></div><small id="review-note">Scrub to review · M to mark a frame</small></section>
@@ -195,6 +196,7 @@ export function setModelNodePreview(job,{seekProcessed=false}={}){
  if(seekProcessed&&modelNodePreview){
   const target=modelPreviewTarget(job,{captureId:file?.id,topic:src?.channels.get(id)?.topic,frameIndex:index},src?.chanTimeline.get(id));
   if(target){stop();index=target.sourceOrdinal;playheadTime=Number(src.chanTimeline.get(id)[index].t)/1e9;syncGap=0}
+  if(job?.result?.alignment&&src)$('#timeline-context').textContent='Full-res results aligned to this proxy by capture clock';
  }
  void render({keepPlayhead:true});
 }
@@ -213,10 +215,77 @@ async function showModelNodeResult(){
   }
   if(!drewDepth&&frame.preview){await drawUrl('post',frame.preview,own);if(own!==token)return true}
   else{$('#post-empty').textContent='Structured model output · open the report below'}
-  $('#post-caption').textContent=`${job.model?.name||job.request.modelId} · ${job.request.output} · frame ${frame.sourceOrdinal+1}${drewDepth?(depthViews.post.metric?' · metres':' · RELATIVE depth, not metres'):''}${!drewDepth&&$('#post-caption').dataset.depthNote?' · '+$('#post-caption').dataset.depthNote:''}`;delete $('#post-caption').dataset.depthNote;
+  const fullRes=job.result?.alignment?` · full-res frame ${frame.sourceOrdinal+1} (${job.result.remote?.source?.name||'full scan'})${frame.nearest?' · nearest':''} · Δ${(Number(frame.displayGapNs||0)/1e6).toFixed(1)} ms`:'';
+  $('#post-caption').textContent=`${job.model?.name||job.request.modelId} · ${job.request.output} · ${job.result?.alignment?'':`frame ${frame.sourceOrdinal+1}`}${fullRes}${job.request.tiling?.grid?` · ${job.request.tiling.grid.join('×')} tiles`:''}${drewDepth?(depthViews.post.metric?' · metres':' · RELATIVE depth, not metres'):''}${!drewDepth&&$('#post-caption').dataset.depthNote?' · '+$('#post-caption').dataset.depthNote:''}`;delete $('#post-caption').dataset.depthNote;
   $('#review-note').textContent=job.request.output==='depth'?'Depth Anything / model prediction · relative units, same colormap as sensor depth; ground it (Workspace → Depth) to compare in metres':'NN / Transformer output · matched source topic, frame and capture time';
   resultLegend.replaceChildren();resultLegend.hidden=false;
   const report=document.createElement('a');report.href=`/api/model-nodes/runs/${job.id}/artifact?path=prediction/result.json`;report.target='_blank';report.rel='noopener';report.textContent='Model report';
-  const mcap=document.createElement('a');mcap.href=job.output.url;mcap.download=job.output.name;mcap.textContent='Output MCAP';resultLegend.append(report,mcap);status('Model node rendered','ready');return true;
+  const mcap=document.createElement('a');mcap.href=job.output.url;mcap.download=job.output.name;mcap.textContent='Output MCAP';resultLegend.append(report,mcap);
+  if(job.result?.alignment){const open=document.createElement('button');open.className='small-btn';open.textContent='Open full-res result';open.title='Play the full-res overlay itself as its own recording';open.onclick=()=>document.dispatchEvent(new CustomEvent('model-node-open-output',{detail:{job}}));resultLegend.append(open)}
+  status('Model node rendered','ready');return true;
  }catch(error){if(own===token){$('#post-empty').textContent=error.message;status('Model output unavailable','error')}return true}
 }
+
+// ---- NN run progress under the scrub bar (local runs and Run on max on the RTX 2080) ----
+// model-node-ui dispatches `model-node-job` {nodeId,name,job} on every poll. Stage, percent and a
+// coverage strip aligned with this recording's timeline (processed frames filled as they finish).
+const REMOTE_PHASES={queued:[0,2],finding:[2,4],staging:[4,6],launching:[6,7],running:[7,8],starting:[7,8],downloading:[8,35],indexing:[35,37],extracting:[37,47],
+ packaging:[94,96],returning:[96,98],returned:[98,99],done:[100,100]};
+const PHASE_LABEL={queued:'Queued',finding:'Finding full scan',staging:'Staging on scanstation2',launching:'Launching',starting:'Starting',downloading:'Downloading on 2080',
+ indexing:'Indexing full scan',extracting:'Extracting frames',running:'Running',packaging:'Packaging',returning:'Returning results',returned:'Validating',done:'Done',busy:'RTX 2080 busy',error:'Error',cancelled:'Cancelled'};
+let nnRun=null,nnPlan=null,nnPlanAt=0,nnDismissed=null;
+export function nnRunPercent(job){
+ if(!job)return 0;if(job.state==='done')return 100;
+ const frac=Number.isFinite(job.completed)&&job.total?Math.min(1,job.completed/job.total):0;
+ if(job.remote){const phase=job.remote.phase||'queued',remoteStage=job.remote.phase;
+  if(phase==='downloading'&&job.remote.bytesTotal)return 8+27*Math.min(1,(job.remote.bytesDone||0)/job.remote.bytesTotal);
+  if(phase==='extracting')return 37+10*frac;
+  if(phase==='running'&&/model|RTX|Running|inference|loading/i.test(job.stage||'')&&job.total)return 47+47*frac;
+  const span=REMOTE_PHASES[remoteStage]||[0,0];return span[0];
+ }
+ if(/Extracting/i.test(job.stage||''))return 30*frac;
+ if(/Running model/i.test(job.stage||''))return 30+65*frac;
+ if(/Validating|MCAP/i.test(job.stage||''))return 97;
+ return 2;
+}
+function nnPhaseLabel(job){
+ if(job.state==='done')return job.remote?`Done · ${job.result?.frameCount??job.total} full-res frame${(job.result?.frameCount??job.total)===1?'':'s'} · ${job.result?.remote?.runtime?.gpu||'RTX 2080'}`:`Done · ${job.result?.frameCount??job.total} frame${(job.result?.frameCount??job.total)===1?'':'s'}`;
+ if(job.state==='failed')return (job.remote?.phase==='busy'?'RTX 2080 busy · ':'Error · ')+(job.error||'failed');
+ if(job.state==='cancelled')return 'Cancelled';
+ const phase=job.remote?PHASE_LABEL[job.remote.phase]||job.remote.phase:'';
+ const count=Number.isFinite(job.completed)&&job.total?` ${job.completed}/${job.total}`:'';
+ const bytes=job.remote?.phase==='downloading'&&job.remote.bytesTotal?` ${(job.remote.bytesDone/1073741824).toFixed(2)} / ${(job.remote.bytesTotal/1073741824).toFixed(2)} GB`:'';
+ return `${phase?phase+' · ':''}${job.stage||''}${count}${bytes}`;
+}
+async function refreshNnPlan(force=false){
+ if(!nnRun?.job?.id)return;if(!force&&Date.now()-nnPlanAt<2500)return;nnPlanAt=Date.now();
+ try{const r=await fetch(`/api/model-nodes/runs/${nnRun.job.id}/plan`);if(r.ok){nnPlan=await r.json();drawNnCoverage()}}catch{}
+}
+function drawNnCoverage(){
+ const canvas=$('#nn-run-coverage'),job=nnRun?.job;if(!canvas||!job)return;
+ const width=Math.max(10,Math.round(canvas.clientWidth||canvas.parentElement.clientWidth||300));canvas.width=width*devicePixelRatio;canvas.height=12*devicePixelRatio;
+ const ctx=canvas.getContext('2d');ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,width,12);ctx.fillStyle='#262c36';ctx.fillRect(0,4,width,4);
+ const sameRecording=job.request?.captureId===file?.id&&recordingClock;
+ const times=(nnPlan?.logTimes||[]).map(t=>Number(BigInt(t)/1000n)/1e6);
+ if(!times.length){$('#nn-run-note').textContent=job.state==='done'?'':'Frames appear on the timeline once they are selected.';return}
+ const start=sameRecording?recordingClock.start:times[0],span=sameRecording?Math.max(recordingClock.duration,1e-3):Math.max(times.at(-1)-times[0],1e-3);
+ const done=job.state==='done'?times.length:Math.min(times.length,(job.remote?(['running','packaging','returning','returned'].includes(job.remote.phase)?job.completed||0:0):(/Running model/i.test(job.stage||'')?job.completed||0:0)));
+ times.forEach((t,i)=>{const x=Math.max(0,Math.min(width-1,(t-start)/span*width));ctx.fillStyle=i<done?'#69c395':'#5a6679';ctx.fillRect(Math.floor(x),i<done?1:3,Math.max(1,Math.ceil(width/Math.max(times.length*1.5,width))),i<done?10:6)});
+ const outside=sameRecording?times.filter(t=>t<recordingClock.start||t>recordingClock.start+recordingClock.duration).length:0;
+ $('#nn-run-note').textContent=`${done}/${times.length} frames processed${nnPlan?.source==='full-res'?' · full-res clocks on this timeline':''}${outside?` · ${outside} outside this recording's span`:''}${sameRecording?'':' · shown on the run’s own span (another recording is in view)'}`;
+}
+function paintNnRun(){
+ const bar=$('#nn-run-bar'),job=nnRun?.job;
+ if(!job||nnDismissed===job.id){bar.hidden=true;return}
+ bar.hidden=false;const active=['processing','cancelling'].includes(job.state);
+ $('#nn-run-title').textContent=`NN · ${nnRun.name||'model'} · ${job.remote?'RTX 2080 · scanstation2':'this computer'}${job.request?.tiling?.grid?` · ${job.request.tiling.grid.join('×')} tiles`:''}`;
+ $('#nn-run-stage').textContent=nnPhaseLabel(job);bar.dataset.state=job.state;
+ const pct=nnRunPercent(job);$('#nn-run-pct').textContent=`${Math.round(pct)}%`;$('#nn-run-fill').style.width=pct+'%';
+ $('#nn-run-cancel').hidden=!active;$('#nn-run-open').hidden=!(job.state==='done'&&job.remote&&job.output);
+ drawNnCoverage();void refreshNnPlan(!active);
+}
+document.addEventListener('model-node-job',e=>{const d=e.detail;if(!d?.job)return;if(nnRun?.job?.id!==d.job.id){nnPlan=null;nnPlanAt=0}nnRun=d;paintNnRun()});
+$('#nn-run-cancel').onclick=async()=>{const id=nnRun?.job?.id;if(!id)return;try{const r=await fetch(`/api/model-nodes/runs/${id}/cancel`,{method:'POST'});if(r.ok){nnRun={...nnRun,job:await r.json()};paintNnRun()}}catch(e){window.toast?.(e.message)}};
+$('#nn-run-dismiss').onclick=()=>{nnDismissed=nnRun?.job?.id||null;paintNnRun()};
+$('#nn-run-open').onclick=()=>{const job=nnRun?.job;if(job?.output)document.dispatchEvent(new CustomEvent('model-node-open-output',{detail:{job}}))};
+window.addEventListener('resize',()=>drawNnCoverage());

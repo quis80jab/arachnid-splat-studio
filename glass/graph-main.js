@@ -244,6 +244,7 @@ const modelNodes=mountModelNodes({card,connect,redraw,ensureCollector,weave,regi
 // Annotation nodes: NN JSON run → overlay + per-frame counts + colored/masked/JSON export.
 const annotationNodes=mountAnnotationNodes({card,connect,redraw,registerPort,modelNodes,viewResult:setModelNodePreview,getViewedFrame,canEdit:()=>!loadingWorkspace,onCreate:placeCreatedNode,
  openWorkspace:(record,id)=>{openRecordingWorkspace(record,'annotations');document.dispatchEvent(new CustomEvent('annotation-select',{detail:id}))}});
+document.addEventListener('model-node-open-output',e=>{const job=e.detail?.job;if(!job?.output?.id){window.toast('This run has no registered output');return}openCapture(job.output,job.request?.outputTopic||null).catch(error=>window.toast(error.message))});
 document.addEventListener('model-node-annotate',e=>{const info=modelNodes.describe(e.detail),record=info&&[...imports.records.values()].find(r=>r.item.id===info.captureId);if(!record){window.toast('The NN node’s recording is unavailable');return}const n=annotationNodes.add(record,{modelNodeId:e.detail});if(n&&info.outputKind!=='json')window.toast('Annotation node added · set the NN node output to JSON and rerun it to count instances')});
 const customNodes=mountCustomNodes({card,connect,redraw,ensureCollector,weave,registerPort,canEdit:()=>!loadingWorkspace,onCreate:placeCreatedNode,viewTopic:focusRecord,viewResult:setModelNodePreview,getViewedFrame,getRecords:()=>[...imports.records.values()],getActiveRecord:()=>activeRecord});
 const sourcesPanel=document.createElement('aside');sourcesPanel.id='source-browser';sourcesPanel.className='glass';sourcesPanel.innerHTML=`<div class="source-head"><b>Sources</b><button class="small-btn" id="source-new-folder" aria-label="New source folder">＋ folder</button><button class="small-btn" id="source-refresh" aria-label="Refresh sources">↻</button></div>
@@ -499,7 +500,7 @@ window.studioWorkspaceApi={
  focusTopic:(record,topic)=>focusRecord(record,topic),
  openCapture,
  modelNodes:captureId=>[...modelNodes.list(captureId),...(customNodes.list?.(captureId)||[])],
- runNode:id=>modelNodes.runNode(id),runOnMax:id=>modelNodes.runOnMaxNode(id),viewNode:id=>modelNodes.viewNode(id),configureNode:id=>modelNodes.configureNode(id),
+ runNode:id=>modelNodes.runNode(id),runOnMax:(id,options)=>modelNodes.runOnMaxNode(id,options),viewNode:id=>modelNodes.viewNode(id),configureNode:id=>modelNodes.configureNode(id),
  addDepthEnhancement:(record,topic)=>modelNodes.addDepthEnhancement(record,topic),
  detectVio:captureId=>{const r=[...imports.records.values()].find(x=>x.item.id===captureId);return r?detectVioPose(r):null},
  groundedFor:captureId=>{const out=[...(groundedBy.get(captureId)||[])],base=[...imports.records.values()].find(r=>r.item.id===captureId)?.item.name.replace(/\.[^.]+$/,'');for(const r of imports.records.values())if(r.state==='ready'&&(r.item.sourceCaptureId===captureId||(/^grounded-/.test(r.item.id)&&base&&r.item.name===`${base}-grounded.mcap`))&&r.topics?.has(GROUNDED_DEPTH_TOPIC)&&!out.some(g=>g.captureId===r.item.id))out.push({captureId:r.item.id,topic:GROUNDED_DEPTH_TOPIC,name:r.item.name,item:r.item});return out},

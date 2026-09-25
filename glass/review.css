@@ -350,3 +350,19 @@ header .hide { font-size: 11px; }
 #weave-view{left:316px}
 @media(max-width:980px){#weave-view{left:258px}.weave-body{grid-template-columns:1fr}.weave-output{position:static}}
 @media(max-width:780px){#weave-view{left:12px;right:12px;top:268px;padding:18px}}
+
+/* NN run progress directly under the scrub bar (local runs and Run on max on the RTX 2080). */
+#playback-rail #nn-run-bar { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#playback-rail:has(#nn-run-bar:not([hidden])) .playback { grid-row: 3; }
+#playback-rail:has(#nn-run-bar:not([hidden])) #markers { grid-row: 4; }
+#nn-run-bar .nn-run-row { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: max(11px, calc(10px * var(--ui-scale, 1))); }
+#nn-run-bar #nn-run-title { color: #c9d8ee; font-weight: 400; white-space: nowrap; }
+#nn-run-bar #nn-run-stage { color: #9fb0c8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#nn-run-bar #nn-run-pct { color: #c7dcfb; font-variant-numeric: tabular-nums; }
+#nn-run-bar .nn-run-track { height: 4px; background: #262c36; border-radius: 2px; overflow: hidden; }
+#nn-run-bar #nn-run-fill { height: 100%; width: 0; background: var(--accent, #7aa5ff); transition: width .3s; }
+#nn-run-bar[data-state=done] #nn-run-fill { background: var(--green, #69c395); }
+#nn-run-bar[data-state=failed] #nn-run-fill, #nn-run-bar[data-state=cancelled] #nn-run-fill { background: var(--red, #ec807d); }
+#nn-run-bar[data-state=failed] #nn-run-stage { color: var(--red, #ec807d); }
+#nn-run-bar #nn-run-coverage { width: 100%; height: 12px; display: block; }
+#nn-run-bar #nn-run-note { font-size: max(11px, calc(9px * var(--ui-scale, 1))); color: #8296b2; }

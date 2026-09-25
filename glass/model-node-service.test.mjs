@@ -368,3 +368,33 @@ test('RF-DETR runs in its own interpreter: explicit adapter, auto with a recogni
   const f = await setup(t, {source: {count: 1}});
   await assert.rejects(async () => f.submit({adapter: 'rf-detr'}), /Unsupported adapter/);
 });
+
+test('tiling reaches the local runtime request and is recorded in the result, MCAP and report', async t => {
+  const tiling = {grid: [3, 3], overlap: 0.25, merge: 'stitch', nmsIou: 0.4, perClassConf: {target: 0.2}};
+  const requests = [], f = await setup(t, {runtime: {requests, mutate: ({request, report}) => {report.model.tiling = request.tiling;}}});
+  const single = await f.finish(f.submit({tiling, maxFrames: 1, frameIndex: 2}));
+  assert.equal(single.state, 'done', single.error);
+  assert.deepEqual(requests[0].request.tiling, tiling); assert.deepEqual(single.request.tiling, tiling);
+  assert.deepEqual(single.result.tiling, tiling); assert.deepEqual(single.result.model.tiling, tiling);
+  const whole = await f.finish(f.submit({tiling}));
+  assert.equal(whole.state, 'done', whole.error); assert.equal(requests[1].request.frames.length, 3); assert.deepEqual(requests[1].request.tiling, tiling);
+  const recording = await openRecording(f.service.artifact(whole.id, 'output.mcap'));
+  try {
+    const meta = [];
+    for await (const record of recording.reader.readMetadata({name: 'arachnid.model-node.provenance'})) meta.push(record);
+    assert.equal(meta.length, 1); assert.equal(meta[0].metadata.get('tiling'), JSON.stringify(tiling)); assert.equal(meta[0].metadata.get('target'), 'local');
+  } finally { await recording.close(); }
+  const plan = f.service.plan(whole.id);
+  assert.equal(plan.target, 'local'); assert.equal(plan.logTimes.length, 3); assert.equal(plan.completed, 3);
+  const untiled = await f.finish(f.submit({tiling: {grid: [1, 1]}}));
+  assert.equal(untiled.request.tiling, null); assert.equal(requests[2].request.tiling, null); assert.equal(untiled.result.tiling, undefined);
+});
+
+test('a runtime that ignores the requested tiling is refused; bad tiling is refused before submitting', async t => {
+  const f = await setup(t);
+  const job = await f.finish(f.submit({tiling: {grid: [2, 2]}}));
+  assert.equal(job.state, 'failed'); assert.match(job.error, /Runtime tiling differs/);
+  for (const tiling of [{grid: [0, 2]}, {grid: [2, 2], merge: 'feather'}, {grid: [2, 2], overlap: 0.5}, {grid: [2, 2], perClassConf: {a: 3}}, {grid: [2, 2], extra: 1}, 'x'])
+    assert.throws(() => f.submit({tiling}), e => e.status === 400, JSON.stringify(tiling));
+  assert.throws(() => f.submit({adapter: 'depth-anything', modelId: 'da3-small', output: 'depth', tiling: {grid: [2, 2]}}), /not Depth Anything/);
+});

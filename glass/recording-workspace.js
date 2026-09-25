@@ -336,10 +336,11 @@ export function mountRecordingWorkspace(sections,{viewers,reconstruction}={}){
     for(const n of nodes){
       const item=el('article','rw-node');const head=el('div','rw-node-head');head.append(el('b','',n.name),el('small','',`${n.topic} → ${n.output}`));
       const st=el('p','rw-status',n.status);st.dataset.tone=n.state==='failed'?'error':n.busy?'processing':n.done?'ready':'';
-      const run=btn('Run topic','Run this NN on the imported topic','btn'),max=btn(n.maxLabel||'Run on max',n.maxTitle||'Run the same NN config on the largest recording in the same scan folder','btn'),view=btn('View PRE / POST','Show the result in the review dock','btn'),cfg=btn('Settings','Open this node’s settings','btn');
-      max.dataset.runMax='';run.disabled=max.disabled=n.busy;view.disabled=!n.done;
-      run.onclick=()=>a.runNode(n.id);max.onclick=()=>a.runOnMax(n.id);view.onclick=()=>a.viewNode(n.id);cfg.onclick=()=>a.configureNode(n.id);
-      item.append(head,st,row(run,max,view,cfg));if(n.maxError&&n.maxError!==n.status){const e=el('p','rw-status',n.maxError);e.dataset.tone='error';item.append(e)}
+      if(n.tiling?.grid)head.append(el('small','rw-tiling',`${n.tiling.grid[0]}×${n.tiling.grid[1]} tiles · overlap ${n.tiling.overlap} · ${n.tiling.merge}`));
+      const run=btn('Run topic','Run this NN on the imported topic on this computer','btn'),max=btn(n.maxLabel||'Run on max',n.maxTitle||'Run the entire topic on the RTX 2080 (scanstation2) against the full-res scan','btn'),frameMax=btn('Frame on max','Run the frame in view on the RTX 2080 against the full-res scan','btn'),view=btn('View PRE / POST','Show the result in the review dock','btn'),cfg=btn('Settings','Open this node’s settings (model, tiling, frame range)','btn');
+      max.dataset.runMax='';run.disabled=max.disabled=frameMax.disabled=n.busy;view.disabled=!n.done;
+      run.onclick=()=>a.runNode(n.id);max.onclick=()=>a.runOnMax(n.id);frameMax.onclick=()=>a.runOnMax(n.id,{frame:true});view.onclick=()=>a.viewNode(n.id);cfg.onclick=()=>a.configureNode(n.id);
+      item.append(head,st,row(run,max,frameMax,view,cfg));if(n.maxError&&n.maxError!==n.status){const e=el('p','rw-status',n.maxError);e.dataset.tone='error';item.append(e)}
       box.append(item);
     }
   }
