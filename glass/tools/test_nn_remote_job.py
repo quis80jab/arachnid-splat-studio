@@ -54,3 +54,21 @@ def test_selection_nearest_frame_and_clock_window():
     assert job.select(times, {"startNs": "0", "endNs": None, "stride": 1, "maxFrames": 2})[0] == [0, 1]
     with pytest.raises(job.JobError, match="no full-res frames"):
         job.select(times, {"startNs": "700", "endNs": None})
+
+
+def test_status_replace_survives_a_reader_holding_the_file(tmp_path, monkeypatch):
+    calls = {"n": 0}
+    real = job.os.replace
+    def flaky(src, dst):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise PermissionError(5, "Access is denied")  # the Studio's `type` poller has it open
+        return real(src, dst)
+    monkeypatch.setattr(job.os, "replace", flaky)
+    status = job.Status(tmp_path)
+    status.update(force=True, stage="running", completed=3, total=9)
+    assert '"completed": 3' in (tmp_path / "status.json").read_text()
+    calls["n"] = 0
+    status._last = 0
+    status.update(completed=4)  # an unforced update gives up quietly and never fails the job
+    assert not list(tmp_path.glob("*.tmp"))

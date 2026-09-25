@@ -15,7 +15,7 @@ import {
   parseAdmission, admissionDecision, parseSessions, buildRemoteJob, selectionFor, alignToProxy, acquireMacLock,
   createRemoteNnExecutor, createRemoteModelRunner, createFullScanResolver, buildWrapper, buildPollCommand, remotePaths, scanCacheName, REMOTE_DEFAULTS, TARGET,
 } from './model-node-remote.mjs';
-import {normalizeTiling, modelNodeRequest, modelNodeDefaults, modelPreviewFrame, modelPreviewTarget, tilingCost} from './model-node-state.js';
+import {normalizeTiling, modelNodeRequest, modelNodeDefaults, modelPreviewFrame, modelPreviewTarget, tilingCost, runStageLabel, localRunPercent} from './model-node-state.js';
 
 const {McapWriter} = createRequire(path.join(APP, 'package.json'))('@mcap/core');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -325,4 +325,12 @@ test('the full-scan resolver picks the largest recording of the S3 folder and fa
   const out = await runner.run({runId: 'r', spec: {topic: '/cam'}, weights: {path: '/m/model.pth', sha256: 'a'}, selection: {}, request: {tiling: TILING}, localOut: dir});
   assert.equal(out.source.key, 's/a/scan.bag'); assert.equal(out.options.job.source.cache, 'Q:\\lfs-ref\\nn\\scans\\' + scanCacheName('s/a/scan.bag', 900));
   assert.deepEqual(out.options.job.request.tiling, TILING); assert.equal(out.options.sourceFile, null);
+});
+
+test('progress labels map runtime NDJSON stages and local runs report a monotone percentage', () => {
+  assert.equal(runStageLabel('progress'), 'Running model'); assert.equal(runStageLabel('model'), 'Loading model'); assert.equal(runStageLabel('Verified'), 'Verified');
+  const steps = [{stage: 'Reading selected topic'}, {stage: 'Extracting native image', completed: 50, total: 167}, {stage: 'model', completed: 0, total: 167},
+    {stage: 'progress', completed: 80, total: 167}, {stage: 'progress', completed: 167, total: 167}, {stage: 'Writing and reopening indexed MCAP'}, {state: 'done'}];
+  const values = steps.map(localRunPercent);
+  assert.deepEqual(values.map(Math.round), [2, 9, 30, 61, 95, 97, 100]);
 });

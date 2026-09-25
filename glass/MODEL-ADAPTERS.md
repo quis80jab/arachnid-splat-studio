@@ -28,6 +28,10 @@ The shared request is unchanged:
 }
 ```
 
+Optional `"tiling": {"grid": [cols, rows], "overlap": 0.2, "merge": "stitch", "nmsIou": 0.5,
+"perClassConf": {"screws": 0.2}}` runs each frame as overlapping tiles (see *Tiled inference*).
+`null`, absent or a 1×1 grid is the untiled behaviour, unchanged.
+
 `adapter`: `auto`, `depth-anything`, `onnx`, `rfdetr`. `device`: `auto`, `cpu`, `mps`,
 `cuda`, or a CUDA index where supported. The Node service chooses Python.
 `frames` order and keys are preserved exactly. Every frame is required.
@@ -396,3 +400,36 @@ PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES='' \
   ~/.venvs/crackseg/bin/python -B -m pytest -q -p no:cacheprovider \
   tools/test_model_node_runtime.py
 ```
+
+## Tiled inference
+
+`tools/nn_tiling.py` (pure numpy) + `tiled_predict` in the runtime. Small defects that
+vanish when a large frame is downscaled to the model input are found at tile scale.
+
+- **Placement** is the web shim's `tileRects()` (`web/sw/model-runs.js`) exactly — tile size
+  `W / (cols − (cols−1)·overlap)`, origin `round(col·tw·(1−overlap))`, extent
+  `min(W, round(x+tw)) − x` (Math.round semantics) — so the Mac backend, the RTX 2080 and the
+  browser runners cut identical tiles. `grid` 1–16 per axis, `overlap` in [0, 0.5); absent
+  fields take the shim's defaults (overlap 0, merge nms, nmsIou 0.5).
+- **Instances** (YOLO detect/segment, RF-DETR detect/segment): tiles are batched (4 per
+  forward pass) at `imgsz`, boxes/masks/polygons are shifted to frame pixels, per-class gates
+  (`perClassConf`, else `confidence`) applied, then merged:
+  `nms` — class-aware box NMS, IoU > nmsIou, highest score first (browser parity);
+  `concat` — keep every tile detection;
+  `stitch` — drop a detection cut by an internal seam when a neighbouring tile saw it whole,
+  reassemble objects larger than the overlap across seams (both partials cut by the same seam
+  and agreeing inside the shared strip), union remaining duplicates (mask IoU, or
+  intersection-over-smaller for seam-cut ones). `mean`/`max` fall back to `nms`.
+- **Semantic** (SegFormer, ONNX segmentation): per-tile softmax at tile pixel size, then
+  `stitch` (feathered linear ramp across each overlap, no hard seams), `mean` or `max`;
+  argmax and the (per-class) confidence mask as untiled. `nms`/`concat` fall back to `stitch`.
+- Refused for classification, pose and depth.
+- Output is the same prediction JSON / rasters / preview in full-frame coordinates; each frame
+  report carries `tiling` (tiles, tile size, overlap pixels, effective merge, raw instances,
+  seam-cut drops, merged-away count), and `model.tiling` records the request.
+- RF-DETR Seg 2XL trains at 768: the NN node switches its input size to 768 for RF-DETR
+  checkpoints (512 → 504 loses detections).
+
+Tests: `tools/test_nn_tiling.py` (shim placement, coverage, coordinate mapping, seam
+straddling / inside-overlap / multi-seam objects, NMS vs stitch vs concat, mask IoU,
+rasters, semantic stitch/mean/max, runtime end to end with fake adapters).

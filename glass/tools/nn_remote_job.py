@@ -72,15 +72,30 @@ class Status:
         self._last = now
         self.value["updated"] = now
         self.value["timings"] = dict(self.timings)
-        tmp = self.file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.value))
-        os.replace(tmp, self.file)
+        # The Studio polls this file with `type`; a progress update that meets that reader is
+        # skipped (the next one lands), a forced update retries until it is written.
+        replace_json(self.file, self.value, attempts=40 if force else 3)
+
+
+def replace_json(path, value, attempts=40, indent=None):
+    """Atomic JSON replace that tolerates a reader holding the file open on Windows."""
+    path = Path(path)
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(value, indent=indent))
+    for attempt in range(attempts):
+        try:
+            os.replace(tmp, path)
+            return True
+        except PermissionError:
+            time.sleep(0.05 * (attempt + 1))
+    tmp.unlink(missing_ok=True)
+    if attempts > 3:
+        raise JobError(f"could not replace {path.name}: the file stayed locked")
+    return False
 
 
 def atomic_json(path, value):
-    tmp = Path(str(path) + ".tmp")
-    tmp.write_text(json.dumps(value, indent=1))
-    os.replace(tmp, path)
+    replace_json(path, value, attempts=40, indent=1)
 
 
 # ----------------------------------------------------------------------------- source

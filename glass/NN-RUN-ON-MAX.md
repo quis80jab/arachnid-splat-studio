@@ -1,90 +1,91 @@
-# NN "Run on max" — run the same NN on the full scan
+# NN "Run on max" — the same node on scanstation2's RTX 2080, full-res scan
 
-A model node usually runs on an imported preview/mobile take (small). "Run on
-max" runs the **same NN config on the same topic**, sourced from the **largest
-original recording in the same S3 scan folder** (the full `scan.bag`).
+The Studio keeps the light proxy (e.g. `scan-mobile.bag`) for the map and interactive
+work. **Run on max** sends the node's request — model, weights, topic, frame selection
+(one frame or a time window / whole topic) and `tiling` — to scanstation2 and runs it
+on the RTX 2080 against the **full-res** recording of the same S3 scan folder. The full
+scan never passes through the Mac; only results come back, and they load into the normal
+playback aligned to the proxy's timeline.
 
-Branch: `claude/studio-video-ingest` (committed on top of the video-ingest work).
-Not pushed, not deployed. Live workspace and port 8798 untouched.
+Branch `claude/nn-tiling`. Not deployed.
 
-## The pieces reused
+## Flow
 
-- A model-node run is `{captureId, topic, ...config}` (model-node-service.mjs
-  `submit`). "Run on max" only changes `captureId` — everything else is identical.
-- A capture retains `siteId`/`scanId`; for S3 the object id is
-  `${siteId}/${scanId}/<file>`, so the folder prefix is `${siteId}/${scanId}/`.
-- `registry.list('s3',{prefix})` lists the folder's siblings **with `bytes`**
-  (`{id:"${siteId}/${scanId}/<file>", name, bytes}`), so the largest is findable.
-- The isolated import pipeline (`/api/source-import` async, `receiveCloudImport`)
-  downloads + registers a capture; the model-node run machinery is unchanged.
+1. **Frame selection on the proxy.** The service reads the proxy topic's clocks
+   (`openModelRecording`, no decoding). "Frame on max" sends the proxy frame's capture
+   clock (`targetNs`); "Run on max" sends the node's window as absolute clocks
+   (`startNs`/`endNs`) plus stride / max frames.
+2. **Full-res source** (`createFullScanResolver`): the largest recording in the capture's
+   S3 scan folder (`model-node-max-source.mjs pickMaxSibling`, listing `site/scan`). When the
+   capture already is the full scan that is the same file. The Studio asks the presign
+   broker (`/api/aws/bag/get-url`) for a URL and the **host downloads it itself** into
+   `Q:\lfs-ref\nn\scans\<hash>-<key>` (cached by key + size; sha256 recorded). A capture with
+   no S3 folder is scp'd from the Mac instead, and the run says so.
+3. **Admission + locks** (`createRemoteNnExecutor`): take `/Users/ben/work/.scanstation2.lock`
+   (mkdir; refuse if held), run a read-only admission query
+   (`nvidia-smi` GPU + compute apps, `query session`) and refuse with
+   **"RTX 2080 busy — Ben's session is using the GPU"** when a user session is Active and
+   anything beyond the Windows UI (LogonUI/dwm) holds the GPU or it is above 10 % busy, or
+   when any other process holds a GPU context. Then take `Q:\lfs-ref\scanstation2.lock`
+   (atomic mkdir; owner line written by its own command). Both are released in `finally`,
+   the box lock only when its owner line is ours.
+4. **Stage**: runtime files (`model_node_runtime.py`, `segmentation_runtime.py`,
+   `nn_tiling.py`, `nn_remote_job.py`) to `Q:\lfs-ref\nn\runtime\<digest>\` (once per
+   version); weights to `Q:\lfs-ref\nn\models\<sha256>\<name>`, verified by sha256 on the host
+   and cached; `job.json` + `run.cmd` to `Q:\lfs-ref\nn\runs\<runId>\`.
+5. **Run** detached (`wmic process call create`), exactly like `cuda-trainer.mjs`.
+   `tools/nn_remote_job.py` downloads, indexes the topic, extracts the selected frames
+   (same identity as the Studio: ordinal, record time, header stamp/seq, payload sha256),
+   runs `model_node_runtime.run()` with the node's request (device `cuda`, tiling as
+   sent) and writes `status.json` continuously. The Studio polls it every 2 s (stage,
+   n/N frames, download bytes, planned frame clocks).
+6. **Return**: `out\` is tarred and copied back: `prediction\` (runtime result),
+   `inputs.json`, `plan.json`, `provenance.json`, and for JSON runs the extracted frames
+   (Annotation exports need the source pixels). The run directory is removed; scans,
+   weights and runtime stay cached. Cancel kills only the PID this job started.
+7. **Same gate**: the returned prediction passes the unchanged `runtimeGate` (hashes,
+   shapes, weights sha256 == the local file's), the MCAP writer/reopen verification and
+   artifact sealing. Payload `source.origin = 'full-res'` with the full-scan key/sha; MCAP
+   metadata records `target`, `tiling`, `runtime` (GPU, driver, torch, CUDA) and the source.
+8. **Alignment**: each result frame gets `alignedOrdinal`/`alignedGapNs` — the nearest proxy
+   frame by capture clock. PRE shows the proxy frame, POST the full-res result aligned to it
+   (or the nearest full-res result within 1.5× the result spacing), with the gap in the
+   caption. "Open full-res result" opens the output MCAP as its own recording to play the
+   full-res overlay itself. A full-res run cannot *replace* the proxy topic in WEAVE (it is
+   a different recording); it is added as its own topic.
 
-## Module — `glass/model-node-max-source.mjs`
+## Host runtime (installed by this work)
 
-`createModelNodeMaxSource({getCapture, sizeOf, listS3, findImported,
-importCapture, topicsOf, submitRun})` (all dependencies injected — no HTTP/fs
-inside, fully unit-tested):
+`Q:\lfs-ref\nn\setup.cmd` (log `setup.log`) created an isolated venv
+`Q:\lfs-ref\nn\venv` (Python 3.12.10 from the user install, no system changes) with
+torch 2.11.0+cu128 / torchvision 0.26.0+cu128 (sm_75 kernels, driver 610.88), ultralytics
+8.4.135, transformers 5.17.0, rfdetr 1.10.1, rosbags, mcap, numpy, pillow. pip cache and
+TEMP are under `Q:\lfs-ref\nn\`. `YOLO_CONFIG_DIR` is set to `Q:\lfs-ref\nn\yolo-config` for
+jobs.
 
-- **`pickMaxSibling(items, currentBytes)`** — filters to `.bag`/`.mcap`, keeps
-  those **strictly larger** than the current source, prefers the canonical
-  non-preview/non-mobile `scan.bag` when it is the largest, else the largest of
-  the pool.
-- **`discover(captureId)`** — resolves the capture's `siteId/scanId`, lists the
-  folder, and returns `{target:{key,name,bytes}|null, currentBytes,
-  alreadyImportedId, reason}`. `target` is null (button hidden) when the source
-  is already the max, or it is an upload/video/local with no S3 scan folder.
-- **`runOnMax(request)`** — `discover`s the max sibling; reuses an
-  already-imported capture (dedupe by `siteId/scanId/name`) or imports the full
-  scan via the isolated pipeline and waits for it ready; **verifies the SAME
-  topic is present** (else a clear `422` naming the topic and the scan, with no
-  run submitted); then `submitRun({...request, captureId:<max>})`.
+## Routes
 
-## Routes — `glass/server.mjs`
+- `POST /api/model-nodes/run-on-max` — the normal run request; runs with `target: 'rtx2080'`.
+- `GET /api/model-nodes/remote[?fresh=1]` — reachability, runtime present, admission verdict.
+- `GET /api/model-nodes/runs/:id/plan` — planned/processed frame clocks for the coverage strip.
+- `POST /api/model-nodes/run-on-max-local` — the previous behaviour (import the largest
+  sibling scan and run it on this computer), kept as an option.
+- Polling, cancel and artifacts are the normal `/api/model-nodes/runs/:id…` routes.
 
-- `GET  /api/model-nodes/max-source?captureId=…` → `discover`.
-- `POST /api/model-nodes/run-on-max` (body = the normal run request) → `runOnMax`,
-  returns the run job (same shape as `/api/model-nodes/runs`).
+## UI
 
-Server wiring binds the module to `item`/`catalog` (getCapture, dedupe, sizeOf),
-`registry.list('s3')` (listS3), the isolated `receiveCloudImport` pipeline
-awaited to readiness (importCapture), `describeRecording`/`readBagIndex`
-(topicsOf), and `modelNodeJobs.submit` (submitRun).
+- NN node: **Run on max · RTX 2080 · scan.bag 4.5 GB** (whole topic / window) and
+  **Frame on max** (the frame in view); same buttons in the recording workspace. A confirm
+  names the source and the tiling cost; an unavailable or busy RTX 2080 refuses with its
+  reason before submitting.
+- Under the scrub bar: the run's stage (finding full scan → downloading on 2080 →
+  extracting → running n/N → returning → done), a percentage, cancel, and a coverage strip
+  on the recording timeline (processed frames fill in as the host reports them). Local runs
+  use the same bar.
 
-## UI — `glass/model-node-ui.js`
+## Tests
 
-- A **"Run on max"** button next to "Run topic" on the NN node, and on every NN node listed
-  in the recording workspace (Depth and Reconstruction & LichtFeld sections). It is **always
-  visible**. `refreshMaxSource(n)` calls the discovery endpoint only to label it
-  (`Run on max · scan.bag 4.6 GB`). When discovery finds no larger scan, or any call is refused
-  (for example an auth gateway answering 403), the button stays visible and the node shows the
-  reason, e.g. `Run on max unavailable · GET /api/model-nodes/max-source → HTTP 403`.
-- Endpoints the control needs: `GET /api/model-nodes/max-source?captureId=…`,
-  `POST /api/model-nodes/run-on-max`, then `GET /api/model-nodes/runs/:id` (polling) and
-  `POST /api/model-nodes/runs/:id/cancel` (Cancel). The normal run path also uses
-  `POST /api/model-nodes/runs`, and `GET /api/model-nodes/runs/:id/artifact` serves PRE/POST.
-- Clicking confirms (big/long) then POSTs the same run request to
-  `/api/model-nodes/run-on-max`; the node's normal job polling, PRE/POST view and
-  **Add to WEAVE** work unchanged, so a completed max run weaves like any other
-  output (and composes with pose data).
-
-## Tests — `glass/model-node-max-source.test.mjs`
-
-`pickMaxSibling` selection (largest, canonical-preferred, non-recordings
-ignored, nothing-larger→null); `discover` returns the full scan for a smaller
-source, null when already-max or no scan folder, and surfaces the dedupe id;
-`runOnMax` imports + verifies topic + runs the same config against the max
-capture; reuses an already-imported capture without re-importing; a clear
-topic-named `422` with no run when the full scan lacks the topic; `409` when
-already max; request-shape validation. Full Studio suite: `cd glass && npm test`
-→ 1510 pass / 0 fail / 6 pre-existing skips (1516 total). No test binds the live
-port.
-
-## Limitations / notes
-
-- Discovery needs S3 (`registry.list('s3')`); an upload/video/local capture with
-  no `siteId/scanId` hides the button.
-- Importing the full scan is a long, deliberate action; the request stays open
-  while the isolated pipeline downloads the bag (its own 8 GB / 30-min bounds
-  apply). The UI confirms first.
-- Topic verification is by name (the same topic the preview node runs). If the
-  full scan uses a different topic name for the same stream, the run refuses with
-  a clear message rather than guessing.
+`model-node-remote.test.mjs` (admission parsing and refusal, lock handling, job
+serialization with tiling + frame selection, poll/launch/cleanup/kill, result ingestion
+through the real service, alignment, full-scan resolver) and `tools/test_nn_remote_job.py`
+(ROS1 image parsing incl. writer padding, frame selection).

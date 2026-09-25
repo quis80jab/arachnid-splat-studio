@@ -55,6 +55,19 @@ export function tilingCost(tiling,frames=null){
   return {tiles,passes:Number.isFinite(frames)?tiles*frames:null,label:tiles===1?'Untiled · 1 pass per frame':`${tiling.grid[0]} × ${tiling.grid[1]} tiles · ${tiles}× model passes per frame${Number.isFinite(frames)?` · ${tiles*frames} passes for ${frames} frame${frames===1?'':'s'}`:''} · ≈${tiles}× slower`};
 }
 export function tilingLabel(tiling){return tiling?.grid?`${tiling.grid[0]}×${tiling.grid[1]} tiles`:''}
+// The runtime reports NDJSON stage names (validate/model/inference/progress/complete); show them as steps.
+const RUNTIME_STAGES={validate:'Validating request',model:'Loading model',inference:'Running model',progress:'Running model',complete:'Model finished'};
+export function runStageLabel(stage){return RUNTIME_STAGES[stage]||stage||''}
+/** Progress of a local run: extraction 0–30 %, model 30–95 %, sealing 95–99 %. */
+export function localRunPercent(job){
+  if(!job)return 0;if(job.state==='done')return 100;
+  const frac=Number.isFinite(job.completed)&&job.total?Math.min(1,job.completed/job.total):0,stage=runStageLabel(job.stage);
+  if(/Extracting/i.test(stage))return 30*frac;
+  if(stage==='Loading model'||stage==='Validating request')return 30;
+  if(stage==='Running model'||stage==='Model finished')return 30+65*frac;
+  if(/Validating predictions|MCAP/i.test(stage))return 97;
+  return 2;
+}
 
 export function modelNodeDefaults(captureId, topic, id) {
   return {nodeId:id,captureId,topic,adapter:'auto',modelId:'',output:'overlay',route:'add',
