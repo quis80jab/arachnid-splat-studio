@@ -35,6 +35,21 @@
     catch (shimError) { return fail(`Web backend failed to start: ${error.message}; ${shimError.message}`); }
   }
   document.documentElement.dataset.studioBackend = backend;
+  // Download links to /api/* (annotation dataset.tar, counts.csv, …) are answered by the service
+  // worker, but browsers may send <a download> navigations straight to the network. Fetch them
+  // through the worker instead and save the Blob.
+  document.addEventListener('click', async event => {
+    const a = event.target.closest?.('a[href^="/api/"]');
+    if (!a || !a.hasAttribute('download') || event.defaultPrevented || event.button !== 0) return;
+    event.preventDefault();
+    try {
+      const response = await fetch(a.getAttribute('href'));
+      if (!response.ok) throw new Error((await response.json().catch(() => null))?.error || `HTTP ${response.status}`);
+      const name = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') || '')?.[1] || a.getAttribute('download') || a.getAttribute('href').split('/').pop().split('?')[0];
+      const url = URL.createObjectURL(await response.blob()), save = Object.assign(document.createElement('a'), {href: url, download: name});
+      document.body.append(save); save.click(); save.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error) { window.toast?.(`Download failed · ${error.message}`); }
+  }, true);
   if (status) status.textContent = 'Ready';
   try { await load('./model-host.js', false); } catch (error) { console.warn(error.message); }
   // WebGPU runners (RF-DETR Seg 2XL fasteners = primary; fp16 = fast variant; CrackSeg; SegFormer).

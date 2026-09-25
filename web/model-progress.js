@@ -29,7 +29,8 @@
     const done = job.state === 'done' && job.timing ? ` · ${job.timing.frames} frames in ${(job.timing.runMs / 1000).toFixed(1)} s · ${job.timing.perFrameMs.median} ms/frame` : '';
     label.innerHTML = '';
     const b = document.createElement('b'); b.textContent = `NN ${model}${tiled}`;
-    label.append(b, document.createTextNode(` · ${job.state === 'failed' ? 'Failed: ' + (job.error || '') : job.stage || job.state}${count ? ' · ' + count : ''}${pct != null ? ` · ${pct}%` : ''}${done}`));
+    // Numbers first: the stage text is long and the label truncates on narrow rails.
+    label.append(b, document.createTextNode(`${count ? ' · ' + count : ''}${pct != null ? ` · ${pct}%` : ''}${done} · ${job.state === 'failed' ? 'Failed: ' + (job.error || '') : job.stage || job.state}`));
     label.title = label.textContent;
     bar.dataset.state = !active ? job.state : pct == null ? 'indeterminate' : 'running';
     fill.style.width = active ? (pct == null ? '' : pct + '%') : '100%';

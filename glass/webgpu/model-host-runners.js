@@ -106,7 +106,8 @@ export async function registerWebgpuRunners(host = globalThis.studioModelHost, {
           progress({stage: `Loading ${m.label}`, completed: 0, total: null});
           let step = -1; // report every 5 MB, not every network chunk
           const t = performance.now();
-          const info = await compute.load(m.id, p => { const s = Math.floor(p.got / 5e6); if (p.total && s !== step) { step = s; progress({stage: `Downloading model ${(p.got / 1e6).toFixed(0)}/${(p.total / 1e6).toFixed(0)} MB`, completed: p.got, total: p.total, unit: 'bytes'}); } });
+          // Proxied downloads may carry no Content-Length: the manifest byte count is the fallback total.
+          const info = await compute.load(m.id, p => { const s = Math.floor(p.got / 5e6), total = p.total || m.bytes || 0; if (s !== step) { step = s; progress({stage: total ? `Downloading model ${(p.got / 1e6).toFixed(0)}/${(total / 1e6).toFixed(0)} MB` : `Downloading model ${(p.got / 1e6).toFixed(0)} MB`, completed: p.got, total: total || null, unit: 'bytes'}); } });
           loaded.set(m.id, {...info, loadMs: Math.round(performance.now() - t)});
         }
         signal.throwIfAborted();
