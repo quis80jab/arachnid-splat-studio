@@ -91,6 +91,29 @@ export function nearestTimelineIndex(timeline, timeSec) {
   return { index, time: Number(timeline[index].t) / 1e9, gap };
 }
 
+/**
+ * Real-time playback on the recording clock. `anchorSec` is the playhead when
+ * Play started and `elapsedSec` the wall time since; the shown frame is the
+ * last one recorded at or before the playhead, so every topic advances at the
+ * capture rate however long a frame takes to fetch/decode (slow frames are
+ * skipped, never slowed down). Returns the next index (never behind `index`),
+ * the playhead, whether the timeline ended, and how long until the next frame.
+ */
+export function playbackStep(timeline, index, anchorSec, elapsedSec) {
+  if (!timeline?.length || !Number.isFinite(anchorSec) || !Number.isFinite(elapsedSec)) return null;
+  const sec = i => Number(timeline[i].t) / 1e9, last = timeline.length - 1;
+  const current = Math.max(0, Math.min(Number.isSafeInteger(index) ? index : 0, last));
+  const playhead = anchorSec + Math.max(0, elapsedSec);
+  let lo = current, hi = last;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (sec(mid) <= playhead) lo = mid; else hi = mid - 1;
+  }
+  const done = lo >= last;
+  return {index: lo, playheadSec: done ? sec(last) : playhead, done,
+    waitMs: done ? 0 : Math.max(0, (sec(lo + 1) - playhead) * 1000)};
+}
+
 export function telemetryTrack(samples) {
   const usable = samples.filter(s => Number.isFinite(s.data?.lat) && Number.isFinite(s.data?.lon));
   if (!usable.length) return {origin: null, frames: [], source: 'No GPS track in this recording'};

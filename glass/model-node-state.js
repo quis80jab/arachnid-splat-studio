@@ -55,7 +55,7 @@ export function modelPreviewTarget(job, {captureId,topic,frameIndex}, timeline) 
   const rows=(job.result?.frames||[]).filter(frame=>{
     const entry=timeline?.[frame.sourceOrdinal];
     return Number.isSafeInteger(frame.sourceOrdinal)&&frame.sourceOrdinal>=0&&entry&&
-      modelPreviewFrame(job,{captureId,topic,frameIndex:frame.sourceOrdinal,timestampNs:String(entry.t)})===frame;
+      modelPreviewFrame(job,{captureId,topic,frameIndex:frame.sourceOrdinal,timestampNs:String(entry.recordT??entry.t)})===frame;
   });
   return rows.reduce((best,frame)=>!best||Math.abs(frame.sourceOrdinal-(frameIndex??0))<Math.abs(best.sourceOrdinal-(frameIndex??0))?frame:best,null);
 }
