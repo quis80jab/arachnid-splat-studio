@@ -1,0 +1,4 @@
+.vercel
+node_modules/
+public/
+.dev-server.pid

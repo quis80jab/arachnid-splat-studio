@@ -1,0 +1,16 @@
+{
+  "name": "arachnid-splat-studio-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@vercel/functions": "^2.2.0"
+  },
+  "devDependencies": {
+    "buffer": "6.0.3",
+    "esbuild": "0.25.10",
+    "path-browserify": "1.0.1"
+  }
+}

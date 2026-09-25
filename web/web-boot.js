@@ -1,0 +1,42 @@
+// Web build boot: the Studio's /api/* calls are answered by a service worker
+// (sw.js), so the app's entry scripts load only once this page is controlled
+// by it. Order matches glass/index.html: studio-shell.js (classic), then the
+// mcap.js and viewer-rail.js modules.
+(async () => {
+  const status = document.querySelector('#workspace-status-detail');
+  const fail = message => { if (status) status.textContent = message; const empty = document.querySelector('#empty p'); if (empty) empty.textContent = message; };
+  const load = (src, module) => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    if (module) script.type = 'module';
+    script.src = src; script.onload = resolve; script.onerror = () => reject(new Error(`Could not load ${src}`));
+    document.body.append(script);
+  });
+  let backend = 'service worker';
+  try {
+    if (!('serviceWorker' in navigator)) throw new Error('service workers are unsupported here');
+    if (status) status.textContent = 'Starting web backend…';
+    const registration = await navigator.serviceWorker.register('/sw.js', {scope: '/'});
+    if (!navigator.serviceWorker.controller) {
+      await navigator.serviceWorker.ready;
+      const controlled = new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once: true}));
+      // A hard reload bypasses the worker; ask the active worker to claim this page.
+      registration.active?.postMessage('claim');
+      await Promise.race([controlled, new Promise(resolve => setTimeout(resolve, 4000))]);
+      if (!navigator.serviceWorker.controller) { location.reload(); return; }
+    }
+    // A new worker version takes over on its own (skipWaiting + claim); reload
+    // so the page and its /api/* backend stay on the same build.
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
+  } catch (error) {
+    // No service worker (unsupported, blocked, or an embedded webview): run
+    // the same /api/* router inside this page instead.
+    console.warn(`Studio web build: service worker unavailable (${error.message}); using the in-page API shim`);
+    try { await load('./page-shim.js', false); backend = 'in-page shim'; }
+    catch (shimError) { return fail(`Web backend failed to start: ${error.message}; ${shimError.message}`); }
+  }
+  document.documentElement.dataset.studioBackend = backend;
+  if (status) status.textContent = 'Ready';
+  try { await load('./model-host.js', false); } catch (error) { console.warn(error.message); }
+  try { await load('./studio-shell.js', false); await Promise.all([load('./mcap.js', true), load('./viewer-rail.js', true)]); }
+  catch (error) { fail(error.message); }
+})();
