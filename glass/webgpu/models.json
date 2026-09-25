@@ -1,0 +1,32 @@
+{
+  "schema": "arachnid.webgpu-models/v1",
+  "note": "Model files are NOT in git. `file` resolves against the page's model base URL (?models=...; S3/CloudFront in production). Export steps: glass/tools/webgpu_export_models.py. sha256 is of the exported .onnx.",
+  "models": [
+    {"id": "da3-small-280x504", "task": "depth", "label": "Depth Anything 3 · Small · 504×280 (16:9)", "file": "da3-small-280x504.onnx",
+     "bytes": 100456929, "sha256": "f751df92bbcf5145ba2f32794b9a6f7bdb70f2adc047f494d0b59d5d49872b9b",
+     "input": [280, 504], "representation": "depth", "units": "relative", "depthOutput": "depth", "preprocess": "da3",
+     "source": "depth-anything/DA3-SMALL@e08cab65ca0ec38e7826075418411ab90cab4da3, monocular branch, exported by webgpu_export_models.py"},
+    {"id": "da3-small-378x504", "task": "depth", "label": "Depth Anything 3 · Small · 504×378 (4:3)", "file": "da3-small-378x504.onnx",
+     "bytes": 100473225, "sha256": "f9cd1cdab8235724f0f2f4fd49814a407ce150e5a11232075ddc66f195250541",
+     "input": [378, 504], "representation": "depth", "units": "relative", "depthOutput": "depth", "preprocess": "da3",
+     "source": "depth-anything/DA3-SMALL@e08cab65ca0ec38e7826075418411ab90cab4da3, monocular branch, exported by webgpu_export_models.py"},
+    {"id": "da2-small-fp16", "task": "depth", "label": "Depth Anything V2 · Small · fp16 (onnx-community, comparison)", "url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_fp16.onnx",
+     "input": [280, 504], "freeDimensions": {"batch_size": 1, "height": 280, "width": 504}, "representation": "disparity", "units": "relative",
+     "source": "onnx-community/depth-anything-v2-small (public). Output is relative inverse depth; inverted before grounding."},
+    {"id": "crackseg-yolov8n-seg", "task": "segment", "kind": "yolo-seg", "label": "CrackSeg · YOLOv8n-seg · 640", "file": "CrackSeg-YoloV8n-best.onnx",
+     "bytes": 13256893, "sha256": "5455552ad765224132cfa2e1bb6e66c60e32c17b2226f1b2df9f092a655c026a", "input": [640, 640], "classes": ["crack"],
+     "source": "Studio model registry CrackSeg-YoloV8n-best.pt (sha256 cce8b307…, imported from Drive Models/), ultralytics export opset 17"},
+    {"id": "crackseg-yolov8n-seg-384x640", "task": "segment", "kind": "yolo-seg", "label": "CrackSeg · YOLOv8n-seg · 640×384 rect (matches .pt runtime on 16:9)", "file": "CrackSeg-YoloV8n-best-384x640.onnx",
+     "bytes": 13189692, "sha256": "cadd7c11050a5126e0be39a10b4c64565afd6863246a34006ff7f48bc6b3e986", "input": [384, 640], "classes": ["crack"],
+     "source": "same registry weights, ultralytics export imgsz=[384,640] opset 17 (reproduces the .pt runtime's rect letterbox for 16:9 frames)"},
+    {"id": "crackseg-yolov8n-seg-fp16", "task": "segment", "kind": "yolo-seg", "label": "CrackSeg · YOLOv8n-seg · 640 · fp16 weights", "file": "CrackSeg-YoloV8n-best.fp16.onnx",
+     "bytes": 6676203, "sha256": "de63fb5722f022df8e63107a6b10816964f00e0890a81fc26e4508af8f126fe5", "input": [640, 640], "classes": ["crack"],
+     "source": "fp16 conversion of the above (onnxconverter-common, fp32 I/O)"},
+    {"id": "segformer-mitb2", "task": "segment", "kind": "segformer", "label": "SegFormer · MiT-b2 · 512", "file": "segformer-mitb2.onnx",
+     "bytes": 109679472, "sha256": "57fcc0ade7b8bd5733afb03ab9ae3fb074cab30daae7c415dc4cd55979c652b2", "input": [512, 512], "classes": ["class 0", "class 1", "class 2"],
+     "source": "Studio model registry segformer_best_weights.pt (sha256 a74ca3a8…, browser upload), rebuilt by segmentation_runtime.load_segformer, torch.onnx opset 17"},
+    {"id": "segformer-mitb2-fp16", "task": "segment", "kind": "segformer", "label": "SegFormer · MiT-b2 · 512 · fp16 weights", "file": "segformer-mitb2.fp16.onnx",
+     "bytes": 55086315, "sha256": "33919454e17d0f67729f381e58752382c3391548b27c54c6b13abfafe478239d", "input": [512, 512], "classes": ["class 0", "class 1", "class 2"],
+     "source": "fp16 conversion of the above (onnxconverter-common, fp32 I/O)"}
+  ]
+}
