@@ -60,3 +60,8 @@ Background tabs are CPU-throttled. Take timings from a visible tab or headless C
 - **RF-DETR input size.** Run it at 768. The Mac adapter's default `imgsz 512` gives 504, which is below the 648–888 multi-scale training range. At 576 in the browser, parity with PyTorch at 768 collapses (20–33 % of instances match).
 - **fp16.** RF-DETR fp16 must be converted with `onnxruntime.transformers.float16`; the onnxconverter-common output fails to create a session. The fp16 file is half the download, but a few near-threshold detections differ. DA3 fp16 conversion is broken, so DA3 ships as fp32.
 - **CrackSeg input size.** For 16:9 frames and tiles, use the `384x640` CrackSeg export. It reproduces the `.pt` runtime's rect letterbox.
+
+## Web build (Vercel)
+`web/web-boot.js` registers these runners with `modelBase: '/models/'`. `/models/*.onnx` is answered by `web/middleware.js` behind the Basic-auth gate: it rewrites to the **private** Vercel Blob store (`arachnid-studio-models`) and adds the store token server-side, so neither the token nor the store URL reaches the browser, and the store refuses unauthenticated reads (403). Every download is still checked against the sha256 in `models.json`. Uploaded: RF-DETR 768 fp32 (default) and fp16 (the "FAST" option), CrackSeg 640 / 640×384 (+fp16), SegFormer (+fp16). Not uploaded: the 576 RF-DETR (hidden in the web build) and DA3 depth.
+
+Frames are read through the same `/api/*` shim: rosbag via `/api/bag/*`, MCAP via `/api/topics/:id` + Range reads of `/api/content/:id` (`IndexedMcapSource`). Each frame's exact model input is kept as an RGB PNG (`png.js`) so the Annotation node can draw overlays and export training data in the browser (`web/sw/annotations.js`).

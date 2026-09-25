@@ -54,7 +54,20 @@ export function tileRects(width, height, tiling) {
 const TERMINAL = new Set(['done', 'failed', 'cancelled']);
 const clone = value => JSON.parse(JSON.stringify(value));
 
-export function createModelRuns({getCapture, dispatch, now = () => new Date().toISOString(), hostTimeoutMs = 10000}) {
+/** Pull the per-frame PNG blobs out of a runner result (they go to IndexedDB, not into job JSON) and
+ *  give every frame a preview URL the review dock can draw (rendered by the Annotation endpoints). */
+export function splitRunBlobs(id, result) {
+  const blobs = [];
+  for (const [index, frame] of (result?.frames || []).entries()) {
+    for (const name of ['input', 'labels', 'confidence']) {
+      if (frame[name] && typeof frame[name] === 'object') { blobs.push([`run:${id}:${index}:${name}`, frame[name]]); frame[name] = `blob:${name}`; }
+    }
+    frame.preview ??= `/api/annotations/source/${id}/frames/${index}.png`;
+  }
+  return blobs;
+}
+
+export function createModelRuns({getCapture, dispatch, persist = async () => {}, now = () => new Date().toISOString(), hostTimeoutMs = 10000}) {
   const jobs = new Map(), routes = new Map(); // routes: job id -> {clientId} of the tab that submitted it
   let hostModels = [], hostSeen = false;
 
@@ -99,13 +112,16 @@ export function createModelRuns({getCapture, dispatch, now = () => new Date().to
     if (message.type === 'studio-model-accepted') { clearTimeout(job._timer); hostSeen = true; job.stage = message.stage || 'Running in the browser'; job.runner = message.runner || null; return true; }
     if (message.type === 'studio-model-progress') {
       if (TERMINAL.has(job.state)) return true;
-      for (const key of ['stage', 'completed', 'total', 'detail']) if (message[key] !== undefined) job[key] = message[key];
+      for (const key of ['stage', 'completed', 'total', 'detail', 'unit']) if (message[key] !== undefined) job[key] = message[key];
       return true;
     }
     if (message.type === 'studio-model-result') {
-      finish(job, {state: 'done', stage: 'Done in the browser', result: message.result ?? null, report: message.report ?? null, output: message.output ?? null,
-        completed: message.result?.frames?.length ?? job.completed, total: message.result?.frames?.length ?? job.total});
-      return true;
+      if (TERMINAL.has(job.state)) return true;
+      const result = message.result ?? null, blobs = splitRunBlobs(job.id, result);
+      finish(job, {state: 'done', stage: 'Done in the browser', result, report: message.report ?? null, output: message.output ?? null,
+        completed: result?.frames?.length ?? job.completed, total: result?.frames?.length ?? job.total, unit: 'frames'});
+      // Persist (job JSON + frame PNGs): the service worker can be stopped between requests.
+      return persist(publicJob(job), blobs).then(() => true, error => { job.persistError = error.message; return true; });
     }
     if (message.type === 'studio-model-error') {
       finish(job, {state: message.cancelled || job.state === 'cancelling' ? 'cancelled' : 'failed', stage: message.cancelled ? 'Cancelled' : 'Failed', error: message.error || 'In-browser model run failed'});
@@ -115,7 +131,7 @@ export function createModelRuns({getCapture, dispatch, now = () => new Date().to
   }
 
   return {
-    submit, get, cancel, onMessage, normalizeTiling,
+    submit, get, cancel, onMessage, normalizeTiling, has: id => jobs.has(id),
     list: captureId => [...jobs.values()].filter(j => !captureId || j.request.captureId === captureId).map(publicJob),
     models: () => ({models: clone(hostModels), webBuild: true, runtime: hostSeen ? 'browser' : 'not-loaded',
       detail: hostModels.length ? `${hostModels.length} in-browser model(s)` : 'No in-browser models registered yet (WebGPU runners register through web/model-host.js)'}),

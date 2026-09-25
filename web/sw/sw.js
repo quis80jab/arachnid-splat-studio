@@ -15,10 +15,10 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('message', event => {
   if (event.data === 'claim') return event.waitUntil(self.clients.claim());
-  onModelMessage(event.data);
+  event.waitUntil(Promise.resolve(onModelMessage(event.data)));
 });
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith('/api/')) return;
-  event.respondWith(handle(event.request, url, {clientId: event.clientId}));
+  event.respondWith(handle(event.request, url, {clientId: event.clientId, waitUntil: promise => event.waitUntil(promise)}));
 });

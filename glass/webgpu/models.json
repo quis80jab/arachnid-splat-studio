@@ -28,7 +28,7 @@
     {"id": "rfdetr-seg-2xl-fasteners", "task": "segment", "kind": "rfdetr-seg", "primary": true, "label": "RF-DETR Seg 2XL · bolt/rivet/screw · 768 (training resolution)", "file": "rfdetr-seg-2xl-fasteners-768.onnx",
      "bytes": 140527684, "sha256": "3a3a4dcc77955ca0c66b6796107b01b24fccf3e42433597f86a227836b380326", "input": [768, 768], "classes": ["bolt", "rivet", "screw"], "numSelect": 300, "conf": 0.25,
      "source": "User best weights checkpoint_best_total.pth (sha256 aa50f5de…, RFDETRSeg2XLarge, rfdetr 1.10.1, EMA, step 33600; /Users/ben/arachnid-models/rfdetr), built by model_node_runtime.RfdetrAdapter (strict tensors) and exported with RFDETR.export at 768 (RFDETRSeg2XLargeConfig.resolution; the checkpoint args carry no override)"},
-    {"id": "rfdetr-seg-2xl-fasteners-fp16", "task": "segment", "kind": "rfdetr-seg", "label": "RF-DETR Seg 2XL · bolt/rivet/screw · 768 · fp16 weights", "file": "rfdetr-seg-2xl-fasteners-768.fp16.onnx",
+    {"id": "rfdetr-seg-2xl-fasteners-fp16", "task": "segment", "kind": "rfdetr-seg", "label": "RF-DETR Seg 2XL · bolt/rivet/screw · 768 · FAST fp16 (half download; may drop a few near-threshold detections)", "file": "rfdetr-seg-2xl-fasteners-768.fp16.onnx",
      "bytes": 70511367, "sha256": "6eb7f91e51727f31198d7286935108adecfcb089de37379791274830c742f8a3", "input": [768, 768], "classes": ["bolt", "rivet", "screw"], "numSelect": 300, "conf": 0.25,
      "source": "fp16 conversion of rfdetr-seg-2xl-fasteners (onnxruntime.transformers.float16, keep_io_types; onnxconverter-common output fails session creation)"},
     {"id": "rfdetr-seg-2xl-fasteners-576", "task": "segment", "kind": "rfdetr-seg", "label": "RF-DETR Seg 2XL · bolt/rivet/screw · 576 (reduced input)", "file": "rfdetr-seg-2xl-fasteners-576.onnx",

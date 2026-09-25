@@ -13,7 +13,7 @@ const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
 const PORT = Number(process.argv[2] || process.env.PORT || 8811);
 const BROKER = 'https://arachnid-flight.vercel.app', BUCKET = 'https://arachnid-flight-bags.s3.us-east-1.amazonaws.com';
 const BROKER_ROUTES = new Set(['/flight/api/aws/site/list', '/flight/api/aws/bag/list', '/flight/api/aws/bag/get-url']);
-const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.map': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml'};
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.map': 'application/json', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml'};
 
 async function proxy(req, res, target) {
   const headers = {};
@@ -36,6 +36,13 @@ http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/s3/')) {
       if (!url.pathname.startsWith('/s3/sites/') || !url.searchParams.has('X-Amz-Signature')) { res.writeHead(403); return res.end(); }
       return await proxy(req, res, BUCKET + url.pathname.slice(3) + url.search);
+    }
+    // /models/* mirrors the private Blob route from a local folder (never deployed; 127.0.0.1 only).
+    if (url.pathname.startsWith('/models/')) {
+      const name = url.pathname.slice(8), file = path.join(process.env.MODELS_DIR || '/Users/ben/work/studio-webgpu-models', name);
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.onnx$/.test(name) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, {'Content-Type': 'application/octet-stream', 'Content-Length': fs.statSync(file).size});
+      return fs.createReadStream(file).pipe(res);
     }
     const rel = decodeURIComponent(url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
     const full = path.resolve(PUBLIC, rel);

@@ -37,6 +37,12 @@
   document.documentElement.dataset.studioBackend = backend;
   if (status) status.textContent = 'Ready';
   try { await load('./model-host.js', false); } catch (error) { console.warn(error.message); }
+  // WebGPU runners (RF-DETR Seg 2XL fasteners = primary; fp16 = fast variant; CrackSeg; SegFormer).
+  // Weights come from /models/* behind the login and are sha256-checked against webgpu/models.json.
+  import('./webgpu/model-host-runners.js')
+    .then(m => m.registerWebgpuRunners(window.studioModelHost, {modelBase: '/models/', include: model => !/-576$/.test(model.id)}))
+    .catch(error => console.warn(`WebGPU model runners unavailable: ${error.message}`));
+  load('./model-progress.js', false).catch(error => console.warn(error.message));
   try { await load('./studio-shell.js', false); await Promise.all([load('./mcap.js', true), load('./viewer-rail.js', true)]); }
   catch (error) { fail(error.message); }
 })();

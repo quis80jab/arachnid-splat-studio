@@ -10,10 +10,16 @@
 //    Both are edge rewrites, not functions: Vercel streams the upstream body.
 //    The Basic-auth header is stripped first (S3 refuses a request that
 //    carries two auth mechanisms, and the broker has no use for it).
+// 3. /models/<file>.onnx -> the PRIVATE Vercel Blob store holding the WebGPU
+//    model weights (proprietary). Only reachable behind the gate above; the
+//    rewrite adds `Authorization: Bearer $BLOB_READ_WRITE_TOKEN` server-side, so
+//    neither the token nor the store URL ever reaches the browser, and the
+//    store itself answers 403 to any unauthenticated request.
 
 const USER = 'admin';
 const BROKER = 'https://arachnid-flight.vercel.app';
 const BUCKET = 'https://arachnid-flight-bags.s3.us-east-1.amazonaws.com';
+const MODEL_FILE = /^\/models\/[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.onnx$/;
 const BROKER_ROUTES = new Set(['/flight/api/aws/site/list', '/flight/api/aws/bag/list', '/flight/api/aws/bag/get-url']);
 
 export const config = {matcher: '/:path*'};
@@ -38,7 +44,14 @@ function authorized(request) {
   return Boolean(equal(decoded.slice(0, colon), USER) & equal(decoded.slice(colon + 1), pass));
 }
 
-function rewrite(destination, request) {
+// Store host from the read-write token (vercel_blob_rw_<storeId>_<secret>) unless MODELS_BLOB_BASE is set.
+function modelsBase() {
+  if (process.env.MODELS_BLOB_BASE) return process.env.MODELS_BLOB_BASE.replace(/\/$/, '');
+  const store = /^vercel_blob_rw_([A-Za-z0-9]+)_/.exec(process.env.BLOB_READ_WRITE_TOKEN || '')?.[1];
+  return store ? `https://${store.toLowerCase()}.private.blob.vercel-storage.com` : null;
+}
+
+function rewrite(destination, request, extra = {}) {
   const headers = new Headers();
   headers.set('x-middleware-rewrite', String(destination));
   const forwarded = new Headers(request.headers);
@@ -46,6 +59,7 @@ function rewrite(destination, request) {
   forwarded.delete('cookie');
   const keys = [];
   for (const [key, value] of forwarded) { headers.set('x-middleware-request-' + key, value); keys.push(key); }
+  for (const [key, value] of Object.entries(extra)) { headers.set('x-middleware-request-' + key, value); if (!keys.includes(key)) keys.push(key); }
   headers.set('x-middleware-override-headers', keys.join(','));
   return new Response(null, {headers});
 }
@@ -71,6 +85,13 @@ export default function middleware(request) {
       return refuse(403, 'Presigned capture reads only');
     }
     return rewrite(BUCKET + url.pathname.slice('/s3'.length) + url.search, request);
+  }
+  if (url.pathname.startsWith('/models/')) {
+    if (!['GET', 'HEAD'].includes(request.method)) return refuse(405, 'Read-only');
+    if (!MODEL_FILE.test(url.pathname) || url.search) return refuse(404, 'Unknown model file');
+    const base = modelsBase(), token = process.env.BLOB_READ_WRITE_TOKEN;
+    if (!base || !token) return refuse(503, 'Model store is not configured for this deployment');
+    return rewrite(base + url.pathname, request, {authorization: `Bearer ${token}`});
   }
   // Fall through to the static site (x-middleware-next).
   return new Response(null, {headers: {'x-middleware-next': '1'}});

@@ -2,9 +2,12 @@
 //   kv          library state and other small documents
 //   captures    the capture catalog: S3 objects registered for streaming
 //   workspaces  saved workspace documents
+//   runs        finished in-browser model runs (job JSON; the service worker can be stopped at any time)
+//   blobs       per-frame PNGs of those runs (model input, semantic rasters) and annotation exports
+//   exports     annotation export jobs
 // Nothing here is shared between browsers or users.
 
-const DB_NAME = 'arachnid-studio-web', DB_VERSION = 1;
+const DB_NAME = 'arachnid-studio-web', DB_VERSION = 2;
 let opening = null;
 
 function open() {
@@ -15,6 +18,9 @@ function open() {
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
       if (!db.objectStoreNames.contains('captures')) db.createObjectStore('captures', {keyPath: 'id'});
       if (!db.objectStoreNames.contains('workspaces')) db.createObjectStore('workspaces', {keyPath: 'id'});
+      if (!db.objectStoreNames.contains('runs')) db.createObjectStore('runs', {keyPath: 'id'});
+      if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
+      if (!db.objectStoreNames.contains('exports')) db.createObjectStore('exports', {keyPath: 'id'});
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => { opening = null; reject(request.error); };
@@ -50,3 +56,11 @@ function table(name) {
 }
 export const captures = table('captures');
 export const workspaces = table('workspaces');
+export const runs = table('runs');
+export const exportsTable = table('exports');
+export const blobs = {
+  get: key => tx('blobs', 'readonly', async (s, done) => done(await req(s.get(key)))),
+  set: (key, value) => tx('blobs', 'readwrite', s => { s.put(value, key); }),
+  setMany: entries => tx('blobs', 'readwrite', s => { for (const [key, value] of entries) s.put(value, key); }),
+  deletePrefix: prefix => tx('blobs', 'readwrite', s => { s.delete(IDBKeyRange.bound(prefix, prefix + '\uffff')); }),
+};

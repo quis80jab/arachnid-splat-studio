@@ -16,8 +16,11 @@ export function createBrowserCompute({modelBase = './models/', manifestUrl = new
     pending.delete(data.id);
     data.ok ? p.resolve(data.result) : p.reject(Object.assign(Error(data.error), {worker: true}));
   };
-  worker.onerror = e => { for (const p of pending.values()) p.reject(Error(e.message || 'compute worker crashed')); pending.clear(); };
+  // A worker that fails to start (e.g. a module import error) never answers: fail every call instead of hanging.
+  let dead = null;
+  worker.onerror = e => { dead = Error(`compute worker crashed: ${e.message || 'module failed to load'}${e.filename ? ` (${e.filename}:${e.lineno})` : ''}`); for (const p of pending.values()) p.reject(dead); pending.clear(); };
   const call = (type, payload = {}, {transfer = [], onProgress} = {}) => new Promise((resolve, reject) => {
+    if (dead) return reject(dead);
     const id = ++seq; pending.set(id, {resolve, reject, onProgress});
     worker.postMessage({id, type, ...payload}, transfer);
   });

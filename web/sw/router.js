@@ -17,9 +17,10 @@ import {createBagReview} from '../../glass/bag-review-core.mjs';
 import {IndexedMcapSource} from '../../glass/reader/scan-viewer.js';
 import {normalizeLibrary} from '../../glass/library-state.js';
 import {normalizeWorkspaceState, shareWorkspaceDocument} from '../../glass/workspace-state.js';
-import {kv, captures, workspaces} from './store.js';
+import {kv, captures, workspaces, runs, blobs, exportsTable} from './store.js';
 import {BROKER_BASE, parseS3Id, presign, rangeFetch, readRange, byteSource} from './s3.js';
 import {createModelRuns, normalizeTiling} from './model-runs.js';
+import {createWebAnnotations, settingsFromQuery} from './annotations.js';
 
 const WEB_BUILD = 'web build';
 const registry = createSourceRegistry({siteDir: '/web', env: {SPLAT_STUDIO_FLIGHT_BASE: BROKER_BASE}, fetchImpl: (url, options = {}) => fetch(url, {...options, signal: options.signal || AbortSignal.timeout(20000)})});
@@ -29,8 +30,19 @@ const bagReview = createBagReview({rosbag, Buffer});
 // The entry point (sw.js or page-shim.js) installs how messages reach the page.
 let modelDispatch = async () => { throw new Error('no model runtime transport installed'); };
 export function setModelDispatch(fn) { modelDispatch = fn; }
-const modelRuns = createModelRuns({getCapture: async id => publicItem(await capture(id)), dispatch: (message, context) => modelDispatch(message, context)});
+const modelRuns = createModelRuns({getCapture: async id => publicItem(await capture(id)), dispatch: (message, context) => modelDispatch(message, context),
+  persist: async (job, frameBlobs) => { await blobs.setMany(frameBlobs); await runs.put(job); }});
 export const onModelMessage = message => modelRuns.onMessage(message);
+// A finished run outlives the service worker: memory first, then IndexedDB.
+async function getRun(id) { if (modelRuns.has(id)) return modelRuns.get(id); return (await runs.get(id)) || null; }
+async function listRuns(captureId) {
+  const live = modelRuns.list(captureId), seen = new Set(live.map(j => j.id));
+  return [...live, ...(await runs.all()).filter(j => !seen.has(j.id) && (!captureId || j.request.captureId === captureId))];
+}
+const annotations = createWebAnnotations({getRun, listRuns, blobs, exportsTable});
+const png = bytes => new Response(bytes, {status: 200, headers: {'Content-Type': 'image/png', 'Cache-Control': 'no-store', 'X-Studio-Backend': 'web build'}});
+const download = ({blob, name}, type) => new Response(blob, {status: 200, headers: {'Content-Type': type || 'application/octet-stream', 'Content-Length': String(blob.size),
+  'Content-Disposition': `attachment; filename="${name.replace(/"/g, '')}"`, 'Cache-Control': 'no-store'}});
 
 // "Run on max" = dispatch the NN job and its settings to the RTX 2080 on
 // scanstation2 (remote execution). That endpoint is being built on the Mac
@@ -230,8 +242,25 @@ async function route(request, url, context = {}) {
     return json(200, modelRuns.models());
   }
   if (p === '/api/model-nodes/runs' && m === 'POST') return json(202, await modelRuns.submit(await body(request), context));
+  if (p === '/api/model-nodes/runs' && m === 'GET' && q('view') === 'progress') {
+    // Light rows for the progress bar (no per-frame results).
+    return json(200, {jobs: modelRuns.list(q('captureId')).map(({id, state, stage, completed, total, unit, detail, error, started, finished, runner, request, result}) =>
+      ({id, state, stage, completed, total, unit, detail, error, started, finished, runner, request: {modelId: request.modelId, topic: request.topic, captureId: request.captureId, tiling: request.tiling, nodeId: request.nodeId},
+        timing: result?.timing || null}))});
+  }
   if (p === '/api/model-nodes/runs' && m === 'GET') return json(200, {jobs: modelRuns.list(q('captureId'))});
-  if ((match = /^\/api\/model-nodes\/runs\/([a-f0-9-]+)$/.exec(p)) && m === 'GET') return json(200, modelRuns.get(match[1]));
+  if ((match = /^\/api\/model-nodes\/runs\/([a-f0-9-]+)$/.exec(p)) && m === 'GET') { const job = await getRun(match[1]); if (!job) throw new HttpError(404, 'Unknown model-node run'); return json(200, job); }
+  // ---------- Annotation node (web/sw/annotations.js) ----------
+  const settings = () => settingsFromQuery(k => url.searchParams.get(k));
+  if (p === '/api/annotations/runs' && m === 'GET') return json(200, {runs: await annotations.eligibleRuns(q('captureId'))});
+  if ((match = /^\/api\/annotations\/source\/([a-f0-9-]{36})$/.exec(p)) && m === 'GET') return json(200, await annotations.summary(match[1], settings()));
+  if ((match = /^\/api\/annotations\/source\/([a-f0-9-]{36})\/frames\/(\d+)\.png$/.exec(p)) && m === 'GET') return png(await annotations.renderFrame(match[1], Number(match[2]), settings(), q('product') || 'colored'));
+  if (p === '/api/annotations/exports' && m === 'POST') { const {job, task} = await annotations.submit(await body(request)); context.waitUntil?.(task); return json(202, job); }
+  if (p === '/api/annotations/exports' && m === 'GET') return json(200, {jobs: await annotations.list(q('runId'))});
+  if ((match = /^\/api\/annotations\/exports\/([a-f0-9-]{36})$/.exec(p)) && m === 'GET') return json(200, await annotations.get(match[1]));
+  if ((match = /^\/api\/annotations\/exports\/([a-f0-9-]{36})\/cancel$/.exec(p)) && m === 'POST') return json(202, await annotations.cancel(match[1]));
+  if ((match = /^\/api\/annotations\/exports\/([a-f0-9-]{36})\/dataset\.tar$/.exec(p)) && m === 'GET') return download(await annotations.file(match[1], ':tar'), 'application/x-tar');
+  if ((match = /^\/api\/annotations\/exports\/([a-f0-9-]{36})\/artifact$/.exec(p)) && m === 'GET') return download(await annotations.file(match[1], q('path')));
   if ((match = /^\/api\/model-nodes\/runs\/([a-f0-9-]+)\/cancel$/.exec(p)) && m === 'POST') return json(202, modelRuns.cancel(match[1]));
   if (p === '/api/model-nodes/max-source' && m === 'GET') return json(200, {target: null, reason: `remote execution on ${REMOTE_RUN.target} (${REMOTE_RUN.gpu}) is not wired into the web build yet`, remote: REMOTE_RUN});
   if (p === '/api/model-nodes/run-on-max' && m === 'POST') { const r = await runOnMax(await body(request)); return r instanceof Response ? r : json(202, r); }
@@ -243,7 +272,8 @@ export const IMPLEMENTED = ['GET /api/catalog', 'GET|PUT /api/library', 'GET|POS
   'POST|GET /api/source-import', 'GET /api/source-import/:id', 'POST /api/source-import/:id/cancel', 'GET|HEAD /api/content/:id',
   'GET /api/topics/:id', 'GET /api/bag/index', 'GET /api/bag/message', 'GET /api/bag/thermal (stub: none attached)',
   'GET /api/segmentation/models (in-browser runners)', 'POST|GET /api/model-nodes/runs', 'GET /api/model-nodes/runs/:id', 'POST /api/model-nodes/runs/:id/cancel',
-  'GET /api/model-nodes/max-source (remote-execution placeholder)', 'POST /api/model-nodes/run-on-max (remote-execution pass-through hook, 501 until configured)'];
+  'GET /api/model-nodes/max-source (remote-execution placeholder)', 'GET /api/annotations/runs', 'GET /api/annotations/source/:runId', 'GET /api/annotations/source/:runId/frames/:i.png',
+  'POST|GET /api/annotations/exports', 'GET /api/annotations/exports/:id', 'POST /api/annotations/exports/:id/cancel', 'GET /api/annotations/exports/:id/dataset.tar', 'GET /api/annotations/exports/:id/artifact', 'POST /api/model-nodes/run-on-max (remote-execution pass-through hook, 501 until configured)'];
 
 export async function handle(request, url = new URL(request.url), context = {}) {
   try { return await route(request, url, context); }

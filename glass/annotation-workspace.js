@@ -93,8 +93,9 @@ export function mountAnnotationSection(section,{recordNow,current}){
     if(busy)setStatus(exportStatus,`${job.stage||'Exporting'}${job.total?` · ${job.completed||0}/${job.total}`:''}`,'processing');
     else if(job?.state==='done'){const r=job.result;setStatus(exportStatus,`Verified · ${r.frameCount} frames · ${r.instances} instances in ${r.framesWithDetections} frames · ${r.outputs.join(' + ')} · ${(r.bytes/1048576).toFixed(1)} MB`,'ready');
       const add=(href,text)=>{const a=el('a','small-btn',text);a.href=href;a.download='';links.append(a)};
-      add(job.artifacts.dataset,'dataset.tar');if(job.artifacts.coco)add(job.artifacts.coco,'annotations.json');add(job.artifacts.counts,'counts.csv');add(job.artifacts.classes,'classes.json');add(job.artifacts.mcap,'annotations.mcap');
-      const open=btn('Open annotations MCAP','Import the registered annotation MCAP into the graph','small-btn');open.onclick=()=>window.studioWorkspaceApi.annotations.openOutput(job.output);links.append(open);
+      add(job.artifacts.dataset,'dataset.tar');if(job.artifacts.coco)add(job.artifacts.coco,'annotations.json');add(job.artifacts.counts,'counts.csv');add(job.artifacts.classes,'classes.json');if(job.artifacts.mcap)add(job.artifacts.mcap,'annotations.mcap');
+      // The web build registers no catalog MCAP (job.output is null): download links only.
+      if(job.output){const open=btn('Open annotations MCAP','Import the registered annotation MCAP into the graph','small-btn');open.onclick=()=>window.studioWorkspaceApi.annotations.openOutput(job.output);links.append(open)}
       const dir=el('code','annot-path',job.datasetDir);dir.title='Dataset folder for a local trainer';links.append(dir)}
     else if(job?.state==='failed'||job?.state==='cancelled')setStatus(exportStatus,`Export ${job.state} · ${job.error||''}`,'error');
     else setStatus(exportStatus,`Writes ${{colored:'images/ + colored/',masked:'images/ + masks/'+(n.config.binaryMasks?' + masks/binary/':''),json:'images/ + labels/ + annotations.json + data.yaml',all:'images/ + colored/ + masks/ + labels/ + annotations.json + data.yaml'}[n.config.mode]} + classes.json + counts.csv + manifest.json`);

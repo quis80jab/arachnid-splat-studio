@@ -20,7 +20,7 @@ let files = 0;
 const copy = (from, to) => { fs.mkdirSync(path.dirname(to), {recursive: true}); fs.copyFileSync(from, to); files++; };
 for (const name of fs.readdirSync(GLASS)) {
   const full = path.join(GLASS, name);
-  if (fs.statSync(full).isFile() && STATIC_EXT.has(path.extname(name)) && !name.endsWith('.test.mjs') && name !== 'index.html') copy(full, path.join(OUT, name));
+  if (fs.statSync(full).isFile() && STATIC_EXT.has(path.extname(name)) && !name.endsWith('.test.mjs') && !['index.html', 'webgpu-lab.html'].includes(name)) copy(full, path.join(OUT, name));
 }
 function walk(dir, rel) {
   for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
@@ -31,6 +31,13 @@ function walk(dir, rel) {
   }
 }
 for (const dir of STATIC_DIRS) walk(path.join(GLASS, dir), dir);
+// In-browser models (WebGPU): runner, worker and manifest. The .onnx weights are NOT here; the page
+// fetches them from /models/* (middleware -> private Blob store, behind the same login).
+for (const name of fs.readdirSync(path.join(GLASS, 'webgpu'))) {
+  if ((name.endsWith('.js') && !name.endsWith('.test.mjs')) || name === 'models.json') copy(path.join(GLASS, 'webgpu', name), path.join(OUT, 'webgpu', name));
+}
+// seg-post.js shares the contour tracer with the Annotation node's pure core.
+copy(path.join(GLASS, 'annotation-core.mjs'), path.join(OUT, 'annotation-core.mjs'));
 // The local server serves /reused/gaussian-ply.js out of APP/public.
 copy(path.join(ROOT, 'app', 'public', 'gaussian-ply.js'), path.join(OUT, 'reused', 'gaussian-ply.js'));
 
@@ -40,7 +47,7 @@ let html = fs.readFileSync(path.join(GLASS, 'index.html'), 'utf8');
 if (!html.includes(ENTRY)) throw new Error('glass/index.html entry scripts changed; update web/build.mjs');
 html = html.replace(ENTRY, '<script src="./web-boot.js"></script>').replace('<span>LOCAL WORKSPACE</span>', '<span>WEB WORKSPACE</span>');
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
-for (const name of ['web-boot.js', 'model-host.js']) fs.copyFileSync(path.join(WEB, name), path.join(OUT, name));
+for (const name of ['web-boot.js', 'model-host.js', 'model-progress.js']) fs.copyFileSync(path.join(WEB, name), path.join(OUT, name));
 
 const stub = name => path.join(WEB, 'stubs', name);
 const alias = {
