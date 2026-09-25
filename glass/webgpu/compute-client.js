@@ -36,9 +36,9 @@ export function createBrowserCompute({modelBase = './models/', manifestUrl = new
       const bitmap = await toBitmap(image);
       return call('depth', {modelId: id, bitmap, sensor, sensorWidth, sensorHeight}, {transfer: [bitmap]});
     },
-    async segment(id, image, {conf = 0.25, key} = {}) {
+    async segment(id, image, {conf = 0.25, key, tiling = null} = {}) {
       const bitmap = await toBitmap(image);
-      return call('segment', {modelId: id, bitmap, conf, key}, {transfer: [bitmap]});
+      return call('segment', {modelId: id, bitmap, conf, key, tiling}, {transfer: [bitmap]});
     },
     terminate: () => worker.terminate(),
   };

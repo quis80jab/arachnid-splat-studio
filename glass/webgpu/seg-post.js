@@ -105,10 +105,11 @@ function iou(a, b) {
   const u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter;
   return u > 0 ? inter / u : 0;
 }
-/** Decode YOLOv8-seg outputs. out0: Float32Array [1, 4+nc+nm, A]; protos: Float32Array [1, nm, ph, pw].
- * Returns {predictions, labels, mask} at native resolution. Class-aware NMS (Ultralytics default). */
-export function decodeYoloSeg({out0, dims0, protos, dimsP, classes, width, height, box: lb,
-  conf = 0.25, iouThreshold = 0.7, maxDet = 300, polygon = true}) {
+/** YOLOv8/11-seg instances from raw outputs. out0: Float32Array [1, 4+nc+nm, A]; protos: [1, nm, ph, pw].
+ * Returns {instances:[{cls, score, box:[x1,y1,x2,y2], crop:{x0,y0,w,h,data}, area}], candidates} in the
+ * coordinates of the image that was letterboxed (a whole frame, or one tile). Class-aware NMS as Ultralytics. */
+export function yoloSegInstances({out0, dims0, protos, dimsP, classes, width, height, box: lb,
+  conf = 0.25, iouThreshold = 0.7, maxDet = 300}) {
   const [, C, A] = dims0, nc = classes.length, nm = C - 4 - nc, [, pm, ph, pw] = dimsP;
   if (nm !== pm || nm < 1) throw Error(`YOLO-seg output channels ${C} do not match ${nc} classes + ${pm} mask coefficients`);
   const cand = [];
@@ -126,8 +127,7 @@ export function decodeYoloSeg({out0, dims0, protos, dimsP, classes, width, heigh
     if (kept.some(k => k.cls === c.cls && iou(k.xyxy, c.xyxy) > iouThreshold)) continue;
     kept.push(c);
   }
-  const labels = new Uint8Array(width * height).fill(255), mask = new Uint8Array(width * height), best = new Float32Array(width * height);
-  const predictions = [];
+  const instances = [];
   const toNative = (x, y) => [(x - lb.left) / lb.r, (y - lb.top) / lb.r];
   for (const k of kept) {
     const [ix1, iy1] = toNative(k.xyxy[0], k.xyxy[1]), [ix2, iy2] = toNative(k.xyxy[2], k.xyxy[3]);
@@ -149,23 +149,92 @@ export function decodeYoloSeg({out0, dims0, protos, dimsP, classes, width, heigh
           const base = m * ph * pw, p00 = protos[base + py0 * pw + px0], p01 = protos[base + py0 * pw + px1], p10 = protos[base + py1 * pw + px0], p11 = protos[base + py1 * pw + px1];
           v += coef[m] * ((p00 * (1 - tx) + p01 * tx) * (1 - ty) + (p10 * (1 - tx) + p11 * tx) * ty);
         }
-        if (v > 0) { // sigmoid(v) > 0.5
-          data[(y - by0) * bw + x - bx0] = 1; area++;
-          const i = y * width + x;
-          if (k.score > best[i] || labels[i] === 255) { labels[i] = k.cls; best[i] = k.score; }
-        }
+        if (v > 0) { data[(y - by0) * bw + x - bx0] = 1; area++; } // sigmoid(v) > 0.5
       }
     }
+    instances.push({cls: k.cls, score: k.score, box: [x1, y1, x2, y2], crop: {x0: bx0, y0: by0, w: bw, h: bh, data}, area});
+  }
+  return {instances, candidates: cand.length};
+}
+/** Float bilinear resize (align_corners=False, no antialias) of RGBA8 straight into normalised NCHW float32,
+ * as torchvision F.resize(float tensor, antialias=False) + F.normalize — RF-DETR's predict() preprocessing. */
+export function bilinearChwFloat(src, sw, sh, dw, dh, {mean, std}) {
+  const n = dw * dh, out = new Float32Array(3 * n);
+  for (let y = 0; y < dh; y++) {
+    const fy = Math.max(0, (y + 0.5) * sh / dh - 0.5), y0 = Math.min(sh - 1, Math.floor(fy)), y1 = Math.min(sh - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < dw; x++) {
+      const fx = Math.max(0, (x + 0.5) * sw / dw - 0.5), x0 = Math.min(sw - 1, Math.floor(fx)), x1 = Math.min(sw - 1, x0 + 1), tx = fx - x0;
+      for (let c = 0; c < 3; c++) {
+        const v = ((src[(y0 * sw + x0) * 4 + c] * (1 - tx) + src[(y0 * sw + x1) * 4 + c] * tx) * (1 - ty) + (src[(y1 * sw + x0) * 4 + c] * (1 - tx) + src[(y1 * sw + x1) * 4 + c] * tx) * ty) / 255;
+        out[c * n + y * dw + x] = (v - mean[c]) / std[c];
+      }
+    }
+  }
+  return out;
+}
+/** RF-DETR (segmentation) outputs -> instances, mirroring rfdetr PostProcess + the Studio adapter:
+ * sigmoid over [Q, C+1] logits, top num_select (query, class) pairs (stable, descending), keep score > conf,
+ * drop the no-object slot (class == C), cxcywh boxes scaled to the image and clamped, mask logits bilinearly
+ * upsampled to the image (align_corners=False) and thresholded at 0 (whole-image masks, not box-cropped). */
+export function rfdetrInstances({dets, logits, dimsL, masks, dimsM, classes, width, height, conf = 0.25, numSelect = 300}) {
+  const [, Q, CL] = dimsL, [, , mh, mw] = dimsM, C = classes.length;
+  const flat = new Float32Array(Q * CL); for (let i = 0; i < flat.length; i++) flat[i] = 1 / (1 + Math.exp(-logits[i]));
+  const order = Array.from(flat.keys()).sort((a, b) => flat[b] - flat[a] || a - b).slice(0, Math.min(numSelect, flat.length));
+  const instances = []; let selected = 0;
+  for (const idx of order) {
+    const score = flat[idx]; if (!(score > conf)) break;
+    selected++;
+    const q = Math.floor(idx / CL), cls = idx % CL; if (cls >= C) continue; // no-object slot
+    const cx = dets[q * 4], cy = dets[q * 4 + 1], bw = dets[q * 4 + 2], bh = dets[q * 4 + 3];
+    const box = [Math.min(width, Math.max(0, (cx - bw / 2) * width)), Math.min(height, Math.max(0, (cy - bh / 2) * height)), Math.min(width, Math.max(0, (cx + bw / 2) * width)), Math.min(height, Math.max(0, (cy + bh / 2) * height))];
+    const plane = q * mh * mw, full = new Uint8Array(width * height), sx = mw / width, sy = mh / height;
+    let minX = width, minY = height, maxX = -1, maxY = -1, area = 0;
+    for (let y = 0; y < height; y++) {
+      const fy = Math.max(0, (y + 0.5) * sy - 0.5), y0 = Math.min(mh - 1, Math.floor(fy)), y1 = Math.min(mh - 1, y0 + 1), ty = fy - y0;
+      for (let x = 0; x < width; x++) {
+        const fx = Math.max(0, (x + 0.5) * sx - 0.5), x0 = Math.min(mw - 1, Math.floor(fx)), x1 = Math.min(mw - 1, x0 + 1), tx = fx - x0;
+        const v = (masks[plane + y0 * mw + x0] * (1 - tx) + masks[plane + y0 * mw + x1] * tx) * (1 - ty) + (masks[plane + y1 * mw + x0] * (1 - tx) + masks[plane + y1 * mw + x1] * tx) * ty;
+        if (v > 0) { full[y * width + x] = 1; area++; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+      }
+    }
+    let crop = {x0: 0, y0: 0, w: 0, h: 0, data: new Uint8Array(0)};
+    if (area) { const w = maxX - minX + 1, h = maxY - minY + 1, data = new Uint8Array(w * h); for (let y = 0; y < h; y++) data.set(full.subarray((minY + y) * width + minX, (minY + y) * width + minX + w), y * w); crop = {x0: minX, y0: minY, w, h, data}; }
+    instances.push({cls, score, box, crop, area});
+  }
+  return {instances, candidates: selected};
+}
+/** Shift instances from tile coordinates into the full frame. */
+export function offsetInstances(instances, dx, dy) {
+  return instances.map(i => ({...i, box: [i.box[0] + dx, i.box[1] + dy, i.box[2] + dx, i.box[3] + dy], crop: {...i.crop, x0: i.crop.x0 + dx, y0: i.crop.y0 + dy}}));
+}
+/** Instances -> model-node/v1 prediction rows + full-frame labels/mask rasters (highest score wins a pixel). */
+export function composeInstances(instances, {width, height, classes, polygon = true}) {
+  const labels = new Uint8Array(width * height).fill(255), mask = new Uint8Array(width * height), best = new Float32Array(width * height);
+  const predictions = [];
+  for (const k of instances) {
+    const {x0, y0, w, h, data} = k.crop;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!data[y * w + x]) continue;
+      const gx = x0 + x, gy = y0 + y; if (gx < 0 || gy < 0 || gx >= width || gy >= height) continue;
+      const i = gy * width + gx; if (k.score > best[i] || labels[i] === 255) { labels[i] = k.cls; best[i] = k.score; }
+    }
+    const [x1, y1, x2, y2] = k.box;
     const row = {name: classes[k.cls], class: k.cls, confidence: Math.round(k.score * 1e8) / 1e8,
-      box: {x1: +x1.toFixed(3), y1: +y1.toFixed(3), x2: +x2.toFixed(3), y2: +y2.toFixed(3)}, maskPixels: area};
-    if (polygon && area) {
-      const pts = simplifyPolygon(traceContour(largestComponent({x0: bx0, y0: by0, w: bw, h: bh, data})), 0.75);
+      box: {x1: +x1.toFixed(3), y1: +y1.toFixed(3), x2: +x2.toFixed(3), y2: +y2.toFixed(3)}, maskPixels: k.area};
+    if (k.tile) row.tile = k.tile;
+    if (polygon && k.area) {
+      const pts = simplifyPolygon(traceContour(largestComponent(k.crop)), 0.75);
       if (pts.length >= 3) row.segments = {x: pts.map(p => +p[0].toFixed(2)), y: pts.map(p => +p[1].toFixed(2))};
     }
     predictions.push(row);
   }
   for (let i = 0; i < mask.length; i++) if (labels[i] !== 255) mask[i] = Math.max(1, Math.round(best[i] * 255));
-  return {predictions, labels, mask, candidates: cand.length};
+  return {predictions, labels, mask};
+}
+/** Whole-frame decode (no tiling): instances + composition in one call. */
+export function decodeYoloSeg(args) {
+  const {instances, candidates} = yoloSegInstances(args);
+  return {...composeInstances(instances, {width: args.width, height: args.height, classes: args.classes, polygon: args.polygon ?? true}), candidates, instances};
 }
 /** Keep only the largest 8-connected component of a crop mask (the polygon the annotation node rasterises). */
 export function largestComponent(m) {
@@ -188,15 +257,11 @@ export function largestComponent(m) {
 }
 
 // ---------------- SegFormer ----------------
-/** Bilinear-upsample logits [1,C,lh,lw] to native (align_corners=False), softmax, argmax.
- * Returns {labels, confidence (uint8, 0 below conf), stats} like segmentation_runtime.postprocess_logits. */
-export function segformerPost({logits, dims, width, height, classes, conf = 0.25}) {
-  const [, C, lh, lw] = dims;
-  if (C !== classes.length) throw Error(`SegFormer logits have ${C} channels, expected ${classes.length}`);
-  const labels = new Uint8Array(width * height), confidence = new Uint8Array(width * height), v = new Float32Array(C);
+/** Bilinear-upsample logits [1,C,lh,lw] to width×height (align_corners=False) and softmax.
+ * Returns Float32Array C planes of width*height probabilities. */
+export function segformerProbs({logits, dims, width, height}) {
+  const [, C, lh, lw] = dims, n = width * height, probs = new Float32Array(C * n), v = new Float32Array(C);
   const sx = lw / width, sy = lh / height, plane = lh * lw;
-  const accepted = new Float64Array(C), predicted = new Float64Array(C);
-  let cmin = 1, cmax = 0, csum = 0;
   for (let y = 0; y < height; y++) {
     const fy = Math.max(0, (y + 0.5) * sy - 0.5), y0 = Math.min(lh - 1, Math.floor(fy)), y1 = Math.min(lh - 1, y0 + 1), ty = fy - y0;
     for (let x = 0; x < width; x++) {
@@ -206,17 +271,34 @@ export function segformerPost({logits, dims, width, height, classes, conf = 0.25
         const b = c * plane, l = (logits[b + y0 * lw + x0] * (1 - tx) + logits[b + y0 * lw + x1] * tx) * (1 - ty) + (logits[b + y1 * lw + x0] * (1 - tx) + logits[b + y1 * lw + x1] * tx) * ty;
         v[c] = l; if (l > mx) mx = l;
       }
-      let sum = 0, arg = 0, top = -Infinity;
-      for (let c = 0; c < C; c++) { const e = Math.exp(v[c] - mx); sum += e; if (v[c] > top) { top = v[c]; arg = c; } }
-      const p = Math.exp(top - mx) / sum, i = y * width + x;
-      labels[i] = arg; predicted[arg]++;
-      if (p >= conf) { confidence[i] = Math.max(1, Math.round(p * 255)); accepted[arg]++; }
-      if (p < cmin) cmin = p; if (p > cmax) cmax = p; csum += p;
+      let sum = 0; for (let c = 0; c < C; c++) { v[c] = Math.exp(v[c] - mx); sum += v[c]; }
+      const i = y * width + x; for (let c = 0; c < C; c++) probs[c * n + i] = v[c] / sum;
     }
   }
-  const total = width * height, byClass = {};
-  classes.forEach((name, i) => { byClass[i] = {classId: i, name, pixels: accepted[i], fraction: accepted[i] / total, predictedPixels: predicted[i], predictedFraction: predicted[i] / total}; });
-  return {labels, confidence, stats: {byClass, pixelFraction: accepted.reduce((a, b) => a + b, 0) / total, confidence: {min: cmin, max: cmax, mean: csum / total}, segmentationType: 'semantic'}};
+  return probs;
+}
+/** Probabilities -> labels (argmax, kept below threshold) + confidence (uint8 round(p*255), 0 below conf) + stats,
+ * the same semantics as segmentation_runtime.postprocess_logits. */
+export function labelsFromProbs(probs, {width, height, classes, conf = 0.25}) {
+  const C = classes.length, n = width * height;
+  if (probs.length !== C * n) throw Error(`SegFormer probabilities have ${probs.length / n} planes, expected ${C}`);
+  const labels = new Uint8Array(n), confidence = new Uint8Array(n), accepted = new Float64Array(C), predicted = new Float64Array(C);
+  let cmin = 1, cmax = 0, csum = 0;
+  for (let i = 0; i < n; i++) {
+    let arg = 0, p = probs[i];
+    for (let c = 1; c < C; c++) { const q = probs[c * n + i]; if (q > p) { p = q; arg = c; } }
+    labels[i] = arg; predicted[arg]++;
+    if (p >= conf) { confidence[i] = Math.max(1, Math.round(p * 255)); accepted[arg]++; }
+    if (p < cmin) cmin = p; if (p > cmax) cmax = p; csum += p;
+  }
+  const byClass = {};
+  classes.forEach((name, i) => { byClass[i] = {classId: i, name, pixels: accepted[i], fraction: accepted[i] / n, predictedPixels: predicted[i], predictedFraction: predicted[i] / n}; });
+  return {labels, confidence, stats: {byClass, pixelFraction: accepted.reduce((a, b) => a + b, 0) / n, confidence: {min: cmin, max: cmax, mean: csum / n}, segmentationType: 'semantic'}};
+}
+/** Whole-frame SegFormer post (no tiling). */
+export function segformerPost({logits, dims, width, height, classes, conf = 0.25}) {
+  if (dims[1] !== classes.length) throw Error(`SegFormer logits have ${dims[1]} channels, expected ${classes.length}`);
+  return labelsFromProbs(segformerProbs({logits, dims, width, height}), {width, height, classes, conf});
 }
 
 /** One model-node/v1 JSON frame (instance models). Semantic models return rasters beside the JSON. */

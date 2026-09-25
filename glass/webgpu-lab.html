@@ -50,12 +50,16 @@ figcaption{color:var(--dim);font:11px/1.4 'JetBrains Mono',monospace;margin-top:
       <button id="run" disabled>Run frames</button>
       <label>conf <input id="conf" type="number" min="0.05" max="0.95" step="0.05" value="0.25" style="width:60px"></label>
       <label>frames <input id="count" type="number" min="1" max="128" value="8" style="width:60px"></label>
+      <label>tiling <select id="grid"><option value="">off</option><option value="2,2">2×2</option><option value="3,3">3×3</option><option value="4,4">4×4</option></select></label>
+      <label>overlap <input id="overlap" type="number" min="0" max="0.5" step="0.05" value="0.2" style="width:60px"></label>
+      <label>NMS IoU <input id="nmsIou" type="number" min="0.1" max="1" step="0.05" value="0.5" style="width:60px"></label>
       <span class="mono" id="status"></span>
     </div>
   </section>
   <section><h2>Load</h2><table id="loadTable"><thead><tr><th>model</th><th>provider</th><th>bytes</th><th>cache</th><th>fetch ms</th><th>session ms</th></tr></thead><tbody></tbody></table></section>
-  <section><h2>Per-frame latency (ms) · first frame / median of the rest</h2><table id="summary"><thead><tr><th>model</th><th>frame size</th><th>model input</th><th>first total</th><th>warm pre</th><th>warm infer</th><th>warm post</th><th>warm ground</th><th>warm total</th><th>frames</th></tr></thead><tbody></tbody></table></section>
+  <section><h2>Per-frame latency (ms) · first frame / median of the rest</h2><table id="summary"><thead><tr><th>model</th><th>frame size</th><th>model input</th><th>tiles</th><th>first total</th><th>warm pre</th><th>warm infer</th><th>warm post</th><th>warm ground</th><th>warm total</th><th>frames</th></tr></thead><tbody></tbody></table></section>
   <section><h2>Parity with the Mac backend</h2><table id="parity"><thead><tr><th>frame</th><th>depth corr vs DA3 (MPS)</th><th>browser a</th><th>python a</th><th>browser b</th><th>python b</th><th>grounded |Δ| vs python median / p90 (m)</th><th>CrackSeg inst (browser / MPS)</th><th>SegFormer label agreement vs MPS</th></tr></thead><tbody></tbody></table></section>
+  <section><h2>Segmentation parity vs PyTorch (same frames, same tiling) · <span id="segMode"></span></h2><table id="segParity"><thead><tr><th>frame</th><th>model</th><th>instances browser / torch</th><th>matched</th><th>mean box IoU</th><th>mean mask IoU</th><th>min mask IoU</th><th>max |Δscore|</th><th>union mask IoU</th><th>semantic pixel agreement</th><th>semantic mIoU</th></tr></thead><tbody></tbody></table></section>
   <section><h2>Frames</h2><div class="frames" id="frames"></div></section>
   <section><h2>Log</h2><div id="log" class="mono"></div></section>
 </main>
@@ -63,6 +67,7 @@ figcaption{color:var(--dim);font:11px/1.4 'JetBrains Mono',monospace;margin-top:
 import {createBrowserCompute} from './webgpu/compute-client.js';
 import {paintDepth, renderDepthLegend, parseNpy, resetDepthRangeForTests} from './depth-colormap.js';
 import {classColor} from './annotation-core.mjs';
+import {matchInstances, unionIou, semanticAgreement} from './webgpu/parity.js';
 
 const q = new URLSearchParams(location.search);
 const FRAMES = q.get('frames') || '../sample/';          // rig-depth-sample dir (report.json, images/, sensor-depth/)
@@ -71,7 +76,7 @@ const REF = q.get('ref');                                  // optional Mac-backe
 const $ = s => document.querySelector(s), log = m => { $('#log').textContent += m + '\n'; $('#log').scrollTop = 1e9; };
 const gpu = createBrowserCompute({modelBase: MODELS});
 const lab = window.__lab = {gpu: null, loads: {}, frames: [], errors: [], ua: navigator.userAgent};
-const DEFAULT = new Set((q.get('m') || 'da3-small-280x504,crackseg-yolov8n-seg-384x640,segformer-mitb2').split(','));
+const DEFAULT = new Set((q.get('m') || 'rfdetr-seg-2xl-fasteners,crackseg-yolov8n-seg-384x640,segformer-mitb2').split(','));
 
 const models = await gpu.models();
 $('#models').innerHTML = models.map(m => `<label><input type="checkbox" value="${m.id}" ${DEFAULT.has(m.id) ? 'checked' : ''}> ${m.label}${m.bytes ? ` · ${(m.bytes / 1e6).toFixed(1)} MB` : ''}</label>`).join('<br>');
@@ -121,6 +126,13 @@ $('#run').onclick = async () => {
   const report = await (await fetch(FRAMES + 'report.json')).json();
   const pyGround = REF ? await fetch(REF + 'grounded-w1/report.json').then(r => r.ok ? r.json() : null).catch(() => null) : null;
   const chosen = selected().filter(m => lab.loads[m.id]), conf = Number($('#conf').value);
+  const grid = $('#grid').value ? $('#grid').value.split(',').map(Number) : null, overlap = Number($('#overlap').value), nmsIou = Number($('#nmsIou').value);
+  const tiling = grid ? {grid, overlap, nmsIou} : null, mode = grid ? `${grid[0]}x${grid[1]}-o${overlap}` : 'off';
+  lab.tiling = tiling; lab.mode = mode; $('#segMode').textContent = 'tiling ' + mode; $('#segParity tbody').replaceChildren();
+  const grayPng = async url => { const blob = await fetch(url).then(x => x.ok ? x.blob() : null).catch(() => null); if (!blob) return null;
+    const b = await createImageBitmap(blob), c = new OffscreenCanvas(b.width, b.height), cx = c.getContext('2d'); cx.drawImage(b, 0, 0);
+    const d = cx.getImageData(0, 0, b.width, b.height).data, out = new Uint8Array(b.width * b.height); for (let i = 0; i < out.length; i++) out[i] = d[i * 4]; return out; };
+  const segRow = (name, id, v) => $('#segParity tbody').insertAdjacentHTML('beforeend', `<tr><td>${name}</td><td>${id}</td><td>${v.counts ?? '-'}</td><td>${v.matched ?? '-'}</td><td>${v.boxIou?.toFixed(4) ?? '-'}</td><td>${v.maskIou?.toFixed(4) ?? '-'}</td><td>${v.minMaskIou?.toFixed(4) ?? '-'}</td><td>${v.dScore?.toFixed(4) ?? '-'}</td><td>${v.unionIou?.toFixed(4) ?? '-'}</td><td>${v.agree != null ? (v.agree * 100).toFixed(3) + '%' : '-'}</td><td>${v.mIou?.toFixed(4) ?? '-'}</td></tr>`);
   const frames = report.frames.slice(0, Number($('#count').value));
   for (const [fi, fr] of frames.entries()) {
     $('#status').textContent = `frame ${fi + 1}/${frames.length}`;
@@ -149,18 +161,26 @@ $('#run').onclick = async () => {
             if (z) { const mm = new Uint16Array(z), g = r.grounded.metric, e = []; for (let i = 0; i < mm.length; i++) if (mm[i] && g[i] > 0) e.push(Math.abs(g[i] - mm[i] / 1000));
               e.sort((a, b) => a - b); row.results[m.id].metricVsPython = {medianAbsM: e[e.length >> 1], p90AbsM: e[Math.floor(e.length * .9)], meanAbsM: e.reduce((a, b) => a + b, 0) / e.length}; }
           }
-        } else if (m.kind === 'yolo-seg') {
-          const r = await gpu.segment(m.id, await createImageBitmap(blob), {conf, key: fr.name.replace(/\.png$/, '')});
+        } else if (m.kind === 'yolo-seg' || m.kind === 'rfdetr-seg') {
+          const r = await gpu.segment(m.id, await createImageBitmap(blob), {conf, key: fr.name.replace(/\.png$/, ''), tiling});
           r.timings.totalMs = performance.now() - t0;
-          row.results[m.id] = {timings: r.timings, instances: r.frame.predictions.length, frame: r.frame, width: shown.width, height: shown.height, modelInput: `${m.input[1]}×${m.input[0]}`};
+          row.results[m.id] = {timings: r.timings, instances: r.frame.predictions.length, frame: r.frame, tiles: r.tiling?.tiles?.length || 1, width: shown.width, height: shown.height, modelInput: `${m.input[1]}×${m.input[0]}`};
           figure(host, `${m.id}`, c => { const ctx = overlay(c, shown, r.labels, i => r.mask[i] ? .55 : 0, 255); ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2;
             for (const p of r.frame.predictions) { ctx.strokeRect(p.box.x1, p.box.y1, p.box.x2 - p.box.x1, p.box.y2 - p.box.y1); ctx.fillStyle = '#00ff88'; ctx.font = '20px monospace'; ctx.fillText(`${p.name} ${p.confidence.toFixed(2)}`, p.box.x1, p.box.y1 - 4); }
             return `${r.frame.predictions.length} instances`; });
+          if (REF) { const ref = await fetch(`${REF}pt-ref/${m.kind === 'rfdetr-seg' ? 'rfdetr' : 'yolo'}/${mode}/${fr.name.replace(/\.png$/, '')}.json`).then(x => x.ok ? x.json() : null).catch(() => null);
+            if (ref) { const mt = matchInstances({predictions: r.frame.predictions, instanceMasks: r.instanceMasks}, ref, {width: shown.width, height: shown.height});
+              const refLabels = new Uint8Array(shown.width * shown.height).fill(255); for (const q of ref.predictions) for (let k = 0; k + 1 < q.maskRle.length; k += 2) refLabels.fill(q.class, q.maskRle[k], q.maskRle[k + 1]);
+              const v = row.results[m.id].torchParity = {mode, counts: `${mt.browser} / ${mt.reference}`, matched: mt.matched, boxIou: mt.meanBoxIou, maskIou: mt.meanMaskIou, minMaskIou: mt.minMaskIou, dScore: mt.maxScoreDelta, unionIou: unionIou(r.labels, refLabels), torchSeconds: ref.seconds};
+              segRow(fr.name, m.id, v); } }
           if (REF) row.results[m.id].mpsInstances = await fetch(`${REF}seg-CrackSeg-YoloV8n-best-${fr.name.replace(/\.png$/, '')}/result.json`).then(x => x.ok ? x.json() : null).then(j => j?.instances ?? null).catch(() => null);
         } else if (m.kind === 'segformer') {
-          const r = await gpu.segment(m.id, await createImageBitmap(blob), {conf});
+          const r = await gpu.segment(m.id, await createImageBitmap(blob), {conf, tiling});
           r.timings.totalMs = performance.now() - t0;
-          row.results[m.id] = {timings: r.timings, stats: r.stats, width: shown.width, height: shown.height, modelInput: `${m.input[1]}×${m.input[0]}`};
+          if (REF) { const refL = await grayPng(`${REF}pt-ref/segformer/${mode}/${fr.name.replace(/\.png$/, '')}-labels.png`);
+            if (refL) { const sa = semanticAgreement(r.labels, refL, m.classes.length); const v = {mode, agree: sa.pixelAgreement, mIou: sa.mIou, perClassIou: sa.perClassIou};
+              segRow(fr.name, m.id, v); lab.pendingSemantic = v; } }
+          row.results[m.id] = {timings: r.timings, stats: r.stats, width: shown.width, height: shown.height, modelInput: `${m.input[1]}×${m.input[0]}`, tiles: r.tiling?.tiles?.length || 1, torchParity: lab.pendingSemantic}; lab.pendingSemantic = null;
           if (REF) { const png = await fetch(`${REF}seg-segformer_best_weights-${fr.name.replace(/\.png$/, '')}/labels.png`).then(x => x.ok ? x.blob() : null);
             if (png) { const b = await createImageBitmap(png), c = new OffscreenCanvas(b.width, b.height), cx = c.getContext('2d'); cx.drawImage(b, 0, 0); const d = cx.getImageData(0, 0, b.width, b.height).data;
               let same = 0; for (let i = 0; i < r.labels.length; i++) if (d[i * 4] === r.labels[i]) same++; row.results[m.id].labelAgreementVsMps = same / r.labels.length; } }
@@ -181,8 +201,8 @@ function summarize(chosen) {
     const rows = lab.frames.map(f => f.results[m.id]).filter(Boolean); if (!rows.length) continue;
     const warm = rows.slice(1), k = key => med(warm.map(r => r.timings[key] ?? 0));
     const s = lab.summary[m.id] = {frames: rows.length, frameSize: `${rows[0].width}×${rows[0].height}`, modelInput: rows[0].modelInput, firstTotal: rows[0].timings.totalMs,
-      warmPre: k('preprocessMs'), warmInfer: k('inferenceMs'), warmPost: k(m.task === 'depth' ? 'resizeMs' : 'postprocessMs'), warmGround: k('groundMs'), warmTotal: k('totalMs')};
-    tb.insertAdjacentHTML('beforeend', `<tr><td>${m.id}</td><td>${s.frameSize}</td><td>${s.modelInput}</td><td>${s.firstTotal.toFixed(0)}</td><td>${s.warmPre.toFixed(1)}</td><td class="ok">${s.warmInfer.toFixed(1)}</td><td>${s.warmPost.toFixed(1)}</td><td>${m.task === 'depth' ? s.warmGround.toFixed(0) : '-'}</td><td>${s.warmTotal.toFixed(0)}</td><td>${s.frames}</td></tr>`);
+      warmPre: k('preprocessMs'), warmInfer: k('inferenceMs'), warmPost: k(m.task === 'depth' ? 'resizeMs' : 'postprocessMs'), warmGround: k('groundMs'), warmTotal: k('totalMs'), warmMerge: k('mergeMs'), tiles: rows[0].tiles || 1, mode: lab.mode};
+    tb.insertAdjacentHTML('beforeend', `<tr><td>${m.id}</td><td>${s.frameSize}</td><td>${s.modelInput}</td><td>${s.tiles}</td><td>${s.firstTotal.toFixed(0)}</td><td>${s.warmPre.toFixed(1)}</td><td class="ok">${s.warmInfer.toFixed(1)}</td><td>${s.warmPost.toFixed(1)}</td><td>${m.task === 'depth' ? s.warmGround.toFixed(0) : '-'}</td><td>${s.warmTotal.toFixed(0)}</td><td>${s.frames}</td></tr>`);
   }
   const pt = $('#parity tbody'); pt.replaceChildren();
   for (const f of lab.frames) {
@@ -191,7 +211,7 @@ function summarize(chosen) {
   }
 }
 // Benchmark export (no pixel arrays): used to archive runs; ?save=<url> POSTs it when a run finishes.
-lab.exportJson = () => JSON.stringify({ua: lab.ua, when: new Date().toISOString(), gpu: lab.gpu, loads: lab.loads, summary: lab.summary, errors: lab.errors,
+lab.exportJson = () => JSON.stringify({ua: lab.ua, when: new Date().toISOString(), tiling: lab.tiling, mode: lab.mode, gpu: lab.gpu, loads: lab.loads, summary: lab.summary, errors: lab.errors,
   frames: lab.frames.map(f => ({name: f.name, results: Object.fromEntries(Object.entries(f.results).map(([k, v]) => [k, {...v, frame: undefined,
     predictions: v.frame?.predictions?.map(p => ({confidence: p.confidence, box: p.box, maskPixels: p.maskPixels, segmentPoints: p.segments?.x.length}))}]))}))}, null, 1);
 if (q.has('auto')) { await $('#load').onclick(); await $('#run').onclick(); }
