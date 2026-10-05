@@ -63,6 +63,20 @@ torch 2.11.0+cu128 / torchvision 0.26.0+cu128 (sm_75 kernels, driver 610.88), ul
 TEMP are under `Q:\lfs-ref\nn\`. `YOLO_CONFIG_DIR` is set to `Q:\lfs-ref\nn\yolo-config` for
 jobs.
 
+### Per-checkpoint rfdetr venvs
+
+RF-DETR checkpoints run in the venv of their recorded `rfdetr_version` line
+(`rfdetr-interpreters.mjs`, `remoteVenvFor`): 1.10.x and older use `venv` above;
+1.11.x uses `Q:\lfs-ref\nn\venv-rfdetr-1.11`, created by
+`tools/scanstation2/setup-venv-rfdetr-1.11.cmd` (staged as
+`Q:\lfs-ref\nn\setup-venv-rfdetr-1.11.cmd`, log next to it): same Python 3.12.10 user
+install and `torch 2.11.0+cu128` / `torchvision 0.26.0+cu128` as `venv`, plus
+`rfdetr 1.11.2`, `transformers 5.17.0`, rosbags, mcap, lz4, zstandard; no ultralytics.
+The original `venv` (rfdetr 1.10.1) is untouched. `run.cmd` names the chosen venv, a
+missing venv refuses before launch (`NN_REMOTE_UNAVAILABLE`, naming the setup script),
+and `provenance.venv` / `runtime.venv` record which one ran. Weights staging (sha256
+verify) still uses `venv`'s Python, which only needs hashlib.
+
 ## Routes
 
 - `POST /api/model-nodes/run-on-max` — the normal run request; runs with `target: 'rtx2080'`.

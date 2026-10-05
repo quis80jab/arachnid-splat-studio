@@ -3,7 +3,9 @@
 ```sh
 ~/.venvs/crackseg/bin/python -B tools/model_node_runtime.py --request /absolute/request.json
 # Use ~/.venvs/depth-anything/bin/python for adapter=depth-anything.
-# Use ~/.venvs/rfdetr/bin/python (SPLAT_STUDIO_RFDETR_PYTHON) for RF-DETR checkpoints.
+# RF-DETR checkpoints run in the interpreter of their own rfdetr line (rfdetr-interpreters.mjs):
+#   rfdetr_version 1.10.x and older -> ~/.venvs/rfdetr/bin/python      (SPLAT_STUDIO_RFDETR_PYTHON)
+#   rfdetr_version 1.11.x           -> ~/.venvs/rfdetr-1.11/bin/python (SPLAT_STUDIO_RFDETR_PYTHON_1_11)
 ```
 
 The Node service in `model-node-service.mjs` calls this runtime after decoding
@@ -186,9 +188,11 @@ described in the confidence result report.
 
 Request `adapter:"rfdetr"` (or `auto`) with a `.pth`/`.pt` written by the
 `rfdetr` package's PyTorch-Lightning training stack (rfdetr >= 1.7). The Node
-service runs these in a dedicated interpreter, `SPLAT_STUDIO_RFDETR_PYTHON`,
-default `~/.venvs/rfdetr/bin/python`, chosen when the node adapter is `rfdetr`
-or when the registry probe of the selected weights reported `framework:"rfdetr"`.
+service runs these in a dedicated interpreter, chosen when the node adapter is
+`rfdetr` or when the registry probe of the selected weights reported
+`framework:"rfdetr"`. Which interpreter follows the checkpoint's recorded
+`rfdetr_version` (see *One interpreter per rfdetr line* below); 1.10.x checkpoints
+keep `SPLAT_STUDIO_RFDETR_PYTHON`, default `~/.venvs/rfdetr/bin/python`.
 The verified `crackseg` interpreter is not modified (its `pip freeze` digest and
 site-packages mtime were rechecked after this work).
 
@@ -260,6 +264,66 @@ are never `selectable` in the YOLO/SegFormer segmentation picker; their card say
 to use a model node, and the external app's registry cache receives
 `supported:false` while the Glass-only cache keeps the capability, as for
 SegFormer.
+
+#### One interpreter per rfdetr line; the checkpoint's own resolution
+
+An RF-DETR checkpoint records the rfdetr release that wrote it (`rfdetr_version`).
+Each minor line runs in its own isolated environment so a checkpoint is decoded by
+the release that trained it, and the 1.10 environments the fastener 2XL checkpoint
+was verified with are never upgraded in place. `rfdetr-interpreters.mjs` maps the
+version the registry probe read from the checkpoint (`probe.version`):
+
+| Checkpoint `rfdetr_version` | Mac interpreter | scanstation2 venv |
+| --- | --- | --- |
+| 1.10.x, older, or unknown | `SPLAT_STUDIO_RFDETR_PYTHON` or `~/.venvs/rfdetr/bin/python` | `Q:\lfs-ref\nn\venv` |
+| 1.11.x | `SPLAT_STUDIO_RFDETR_PYTHON_1_11` or `~/.venvs/rfdetr-1.11/bin/python` | `Q:\lfs-ref\nn\venv-rfdetr-1.11` |
+| any newer line `X.Y` | `SPLAT_STUDIO_RFDETR_PYTHON_X_Y` or `~/.venvs/rfdetr-X.Y/bin/python` | `Q:\lfs-ref\nn\venv-rfdetr-X.Y` |
+
+The same choice is used by the registry re-probe (`segmentation-models.mjs`), local
+model-node runs (`model-node-service.mjs`) and Run on max (`model-node-remote.mjs`,
+which writes the chosen venv into `run.cmd`, refuses with
+`setup-venv-rfdetr-X.Y.cmd` when the host lacks it, and records `provenance.venv`).
+A missing interpreter is an explicit error naming its path and env variable; there
+is no fallback to another line. The runtime also refuses a checkpoint whose line is
+newer than the installed rfdetr (a 1.11 checkpoint never silently runs on 1.10);
+an older checkpoint in a newer interpreter is allowed (rfdetr loads its own older
+files). In practice rfdetr 1.10.1 *does* build the 1.11.2 rust checkpoint with
+exact tensors, but at the wrong default input size, which is why the line and the
+resolution are both pinned.
+
+rfdetr >= 1.11 also saves `model_config`, including the square training
+`resolution`. When present, the adapter runs at exactly that size
+(`processResolution`, `checkpointResolution`, `resolutionSource:"checkpoint
+model_config.resolution"`, `requestedImgsz` for the ignored node value) and the
+probe card reports it as `imgsz`, so the picker shows e.g. "432px input". It must be
+a multiple of `patch_size * num_windows`. Checkpoints without it (1.10.x such as
+the fastener 2XL) keep the node's imgsz rounded down to the block size, unchanged.
+
+`~/.venvs/rfdetr-1.11` (uv CPython 3.12.13): `rfdetr 1.11.2`, `torch 2.13.0`,
+`torchvision 0.28.0`, `transformers 5.18.0`, `supervision 0.30.7`, `numpy 2.5.3`,
+`pillow 12.3.0` (+ `onnxruntime`, used by the web-build export work). scanstation2
+`Q:\lfs-ref\nn\venv-rfdetr-1.11` is created by
+`tools/scanstation2/setup-venv-rfdetr-1.11.cmd` (CPython 3.12.10 user install,
+`torch 2.11.0+cu128` / `torchvision 0.26.0+cu128` as in `venv`, `rfdetr 1.11.2`,
+`transformers 5.17.0`, rosbags, mcap; pip cache and TEMP under `Q:\lfs-ref\nn\`).
+
+Verified 2026-10-06 with `RF-DETR-Mixed-7K-October5-Rust.pth` (SHA-256
+`2196966772f6bd527d1358f541a9b9636e7621d11d74adf66909363d7ac66927`, rfdetr 1.11.2,
+`RFDETRSegMedium`, EMA, 573 tensors exact, class `rust`, training resolution 432)
+on a private server (port 8907, scratch model root): the upload probe ran in rfdetr
+1.11.2 and reported `imgsz:432`. On a 6 s clip of DJI_0016 (rusted bridge girder,
+ingested video, 1280x720, 10 fps), confidence 0.25, json output:
+
+| Run | Mac (MPS) | RTX 2080 (CUDA, venv-rfdetr-1.11) |
+| --- | --- | --- |
+| frame 0, whole | 7 rust, max 0.891 | 8 rust, max 0.731 (same 7 boxes within ~2 px + one 0.342) |
+| frame 0, 3x3 tiles | 19, max 0.978 | 19, max 0.979 |
+| 30 frames, whole | 510 (17.0/frame) | 536 (17.9/frame); remote running 32 s |
+| 30 frames, 3x3 tiles | 798 (26.6/frame) | 776 (25.9/frame); remote running 43 s |
+
+The two sides decode the same JPEG frames with different decoders (ffmpeg vs PIL;
+source PNG hashes differ) and run MPS vs CUDA, so scores differ slightly; detections
+agree. These are timing/consistency evidence only, not accuracy.
 
 Installed in `~/.venvs/rfdetr` (uv CPython 3.12.13, the same build as
 `crackseg`): `rfdetr 1.10.1`, `torch 2.13.0`, `torchvision 0.28.0`,

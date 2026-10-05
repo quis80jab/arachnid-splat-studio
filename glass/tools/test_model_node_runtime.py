@@ -780,7 +780,7 @@ def test_real_cli_cpu_onnx_ndjson_and_failure_protocol(tmp_path):
 
 # ----------------------------------------------------------------- RF-DETR --
 def rfdetr_checkpoint(tmp_path, *, names=("bolt", "rivet"), grid=5, segment=True, model_name="RFDETRSegSmall",
-                      args_names=None, name="rfdetr.pth"):
+                      args_names=None, name="rfdetr.pth", version="1.10.1", model_config=None):
     """A PyTorch-Lightning style rfdetr container: tensors, dicts, lists and scalars only."""
     import torch
     slots = len(names) + 1
@@ -792,8 +792,10 @@ def rfdetr_checkpoint(tmp_path, *, names=("bolt", "rivet"), grid=5, segment=True
         state["segmentation_head.proj.weight"] = torch.ones(1)
     blob = dict(model=state, state_dict={"model." + k: v for k, v in state.items()},
                 args=dict(class_names=list(names if args_names is None else args_names), dataset_file="roboflow"),
-                model_name=model_name, rfdetr_version="1.10.1", global_step=7, best_total_source="ema",
+                model_name=model_name, rfdetr_version=version, global_step=7, best_total_source="ema",
                 loops=dict(fit_loop=dict(total=1)), callbacks={}, **{"pytorch-lightning_version": "2.6.6"})
+    if model_config is not None:  # rfdetr >= 1.11 also saves its model_config
+        blob["model_config"] = dict(model_config)
     path = tmp_path / name
     torch.save(blob, path)
     return path, state
@@ -1023,3 +1025,50 @@ def test_rfdetr_arrays_require_native_masks_and_valid_scores():
     assert report["instances"] == 0 and data["masks"].shape == (0, 3, 4)
     labels, confidence, _ = runtime.yolo_segmentation(data, 4, 3, ["a"])
     assert labels.min() == 255 and confidence.max() == 0
+
+
+def test_rfdetr_line_parses_release_versions():
+    assert runtime.rfdetr_line("1.11.2") == (1, 11) and runtime.rfdetr_line("1.10.1-double") == (1, 10)
+    assert runtime.rfdetr_line("2.0") == (2, 0) and runtime.rfdetr_line("x1.2") is None and runtime.rfdetr_line(None) is None
+    assert runtime.rfdetr_checkpoint_resolution(dict(model_config=dict(resolution=432))) == 432
+    for blob in ({}, dict(model_config=None), dict(model_config=dict(resolution="432")), dict(model_config=dict(resolution=0))):
+        assert runtime.rfdetr_checkpoint_resolution(blob) is None
+
+
+def test_rfdetr_uses_checkpoint_training_resolution_over_imgsz(tmp_path, monkeypatch):
+    path, state = rfdetr_checkpoint(tmp_path, names=("rust",), grid=5, model_name="RFDETRSegSmall",
+                                    version="1.10.1", model_config=dict(resolution=96, model_name="RFDETRSegSmall"))
+    calls = fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(),
+                        detections=lambda image, threshold: FakeDetections([], [], [], np.zeros((0, image.size[1], image.size[0]), bool)))
+    raw = rfdetr_request(tmp_path, "json", weights=str(path), imgsz=512)
+    model = runtime.run(raw)["model"]
+    assert model["processResolution"] == 96 and model["checkpointResolution"] == 96 and model["requestedImgsz"] == 512
+    assert model["resolutionSource"] == "checkpoint model_config.resolution"
+    assert calls[1]["predict"] == (96, 96)
+    card = runtime.probe_checkpoint(path)
+    assert card["ok"] is True and card["imgsz"] == 96 and card["processResolution"] == 96
+    bad, bad_state = rfdetr_checkpoint(tmp_path, names=("rust",), name="odd.pth", model_config=dict(resolution=100))
+    fake_rfdetr(monkeypatch, bad_state, weights_bytes=bad.read_bytes(), detections=lambda image, threshold: None)
+    with pytest.raises(runtime.Refusal, match="not a multiple of 24"):
+        runtime.run(rfdetr_request(tmp_path, "json", weights=str(bad), outDir=str(tmp_path / "odd-out")))
+
+
+def test_rfdetr_without_recorded_resolution_keeps_imgsz(tmp_path, monkeypatch):
+    path, state = rfdetr_checkpoint(tmp_path, grid=5)
+    fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(),
+                detections=lambda image, threshold: FakeDetections([], [], [], np.zeros((0, image.size[1], image.size[0]), bool)))
+    model = runtime.run(rfdetr_request(tmp_path, "json", weights=str(path), imgsz=512))["model"]
+    assert model["processResolution"] == 504 and model["checkpointResolution"] is None
+    assert model["resolutionSource"].startswith("request imgsz")
+
+
+def test_rfdetr_refuses_checkpoint_newer_than_the_interpreter(tmp_path, monkeypatch):
+    path, state = rfdetr_checkpoint(tmp_path, version="1.11.2", model_config=dict(resolution=96))
+    calls = fake_rfdetr(monkeypatch, state, weights_bytes=path.read_bytes(), detections=lambda image, threshold: None)
+    with pytest.raises(runtime.Refusal, match=r"rfdetr 1\.11 interpreter \(~/\.venvs/rfdetr-1\.11, SPLAT_STUDIO_RFDETR_PYTHON_1_11\)"):
+        runtime.run(rfdetr_request(tmp_path, "json", weights=str(path)))
+    assert calls == []  # refused before rfdetr built anything
+    older, older_state = rfdetr_checkpoint(tmp_path, version="1.9.0", name="older.pth")
+    fake_rfdetr(monkeypatch, older_state, weights_bytes=older.read_bytes(),
+                detections=lambda image, threshold: FakeDetections([], [], [], np.zeros((0, image.size[1], image.size[0]), bool)))
+    assert runtime.run(rfdetr_request(tmp_path, "json", weights=str(older), outDir=str(tmp_path / "older-out")))["model"]["version"] == "1.9.0"

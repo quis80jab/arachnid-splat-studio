@@ -6,6 +6,7 @@ import {Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {APP} from './weave.mjs';
+import {rfdetrPython as rfdetrPythonFor,rfdetrPythonEnvName} from './rfdetr-interpreters.mjs';
 const registry=await import(pathToFileURL(path.join(APP,'lib/models.mjs')));
 export const MAX_MODEL_BYTES=1024**3;
 const fail=(message,status=400)=>Object.assign(Error(message),{status});
@@ -46,7 +47,8 @@ function pthEntries(api,options){
  return out;
 }
 
-export const rfdetrPython=(env=process.env)=>env.SPLAT_STUDIO_RFDETR_PYTHON||path.join(os.homedir(),'.venvs/rfdetr/bin/python');
+// The interpreter follows the checkpoint's own rfdetr_version (rfdetr-interpreters.mjs).
+export const rfdetrPython=(env=process.env,version=null)=>rfdetrPythonFor(version,env);
 export function createSegmentationModels({siteDir,env=process.env,api=registry,maxBytes=MAX_MODEL_BYTES}={}){
   env={...env,SPLAT_STUDIO_MODEL_PROBE_TOOL:env.SPLAT_STUDIO_MODEL_PROBE_TOOL||fileURLToPath(new URL('./tools/model_node_runtime.py',import.meta.url))};
   let busy=false;
@@ -55,8 +57,8 @@ export function createSegmentationModels({siteDir,env=process.env,api=registry,m
   async function probeAny(file){
     const first=await api.probeModel(file,{env});
     if(first?.framework!=='rfdetr'||first?.requiresInterpreter!=='rfdetr')return first;
-    const python=rfdetrPython(env);
-    if(!fs.existsSync(python))return {...first,reason:`${first.reason||'RF-DETR checkpoint'} RF-DETR interpreter not found at ${python}; set SPLAT_STUDIO_RFDETR_PYTHON.`};
+    const python=rfdetrPython(env,first.version);
+    if(!fs.existsSync(python))return {...first,reason:`${first.reason||'RF-DETR checkpoint'} RF-DETR interpreter for rfdetr ${first.version||'(unknown version)'} not found at ${python}; set ${rfdetrPythonEnvName(first.version)}.`};
     return api.probeModel(file,{env,python});
   }
   // We share weights with the parked Electron app, whose runner is still YOLO-only.

@@ -18,6 +18,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {defaultRun,winJoin,toForwardSlash,parseWmic,buildKillCommand} from './cuda-trainer.mjs';
+import {rfdetrRemoteVenv,rfdetrInterpreterLine} from './rfdetr-interpreters.mjs';
 
 const ROOT=path.dirname(fileURLToPath(import.meta.url));
 export const RUNTIME_FILES=['model_node_runtime.py','segmentation_runtime.py','nn_tiling.py','nn_remote_job.py'].map(name=>path.join(ROOT,'tools',name));
@@ -35,6 +36,13 @@ export const REMOTE_DEFAULTS={
 };
 export const remoteFail=(message,code='NN_REMOTE',statusCode=500)=>Object.assign(new Error(message),{code,statusCode,status:statusCode});
 const RUN_ID=/^[A-Za-z0-9_-]{1,120}$/;
+// `venv` = the default runtime; `venv-rfdetr-<line>` = an isolated rfdetr line (rfdetr-interpreters.mjs).
+const VENV=/^venv(-rfdetr-\d+\.\d+)?$/;
+/** The scanstation2 venv a request runs in: RF-DETR checkpoints follow their recorded rfdetr_version. */
+export function remoteVenvFor(request,weights){
+  const rfdetr=request?.adapter==='rfdetr'||weights?.probe?.framework==='rfdetr';
+  return rfdetr?rfdetrRemoteVenv(weights?.probe?.version):'venv';
+}
 
 // ---------------------------------------------------------------- pure helpers (unit-tested)
 export function remoteConfigFromEnv(env=process.env){
@@ -43,12 +51,13 @@ export function remoteConfigFromEnv(env=process.env){
   if(env.STUDIO_NN_REMOTE_POLL_MS&&Number.isFinite(Number(env.STUDIO_NN_REMOTE_POLL_MS)))cfg.pollIntervalMs=Number(env.STUDIO_NN_REMOTE_POLL_MS);
   return cfg;
 }
-export function remotePaths(cfg,runId){
+export function remotePaths(cfg,runId,venv='venv'){
   if(typeof runId!=='string'||!RUN_ID.test(runId))throw remoteFail('Invalid remote run id','NN_REMOTE_RUNID',400);
+  if(typeof venv!=='string'||!VENV.test(venv))throw remoteFail('Invalid remote venv','NN_REMOTE_VENV',400);
   const dir=winJoin(cfg.root,'runs',runId);
   return {dir,dirFwd:toForwardSlash(dir),job:winJoin(dir,'job.json'),status:winJoin(dir,'status.json'),plan:winJoin(dir,'plan.json'),
     log:winJoin(dir,'job.log'),exit:winJoin(dir,'exit.code'),wrapper:winJoin(dir,'run.cmd'),tar:winJoin(dir,'out.tar'),tarFwd:toForwardSlash(winJoin(dir,'out.tar')),
-    python:winJoin(cfg.root,'venv','Scripts','python.exe')};
+    venv,python:winJoin(cfg.root,venv,'Scripts','python.exe')};
 }
 /** nvidia-smi --query-compute-apps=pid,process_name --format=csv,noheader */
 export function parseComputeApps(text){
@@ -90,8 +99,8 @@ export function buildPollCommand(cfg,runId){
   const r=remotePaths(cfg,runId);
   return `echo __STATUS__& (if exist "${r.status}" type "${r.status}")& echo __EXIT__& (if exist "${r.exit}" type "${r.exit}")`;
 }
-export function buildWrapper(cfg,runId){
-  const r=remotePaths(cfg,runId),tmp=winJoin(cfg.root,'tmp');
+export function buildWrapper(cfg,runId,venv='venv'){
+  const r=remotePaths(cfg,runId,venv),tmp=winJoin(cfg.root,'tmp');
   return ['@echo off',`if not exist "${tmp}" mkdir "${tmp}"`,`set "TEMP=${tmp}"`,`set "TMP=${tmp}"`,'set "PYTHONUNBUFFERED=1"','set "HF_HUB_OFFLINE=1"','set "TRANSFORMERS_OFFLINE=1"',
     'set "YOLO_OFFLINE=true"','set "OMP_NUM_THREADS=4"',`set "YOLO_CONFIG_DIR=${winJoin(cfg.root,'yolo-config')}"`,
     `"${r.python}" -B "${winJoin(r.dir,'runtime','nn_remote_job.py')}" --job "${r.job}" > "${r.log}" 2>&1`,
@@ -208,8 +217,8 @@ export function createRemoteNnExecutor(config={}){
   }
 
   /** Run one job. `job` is buildRemoteJob output minus weights; returns {provenance, plan, localOut}. */
-  async function execute({runId,job,weights,sourceFile=null,localOut,signal,onProgress=()=>{}}){
-    const r=remotePaths(cfg,runId),owner=`studio-nn ${runId} pid${process.pid} ${os.hostname()}`;
+  async function execute({runId,job,weights,venv='venv',sourceFile=null,localOut,signal,onProgress=()=>{}}){
+    const r=remotePaths(cfg,runId,venv),owner=`studio-nn ${runId} pid${process.pid} ${os.hostname()}`;
     const emit=p=>{try{onProgress(p)}catch{}};
     const throwIfAborted=()=>{if(signal?.aborted)throw remoteFail('Run on max cancelled','NN_REMOTE_CANCELLED',499)};
     let releaseMac=null,boxLocked=false,launched=false,remotePid=null,dirMade=false;
@@ -221,8 +230,8 @@ export function createRemoteNnExecutor(config={}){
       throwIfAborted();
       boxLocked=await acquireBoxLock(owner,signal);
       emit({phase:'staging',stage:'Staging the runtime on scanstation2',gpu:decision.gpu});
-      const venv=await ssh(`if exist "${r.python}" (echo __VENV__)`,{signal});
-      if(!/__VENV__/.test(text(venv)))throw remoteFail(`scanstation2 has no NN runtime at ${r.python}; run Q:\\lfs-ref\\nn\\setup.cmd`,'NN_REMOTE_UNAVAILABLE',503);
+      const venvCheck=await ssh(`if exist "${r.python}" (echo __VENV__)`,{signal});
+      if(!/__VENV__/.test(text(venvCheck)))throw remoteFail(r.venv==='venv'?`scanstation2 has no NN runtime at ${r.python}; run Q:\\lfs-ref\\nn\\setup.cmd`:`scanstation2 has no ${r.venv} runtime at ${r.python} (this checkpoint needs its own rfdetr line); run Q:\\lfs-ref\\nn\\setup-${r.venv}.cmd`,'NN_REMOTE_UNAVAILABLE',503);
       const runtimeDir=await stageRuntime(signal);throwIfAborted();
       const staged=weights?await stageWeights(weights,signal,emit):null;throwIfAborted();
       const mk=await ssh(`mkdir "${r.dir}" && xcopy /q /y /i "${runtimeDir}" "${winJoin(r.dir,'runtime')}" >nul`,{signal});
@@ -239,7 +248,7 @@ export function createRemoteNnExecutor(config={}){
       const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'nn-remote-'));
       try{
         fs.writeFileSync(path.join(tmp,'job.json'),JSON.stringify(fullJob,null,1));
-        fs.writeFileSync(path.join(tmp,'run.cmd'),buildWrapper(cfg,runId));
+        fs.writeFileSync(path.join(tmp,'run.cmd'),buildWrapper(cfg,runId,r.venv));
         for(const name of ['job.json','run.cmd']){const up=await scp(path.join(tmp,name),`${cfg.host}:${r.dirFwd}/${name}`,{signal});if(up.code!==0)throw remoteFail(`Job upload failed: ${text(up).trim().slice(-300)}`,'NN_REMOTE_STAGE')}
       }finally{fs.rmSync(tmp,{recursive:true,force:true})}
       throwIfAborted();
@@ -278,7 +287,7 @@ export function createRemoteNnExecutor(config={}){
       fs.rmSync(localTar,{force:true});
       const outDir=path.join(localOut,'out');
       const provenance=JSON.parse(fs.readFileSync(path.join(outDir,'provenance.json'),'utf8'));
-      provenance.weights=staged?{remotePath:staged.path,cached:staged.cached}:null;provenance.remotePid=remotePid;provenance.host=cfg.host;
+      provenance.weights=staged?{remotePath:staged.path,cached:staged.cached}:null;provenance.remotePid=remotePid;provenance.host=cfg.host;provenance.venv=r.venv;
       emit({phase:'returned',stage:'Results returned',completed:last?.total,total:last?.total,plan});
       return {outDir,provenance,plan:plan||JSON.parse(fs.readFileSync(path.join(outDir,'plan.json'),'utf8'))};
     }catch(error){
@@ -329,7 +338,9 @@ export function createRemoteModelRunner({executor,resolveSource}){
       const publicSource={kind:found.kind,key:found.key,name:found.name,bytes:found.bytes,note:found.note};
       onProgress({phase:'finding',stage:`Full-res source · ${found.note}`,source:publicSource});
       const job=buildRemoteJob({runId,source,topic:spec.topic,selection,request,returnInputs});
-      const result=await executor.execute({runId,job,weights:weights.path?{path:weights.path,sha256:weights.sha256,name:path.basename(weights.path)}:null,
+      const venv=remoteVenvFor(request,weights);
+      if(venv!=='venv')onProgress({phase:'finding',stage:`RF-DETR ${weights.probe?.version} checkpoint · runs in ${venv} (rfdetr ${rfdetrInterpreterLine(weights.probe?.version)})`});
+      const result=await executor.execute({runId,job,venv,weights:weights.path?{path:weights.path,sha256:weights.sha256,name:path.basename(weights.path)}:null,
         sourceFile:found.kind==='file'?found.localPath:null,localOut,signal,onProgress});
       return {...result,source:publicSource};
     }};

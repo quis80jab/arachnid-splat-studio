@@ -331,7 +331,7 @@ def open_source(path, topic):
 # ----------------------------------------------------------------------------- provenance
 
 def gpu_provenance():
-    info = dict(host=platform.node(), python=platform.python_version(), platform=platform.platform())
+    info = dict(host=platform.node(), python=platform.python_version(), platform=platform.platform(), venv=sys.prefix)
     try:
         import torch
         info.update(torch=torch.__version__, cudaRuntime=torch.version.cuda, cudnn=torch.backends.cudnn.version(),

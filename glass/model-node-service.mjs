@@ -15,6 +15,7 @@ import {
 import {thermalJobReport} from './thermal-sidecar.mjs';
 import {normalizeTiling} from './model-node-state.js';
 import {TARGET as REMOTE_TARGET, selectionFor, alignToProxy} from './model-node-remote.mjs';
+import {rfdetrPython} from './rfdetr-interpreters.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TOOL = path.join(ROOT, 'tools/model_node_runtime.py');
@@ -433,7 +434,7 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
       const isDepth = weights.builtin;
       // RF-DETR checkpoints (explicit adapter, or auto with a registry probe that recognized one) need their own interpreter.
       const isRfdetr = !isDepth && (spec.adapter === 'rfdetr' || weights.probe?.framework === 'rfdetr');
-      const python = isDepth ? env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs/depth-anything/bin/python') : isRfdetr ? env.SPLAT_STUDIO_RFDETR_PYTHON || path.join(os.homedir(), '.venvs/rfdetr/bin/python') : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
+      const python = isDepth ? env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs/depth-anything/bin/python') : isRfdetr ? rfdetrPython(weights.probe?.version, env) : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
       job.stage = 'Running model'; job.completed = 0; job.total = inputs.length;
       await command(python, [TOOL, '--request', path.join(dir, 'request.json')]).catch(error => {
         if (typeof error?.message === 'string') error.message = error.message.replace(/^Depth tool/, 'Model runtime').replace(/^Depth study/, 'Model runtime');

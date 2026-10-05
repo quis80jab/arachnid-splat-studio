@@ -887,6 +887,19 @@ def rfdetr_signature(blob, state):
                 globalStep=step if type(step) is int else None, lightningVersion=lightning if isinstance(lightning, str) else None)
 
 
+def rfdetr_checkpoint_resolution(blob):
+    """Square input size the checkpoint was trained at (rfdetr >= 1.11 saves model_config), or None."""
+    config = blob.get("model_config")
+    value = config.get("resolution") if isinstance(config, Mapping) else None
+    return value if type(value) is int and value > 0 else None
+
+
+def rfdetr_line(version):
+    """(major, minor) of an rfdetr version string such as 1.11.2 or 1.10.1-double, or None."""
+    match = re.match(r"\s*(\d+)\.(\d+)(?:\D|$)", version) if isinstance(version, str) else None
+    return (int(match.group(1)), int(match.group(2))) if match else None
+
+
 def rfdetr_handoff_card(error):
     signature = error.signature
     names = signature["classNames"]
@@ -918,6 +931,14 @@ class RfdetrAdapter:
                                     "the rfdetr package is not installed in this interpreter. Probe and run it with the "
                                     "RF-DETR interpreter (SPLAT_STUDIO_RFDETR_PYTHON).") from error
         runtime_version = metadata.version("rfdetr")
+        # Each rfdetr minor line runs in its own interpreter (the Studio picks it from the
+        # checkpoint's rfdetr_version). An older line may build the network but decode it
+        # differently, so a checkpoint never silently runs on a release older than its own.
+        have, need = rfdetr_line(runtime_version), rfdetr_line(signature["version"])
+        if have and need and have < need:
+            line = "%d.%d" % need
+            raise Refusal(f"{model_name} was written by rfdetr {signature['version']}; this interpreter has rfdetr {runtime_version}. "
+                          f"Run it with the rfdetr {line} interpreter (~/.venvs/rfdetr-{line}, SPLAT_STUDIO_RFDETR_PYTHON_{line.replace('.', '_')}).")
         require(model_name in getattr(variants, "__all__", ()) and hasattr(variants, model_name),
                 f"Unknown RF-DETR variant {model_name!r} for installed rfdetr {runtime_version}; a filename is not an architecture")
         require(signature["classSlots"] is not None and signature["classSlots"] >= 2,
@@ -967,7 +988,14 @@ class RfdetrAdapter:
             require(num_classes <= 255, "RF-DETR segmentation supports at most 255 classes; label 255 is reserved")
         patch, windows = int(config.patch_size), int(getattr(config, "num_windows", 1) or 1)
         block = patch * windows
-        self.resolution = request.imgsz // block * block
+        trained = rfdetr_checkpoint_resolution(blob)
+        if trained is not None:
+            # The checkpoint records the resolution it was trained at; run there, not at the node's imgsz.
+            require(trained % block == 0 and trained >= 96,
+                    f"checkpoint model_config.resolution {trained} is not a multiple of {block} that is at least 96")
+            self.resolution, resolution_source = trained, "checkpoint model_config.resolution"
+        else:
+            self.resolution, resolution_source = request.imgsz // block * block, "request imgsz rounded down to the block size"
         require(self.resolution >= 96, f"imgsz must round down to a multiple of {block} that is at least 96 for {model_name}")
         self.num_select = int(getattr(config, "num_select", MAX_INSTANCES))
         self.info = dict(framework="rfdetr", task=task, architecture=model_name, classes=classes, device=self.device,
@@ -976,6 +1004,7 @@ class RfdetrAdapter:
                          lightningVersion=signature["lightningVersion"], classNamesSource=names_source,
                          stateDict=dict(strict=True, tensors=len(state), missing=[], unexpected=[], mismatched=[]),
                          nativeResolution=int(config.resolution), processResolution=self.resolution, blockSize=block,
+                         checkpointResolution=trained, resolutionSource=resolution_source, requestedImgsz=request.imgsz,
                          positionalEncodingSize=int(config.positional_encoding_size),
                          checkpointPositionalGrid=extra.get("positional_encoding_size"),
                          numQueries=int(config.num_queries), numSelect=self.num_select, offline=True,
@@ -984,7 +1013,8 @@ class RfdetrAdapter:
                                       "Every network tensor equals the checkpoint tensor (strict, exact); the trained positional grid is loaded as-is.",
                                       "rfdetr keeps detections with score > confidence among its top num_select (query, class) pairs; one query may yield several class instances.",
                                       "Instance overlap keeps the highest confidence, ties keep first; confidence is an instance score, not a semantic softmax.",
-                                      "imgsz rounds down to a multiple of patch_size*num_windows; results depend on the chosen resolution relative to training."])
+                                      ("The checkpoint's recorded training resolution is used; the node's imgsz is ignored for this model." if trained is not None else
+                                       "imgsz rounds down to a multiple of patch_size*num_windows; results depend on the chosen resolution relative to training.")])
         del state, blob, current
 
     def predict(self, frame, image):
@@ -1201,7 +1231,7 @@ def probe_checkpoint(weights):
                 # Honest, structured handoff: the registry re-probes with the RF-DETR interpreter.
                 card.update(rfdetr_handoff_card(error))
             else:
-                card.update(adapter.info, ok=True, supported=True, imgsz=request.imgsz)
+                card.update(adapter.info, ok=True, supported=True, imgsz=adapter.info.get("checkpointResolution") or request.imgsz)
         require(sha256(path) == before, "Checkpoint changed during validation")
         card["sha256"] = before
     except Exception as error:

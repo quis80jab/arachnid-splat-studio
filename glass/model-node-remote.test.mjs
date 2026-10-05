@@ -13,7 +13,7 @@ import {createModelNodeReplacementResolver} from './model-node-weave.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
 import {
   parseAdmission, admissionDecision, parseSessions, buildRemoteJob, selectionFor, alignToProxy, acquireMacLock,
-  createRemoteNnExecutor, createRemoteModelRunner, createFullScanResolver, buildWrapper, buildPollCommand, remotePaths, scanCacheName, REMOTE_DEFAULTS, TARGET,
+  createRemoteNnExecutor, createRemoteModelRunner, createFullScanResolver, buildWrapper, buildPollCommand, remotePaths, remoteVenvFor, scanCacheName, REMOTE_DEFAULTS, TARGET,
 } from './model-node-remote.mjs';
 import {normalizeTiling, modelNodeRequest, modelNodeDefaults, modelPreviewFrame, modelPreviewTarget, tilingCost, runStageLabel, localRunPercent} from './model-node-state.js';
 
@@ -78,6 +78,13 @@ test('remote job carries the node request, tiling and frame selection; weights/f
   assert.match(wrapper, /Q:\\lfs-ref\\nn\\venv\\Scripts\\python\.exe" -B "Q:\\lfs-ref\\nn\\runs\\r1\\runtime\\nn_remote_job\.py" --job "Q:\\lfs-ref\\nn\\runs\\r1\\job\.json"/);
   assert.match(wrapper, /YOLO_CONFIG_DIR=Q:\\lfs-ref\\nn\\yolo-config/); assert.ok(wrapper.includes('\r\n'));
   assert.throws(() => remotePaths(REMOTE_DEFAULTS, '../x'), /Invalid remote run id/);
+  assert.match(buildWrapper(REMOTE_DEFAULTS, 'r1', 'venv-rfdetr-1.11'), /"Q:\\lfs-ref\\nn\\venv-rfdetr-1\.11\\Scripts\\python\.exe" -B /);
+  for (const bad of ['venv2', '..\\venv', 'venv-rfdetr-1.11\\..', 'venv-rfdetr-x']) assert.throws(() => remotePaths(REMOTE_DEFAULTS, 'r1', bad), /Invalid remote venv/);
+  const rf = v => ({path: '/m.pth', probe: {framework: 'rfdetr', version: v}});
+  assert.equal(remoteVenvFor({adapter: 'auto'}, rf('1.11.2')), 'venv-rfdetr-1.11');
+  assert.equal(remoteVenvFor({adapter: 'auto'}, rf('1.10.1')), 'venv');
+  assert.equal(remoteVenvFor({adapter: 'rfdetr'}, {path: '/m.pth', probe: {}}), 'venv');
+  assert.equal(remoteVenvFor({adapter: 'auto'}, {path: '/m.pt', probe: {framework: 'ultralytics', version: '8.4'}}), 'venv');
   assert.match(scanCacheName('ipad-pro-m4/arachnid-x/scan.bag', 4843733699), /^[a-f0-9]{12}-ipad-pro-m4_arachnid-x_scan\.bag$/);
 });
 
@@ -325,6 +332,27 @@ test('the full-scan resolver picks the largest recording of the S3 folder and fa
   const out = await runner.run({runId: 'r', spec: {topic: '/cam'}, weights: {path: '/m/model.pth', sha256: 'a'}, selection: {}, request: {tiling: TILING}, localOut: dir});
   assert.equal(out.source.key, 's/a/scan.bag'); assert.equal(out.options.job.source.cache, 'Q:\\lfs-ref\\nn\\scans\\' + scanCacheName('s/a/scan.bag', 900));
   assert.deepEqual(out.options.job.request.tiling, TILING); assert.equal(out.options.sourceFile, null);
+  assert.equal(out.options.venv, 'venv');
+  const steps = [];
+  const rf = await runner.run({runId: 'r', spec: {topic: '/cam'}, weights: {path: '/m/rust.pth', sha256: 'a', probe: {framework: 'rfdetr', version: '1.11.2'}}, selection: {}, request: {adapter: 'auto'}, localOut: dir, onProgress: p => steps.push(p.stage)});
+  assert.equal(rf.options.venv, 'venv-rfdetr-1.11'); assert.ok(steps.some(s => /runs in venv-rfdetr-1\.11/.test(s)));
+});
+
+test('executor runs an RF-DETR 1.11 checkpoint in its own venv and refuses when that venv is missing', async t => {
+  const dir = temporary(t), macLock = path.join(dir, '.lock'), host = fakeHost();
+  const weights = path.join(dir, 'rust.pth'); fs.writeFileSync(weights, 'w');
+  const job = buildRemoteJob({runId: 'run-rf', source: {kind: 'url', url: 'https://signed', key: 'k', name: 'scan.bag', bytes: 9, cache: 'Q:\\c'}, topic: '/cam', selection: {targetNs: '5'}, request: {adapter: 'auto', output: 'json'}});
+  const result = await createRemoteNnExecutor({run: host.run, sleep: async () => {}, macLock}).execute({runId: 'run-rf', job, venv: 'venv-rfdetr-1.11', weights: {path: weights, sha256: 'a'.repeat(64), name: 'rust.pth'}, localOut: path.join(dir, 'out')});
+  assert.equal(result.provenance.venv, 'venv-rfdetr-1.11');
+  const wrapper = Object.entries(host.uploads).find(([dest]) => dest.endsWith('/run.cmd'))[1];
+  assert.match(wrapper, /"Q:\\lfs-ref\\nn\\venv-rfdetr-1\.11\\Scripts\\python\.exe" -B /);
+  assert.ok(host.calls.some(c => c.command === 'if exist "Q:\\lfs-ref\\nn\\venv-rfdetr-1.11\\Scripts\\python.exe" (echo __VENV__)'));
+  const missing = fakeHost(), base = missing.run;
+  missing.run = async (cmd, args) => /venv-rfdetr-1\.11.*__VENV__/.test(args.at(-1) || '') ? {code: 0, stdout: '', stderr: ''} : base(cmd, args);
+  await assert.rejects(createRemoteNnExecutor({run: missing.run, sleep: async () => {}, macLock}).execute({runId: 'run-rf2', job, venv: 'venv-rfdetr-1.11', localOut: path.join(dir, 'o2')}),
+    e => e.code === 'NN_REMOTE_UNAVAILABLE' && /no venv-rfdetr-1\.11 runtime/.test(e.message) && /setup-venv-rfdetr-1\.11\.cmd/.test(e.message));
+  assert.ok(!missing.calls.some(c => (c.command || '').startsWith('wmic')), 'nothing launched'); assert.ok(!fs.existsSync(macLock));
+  assert.ok(missing.calls.some(c => /^findstr .*scanstation2\.lock/.test(c.command || '')), 'box lock released');
 });
 
 test('progress labels map runtime NDJSON stages and local runs report a monotone percentage', () => {

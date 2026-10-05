@@ -106,3 +106,15 @@ test('RF-DETR containers are re-probed by the RF-DETR interpreter, stay out of t
  const g=fixture(t,{extraEnv:{SPLAT_STUDIO_RFDETR_PYTHON:path.join(os.tmpdir(),'missing-rfdetr-python-'+process.pid)},probe:async()=>handoff});
  await assert.rejects(g.upload('RFDETR-PTL','other.pth'),/SPLAT_STUDIO_RFDETR_PYTHON/);assert.equal(g.service.list().models.length,0);
 });
+test('an RF-DETR 1.11 checkpoint is re-probed by the rfdetr 1.11 interpreter, never the 1.10 one',async t=>{
+ const handoff={ok:false,supported:false,framework:'rfdetr',task:'segment',architecture:'RFDETRSegMedium',version:'1.11.2',classes:['rust'],requiresInterpreter:'rfdetr',reason:'the rfdetr package is not installed in this interpreter',probePolicy:'glass-safe-checkpoint-v1'};
+ const full={...handoff,ok:true,supported:true,requiresInterpreter:undefined,reason:null,imgsz:432};
+ const base=path.join(os.tmpdir(),'rfdetr-base-fixture-'+process.pid),eleven=path.join(os.tmpdir(),'rfdetr-111-fixture-'+process.pid);
+ for(const f of [base,eleven])fs.writeFileSync(f,'#!/bin/sh\n');t.after(()=>{for(const f of [base,eleven])fs.rmSync(f,{force:true})});
+ const calls=[];
+ const f=fixture(t,{extraEnv:{SPLAT_STUDIO_RFDETR_PYTHON:base,SPLAT_STUDIO_RFDETR_PYTHON_1_11:eleven},probe:async(file,options)=>{calls.push(options.python||null);return options.python?full:handoff}});
+ const r=await f.upload('RFDETR-1.11','RF-DETR-Mixed-7K-October5-Rust.pth');
+ assert.deepEqual(calls,[null,eleven]);assert.equal(r.model.probe.version,'1.11.2');assert.equal(r.model.probe.imgsz,432);assert.equal(r.model.probe.supported,true);
+ const g=fixture(t,{extraEnv:{SPLAT_STUDIO_RFDETR_PYTHON:base,SPLAT_STUDIO_RFDETR_PYTHON_1_11:eleven+'-missing'},probe:async()=>handoff});
+ await assert.rejects(g.upload('RFDETR-1.11','rust.pth'),/rfdetr 1\.11\.2 not found at .*-missing; set SPLAT_STUDIO_RFDETR_PYTHON_1_11/);assert.equal(g.service.list().models.length,0);
+});

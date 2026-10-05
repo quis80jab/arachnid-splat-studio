@@ -353,12 +353,16 @@ for (const builtin of [false, true]) test(`real runtime writer with a fixture ad
   }
 });
 
-test('RF-DETR runs in its own interpreter: explicit adapter, auto with a recognized registry probe, and the env override', async t => {
+test('RF-DETR runs in its own interpreter, chosen by the checkpoint rfdetr_version: explicit adapter, auto with a recognized registry probe, and the env overrides', async t => {
   for (const [spec, probe, env, expected] of [
     [{adapter: 'rfdetr'}, {ok: true}, {}, '/.venvs/rfdetr/bin/python'],
     [{adapter: 'auto'}, {ok: true, framework: 'rfdetr'}, {}, '/.venvs/rfdetr/bin/python'],
     [{adapter: 'rfdetr'}, {ok: true}, {SPLAT_STUDIO_RFDETR_PYTHON: '/opt/custom/rfdetr-python'}, '/opt/custom/rfdetr-python'],
     [{adapter: 'auto'}, {ok: true, framework: 'ultralytics'}, {}, '/.venvs/crackseg/bin/python'],
+    [{adapter: 'auto'}, {ok: true, framework: 'rfdetr', version: '1.10.1'}, {}, '/.venvs/rfdetr/bin/python'],
+    [{adapter: 'auto'}, {ok: true, framework: 'rfdetr', version: '1.11.2'}, {}, '/.venvs/rfdetr-1.11/bin/python'],
+    [{adapter: 'rfdetr'}, {ok: true, framework: 'rfdetr', version: '1.11.2'}, {SPLAT_STUDIO_RFDETR_PYTHON: '/opt/custom/rfdetr-python'}, '/.venvs/rfdetr-1.11/bin/python'],
+    [{adapter: 'rfdetr'}, {ok: true, framework: 'rfdetr', version: '1.11.2'}, {SPLAT_STUDIO_RFDETR_PYTHON_1_11: '/opt/rf11/python'}, '/opt/rf11/python'],
   ]) {
     const requests = [], f = await setup(t, {source: {count: 1}, runtime: {requests}, env});
     const base = f.options.models.resolveFile; f.options.models.resolveFile = id => ({...base(id), probe});
