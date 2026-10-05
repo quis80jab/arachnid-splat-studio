@@ -97,7 +97,9 @@ export async function registerWebgpuRunners(host = globalThis.studioModelHost, {
     unregister.push(host.register({
       id: `webgpu:${m.id}`,
       label: `${m.label} (WebGPU)`,
-      models: [{id: m.id, name: m.file || m.id, label: m.label, primary: !!m.primary, bytes: m.bytes || null, sha256: m.sha256 || null,
+      models: [{id: m.id, name: m.file || m.id, label: m.label, primary: !!m.primary, bytes: m.bytes || null, sha256: m.sha256 || null, kind: m.kind, input: m.input,
+        // Uploaded through the web build (Blob registry): who/when/how, parity numbers; null for built-ins.
+        uploaded: m.uploaded && Object.keys(m.uploaded).length ? m.uploaded : null,
         probe: {ok: true, supported: true, task: 'segment', framework: 'onnxruntime-web', runtime: 'webgpu', classes: m.classes, imgsz: m.input, kind: m.kind}}],
       matches: request => { const id = String(request.modelId || ''); return aliases.has(id) || aliases.has(id.split('/').at(-1)); },
       async run({request, capture, signal, progress, api}) {
