@@ -47,7 +47,7 @@ let html = fs.readFileSync(path.join(GLASS, 'index.html'), 'utf8');
 if (!html.includes(ENTRY)) throw new Error('glass/index.html entry scripts changed; update web/build.mjs');
 html = html.replace(ENTRY, '<script src="./web-boot.js"></script>').replace('<span>LOCAL WORKSPACE</span>', '<span>WEB WORKSPACE</span>');
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
-for (const name of ['web-boot.js', 'model-host.js', 'model-progress.js']) fs.copyFileSync(path.join(WEB, name), path.join(OUT, name));
+for (const name of ['web-boot.js', 'model-host.js']) fs.copyFileSync(path.join(WEB, name), path.join(OUT, name));
 
 const stub = name => path.join(WEB, 'stubs', name);
 const alias = {

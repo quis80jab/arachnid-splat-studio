@@ -232,6 +232,7 @@ export function createModelNodeReplacementResolver({getJob, getCapture, validate
       const selection = matches[0], job = runs.get(runId);
       if (captures.get(sourceId)?.kind === 'bag') throw modelNodeError('WEAVE cannot replace a rosbag source yet; add the model-node MCAP output as a separate source', 409);
       if (job?.state !== 'done' || !job.output || !job._proof) throw modelNodeError('Replacement requires a completed, verified model-node run', 409);
+      if (job.request.target && job.request.target !== 'local') throw modelNodeError('A full-res Run on max result comes from a different recording; add it to WEAVE as its own topic instead of replacing the proxy topic', 409);
       await validateJob(runId);
       if (job.request.captureId !== sourceId || job.request.topic !== sourceTopic || job.request.outputTopic !== sourceTopic || !sameCaptureRevision(job._proof.capture, captures.get(sourceId))) {
         throw modelNodeError('Replacement source identity/topic or revision does not match the completed run; rerun this capture and use the original output topic', 409);

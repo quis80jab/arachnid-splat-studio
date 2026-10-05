@@ -13,6 +13,8 @@ import {
   openModelRecording, modelNodeWindow, inModelNodeWindow, createModelNodeReplacementResolver,
 } from './model-node-weave.mjs';
 import {thermalJobReport} from './thermal-sidecar.mjs';
+import {normalizeTiling} from './model-node-state.js';
+import {TARGET as REMOTE_TARGET, selectionFor, alignToProxy} from './model-node-remote.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TOOL = path.join(ROOT, 'tools/model_node_runtime.py');
@@ -68,6 +70,13 @@ function specFrom(raw) {
     if (!Number.isSafeInteger(raw.frameIndex) || raw.frameIndex < 0 || spec.maxFrames !== 1) throw fail('frameIndex must be an exact source ordinal with maxFrames=1', 400);
     spec.frameIndex = raw.frameIndex;
   }
+  const tiled = normalizeTiling(raw.tiling ?? null);
+  if (tiled.error) throw fail(tiled.error, 400);
+  spec.tiling = tiled.tiling;
+  if (spec.tiling && spec.adapter === 'depth-anything') throw fail('Tiling applies to detection and segmentation models, not Depth Anything', 400);
+  spec.target = raw.target ?? 'local';
+  if (!['local', REMOTE_TARGET.id].includes(spec.target)) throw fail('Unsupported run target', 400);
+  if (spec.target === REMOTE_TARGET.id) spec.device = 'auto'; // the RTX 2080 host runs CUDA; this computer's device choice does not apply
   return spec;
 }
 
@@ -212,7 +221,10 @@ function payloadFor(frame, job, model, output, bytes) {
     source: {captureId: job.request.captureId, topic: job.request.topic, sourceOrdinal: frame.sourceOrdinal,
       channelId: frame.channelId, timestampNs: frame.timestampNs, logTime: frame.logTime, publishTime: frame.publishTime,
       sequence: frame.sequence, sourcePayloadSha256: frame.sourcePayloadSha256, inputSha256: frame.sha256,
-      fileSignature: job._proof.capture.fileSignature}};
+      fileSignature: job._proof.capture.fileSignature,
+      // Run on max: the frame came from the full-res scan on the RTX 2080 host, not from captureId.
+      ...(job._proof.remote ? {origin: 'full-res', fullRes: {key: job._proof.remote.source?.key ?? null, name: job._proof.remote.source?.name ?? null,
+        sha256: job._proof.remote.source?.sha256 ?? null, target: job._proof.remote.target}} : {})}};
 }
 
 async function writeVerifiedMcap(dir, job, validated, signal) {
@@ -238,7 +250,9 @@ async function writeVerifiedMcap(dir, job, validated, signal) {
       frame.payloadSha256 = digestBytes(payload);
       await writer.addMessage({channelId, sequence: frame.sequence, logTime: BigInt(frame.logTime), publishTime: BigInt(frame.publishTime), data: payload});
     }
-    await writer.addMetadata({name: 'arachnid.model-node.provenance', metadata: new Map([['runId', job.id], ['captureId', job.request.captureId], ['sourceTopic', job.request.topic], ['modelSha256', validated.model.sha256], ['clock', 'Original logTime, publishTime and sequence; sourceOrdinal disambiguates duplicate timestamps']])});
+    await writer.addMetadata({name: 'arachnid.model-node.provenance', metadata: new Map([['runId', job.id], ['captureId', job.request.captureId], ['sourceTopic', job.request.topic], ['modelSha256', validated.model.sha256], ['clock', 'Original logTime, publishTime and sequence; sourceOrdinal disambiguates duplicate timestamps'],
+      ['tiling', JSON.stringify(job.request.tiling ?? null)], ['target', job.request.target || 'local'],
+      ...(job._proof.remote ? [['fullResSource', JSON.stringify(job._proof.remote.source ?? null)], ['runtime', JSON.stringify(job._proof.remote.runtime ?? null)]] : [])])});
     await writer.end(); fs.closeSync(fd); fd = undefined;
     signal.throwIfAborted();
     const beforeVerification = fileSignature(temporary);
@@ -273,7 +287,7 @@ async function writeVerifiedMcap(dir, job, validated, signal) {
 
 /** `run(bin,args,options)` is the runDepthCommand contract. All inference inputs
  * are decoded from the indexed recording; no browser image is accepted. */
-export function createModelNodeService({workRoot, models, getCapture, registerOutput, env = process.env, run = runDepthCommand}) {
+export function createModelNodeService({workRoot, models, getCapture, registerOutput, env = process.env, run = runDepthCommand, remote = null}) {
   if (!path.isAbsolute(workRoot) || typeof models?.resolveFile !== 'function' || typeof getCapture !== 'function' || typeof registerOutput !== 'function') throw fail('Model-node service needs an absolute workRoot, models.resolveFile, getCapture and registerOutput', 500);
   const root = path.join(workRoot, 'model-node-runs'), jobs = new Map(), tasks = new Map(), controllers = new Map();
   let accepting = true;
@@ -339,17 +353,25 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
   // restore/list clients. Completed runs are rechecked against current revisions.
   list();
 
+  const plans = new Map();
+  const isRemote = spec => spec.target === REMOTE_TARGET.id;
+  function running(target) { return [...tasks.keys()].some(id => (jobs.get(id)?.request.target || 'local') === target); }
   function submit(raw) {
     if (!accepting) throw fail('Studio is shutting down', 503);
-    if (tasks.size) throw fail('A model node is already processing; wait or cancel it first', 409);
-    const spec = specFrom(raw), capture = captureRevision(getCapture(spec.captureId), spec.captureId), weights = modelRevision(models, spec.modelId, spec.adapter);
-    const timeoutMs = Number(env.SPLAT_STUDIO_MODEL_NODE_TIMEOUT_MS ?? 30 * 60 * 1000);
+    const spec = specFrom(raw);
+    if (running(spec.target)) throw fail(isRemote(spec) ? 'A Run on max job is already using the RTX 2080; wait or cancel it first' : 'A model node is already processing; wait or cancel it first', 409);
+    if (isRemote(spec) && !remote) throw fail('Run on max (RTX 2080) is not configured on this Studio', 503);
+    const capture = captureRevision(getCapture(spec.captureId), spec.captureId), weights = modelRevision(models, spec.modelId, spec.adapter);
+    if (isRemote(spec) && weights.builtin) throw fail('Depth Anything runs on this computer; Run on max supports checkpoint and ONNX model nodes', 400);
+    const timeoutMs = Number(isRemote(spec) ? env.SPLAT_STUDIO_MODEL_NODE_REMOTE_TIMEOUT_MS ?? 6 * 3600 * 1000 : env.SPLAT_STUDIO_MODEL_NODE_TIMEOUT_MS ?? 30 * 60 * 1000);
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 24 * 60 * 60 * 1000) throw fail('Invalid model-node timeout configuration', 500);
     const id = randomUUID(), dir = dirFor(id), controller = new AbortController(), deadline = Date.now() + timeoutMs;
     fs.mkdirSync(path.join(dir, 'inputs'), {recursive: true}); fs.mkdirSync(path.join(dir, 'prediction'));
-    const job = {id, state: 'processing', stage: 'Reading selected topic', started: now(), request: spec,
-      _proof: {capture, weights, frames: []}};
+    const job = {id, state: 'processing', stage: isRemote(spec) ? 'Queued for the RTX 2080' : 'Reading selected topic', started: now(), request: spec,
+      ...(isRemote(spec) ? {remote: {...REMOTE_TARGET, phase: 'queued'}} : {}), _proof: {capture, weights, frames: []}};
     jobs.set(id, job); controllers.set(id, controller); persist(job);
+    const plan = {logTimes: [], source: 'proxy'};
+    plans.set(id, plan);
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; controller.abort(Error('Model-node run timed out')); }, timeoutMs);
     const signal = controller.signal;
@@ -361,87 +383,160 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
           for (const key of ['completed', 'total']) if (Number.isSafeInteger(progress?.[key]) && progress[key] >= 0) job[key] = progress[key];
         }});
     };
+    // Local: decode the selected topic from the indexed recording and run the runtime here.
+    async function runLocal() {
+      const recording = await openModelRecording(capture), inputs = [];
+      let totalFrames, windowFrames = 0, window;
+      try {
+        if (!recording.topics.includes(spec.topic)) throw fail('Selected topic is absent from this recording');
+        totalFrames = recording.count(spec.topic);
+        if (!totalFrames) throw fail('Selected topic has no actual source frames');
+        if (spec.frameIndex != null && spec.frameIndex >= totalFrames) throw fail('Preview frameIndex is outside the selected source topic');
+        window = modelNodeWindow(recording.originNs, spec.startSec, spec.durationSec);
+        if (spec.frameIndex != null) window = {...window, selection: 'sourceOrdinal', frameIndex: spec.frameIndex, rangeIgnored: true};
+        const selected = message => spec.frameIndex != null ? message.sourceOrdinal === spec.frameIndex : inModelNodeWindow(message.logTime, window);
+        for await (const message of recording.messages(spec.topic, {signal, decode: message => selected(message) && windowFrames % spec.stride === 0 && (!spec.maxFrames || inputs.length < spec.maxFrames)})) {
+          if (!selected(message)) continue;
+          const index = windowFrames++;
+          if (index % spec.stride || (spec.maxFrames && inputs.length >= spec.maxFrames)) continue;
+          signal.throwIfAborted();
+          const {decoded, ...identity} = message;
+          if (!Number.isSafeInteger(identity.sequence) || identity.sequence < 0 || identity.sequence > 0xffffffff) throw fail('Source sequence is not an unsigned u32');
+          const bytes = typeof decoded?.data === 'string' ? Buffer.from(decoded.data, 'base64') : Buffer.from(decoded?.data || []);
+          let image = decoded;
+          if (/^(jpeg|jpg|png)$/i.test(decoded?.encoding || '')) {
+            const shape = readImageDimensions(bytes);
+            if (decoded.width != null || decoded.height != null) sameShape(decoded, shape, 'Compressed source');
+            image = {...decoded, ...shape};
+          }
+          const packed = packedImage(image), key = String(inputs.length + 1).padStart(6, '0'), relative = `inputs/${key}.png`;
+          job.stage = 'Extracting native image'; job.completed = inputs.length; job.total = totalFrames;
+          await command(env.FFMPEG_BIN || '/opt/homebrew/bin/ffmpeg', ['-v', 'error', ...packed.args, '-frames:v', '1', '-threads', '2', path.join(dir, relative)], {input: packed.data, timeoutMs: 60000});
+          signal.throwIfAborted();
+          const native = fileBytes(dir, relative).bytes, shape = pngShape(native);
+          sameShape(shape, image, 'Extracted source');
+          inputs.push({...identity, key, input: relative, width: shape.width, height: shape.height, sha256: digestBytes(native), ...(decoded?.thermal ? {thermal: decoded.thermal} : {})});
+          plan.logTimes.push(identity.logTime);
+        }
+      } finally { await recording.close(); }
+      if (!inputs.length) throw fail('No source images in the selected time window');
+      const windowComplete = spec.frameIndex == null && spec.stride === 1 && inputs.length === windowFrames;
+      job._proof.frames = inputs; job._proof.window = window;
+      writeJson(path.join(dir, 'inputs.json'), {schema: 'arachnid.model-node-inputs/v1', captureId: spec.captureId,
+        topic: spec.topic, captureSignature: capture.fileSignature, window, totalFrames, windowFrames, frames: inputs});
+      if (!weights.builtin) weights.sha256 = await hashFile(weights.path, signal);
+      currentProof(job);
+      const request = {adapter: weights.builtin ? 'depth-anything' : spec.adapter, modelId: spec.modelId, ...(weights.builtin ? {} : {weights: weights.path}), output: spec.output,
+        imgsz: spec.imgsz, confidence: spec.confidence, device: spec.device, tiling: spec.tiling,
+        frames: inputs.map(frame => ({key: frame.key, input: path.join(dir, frame.input)})), outDir: path.join(dir, 'prediction'), onnx: spec.onnx};
+      writeJson(path.join(dir, 'request.json'), request); persist(job);
+      const isDepth = weights.builtin;
+      // RF-DETR checkpoints (explicit adapter, or auto with a registry probe that recognized one) need their own interpreter.
+      const isRfdetr = !isDepth && (spec.adapter === 'rfdetr' || weights.probe?.framework === 'rfdetr');
+      const python = isDepth ? env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs/depth-anything/bin/python') : isRfdetr ? env.SPLAT_STUDIO_RFDETR_PYTHON || path.join(os.homedir(), '.venvs/rfdetr/bin/python') : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
+      job.stage = 'Running model'; job.completed = 0; job.total = inputs.length;
+      await command(python, [TOOL, '--request', path.join(dir, 'request.json')]).catch(error => {
+        if (typeof error?.message === 'string') error.message = error.message.replace(/^Depth tool/, 'Model runtime').replace(/^Depth study/, 'Model runtime');
+        throw error;
+      });
+      return {inputs, window, totalFrames, windowFrames, windowComplete};
+    }
+    // Run on max: the same request on scanstation2's RTX 2080 against the full-res scan.
+    // The proxy supplies only clocks (frame selection + alignment); results come back here
+    // and pass the SAME runtime gate, MCAP writer and sealing as a local run.
+    async function runRemote() {
+      job.stage = 'Reading proxy clocks'; persist(job);
+      const recording = await openModelRecording(capture), proxyTimeline = [];
+      let window, frameLogTime = null, proxyFrames;
+      try {
+        if (!recording.topics.includes(spec.topic)) throw fail('Selected topic is absent from this recording');
+        proxyFrames = recording.count(spec.topic);
+        if (spec.frameIndex != null && spec.frameIndex >= proxyFrames) throw fail('Preview frameIndex is outside the selected source topic');
+        window = modelNodeWindow(recording.originNs, spec.startSec, spec.durationSec);
+        for await (const message of recording.messages(spec.topic, {signal, decode: false})) {
+          proxyTimeline.push({sourceOrdinal: message.sourceOrdinal, logTime: message.logTime});
+          if (message.sourceOrdinal === spec.frameIndex) frameLogTime = message.logTime;
+        }
+      } finally { await recording.close(); }
+      const selection = selectionFor(spec, {frameLogTime, window});
+      if (spec.frameIndex != null) window = {...window, selection: 'nearest full-res frame to proxy ordinal', frameIndex: spec.frameIndex, targetNs: String(frameLogTime), rangeIgnored: true};
+      weights.sha256 = await hashFile(weights.path, signal);
+      currentProof(job);
+      const returnInputs = spec.output === 'json';
+      // The resolver needs the catalog record (siteId/scanId), not just the revision identity.
+      const result = await remote.run({runId: id, spec, capture: {...getCapture(spec.captureId), ...capture}, weights, selection, returnInputs, localOut: path.join(dir, 'remote'), signal,
+        request: {adapter: spec.adapter, modelId: spec.modelId, output: spec.output, imgsz: spec.imgsz, confidence: spec.confidence, tiling: spec.tiling, onnx: spec.onnx},
+        onProgress: p => {
+          if (p.stage) job.stage = String(p.stage).slice(0, 300);
+          if (Number.isSafeInteger(p.completed)) job.completed = p.completed;
+          if (Number.isSafeInteger(p.total)) job.total = p.total;
+          job.remote = {...job.remote, ...(p.phase ? {phase: p.phase} : {}), ...(p.gpu ? {gpu: p.gpu} : {}), ...(p.source ? {source: p.source} : {}),
+            ...(Number.isFinite(p.bytesDone) ? {bytesDone: p.bytesDone} : {}), ...(Number.isFinite(p.bytesTotal) ? {bytesTotal: p.bytesTotal} : {})};
+          if (p.plan?.frames && plan.source !== 'full-res') Object.assign(plan, {source: 'full-res', logTimes: p.plan.frames.map(f => String(f.logTime))});
+        }});
+      signal.throwIfAborted();
+      const out = result.outDir, remoteInputs = readJson(path.join(out, 'inputs.json'));
+      fs.rmSync(path.join(dir, 'prediction'), {recursive: true, force: true});
+      fs.renameSync(path.join(out, 'prediction'), path.join(dir, 'prediction'));
+      if (returnInputs) for (const f of remoteInputs.frames) fs.renameSync(path.join(out, f.input), path.join(dir, f.input));
+      const inputs = remoteInputs.frames.map(f => {
+        if (typeof f.key !== 'string' || !/^\d{6}$/.test(f.key) || !Number.isSafeInteger(f.width) || !Number.isSafeInteger(f.height) || !/^[a-f0-9]{64}$/.test(f.sha256 || '')) throw fail('Remote frame identity is malformed');
+        for (const clock of [f.logTime, f.publishTime, f.timestampNs]) if (!/^\d+$/.test(String(clock))) throw fail('Remote frame clock is malformed');
+        if (!Number.isSafeInteger(f.sequence) || f.sequence < 0 || f.sequence > 0xffffffff) throw fail('Remote source sequence is not an unsigned u32');
+        return {sourceOrdinal: f.sourceOrdinal, channelId: f.channelId, timestampNs: String(f.timestampNs), logTime: String(f.logTime), publishTime: String(f.publishTime),
+          sequence: f.sequence, sourcePayloadSha256: f.sourcePayloadSha256, key: f.key, input: returnInputs ? f.input : null, width: f.width, height: f.height, sha256: f.sha256};
+      });
+      if (!inputs.length) throw fail('Remote run returned no frames');
+      const provenance = {...result.provenance, source: {...result.provenance.source, ...result.source}};
+      job._proof.frames = inputs; job._proof.window = window; job._proof.remote = provenance;
+      writeJson(path.join(dir, 'inputs.json'), {schema: 'arachnid.model-node-inputs/v1', captureId: spec.captureId, topic: spec.topic,
+        captureSignature: capture.fileSignature, window, target: REMOTE_TARGET.id, fullRes: {source: provenance.source, totalFrames: remoteInputs.totalFrames, selection: remoteInputs.selection,
+          inputsReturned: returnInputs}, totalFrames: remoteInputs.totalFrames, windowFrames: remoteInputs.selection?.windowFrames ?? inputs.length, frames: inputs});
+      writeJson(path.join(dir, 'provenance.json'), provenance);
+      fs.rmSync(path.join(dir, 'remote'), {recursive: true, force: true});
+      return {inputs, window, totalFrames: remoteInputs.totalFrames, windowFrames: remoteInputs.selection?.windowFrames ?? inputs.length, windowComplete: false,
+        remote: provenance, proxyTimeline, proxyFrames};
+    }
     const task = Promise.resolve().then(async () => {
       try {
-        const recording = await openModelRecording(capture), inputs = [];
-        let totalFrames, windowFrames = 0, window;
-        try {
-          if (!recording.topics.includes(spec.topic)) throw fail('Selected topic is absent from this recording');
-          totalFrames = recording.count(spec.topic);
-          if (!totalFrames) throw fail('Selected topic has no actual source frames');
-          if (spec.frameIndex != null && spec.frameIndex >= totalFrames) throw fail('Preview frameIndex is outside the selected source topic');
-          window = modelNodeWindow(recording.originNs, spec.startSec, spec.durationSec);
-          if (spec.frameIndex != null) window = {...window, selection: 'sourceOrdinal', frameIndex: spec.frameIndex, rangeIgnored: true};
-          const selected = message => spec.frameIndex != null ? message.sourceOrdinal === spec.frameIndex : inModelNodeWindow(message.logTime, window);
-          for await (const message of recording.messages(spec.topic, {signal, decode: message => selected(message) && windowFrames % spec.stride === 0 && (!spec.maxFrames || inputs.length < spec.maxFrames)})) {
-            if (!selected(message)) continue;
-            const index = windowFrames++;
-            if (index % spec.stride || (spec.maxFrames && inputs.length >= spec.maxFrames)) continue;
-            signal.throwIfAborted();
-            const {decoded, ...identity} = message;
-            if (!Number.isSafeInteger(identity.sequence) || identity.sequence < 0 || identity.sequence > 0xffffffff) throw fail('Source sequence is not an unsigned u32');
-            const bytes = typeof decoded?.data === 'string' ? Buffer.from(decoded.data, 'base64') : Buffer.from(decoded?.data || []);
-            let image = decoded;
-            if (/^(jpeg|jpg|png)$/i.test(decoded?.encoding || '')) {
-              const shape = readImageDimensions(bytes);
-              if (decoded.width != null || decoded.height != null) sameShape(decoded, shape, 'Compressed source');
-              image = {...decoded, ...shape};
-            }
-            const packed = packedImage(image), key = String(inputs.length + 1).padStart(6, '0'), relative = `inputs/${key}.png`;
-            job.stage = 'Extracting native image'; job.completed = inputs.length; job.total = totalFrames;
-            await command(env.FFMPEG_BIN || '/opt/homebrew/bin/ffmpeg', ['-v', 'error', ...packed.args, '-frames:v', '1', '-threads', '2', path.join(dir, relative)], {input: packed.data, timeoutMs: 60000});
-            signal.throwIfAborted();
-            const native = fileBytes(dir, relative).bytes, shape = pngShape(native);
-            sameShape(shape, image, 'Extracted source');
-            inputs.push({...identity, key, input: relative, width: shape.width, height: shape.height, sha256: digestBytes(native), ...(decoded?.thermal ? {thermal: decoded.thermal} : {})});
-          }
-        } finally { await recording.close(); }
-        if (!inputs.length) throw fail('No source images in the selected time window');
-        const windowComplete = spec.frameIndex == null && spec.stride === 1 && inputs.length === windowFrames;
-        job._proof.frames = inputs; job._proof.window = window;
-        writeJson(path.join(dir, 'inputs.json'), {schema: 'arachnid.model-node-inputs/v1', captureId: spec.captureId,
-          topic: spec.topic, captureSignature: capture.fileSignature, window, totalFrames, windowFrames, frames: inputs});
-        if (!weights.builtin) weights.sha256 = await hashFile(weights.path, signal);
-        currentProof(job);
-        const request = {adapter: weights.builtin ? 'depth-anything' : spec.adapter, modelId: spec.modelId, ...(weights.builtin ? {} : {weights: weights.path}), output: spec.output,
-          imgsz: spec.imgsz, confidence: spec.confidence, device: spec.device,
-          frames: inputs.map(frame => ({key: frame.key, input: path.join(dir, frame.input)})), outDir: path.join(dir, 'prediction'), onnx: spec.onnx};
-        writeJson(path.join(dir, 'request.json'), request); persist(job);
-        const isDepth = weights.builtin;
-        // RF-DETR checkpoints (explicit adapter, or auto with a registry probe that recognized one) need their own interpreter.
-        const isRfdetr = !isDepth && (spec.adapter === 'rfdetr' || weights.probe?.framework === 'rfdetr');
-        const python = isDepth ? env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs/depth-anything/bin/python') : isRfdetr ? env.SPLAT_STUDIO_RFDETR_PYTHON || path.join(os.homedir(), '.venvs/rfdetr/bin/python') : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
-        job.stage = 'Running model'; job.completed = 0; job.total = inputs.length;
-        await command(python, [TOOL, '--request', path.join(dir, 'request.json')]).catch(error => {
-          if (typeof error?.message === 'string') error.message = error.message.replace(/^Depth tool/, 'Model runtime').replace(/^Depth study/, 'Model runtime');
-          throw error;
-        });
+        const {inputs, window, totalFrames, windowFrames, windowComplete, remote: remoteProvenance, proxyTimeline} = isRemote(spec) ? await runRemote() : await runLocal();
         signal.throwIfAborted(); currentProof(job);
         if (!weights.builtin && await hashFile(weights.path, signal) !== weights.sha256) throw fail('Model weights changed during inference');
-        for (const input of inputs) if (digestBytes(fileBytes(dir, input.input).bytes) !== input.sha256) throw fail('Runtime changed a source input image');
+        for (const input of inputs) if (input.input && digestBytes(fileBytes(dir, input.input).bytes) !== input.sha256) throw fail(remoteProvenance ? 'Returned full-res frame differs from its remote hash' : 'Runtime changed a source input image');
         const runtimeBytes = fileBytes(dir, 'prediction/result.json', MAX_JSON_BYTES).bytes;
         const runtime = finiteJson(JSON.parse(runtimeBytes.toString('utf8')));
         job.stage = 'Validating predictions';
         const validated = runtimeGate(dir, runtime, inputs, spec, weights);
+        if (JSON.stringify(validated.model.tiling ?? null) !== JSON.stringify(spec.tiling ?? null)) throw fail('Runtime tiling differs from the requested tiling');
+        if (remoteProvenance) validated.model = {...validated.model, target: REMOTE_TARGET.id, host: remoteProvenance.host, gpu: remoteProvenance.runtime?.gpu, driver: remoteProvenance.runtime?.driver};
         signal.throwIfAborted(); job.stage = 'Writing and reopening indexed MCAP';
         const {out, verified, signature} = await writeVerifiedMcap(dir, job, validated, signal);
         currentProof(job); signal.throwIfAborted();
         const frames = validated.frames;
+        const aligned = remoteProvenance ? alignToProxy(frames, proxyTimeline) : null;
         const clocks = {originNs: window.originNs, firstLogTime: frames[0].logTime, lastLogTime: frames.at(-1).logTime,
           firstPublishTime: frames[0].publishTime, lastPublishTime: frames.at(-1).publishTime,
           timestampSource: capture.kind === 'bag' ? 'rosbag.record.time' : 'mcap.logTime',
           publishTimeSource: capture.kind === 'bag' ? 'ROS header.stamp' : 'mcap.publishTime',
           sequenceSource: capture.kind === 'bag' ? 'ROS header.seq' : 'mcap.sequence', exact: true, isUtc: false};
+        const gaps = aligned ? aligned.map(f => Math.abs(Number(f.alignedGapNs))).sort((a, b) => a - b) : [];
         const result = {frameCount: frames.length, totalFrames, windowFrames, windowComplete,
           coverage: frames.length === totalFrames && spec.stride === 1 ? 'complete' : 'partial', window,
           outputTopic: spec.outputTopic, topics: [{topic: spec.outputTopic, count: frames.length}], clocks, model: validated.model, verified,
+          ...(spec.tiling ? {tiling: spec.tiling} : {}),
+          ...(remoteProvenance ? {remote: {...REMOTE_TARGET, host: remoteProvenance.host, runtime: remoteProvenance.runtime, source: remoteProvenance.source,
+            timings: remoteProvenance.timings, seconds: remoteProvenance.seconds, inputsReturned: inputs.every(f => f.input)},
+          alignment: {captureId: spec.captureId, topic: spec.topic, method: 'nearest proxy frame by capture clock (logTime)',
+            medianGapNs: String(gaps[gaps.length >> 1] ?? 0), maxGapNs: String(gaps.at(-1) ?? 0)}} : {}),
           ...(thermalJobReport(inputs) ? {thermal: thermalJobReport(inputs)} : {}),
-          frames: frames.map(frame => ({sourceOrdinal: frame.sourceOrdinal, timestampNs: frame.timestampNs,
-            input: artifactUrl(id, frame.input), preview: artifactUrl(id, frame.preview), width: frame.width, height: frame.height}))};
+          frames: frames.map((frame, i) => ({sourceOrdinal: frame.sourceOrdinal, timestampNs: frame.timestampNs,
+            input: frame.input ? artifactUrl(id, frame.input) : null, preview: artifactUrl(id, frame.preview), width: frame.width, height: frame.height,
+            ...(aligned ? {alignedOrdinal: aligned[i].alignedOrdinal, alignedGapNs: aligned[i].alignedGapNs} : {})}))};
         const report = {schema: runtime.schema, model: validated.model, output: validated.output,
           frames: frames.map(frame => ({key: frame.key, report: frame.report}))};
         writeJson(path.join(dir, 'report.json'), {schema: 'arachnid.model-node-verification/v1', result, runtime: report});
-        const relatives = new Set(['output.mcap', 'inputs.json', 'report.json', 'prediction/result.json', ...frames.flatMap(f => [f.input, f.data, f.preview, ...f.sidecars.map(s => s.relative)])]);
+        const relatives = new Set(['output.mcap', 'inputs.json', 'report.json', 'prediction/result.json', ...(remoteProvenance ? ['provenance.json'] : []),
+          ...frames.flatMap(f => [...(f.input ? [f.input] : []), f.data, f.preview, ...f.sidecars.map(s => s.relative)])]);
         const artifacts = {};
         for (const relative of relatives) {
           signal.throwIfAborted();
@@ -450,25 +545,28 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
           artifacts[relative] = {sha256, fileSignature: before};
         }
         // Compare sealed artifacts to the independently validated frame bytes.
-        for (const frame of frames) if (artifacts[frame.input].sha256 !== frame.sha256 || artifacts[frame.data].sha256 !== frame.dataSha256 || artifacts[frame.preview].sha256 !== frame.previewSha256) throw fail('Frame artifact changed after MCAP verification');
+        for (const frame of frames) if ((frame.input && artifacts[frame.input].sha256 !== frame.sha256) || artifacts[frame.data].sha256 !== frame.dataSha256 || artifacts[frame.preview].sha256 !== frame.previewSha256) throw fail('Frame artifact changed after MCAP verification');
         for (const sidecar of frames.flatMap(f => f.sidecars)) if (artifacts[sidecar.relative].sha256 !== sidecar.sha256) throw fail('Runtime sidecar changed after validation');
         if (artifacts['output.mcap'].fileSignature !== signature || artifacts['prediction/result.json'].sha256 !== digestBytes(runtimeBytes)) throw fail('MCAP or runtime report changed after verification');
         currentProof(job); signal.throwIfAborted();
-        job._proof.artifacts = artifacts; job._proof.frames = frames;
-        const output = await registerOutput({id: 'model-' + id, name: `${path.basename(capture.name, path.extname(capture.name))}-${spec.output}.mcap`,
-          kind: 'mcap', path: out, source: `Model node · ${weights.name} · ${spec.topic}`, runId: id,
+        job._proof.artifacts = artifacts; job._proof.frames = frames; job._proof.plan = plan.logTimes;
+        const output = await registerOutput({id: 'model-' + id, name: `${path.basename(capture.name, path.extname(capture.name))}${remoteProvenance ? '-fullres' : ''}-${spec.output}.mcap`,
+          kind: 'mcap', path: out, source: `Model node · ${weights.name} · ${spec.topic}${remoteProvenance ? ` · ${REMOTE_TARGET.label} · full-res ${remoteProvenance.source?.name || ''}` : ''}${spec.tiling ? ` · ${spec.tiling.grid.join('×')} tiles` : ''}`, runId: id,
           sourceCaptureId: spec.captureId, sourceTopic: spec.topic, modelId: spec.modelId, modelSha256: weights.sha256,
           frameCount: frames.length, coverage: result.coverage, topics: result.topics});
         signal.throwIfAborted(); currentProof(job);
         if (!output || output.id !== 'model-' + id || output.kind !== 'mcap') throw fail('registerOutput must return the model-node MCAP catalog public item');
-        Object.assign(job, {state: 'done', stage: 'Verified', result, report, output: clone(output), completed: frames.length, total: frames.length,
+        Object.assign(job, {state: 'done', stage: remoteProvenance ? `Verified · ${REMOTE_TARGET.label}` : 'Verified', result, report, output: clone(output), completed: frames.length, total: frames.length,
+          ...(remoteProvenance ? {remote: {...job.remote, phase: 'done'}} : {}),
           artifacts: {mcap: artifactUrl(id, 'output.mcap'), report: artifactUrl(id, 'report.json'), input: artifactUrl(id, 'inputs.json'),
             preview: result.frames[0].preview}});
         currentProof(job);
       } catch (error) {
-        clearOutput(job); Object.assign(job, {state: signal.aborted && !timedOut ? 'cancelled' : 'failed', stage: signal.aborted && !timedOut ? 'Cancelled' : 'Failed', error: timedOut ? 'Model-node run timed out' : error.message});
+        clearOutput(job); Object.assign(job, {state: signal.aborted && !timedOut ? 'cancelled' : 'failed', stage: signal.aborted && !timedOut ? 'Cancelled' : 'Failed', error: timedOut ? 'Model-node run timed out' : error.message,
+          ...(job.remote ? {remote: {...job.remote, phase: signal.aborted && !timedOut ? 'cancelled' : error.code === 'NN_REMOTE_BUSY' ? 'busy' : 'error', ...(error.code ? {code: error.code} : {})}} : {})});
         // A failed/cancelled run never exposes a file that happened to be written.
         fs.rmSync(path.join(dir, 'output.mcap'), {force: true});
+        fs.rmSync(path.join(dir, 'remote'), {recursive: true, force: true});
       } finally {
         clearTimeout(timer); job.finished = now();
         try { persist(job); } finally { tasks.delete(id); controllers.delete(id); }
@@ -479,6 +577,13 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
     // if disk failure prevents the final job record from being persisted.
     task.catch(() => {});
     return publicJob(job);
+  }
+  /** Frame clocks a run plans / has processed, for the timeline coverage strip. */
+  function planOf(id) {
+    const job = getInternal(id), live = plans.get(id);
+    const logTimes = live?.logTimes || job._proof?.plan || job._proof?.frames?.map(f => f.logTime) || [];
+    return {id, state: job.state, target: job.request.target || 'local', source: live?.source || (job.remote ? 'full-res' : 'proxy'),
+      completed: job.state === 'done' ? logTimes.length : job.completed ?? 0, total: job.state === 'done' ? logTimes.length : job.total ?? logTimes.length, logTimes};
   }
   function cancel(id) {
     const job = getInternal(id);
@@ -493,7 +598,7 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
   }
   // Full rehash of a completed run's sealed artifacts and weights (annotation exports gate on it).
   async function validate(id) { return publicJob(await validateJob(id)); }
-  return {submit, get, list, cancel, artifact, validate, stopAccepting: () => { accepting = false; },
+  return {submit, get, list, cancel, artifact, validate, plan: planOf, stopAccepting: () => { accepting = false; },
     managedGroup: {label: 'Model nodes', tasks, controllers, timeoutMs: 6000},
     resolveReplacements: createModelNodeReplacementResolver({getJob: getInternal, getCapture, validateJob})};
 }

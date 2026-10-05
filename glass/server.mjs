@@ -34,7 +34,8 @@ import {withDriveAccess,sourceErrorPayload,openDriveRecovery} from './source-acc
 import {createSegmentationModels} from './segmentation-models.mjs';
 import {createFrameInference,FRAME_BYTES_LIMIT} from './segmentation-inference.mjs';
 import {createModelNodeService} from './model-node-service.mjs';
-import {createModelNodeMaxSource} from './model-node-max-source.mjs';
+import {createModelNodeMaxSource,pickMaxSibling} from './model-node-max-source.mjs';
+import {createRemoteNnExecutor,createRemoteModelRunner,createFullScanResolver,remoteConfigFromEnv} from './model-node-remote.mjs';
 import {createAnnotationService,settingsFromQuery} from './annotation-node-service.mjs';
 import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
@@ -87,7 +88,18 @@ for(const capture of catalog.values())if(path.extname(capture.path).toLowerCase(
 const thumbnails=createThumbnailService({dir:path.join(WORK,'thumbnails'),registry,getCapture:id=>{try{return item(id)}catch{return null}},log:line=>console.log(line)});
 // Custom node types (CUSTOM-NODES.md): `custom:<id>` model ids resolve to a validated user script and run through the same service.
 const customNodesRoot=path.join(WORK,'custom-nodes'),customNodes=createCustomNodeStore({dir:customNodesRoot}),customRunner=createCustomNodeRunner({store:customNodes,models:segmentationModels,env:sourceEnv});
-const modelNodeJobs=createModelNodeService({workRoot:WORK,models:customRunner.models,run:customRunner.run,getCapture:item,env:sourceEnv,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
+// NN Run on max = the node's request on scanstation2's RTX 2080 against the full-res scan
+// (model-node-remote.mjs). The host fetches the scan itself from a presigned S3 URL.
+async function presignS3(id){
+ const [siteId,scanId,...rest]=String(id).split('/');const query=new URLSearchParams({site_id:siteId,scan_id:scanId,part:rest.join('/')});
+ const r=await upstreamFetch(`${flightBase}/api/aws/bag/get-url?${query}`);if(!r.ok)throw Error(`S3 presign broker → HTTP ${r.status}`);return r.json();
+}
+const nnRemoteExecutor=createRemoteNnExecutor(remoteConfigFromEnv(sourceEnv));
+const nnRemote=createRemoteModelRunner({executor:nnRemoteExecutor,resolveSource:createFullScanResolver({
+ discover:id=>modelNodeMax.discover(id),listS3:async prefix=>{const out=await registry.list('s3',{prefix});return out.items||out},pickMax:pickMaxSibling,presign:presignS3})});
+let nnRemoteProbe=null;
+async function nnRemoteStatus({fresh=false}={}){if(!fresh&&nnRemoteProbe&&Date.now()-nnRemoteProbe.at<20000)return nnRemoteProbe.value;const value=await nnRemote.probe().catch(error=>({id:'rtx2080',label:'RTX 2080 · scanstation2',available:false,reason:error.message}));nnRemoteProbe={at:Date.now(),value};return value}
+const modelNodeJobs=createModelNodeService({workRoot:WORK,models:customRunner.models,run:customRunner.run,getCapture:item,env:sourceEnv,remote:nnRemote,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
 // Annotation node: overlays + per-frame counts + colored/masked/JSON training exports
 // from a verified model-node JSON run. Exports register in the catalog like model-node outputs.
 const annotationJobs=createAnnotationService({workRoot:WORK,modelNodes:modelNodeJobs,listModelRuns:captureId=>modelNodeJobs.list(captureId),registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
@@ -347,7 +359,12 @@ async function handleRequest(req,res){try{
  if(/^\/api\/workspaces\/[a-f0-9-]+\/share$/.test(url.pathname)&&req.method==='GET'){const doc=workspaces.get(url.pathname.split('/')[3]);return json(res,200,shareWorkspaceDocument(doc.name,doc.state))}
  if(url.pathname==='/api/model-nodes/runs'&&req.method==='POST')return json(res,202,modelNodeJobs.submit(await body(req)));
  if(url.pathname==='/api/model-nodes/max-source'&&req.method==='GET')return json(res,200,await modelNodeMax.discover(url.searchParams.get('captureId')));
- if(url.pathname==='/api/model-nodes/run-on-max'&&req.method==='POST')return json(res,202,await modelNodeMax.runOnMax(await body(req)));
+ // Run on max: the same request (frame selection + tiling) on the RTX 2080 against the full-res scan.
+ if(url.pathname==='/api/model-nodes/run-on-max'&&req.method==='POST'){const request=await body(req);return json(res,202,modelNodeJobs.submit({...request,target:'rtx2080'}))}
+ if(url.pathname==='/api/model-nodes/remote'&&req.method==='GET')return json(res,200,await nnRemoteStatus({fresh:url.searchParams.get('fresh')==='1'}));
+ // Previous behaviour, kept as an option: import the largest sibling scan and run it on this computer.
+ if(url.pathname==='/api/model-nodes/run-on-max-local'&&req.method==='POST')return json(res,202,await modelNodeMax.runOnMax(await body(req)));
+ if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+\/plan$/.test(url.pathname)&&req.method==='GET')return json(res,200,modelNodeJobs.plan(url.pathname.split('/')[4]));
  if(url.pathname==='/api/model-nodes/runs'&&req.method==='GET')return json(res,200,{jobs:modelNodeJobs.list(url.searchParams.get('captureId'))});
  if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,modelNodeJobs.get(url.pathname.split('/')[4]));
  if(/^\/api\/model-nodes\/runs\/[a-f0-9-]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,modelNodeJobs.cancel(url.pathname.split('/')[4]));

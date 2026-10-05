@@ -185,6 +185,11 @@ async function segment({modelId, bitmap, conf = 0.25, key = 'frame', tiling = nu
   const kind = m.kind === 'yolo-seg' || m.kind === 'rfdetr-seg' ? 'instance' : m.kind === 'segformer' ? 'semantic' : null;
   if (!kind) throw Error('Unknown segmentation model kind ' + m.kind);
   const tile = normalizeTiling(tiling, kind);
+  // Per-class confidence (tiling.perClassConf, class name -> gate), as tools/nn_tiling.py: the model runs at the
+  // lowest gate and each class is gated after mapping. Applies with or without a tile grid.
+  const perClassConf = tiling?.perClassConf && typeof tiling.perClassConf === 'object' ? tiling.perClassConf : null;
+  const gateOf = cls => { const v = perClassConf?.[m.classes[cls]]; return Number.isFinite(v) ? v : conf; };
+  const runConf = perClassConf ? Math.min(conf, ...Object.values(perClassConf).filter(Number.isFinite)) : conf;
   let t = performance.now();
   const rgba = pixels(bitmap, width, height);
   const tiles = tile ? tileGrid(width, height, tile) : [{index: 0, col: 0, row: 0, x: 0, y: 0, w: width, h: height}];
@@ -193,18 +198,19 @@ async function segment({modelId, bitmap, conf = 0.25, key = 'frame', tiling = nu
   if (kind === 'instance') {
     let all = [], candidates = 0;
     for (const tl of tiles) {
-      const r = await (m.kind === 'rfdetr-seg' ? rfdetrPass : yoloPass)(entry, cropRGBA(rgba, width, tl), tl.w, tl.h, conf, timings);
+      const r = await (m.kind === 'rfdetr-seg' ? rfdetrPass : yoloPass)(entry, cropRGBA(rgba, width, tl), tl.w, tl.h, runConf, timings);
       candidates += r.candidates;
       all.push(...offsetInstances(r.instances, tl.x, tl.y).map(i => (tile ? {...i, tile: tl.index} : i)));
     }
     t = performance.now();
+    if (perClassConf) all = all.filter(i => i.score >= gateOf(i.cls));
     const before = all.length;
     if (tile?.merge === 'nms') all = mergeNms(all, tile.nmsIou);
     const comp = composeInstances(all, {width, height, classes: m.classes});
     timings.mergeMs = performance.now() - t;
     const frame = modelNodeFrame({key, width, height, classes: m.classes, predictions: comp.predictions,
       report: {runtime: 'onnxruntime-web', provider: entry.provider, model: m.id, conf, imgsz: m.input, candidates, timings,
-        tiling: tilingReport && {...tilingReport, instancesBeforeMerge: before, instancesAfterMerge: all.length}}});
+        perClassConf, tiling: tilingReport && {...tilingReport, instancesBeforeMerge: before, instancesAfterMerge: all.length}}});
     // Per-instance crop masks (full-frame x0/y0), aligned with frame.predictions, for parity checks / exports.
     return {kind, frame, labels: comp.labels, mask: comp.mask, instanceMasks: all.map(i => i.crop), timings, tiling: frame.report.tiling};
   }
@@ -216,7 +222,7 @@ async function segment({modelId, bitmap, conf = 0.25, key = 'frame', tiling = nu
     t = performance.now(); probs = st.finish(); timings.mergeMs = performance.now() - t;
   }
   t = performance.now();
-  const post = labelsFromProbs(probs, {width, height, classes: m.classes, conf});
+  const post = labelsFromProbs(probs, {width, height, classes: m.classes, conf, perClassConf});
   timings.postprocessMs += performance.now() - t;
   return {kind, labels: post.labels, confidence: post.confidence, stats: post.stats, classes: m.classes, timings, tiling: tilingReport};
 }

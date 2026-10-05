@@ -57,7 +57,6 @@
   import('./webgpu/model-host-runners.js')
     .then(m => m.registerWebgpuRunners(window.studioModelHost, {modelBase: '/models/', include: model => !/-576$/.test(model.id)}))
     .catch(error => console.warn(`WebGPU model runners unavailable: ${error.message}`));
-  load('./model-progress.js', false).catch(error => console.warn(error.message));
   try { await load('./studio-shell.js', false); await Promise.all([load('./mcap.js', true), load('./viewer-rail.js', true)]); }
   catch (error) { fail(error.message); }
 })();

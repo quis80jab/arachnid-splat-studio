@@ -44,18 +44,14 @@ const png = bytes => new Response(bytes, {status: 200, headers: {'Content-Type':
 const download = ({blob, name}, type) => new Response(blob, {status: 200, headers: {'Content-Type': type || 'application/octet-stream', 'Content-Length': String(blob.size),
   'Content-Disposition': `attachment; filename="${name.replace(/"/g, '')}"`, 'Cache-Control': 'no-store'}});
 
-// "Run on max" = dispatch the NN job and its settings to the RTX 2080 on
-// scanstation2 (remote execution). That endpoint is being built on the Mac
-// backend; until it exists the web build validates the request and says so.
-// Set REMOTE_RUN_ENDPOINT (same-origin path or URL) to pass requests through.
-export const REMOTE_RUN = {target: 'scanstation2', gpu: 'RTX 2080', endpoint: null};
+// "Run on max" = run the NN job on the studio RTX 2080. That path is the Mac backend's SSH
+// session (glass/model-node-remote.mjs); the browser build cannot reach it and
+// that host is never exposed to the internet. The buttons stay visible and answer with this.
+export const REMOTE_RUN = {gpu: 'RTX 2080', desktopOnly: true,
+  reason: 'Run on max needs the Studio desktop backend (RTX 2080)'};
 async function runOnMax(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new HttpError(400, 'Invalid run request');
-  if (typeof raw.captureId !== 'string' || typeof raw.topic !== 'string' || !raw.topic.startsWith('/')) throw new HttpError(400, 'captureId and an absolute topic are required');
-  const request = {...raw, tiling: normalizeTiling(raw.tiling)};
-  if (!REMOTE_RUN.endpoint) throw new HttpError(501, `Run on max (remote execution on ${REMOTE_RUN.target} · ${REMOTE_RUN.gpu}) is not wired into the web build yet`, {webBuild: true, remote: REMOTE_RUN, request});
-  const response = await fetch(REMOTE_RUN.endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...request, capture: publicItem(await capture(raw.captureId))})});
-  return new Response(response.body, {status: response.status, headers: {'Content-Type': response.headers.get('content-type') || 'application/json', 'Cache-Control': 'no-store'}});
+  throw new HttpError(501, REMOTE_RUN.reason, {webBuild: true, desktopOnly: true});
 }
 
 class HttpError extends Error { constructor(status, message, extra = {}) { super(message); this.statusCode = status; Object.assign(this, extra); } }
@@ -261,8 +257,10 @@ async function route(request, url, context = {}) {
   if ((match = /^\/api\/annotations\/exports\/([a-f0-9-]{36})\/cancel$/.exec(p)) && m === 'POST') return json(202, await annotations.cancel(match[1]));
   if ((match = /^\/api\/annotations\/exports\/([a-f0-9-]{36})\/dataset\.tar$/.exec(p)) && m === 'GET') return download(await annotations.file(match[1], ':tar'), 'application/x-tar');
   if ((match = /^\/api\/annotations\/exports\/([a-f0-9-]{36})\/artifact$/.exec(p)) && m === 'GET') return download(await annotations.file(match[1], q('path')));
+  if ((match = /^\/api\/model-nodes\/runs\/([a-f0-9-]+)\/plan$/.exec(p)) && m === 'GET') { const job = await getRun(match[1]); if (!job) throw new HttpError(404, 'Unknown model-node run'); return json(200, modelRuns.plan(match[1], job)); }
   if ((match = /^\/api\/model-nodes\/runs\/([a-f0-9-]+)\/cancel$/.exec(p)) && m === 'POST') return json(202, modelRuns.cancel(match[1]));
-  if (p === '/api/model-nodes/max-source' && m === 'GET') return json(200, {target: null, reason: `remote execution on ${REMOTE_RUN.target} (${REMOTE_RUN.gpu}) is not wired into the web build yet`, remote: REMOTE_RUN});
+  if (p === '/api/model-nodes/max-source' && m === 'GET') return json(200, {target: null, reason: REMOTE_RUN.reason, desktopOnly: true});
+  if (p === '/api/model-nodes/remote' && m === 'GET') return json(200, {available: false, desktopOnly: true, reason: REMOTE_RUN.reason});
   if (p === '/api/model-nodes/run-on-max' && m === 'POST') { const r = await runOnMax(await body(request)); return r instanceof Response ? r : json(202, r); }
   if (p === '/api/web-build') return json(200, {webBuild: true, implemented: IMPLEMENTED});
   return notYet(request, url);
@@ -271,9 +269,9 @@ export const IMPLEMENTED = ['GET /api/catalog', 'GET|PUT /api/library', 'GET|POS
   'GET /api/s3-check', 'GET /api/source-statuses', 'GET /api/drive-check', 'GET /api/source-list/s3', 'GET /api/s3',
   'POST|GET /api/source-import', 'GET /api/source-import/:id', 'POST /api/source-import/:id/cancel', 'GET|HEAD /api/content/:id',
   'GET /api/topics/:id', 'GET /api/bag/index', 'GET /api/bag/message', 'GET /api/bag/thermal (stub: none attached)',
-  'GET /api/segmentation/models (in-browser runners)', 'POST|GET /api/model-nodes/runs', 'GET /api/model-nodes/runs/:id', 'POST /api/model-nodes/runs/:id/cancel',
-  'GET /api/model-nodes/max-source (remote-execution placeholder)', 'GET /api/annotations/runs', 'GET /api/annotations/source/:runId', 'GET /api/annotations/source/:runId/frames/:i.png',
-  'POST|GET /api/annotations/exports', 'GET /api/annotations/exports/:id', 'POST /api/annotations/exports/:id/cancel', 'GET /api/annotations/exports/:id/dataset.tar', 'GET /api/annotations/exports/:id/artifact', 'POST /api/model-nodes/run-on-max (remote-execution pass-through hook, 501 until configured)'];
+  'GET /api/segmentation/models (in-browser runners)', 'POST|GET /api/model-nodes/runs', 'GET /api/model-nodes/runs/:id', 'GET /api/model-nodes/runs/:id/plan', 'POST /api/model-nodes/runs/:id/cancel',
+  'GET /api/model-nodes/max-source + GET /api/model-nodes/remote + POST /api/model-nodes/run-on-max (answer: needs the desktop backend)', 'GET /api/annotations/runs', 'GET /api/annotations/source/:runId', 'GET /api/annotations/source/:runId/frames/:i.png',
+  'POST|GET /api/annotations/exports', 'GET /api/annotations/exports/:id', 'POST /api/annotations/exports/:id/cancel', 'GET /api/annotations/exports/:id/dataset.tar', 'GET /api/annotations/exports/:id/artifact'];
 
 export async function handle(request, url = new URL(request.url), context = {}) {
   try { return await route(request, url, context); }

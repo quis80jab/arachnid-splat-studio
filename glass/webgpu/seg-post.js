@@ -279,8 +279,10 @@ export function segformerProbs({logits, dims, width, height}) {
 }
 /** Probabilities -> labels (argmax, kept below threshold) + confidence (uint8 round(p*255), 0 below conf) + stats,
  * the same semantics as segmentation_runtime.postprocess_logits. */
-export function labelsFromProbs(probs, {width, height, classes, conf = 0.25}) {
+export function labelsFromProbs(probs, {width, height, classes, conf = 0.25, perClassConf = null}) {
   const C = classes.length, n = width * height;
+  // Per-class gates (tiling.perClassConf, by class name) replace `conf` for the named classes; labels are never erased.
+  const gate = classes.map(name => (perClassConf && Number.isFinite(perClassConf[name]) ? perClassConf[name] : conf));
   if (probs.length !== C * n) throw Error(`SegFormer probabilities have ${probs.length / n} planes, expected ${C}`);
   const labels = new Uint8Array(n), confidence = new Uint8Array(n), accepted = new Float64Array(C), predicted = new Float64Array(C);
   let cmin = 1, cmax = 0, csum = 0;
@@ -288,7 +290,7 @@ export function labelsFromProbs(probs, {width, height, classes, conf = 0.25}) {
     let arg = 0, p = probs[i];
     for (let c = 1; c < C; c++) { const q = probs[c * n + i]; if (q > p) { p = q; arg = c; } }
     labels[i] = arg; predicted[arg]++;
-    if (p >= conf) { confidence[i] = Math.max(1, Math.round(p * 255)); accepted[arg]++; }
+    if (p >= gate[arg]) { confidence[i] = Math.max(1, Math.round(p * 255)); accepted[arg]++; }
     if (p < cmin) cmin = p; if (p > cmax) cmax = p; csum += p;
   }
   const byClass = {};

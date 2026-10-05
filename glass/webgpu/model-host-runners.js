@@ -115,12 +115,13 @@ export async function registerWebgpuRunners(host = globalThis.studioModelHost, {
         const source = await openFrameSource(capture, request.topic, api);
         const picks = selectFrames(source.entries, request), frames = [], reports = [];
         if (!picks.length) throw Error('No frames of this topic fall in the requested window');
+        progress({stage: 'Indexing frames', completed: 0, total: picks.length, unit: 'frames', plan: picks.map(i => String(source.entries[i].t))});
         const conf = Number.isFinite(request.confidence) ? request.confidence : (m.conf ?? 0.25);
         const perFrameMs = [];
         for (const [n, ordinal] of picks.entries()) {
           signal.throwIfAborted();
           const f0 = performance.now();
-          progress({stage: `Inferring in the browser (WebGPU) · ${m.label}`, completed: n, total: picks.length, unit: 'frames'});
+          progress({stage: 'inference', detail: `in the browser (WebGPU) · ${m.label}`, completed: n, total: picks.length, unit: 'frames'});
           const {decoded, timeNs} = await source.read(ordinal);
           const {width, height, rgba} = await rgbaFromDecoded(decoded), key = String(ordinal).padStart(6, '0');
           const inputPng = await encodePng(width, height, 3, rgbaToRgb(rgba)), inputSha256 = await sha256Hex(inputPng);
@@ -140,7 +141,7 @@ export async function registerWebgpuRunners(host = globalThis.studioModelHost, {
           frame.ms = Math.round(performance.now() - f0); perFrameMs.push(frame.ms);
           frames.push(frame);
         }
-        progress({stage: 'Done', completed: picks.length, total: picks.length, unit: 'frames'});
+        progress({stage: 'complete', completed: picks.length, total: picks.length, unit: 'frames'});
         const model = {id: m.id, task: 'segment', classes: m.classes, framework: 'onnxruntime-web', runtime: 'webgpu', kind: m.kind, input: m.input, sha256: m.sha256 || null,
           device: `browser ${loaded.get(m.id)?.provider || 'webgpu'}`};
         const sorted = [...perFrameMs].sort((a, b) => a - b);

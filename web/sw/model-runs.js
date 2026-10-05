@@ -13,12 +13,13 @@
 // `dispatch` is supplied by the entry point: the service worker posts to its
 // window clients; the in-page shim calls the host directly.
 
-export const TILING_MERGES = ['nms', 'concat', 'mean', 'max'];
+export const TILING_MERGES = ['nms', 'concat', 'mean', 'max', 'stitch'];
 export const DEFAULT_TILING = Object.freeze({grid: null, overlap: 0, merge: 'nms', nmsIou: 0.5});
 
 const fail = (status, message) => Object.assign(new Error(message), {statusCode: status});
 
-/** Validate the request's `tiling` field: {grid: [cols, rows] | null, overlap, merge, nmsIou}.
+/** Validate the request's `tiling` field: {grid: [cols, rows] | null, overlap, merge, nmsIou, perClassConf?}
+ *  (the same field as glass/model-node-state.js normalizeTiling and tools/nn_tiling.py).
  *  Absent or null means untiled (DEFAULT_TILING). grid [1,1] is normalised to null. */
 export function normalizeTiling(raw) {
   if (raw == null) return {...DEFAULT_TILING};
@@ -34,7 +35,17 @@ export function normalizeTiling(raw) {
   if (!TILING_MERGES.includes(merge)) throw fail(400, `tiling.merge must be one of ${TILING_MERGES.join(', ')}`);
   const nmsIou = raw.nmsIou ?? DEFAULT_TILING.nmsIou;
   if (typeof nmsIou !== 'number' || !Number.isFinite(nmsIou) || nmsIou <= 0 || nmsIou > 1) throw fail(400, 'tiling.nmsIou must be in (0, 1]');
-  return {grid: grid ? [...grid] : null, overlap, merge, nmsIou};
+  const per = raw.perClassConf ?? {};
+  if (!per || typeof per !== 'object' || Array.isArray(per) || Object.keys(per).length > 256) throw fail(400, 'tiling.perClassConf must be a {class: confidence} map');
+  const perClassConf = {};
+  for (const [name, value] of Object.entries(per)) {
+    if (!name || name.length > 128) throw fail(400, 'tiling.perClassConf keys must be class names');
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) throw fail(400, `tiling.perClassConf[${name}] must be 0..1`);
+    perClassConf[name] = value;
+  }
+  const extra = Object.keys(raw).filter(k => !['grid', 'overlap', 'merge', 'nmsIou', 'perClassConf'].includes(k));
+  if (extra.length) throw fail(400, `Unknown tiling field ${extra[0]}`);
+  return {grid: grid ? [...grid] : null, overlap, merge, nmsIou, ...(Object.keys(perClassConf).length ? {perClassConf} : {})};
 }
 
 /** Tile rectangles for a frame (pixel ints, row-major), shared by runners so
@@ -69,6 +80,7 @@ export function splitRunBlobs(id, result) {
 
 export function createModelRuns({getCapture, dispatch, persist = async () => {}, now = () => new Date().toISOString(), hostTimeoutMs = 10000}) {
   const jobs = new Map(), routes = new Map(); // routes: job id -> {clientId} of the tab that submitted it
+  const plans = new Map(); // job id -> selected frames' log times (ns strings), for the timeline coverage strip
   let hostModels = [], hostSeen = false;
 
   function publicJob(job) { const {_timer, ...rest} = job; return clone(rest); }
@@ -113,6 +125,7 @@ export function createModelRuns({getCapture, dispatch, persist = async () => {},
     if (message.type === 'studio-model-progress') {
       if (TERMINAL.has(job.state)) return true;
       for (const key of ['stage', 'completed', 'total', 'detail', 'unit']) if (message[key] !== undefined) job[key] = message[key];
+      if (Array.isArray(message.plan)) plans.set(job.id, message.plan.map(String));
       return true;
     }
     if (message.type === 'studio-model-result') {
@@ -132,6 +145,8 @@ export function createModelRuns({getCapture, dispatch, persist = async () => {},
 
   return {
     submit, get, cancel, onMessage, normalizeTiling, has: id => jobs.has(id),
+    /** Same shape as the Mac backend's GET /api/model-nodes/runs/:id/plan. */
+    plan: (id, job = jobs.get(id)) => ({logTimes: plans.get(id) || (job?.result?.frames || []).map(f => String(f.timestampNs ?? '')).filter(Boolean), source: 'browser'}),
     list: captureId => [...jobs.values()].filter(j => !captureId || j.request.captureId === captureId).map(publicJob),
     models: () => ({models: clone(hostModels), webBuild: true, runtime: hostSeen ? 'browser' : 'not-loaded',
       detail: hostModels.length ? `${hostModels.length} in-browser model(s)` : 'No in-browser models registered yet (WebGPU runners register through web/model-host.js)'}),
