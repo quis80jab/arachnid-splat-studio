@@ -345,5 +345,21 @@ async function readBagMessage(file, channel, index) {
   }));
 }
 
-return {BAG_REVIEW_LIMITS, readBagIndex, readBagMessage};
+/** std_msgs/Header stamp (ns string) of one indexed message whose type starts with a Header
+ * (sensor_msgs/Image, CompressedImage, ...): seq u32, sec u32, nsec u32. null when absent. */
+async function readBagHeaderStamp(file, channel, index) {
+  channel = integer(channel, 'bag channel');
+  index = integer(index, 'bag message index');
+  return serial(() => withFile(file, async (owner, src) => {
+    const entry = owner.timelines.get(channel)?.[index];
+    if (!entry) throw fail('No indexed bag message at this channel/frame', 'BAG_MESSAGE_MISSING', 404);
+    const cached = await loadChunk(owner, src, owner.chunks[entry.chunk]);
+    const data = cached.byChannel.get(channel)?.[entry.ordinal]?.data;
+    if (!data || data.length < 12) return null;
+    const sec = data.readUInt32LE(4), nsec = data.readUInt32LE(8);
+    return nsec < 1e9 ? String(BigInt(sec) * 1_000_000_000n + BigInt(nsec)) : null;
+  }));
+}
+
+return {BAG_REVIEW_LIMITS, readBagIndex, readBagMessage, readBagHeaderStamp};
 }

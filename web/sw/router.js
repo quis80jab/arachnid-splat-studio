@@ -21,10 +21,13 @@ import {kv, captures, workspaces, runs, blobs, exportsTable} from './store.js';
 import {BROKER_BASE, parseS3Id, presign, rangeFetch, readRange, byteSource} from './s3.js';
 import {createModelRuns, normalizeTiling} from './model-runs.js';
 import {createWebAnnotations, settingsFromQuery} from './annotations.js';
+import {createThermal} from './thermal.js';
 
 const WEB_BUILD = 'web build';
 const registry = createSourceRegistry({siteDir: '/web', env: {SPLAT_STUDIO_FLIGHT_BASE: BROKER_BASE}, fetchImpl: (url, options = {}) => fetch(url, {...options, signal: options.signal || AbortSignal.timeout(20000)})});
 const bagReview = createBagReview({rosbag, Buffer});
+const thermal = createThermal({rangeFetch, readRange, headerStamp: async (record, channel, ordinal) => bagReview.readBagHeaderStamp(await bagSource(record), channel, ordinal)});
+const bagIndex = async record => thermal.extend(record, await bagReview.readBagIndex(await bagSource(record)));
 
 // In-browser model runs: jobs live here, the work runs in the page (web/model-host.js).
 // The entry point (sw.js or page-shim.js) installs how messages reach the page.
@@ -225,13 +228,16 @@ async function route(request, url, context = {}) {
     if (record.kind !== 'mcap') throw new HttpError(400, 'Topic listing needs an MCAP recording');
     return json(200, await describeMcap(record));
   }
-  if (p === '/api/bag/index' && m === 'GET') { const record = await capture(q('id')); return json(200, await bagReview.readBagIndex(await bagSource(record))); }
+  if (p === '/api/bag/index' && m === 'GET') return json(200, (await bagIndex(await capture(q('id')))).index);
   if (p === '/api/bag/message' && m === 'GET') {
     const record = await capture(q('id'));
     if (!/^\d+$/.test(q('channel') || '') || !/^\d+$/.test(q('index') || '')) throw new HttpError(400, 'A channel and frame index are required');
+    const thermalFrame = Number(q('channel')) >= 1_000_000 ? await thermal.message(record, (await bagIndex(record)).index, Number(q('channel')), Number(q('index'))) : null;
+    if (thermalFrame) return json(200, thermalFrame);
     return json(200, await bagReview.readBagMessage(await bagSource(record), Number(q('channel')), Number(q('index'))));
   }
-  if (p === '/api/bag/thermal' && m === 'GET') return json(200, {state: 'absent', topic: '/thermal/image', candidate: null, webBuild: true, detail: 'Thermal sidecars are not available in the web build yet'});
+  if (p === '/api/bag/thermal' && m === 'GET') return json(200, (await bagIndex(await capture(q('id')))).thermal);
+  if (p === '/api/bag/thermal/attach' && m === 'POST') { const {id} = await body(request); return json(201, {thermal: (await bagIndex(await capture(id))).thermal, provenance: {provider: 's3', automatic: true}}); }
   if (p === '/api/segmentation/models' && m === 'GET') {
     // A restarted service worker forgets the page's runner list: ask the tab to re-announce.
     if (modelRuns.models().runtime !== 'browser') { await modelDispatch({type: 'studio-model-announce'}, context).catch(() => {}); await new Promise(r => setTimeout(r, 200)); }
@@ -268,7 +274,7 @@ async function route(request, url, context = {}) {
 export const IMPLEMENTED = ['GET /api/catalog', 'GET|PUT /api/library', 'GET|POST /api/workspaces', 'GET /api/workspaces/:id', 'GET /api/workspaces/:id/share',
   'GET /api/s3-check', 'GET /api/source-statuses', 'GET /api/drive-check', 'GET /api/source-list/s3', 'GET /api/s3',
   'POST|GET /api/source-import', 'GET /api/source-import/:id', 'POST /api/source-import/:id/cancel', 'GET|HEAD /api/content/:id',
-  'GET /api/topics/:id', 'GET /api/bag/index', 'GET /api/bag/message', 'GET /api/bag/thermal (stub: none attached)',
+  'GET /api/topics/:id', 'GET /api/bag/index', 'GET /api/bag/message', 'GET /api/bag/thermal + POST /api/bag/thermal/attach (S3 thermal.bin sidecar, auto-attached)',
   'GET /api/segmentation/models (in-browser runners)', 'POST|GET /api/model-nodes/runs', 'GET /api/model-nodes/runs/:id', 'GET /api/model-nodes/runs/:id/plan', 'POST /api/model-nodes/runs/:id/cancel',
   'GET /api/model-nodes/max-source + GET /api/model-nodes/remote + POST /api/model-nodes/run-on-max (answer: needs the desktop backend)', 'GET /api/annotations/runs', 'GET /api/annotations/source/:runId', 'GET /api/annotations/source/:runId/frames/:i.png',
   'POST|GET /api/annotations/exports', 'GET /api/annotations/exports/:id', 'POST /api/annotations/exports/:id/cancel', 'GET /api/annotations/exports/:id/dataset.tar', 'GET /api/annotations/exports/:id/artifact'];
