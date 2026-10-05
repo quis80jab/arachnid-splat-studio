@@ -124,7 +124,7 @@ export function byteSource(s3Id, size, {label = s3Id, blockBytes = 64 * 1024, ma
       return Buffer.from(bytes.buffer, bytes.byteOffset + (offset - hit.start), length);
     },
     /** Warm the cache for [start, end) windows, `concurrency` requests at a time. */
-    async prefetch(windows, {concurrency = 24} = {}) {
+    async prefetch(windows, {concurrency = 64} = {}) {
       const todo = windows.map(([s, e]) => [Math.max(0, s), Math.min(size, e)]).filter(([s, e]) => e > s).sort((a, b) => a[0] - b[0]);
       const merged = [];
       for (const w of todo) { const last = merged.at(-1); if (last && w[0] <= last[1]) last[1] = Math.max(last[1], w[1]); else merged.push([...w]); }
