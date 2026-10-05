@@ -57,6 +57,7 @@ test('publish an ONNX upload: copy from staging, registry entry, duplicate, list
   assert.deepEqual(blob.files.get(`models/${file}`), Buffer.from(bytes));
   assert.deepEqual((await registry.list()).map(e => e.id), [id]);
   assert.equal((await publishOnnx({bytes, sha256: sha(bytes), meta: {}, source, registry, blob})).duplicate, true);
+  assert.equal((await publishOnnx({bytes, sha256: sha(bytes), meta: normalizeMeta({name: 'renamed.onnx'}), source, registry, blob})).model.id, id, 'same bytes under another name = duplicate');
   await assert.rejects(publishOnnx({bytes, sha256: sha(bytes), meta: normalizeMeta({classes: 'a,b', name: 'other'}), source, registry, blob}), e => e.status === 422 && /2 class name/.test(e.message));
   await assert.rejects(registry.remove('rfdetr-seg-2xl-fasteners'), e => e.status === 400);
   await registry.remove(id);

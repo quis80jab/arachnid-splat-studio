@@ -39,7 +39,8 @@ export async function publishOnnx({bytes, sha256, meta = {}, source, conversion 
   const d = describeModel(model, meta, conversion);
   const displayName = meta.name || source.name;
   const {id, file} = idFor(displayName, sha256);
-  const existing = await registry.get(id);
+  // Same ONNX bytes under any name are one model.
+  const existing = await registry.get(id) || (await registry.list()).find(e => e.sha256 === sha256);
   if (existing) return {model: publicEntry(existing), duplicate: true};
   const at = now();
   const label = meta.label || `${FAMILY_LABEL[d.family]} · ${displayName.replace(/\.(onnx|pt|pth)$/i, '')} · ${d.input[0] === d.input[1] ? d.input[0] : `${d.input[1]}×${d.input[0]}`} · uploaded ${fmtDate(at)}`;
