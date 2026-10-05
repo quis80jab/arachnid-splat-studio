@@ -11,6 +11,8 @@ Each export is checked against the source network on the same random input (max 
   ~/.venvs/crackseg/bin/python webgpu_export_models.py segformer --weights segformer_best_weights.pt --out DIR
   # Depth Anything 3 Small (pinned DA3 checkout + cached checkpoint) — depth-anything venv (+ onnx on PYTHONPATH)
   ~/.venvs/depth-anything/bin/python webgpu_export_models.py da3 --out DIR --size 280x504 --size 378x504
+  # RF-DETR Seg (rfdetr training checkpoint, strict tensors via model_node_runtime.RfdetrAdapter) — rfdetr venv
+  ~/.venvs/rfdetr/bin/python webgpu_export_models.py rfdetr --weights checkpoint_best_total.pth --out DIR [--imgsz 768]
   # optional fp16 weights (fp32 I/O) for any .onnx — needs onnxconverter-common
   python webgpu_export_models.py fp16 --onnx DIR/model.onnx
 
@@ -107,6 +109,46 @@ def export_da3(a):
         report(target, model='da3-small', input=[H, W], maxAbsDiff=[float(np.abs(g - r).max()) for g, r in zip(got, ref)])
 
 
+def export_rfdetr(a):
+    """RF-DETR checkpoint -> ONNX (dets, labels, masks) with RFDETR.export at the training resolution unless --imgsz.
+    The network is built by the Studio's own adapter (strict, exact tensors; class names from the checkpoint args)."""
+    import numpy as np, torch, onnxruntime as ort
+    from types import SimpleNamespace
+    sys.path.insert(0, str(TOOLS))
+    import model_node_runtime as rt
+    blob = rt.rfdetr_container(Path(a.weights))
+    if blob is None:
+        raise SystemExit('Not an RF-DETR training checkpoint (expected rfdetr_version and model_name keys)')
+    native = None
+    if not a.imgsz:  # the variant's training resolution (RFDETRSeg2XLargeConfig.resolution = 768), not the generic 512
+        import rfdetr.variants as variants
+        name = blob[0]['model_name'].strip()
+        cfg = getattr(getattr(variants, name, None), '_model_config_class', None)
+        native = int(cfg().resolution) if cfg else 768
+    imgsz = a.imgsz or native
+    ad = rt.RfdetrAdapter(SimpleNamespace(adapter='rfdetr', weights=Path(a.weights), device='cpu', imgsz=imgsz, confidence=0.25, output='json'), container=blob)
+    info, res = ad.info, ad.resolution
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    stem = a.name or f"rfdetr-{info['architecture'].lower()}-{res}"
+    with tempfile.TemporaryDirectory() as tmp:
+        produced = Path(ad.wrapper.export(output_dir=tmp, opset_version=17, shape=(res, res), verbose=False))
+        target = out / f'{stem}.onnx'
+        shutil.move(produced, target)
+    # Same random input through the PyTorch network and the export (raw outputs).
+    net = ad.wrapper.model.model.eval()
+    x = torch.randn(1, 3, res, res)
+    with torch.inference_mode():
+        ref = net(x)
+    sess = ort.InferenceSession(str(target), providers=['CPUExecutionProvider'])
+    got = dict(zip([o.name for o in sess.get_outputs()], sess.run(None, {sess.get_inputs()[0].name: x.numpy()})))
+    pairs = {'dets': ref['pred_boxes'], 'labels': ref['pred_logits'], 'masks': ref.get('pred_masks')}
+    diff = {k: float(np.abs(got[k] - v.numpy()).max()) for k, v in pairs.items() if v is not None and k in got}
+    report(target, model='rfdetr-seg' if info['task'] == 'segment' else 'rfdetr-detect', input=[res, res], classes=info['classes'],
+           classNamesSource=info['classNamesSource'], architecture=info['architecture'], numSelect=info['numSelect'],
+           rfdetrVersion=info['rfdetrVersion'], checkpointGlobalStep=info['checkpointGlobalStep'], maxAbsDiff=diff)
+    return target, info
+
+
 def export_fp16(a):
     import onnx
     from onnxconverter_common import float16
@@ -123,10 +165,13 @@ def main():
     s = sub.add_parser('segformer'); s.add_argument('--weights', required=True); s.add_argument('--out', required=True); s.add_argument('--size', type=int, default=512)
     d = sub.add_parser('da3'); d.add_argument('--out', required=True); d.add_argument('--size', action='append', default=None, help='HxW, divisible by 14')
     d.add_argument('--repo', default=str(Path.home() / 'dev/depth-anything-3'))
+    r = sub.add_parser('rfdetr'); r.add_argument('--weights', required=True); r.add_argument('--out', required=True)
+    r.add_argument('--imgsz', type=int, default=0, help='process resolution (default: the variant training resolution, 768 for Seg 2XL)'); r.add_argument('--name', default='')
     f = sub.add_parser('fp16'); f.add_argument('--onnx', required=True)
     a = p.parse_args()
     if a.cmd == 'yolo': a.imgsz = a.imgsz or ['384x640', '640x640']; export_yolo(a)
     elif a.cmd == 'segformer': export_segformer(a)
+    elif a.cmd == 'rfdetr': export_rfdetr(a)
     elif a.cmd == 'da3': a.size = a.size or ['280x504', '378x504']; export_da3(a)
     else: export_fp16(a)
 
