@@ -6,7 +6,9 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@vercel/functions": "^2.2.0"
+    "@vercel/blob": "2.8.0",
+    "@vercel/functions": "^2.2.0",
+    "@vercel/sandbox": "3.5.1"
   },
   "devDependencies": {
     "buffer": "6.0.3",

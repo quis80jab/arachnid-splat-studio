@@ -198,8 +198,13 @@ def parity_rfdetr(info, net, onnx_path, frames, conf):
 
 
 def convert_rfdetr(a, out, log):
+    import importlib.metadata as md
     import webgpu_export_models as ex
     import model_node_runtime as rt
+    trained = rt.rfdetr_container(Path(a.weights))[0].get('rfdetr_version')
+    installed = md.version('rfdetr')
+    if trained != installed:  # exports must come from the rfdetr release the checkpoint was trained with
+        raise SystemExit(f'Checkpoint was trained with rfdetr {trained}; this environment has rfdetr {installed}. Install rfdetr=={trained} and rerun.')
     target, info = ex.export_rfdetr(SimpleNamespace(weights=a.weights, out=str(out), imgsz=a.imgsz, name='model'))
     meta = dict(family='rfdetr-seg' if info['task'] == 'segment' else 'rfdetr-detect', input=[info['processResolution']] * 2, classes=info['classes'],
                 numSelect=info['numSelect'], conf=a.conf, architecture=info['architecture'], rfdetrVersion=info['rfdetrVersion'],

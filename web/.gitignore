@@ -2,3 +2,4 @@
 node_modules/
 public/
 .dev-server.pid
+server/py-assets.generated.js

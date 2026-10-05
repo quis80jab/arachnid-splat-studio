@@ -1,7 +1,7 @@
 // Service-worker entry for the web build: answers same-origin /api/* with
 // the in-browser router (router.js). Everything else goes to the network.
 import './globals.js';
-import {handle, setModelDispatch, onModelMessage} from './router.js';
+import {handle, setModelDispatch, onModelMessage, SERVER_API} from './router.js';
 
 // Model runs execute in the window client that submitted them (WebGPU lives
 // there, in web/model-host.js); fall back to any open Studio tab.
@@ -19,6 +19,6 @@ self.addEventListener('message', event => {
 });
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || !url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith('/api/') || SERVER_API.test(url.pathname)) return;
   event.respondWith(handle(event.request, url, {clientId: event.clientId, waitUntil: promise => event.waitUntil(promise)}));
 });

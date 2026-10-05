@@ -12,7 +12,10 @@ export function modelDescription(model){
   const caveat=p.framework==='transformers'&&p.assumptions?.length?' · Uses default preprocessing'+(p.classes?.every(c=>/^class \d+$/.test(c))?'; class names unavailable.':'.'):'';
   return model.selectable?`Ready · ${detail}${caveat}`:p.reason||`Unavailable · ${detail||'unsupported model'}`;
 }
-export function uploadModelFile(file,{onProgress=()=>{},xhrFactory=()=>new XMLHttpRequest()}={}){
+// The web build (no Node backend) installs globalThis.studioWebModelUpload: Blob client upload + ONNX validation or
+// .pth conversion in a Vercel Sandbox (web/model-upload.js). onStage(text) reports its longer stages.
+export function uploadModelFile(file,{onProgress=()=>{},onStage=()=>{},xhrFactory=()=>new XMLHttpRequest(),webUpload=globalThis.studioWebModelUpload}={}){
+  if(typeof webUpload==='function')return webUpload(file,{onProgress,onStage});
   return new Promise((resolve,reject)=>{
     const xhr=xhrFactory();xhr.open('POST','/api/segmentation/models/upload?name='+encodeURIComponent(file.name));xhr.timeout=6*60*1000;
     xhr.upload.onprogress=e=>onProgress(e.lengthComputable?Math.min(1,e.loaded/e.total):null);

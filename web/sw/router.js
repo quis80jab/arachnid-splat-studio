@@ -23,6 +23,9 @@ import {createModelRuns, normalizeTiling} from './model-runs.js';
 import {createWebAnnotations, settingsFromQuery} from './annotations.js';
 import {createThermal} from './thermal.js';
 
+/** Server routes (Vercel functions) under /api/* that the in-browser backend must not answer: model upload. */
+export const SERVER_API = /^\/api\/web\//;
+
 const WEB_BUILD = 'web build';
 const registry = createSourceRegistry({siteDir: '/web', env: {SPLAT_STUDIO_FLIGHT_BASE: BROKER_BASE}, fetchImpl: (url, options = {}) => fetch(url, {...options, signal: options.signal || AbortSignal.timeout(20000)})});
 const bagReview = createBagReview({rosbag, Buffer});
@@ -268,6 +271,14 @@ async function route(request, url, context = {}) {
   if (p === '/api/model-nodes/max-source' && m === 'GET') return json(200, {target: null, reason: REMOTE_RUN.reason, desktopOnly: true});
   if (p === '/api/model-nodes/remote' && m === 'GET') return json(200, {available: false, desktopOnly: true, reason: REMOTE_RUN.reason});
   if (p === '/api/model-nodes/run-on-max' && m === 'POST') { const r = await runOnMax(await body(request)); return r instanceof Response ? r : json(202, r); }
+  // The NN node's upload control calls globalThis.studioWebModelUpload (web/model-upload.js -> /api/web/models/*); a raw
+  // POST here (older page) gets a pointer instead of a bare 501.
+  if (p === '/api/segmentation/models/upload' && m === 'POST') return json(409, {error: 'In the web build, upload models from the NN node: reload this page so the web uploader loads (it publishes to /api/web/models).', webBuild: true});
+  if (p === '/api/segmentation/models/probe' && m === 'POST') {
+    const {id} = await body(request), model = modelRuns.models().models.find(x => x.id === id);
+    if (!model) throw new HttpError(404, 'Unknown model');
+    return json(200, {model: {...model, selectable: true}});
+  }
   if (p === '/api/web-build') return json(200, {webBuild: true, implemented: IMPLEMENTED});
   return notYet(request, url);
 }
@@ -275,7 +286,7 @@ export const IMPLEMENTED = ['GET /api/catalog', 'GET|PUT /api/library', 'GET|POS
   'GET /api/s3-check', 'GET /api/source-statuses', 'GET /api/drive-check', 'GET /api/source-list/s3', 'GET /api/s3',
   'POST|GET /api/source-import', 'GET /api/source-import/:id', 'POST /api/source-import/:id/cancel', 'GET|HEAD /api/content/:id',
   'GET /api/topics/:id', 'GET /api/bag/index', 'GET /api/bag/message', 'GET /api/bag/thermal + POST /api/bag/thermal/attach (S3 thermal.bin sidecar, auto-attached)',
-  'GET /api/segmentation/models (in-browser runners)', 'POST|GET /api/model-nodes/runs', 'GET /api/model-nodes/runs/:id', 'GET /api/model-nodes/runs/:id/plan', 'POST /api/model-nodes/runs/:id/cancel',
+  'GET /api/segmentation/models (in-browser runners: built-in + uploaded)', 'POST /api/segmentation/models/probe', '/api/web/models/* (server: upload, convert, publish, delete; not intercepted)', 'POST|GET /api/model-nodes/runs', 'GET /api/model-nodes/runs/:id', 'GET /api/model-nodes/runs/:id/plan', 'POST /api/model-nodes/runs/:id/cancel',
   'GET /api/model-nodes/max-source + GET /api/model-nodes/remote + POST /api/model-nodes/run-on-max (answer: needs the desktop backend)', 'GET /api/annotations/runs', 'GET /api/annotations/source/:runId', 'GET /api/annotations/source/:runId/frames/:i.png',
   'POST|GET /api/annotations/exports', 'GET /api/annotations/exports/:id', 'POST /api/annotations/exports/:id/cancel', 'GET /api/annotations/exports/:id/dataset.tar', 'GET /api/annotations/exports/:id/artifact'];
 
