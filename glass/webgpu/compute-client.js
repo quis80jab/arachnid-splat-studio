@@ -45,9 +45,11 @@ export function createBrowserCompute({modelBase = './models/', manifestUrl = new
     if (!manifest) {
       const builtIn = (await (await fetch(manifestUrl)).json()).models;
       // Uploaded models are optional: a failing registry leaves the built-in list intact.
-      let extra = [];
-      if (extraModels) try { extra = await extraModels(); } catch (error) { console.warn(`Uploaded models unavailable: ${error.message}`); }
-      manifest = {models: mergeModelLists(builtIn, extra)};
+      let extra = [], ok = true;
+      if (extraModels) try { extra = await extraModels(); } catch (error) { ok = false; console.warn(`Uploaded models unavailable: ${error.message}`); }
+      const merged = {models: mergeModelLists(builtIn, extra)};
+      if (!ok) return merged.models.map(m => ({...m, url: m.url || new URL(m.file, new URL(modelBase, location.href)).href})); // not cached: retried next call
+      manifest = merged;
     }
     return manifest.models.map(m => ({...m, url: m.url || new URL(m.file, new URL(modelBase, location.href)).href}));
   }

@@ -25,7 +25,9 @@ export function askMetadata(file, {document: doc = globalThis.document} = {}) {
   const checkpoint = !/\.onnx$/i.test(file.name);
   const dialog = doc.createElement('dialog');
   dialog.className = 'web-model-upload';
-  dialog.innerHTML = `<form method="dialog">
+  dialog.innerHTML = `<style>.web-model-upload{width:min(560px,94vw)}.web-model-upload label{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:11px}
+    .web-model-upload input,.web-model-upload select{width:100%;box-sizing:border-box;padding:8px}.web-model-upload .nn-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .web-model-upload .nn-dialog-actions{display:flex;gap:12px;margin-top:16px}</style><form method="dialog">
     <h2>Upload ${checkpoint ? 'checkpoint' : 'ONNX model'}</h2>
     <p class="nn-help"><b data-name></b> · <span data-size></span>. ${checkpoint
       ? 'It is converted to ONNX in a Vercel Sandbox (RF-DETR with the rfdetr version recorded in the checkpoint), checked against PyTorch on sample rig frames, and published only if parity passes.'
@@ -56,7 +58,7 @@ export function askMetadata(file, {document: doc = globalThis.document} = {}) {
 const catalogModel = m => ({id: m.id, name: m.label, label: m.label, webgpu: true, uploaded: m.uploaded,
   probe: {framework: m.kind === 'rfdetr-seg' ? 'rfdetr' : 'onnxruntime-web', task: 'segment', classes: m.classes, imgsz: m.input, kind: m.kind}});
 
-export function createWebModelUpload({reload = async () => {}, ask = askMetadata, uploadImpl = upload, fetchJson = api, sleep = ms => new Promise(r => setTimeout(r, ms)), pollMs = 3000} = {}) {
+export function createWebModelUpload({reload = async () => {}, hasRunner = null, ask = askMetadata, uploadImpl = upload, fetchJson = api, sleep = ms => new Promise(r => setTimeout(r, ms)), pollMs = 3000} = {}) {
   async function run(file, {onProgress = () => {}, onStage = () => {}} = {}) {
     const ext = (/\.(onnx|pt|pth)$/i.exec(file.name)?.[1] || '').toLowerCase();
     if (!ext) throw new Error('Choose a .onnx, .pt or .pth model file.');
@@ -83,7 +85,12 @@ export function createWebModelUpload({reload = async () => {}, ask = askMetadata
       ({model, duplicate} = job); parity = job.parity;
     }
     onStage('Loading the new weights list…');
-    await reload();
+    // The runner list must include the new model before the NN node refreshes (a flaky fetch is retried).
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await reload();
+      if (!hasRunner || hasRunner(model.id)) break;
+      await sleep(1500);
+    }
     onStage(`${duplicate ? 'Already uploaded' : 'Published'} · ${model.label}${parity?.summary ? ` · parity: ${parity.summary}` : ''}`);
     return {model: catalogModel(model), duplicate, parity};
   }
