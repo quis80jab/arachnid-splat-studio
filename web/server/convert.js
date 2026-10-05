@@ -161,13 +161,15 @@ export function createConverter({blob, registry, Sandbox, sandboxOptions = {}, n
     catch (error) { return fail(job, `Lost the conversion sandbox: ${error.message}`); }
     const progress = await sandbox.readFileToBuffer({path: `${ROOT}/work/progress.json`}).then(b => (b ? JSON.parse(b.toString()) : null)).catch(() => null);
     if (progress?.stage && progress.stage !== job.stage && !['done', 'failed'].includes(progress.stage)) { job.stage = progress.stage; job.detail = progress.stage === 'parity' ? 'PyTorch vs ONNX on sample frames' : job.detail; await save(job); }
-    if (cmd.exitCode == null) return job;
+    // The converter writes a terminal progress stage right before it exits; a fetched Command's exitCode can lag.
+    if (cmd.exitCode == null && !['done', 'failed'].includes(progress?.stage)) return job;
     job.timings.convertMs = now() - (job.convertStartedAt || now());
     const resultBuf = await sandbox.readFileToBuffer({path: `${ROOT}/work/out/result.json`}).catch(() => null);
     const result = resultBuf ? JSON.parse(resultBuf.toString()) : null;
     if (!result) {
       const logs = await cmd.stderr?.().catch(() => '') || '';
-      return fail(job, `Converter exited ${cmd.exitCode} without a result: ${String(logs).slice(-1500)}`);
+      const out = await cmd.stdout?.().catch(() => '') || '';
+      return fail(job, `Converter exited ${cmd.exitCode ?? '(unknown)'} without a result: ${String(logs || out).slice(-1500)}`);
     }
     const {trace, ...summary} = result;
     job.result = summary;

@@ -44,8 +44,9 @@ export async function publishOnnx({bytes, sha256, meta = {}, source, conversion 
   const at = now();
   const label = meta.label || `${FAMILY_LABEL[d.family]} · ${displayName.replace(/\.(onnx|pt|pth)$/i, '')} · ${d.input[0] === d.input[1] ? d.input[0] : `${d.input[1]}×${d.input[0]}`} · uploaded ${fmtDate(at)}`;
   const pathname = `models/${file}`;
-  if (fromStaging) await blob.copy(fromStaging, pathname, {access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/octet-stream'});
-  else await blob.put(pathname, bytes, {access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/octet-stream', multipart: bytes.length > 50 * 1024 * 1024});
+  // Short CDN max-age: ids are content hashes (bytes never change), but a delete should stop serving within ~1 min.
+  if (fromStaging) await blob.copy(fromStaging, pathname, {access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/octet-stream', cacheControlMaxAge: 60});
+  else await blob.put(pathname, bytes, {access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/octet-stream', cacheControlMaxAge: 60, multipart: bytes.length > 50 * 1024 * 1024});
   const entry = {id, kind: d.family, label, file, bytes: bytes.length, sha256, input: d.input, classes: d.classes, conf: d.conf, ...(d.numSelect ? {numSelect: d.numSelect} : {}),
     source: source.via === 'pth' ? `Uploaded ${source.name} (sha256 ${source.sha256.slice(0, 8)}…), converted to ONNX in a Vercel Sandbox by webgpu_convert_check.py${conversion?.rfdetrVersion ? ` (rfdetr ${conversion.rfdetrVersion})` : ''}` : `Uploaded ONNX ${source.name}`,
     uploaded: {by: meta.uploadedBy || 'admin', at, via: source.via, originalName: source.name, originalBytes: source.bytes, originalSha256: source.sha256,
