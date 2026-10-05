@@ -94,12 +94,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     var window: NSWindow!
     var webView: WKWebView!
     var authFailures = 0
+    var mainFrameUnauthorized = false
     var loginShowing = false
     var evalTimer: Timer?
     var downloadNames: [ObjectIdentifier: URL] = [:]
 
+    var activity: NSObjectProtocol?
+
     func applicationDidFinishLaunching(_ note: Notification) {
         Log.start()
+        // No App Nap: model runs, imports and bag decoding must keep going while the window is
+        // hidden or covered (App Nap throttles the app's timers and WebKit IPC). Idle sleep stays allowed.
+        activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep],
+                                                         reason: "Studio model runs and imports run in the page")
         buildMenu()
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -130,6 +137,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationWillTerminate(_ note: Notification) { Log.write("terminating") }
+    func windowWillClose(_ note: Notification) { Log.write("window closed") }
 
     // MARK: Web view
 
@@ -140,6 +149,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         config.limitsNavigationsToAppBoundDomains = Settings.isAppBound
         config.preferences.isElementFullscreenEnabled = true
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
+        // Keep model runs / imports going while the window is hidden, minimised or on another Space
+        // (default policy throttles then suspends the page, which stalls the in-page WebGPU host).
+        if #available(macOS 14.0, *) { config.preferences.inactiveSchedulingPolicy = .none }
         config.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15 ARACHNIDSplatStudio/1.0"
         if Log.enabled {
             config.userContentController.add(self, name: "studioLog")
@@ -159,10 +171,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func loadStudio() {
         guard let url = URL(string: Settings.url) else { return showLogin(reason: "The Studio URL is not valid.") }
-        authFailures = 0
         window.title = "\(kAppName) — \(url.host ?? "")"
         Log.write("load \(url.absoluteString)")
-        webView.load(URLRequest(url: url))
+        webView.load(authorizedRequest(url))
+    }
+
+    /// The first navigation carries the Basic credential up front. Once the Studio's service
+    /// worker is registered, WebKit routes the top-level navigation through it and a 401 there
+    /// never reaches webView(_:didReceive:) — the page would show "Authentication required".
+    func authorizedRequest(_ url: URL) -> URLRequest {
+        var req = URLRequest(url: url)
+        if url.host?.lowercased() == Settings.host, let pw = Keychain.password(user: Settings.user, host: Settings.host) {
+            let token = Data("\(Settings.user):\(pw)".utf8).base64EncodedString()
+            req.setValue("Basic \(token)", forHTTPHeaderField: "Authorization")
+        }
+        return req
+    }
+
+    /// Fallback if a main-frame 401 still slips through: a fetch from the page itself does
+    /// raise the auth challenge (answered from the Keychain), after which a reload succeeds.
+    func recoverFromUnauthorized() {
+        authFailures += 1
+        guard authFailures <= 2 else { return showLogin(reason: "The Studio keeps refusing the saved login.") }
+        Log.write("main frame got 401 without a challenge; priming credentials from the page (attempt \(authFailures))")
+        webView.callAsyncJavaScript("const r = await fetch(location.origin + '/', {cache: 'no-store'}); return r.status;", arguments: [:], in: nil, in: .page) { [weak self] result in
+            guard let self else { return }
+            Log.write("priming fetch -> \(result)")
+            if case .success(let v) = result, (v as? Int) == 200 || (v as? NSNumber)?.intValue == 200 {
+                self.webView.load(self.authorizedRequest(URL(string: Settings.url)!))
+            } else if case .success = result {
+                self.showLogin(reason: "The Studio rejected the saved login. Check the user and password.")
+            }
+        }
     }
 
     static let consoleHook = """
@@ -218,6 +258,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if response.isForMainFrame, let http = response.response as? HTTPURLResponse {
+            Log.write("main frame \(http.statusCode) \(http.url?.absoluteString ?? "-")")
+            mainFrameUnauthorized = http.statusCode == 401
+        }
         if let http = response.response as? HTTPURLResponse,
            let cd = http.value(forHTTPHeaderField: "Content-Disposition"), cd.lowercased().hasPrefix("attachment") {
             return decisionHandler(.download)
@@ -230,6 +274,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         Log.write("didFinish \(webView.url?.absoluteString ?? "-") title=\(webView.title ?? "-")")
+        if mainFrameUnauthorized { mainFrameUnauthorized = false; recoverFromUnauthorized() } else if webView.url?.host != nil { authFailures = 0 }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { navFailed(error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { navFailed(error) }
@@ -342,8 +387,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             var url = urlField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             if !url.contains("://") { url = "https://" + url }
             while url.hasSuffix("/") { url.removeLast() }
+            let user = userField.stringValue.trimmingCharacters(in: .whitespaces)
+            guard URL(string: url)?.host != nil, !user.isEmpty, !passField.stringValue.isEmpty else {
+                DispatchQueue.main.async { self.showLogin(reason: "Enter the Studio URL, user and password.") }
+                return
+            }
             Settings.url = url
-            Settings.user = userField.stringValue.trimmingCharacters(in: .whitespaces)
+            Settings.user = user
             let status = Keychain.save(user: Settings.user, host: Settings.host, password: passField.stringValue)
             Log.write("login saved host=\(Settings.host) user=\(Settings.user) keychain=\(status)")
             self.makeWebView() // new config: app-bound flag depends on the host; also drops session credentials
@@ -440,26 +490,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     // body in the page and the JSON result lands in <name>.out.
     func startEvalWatcher() {
         let dir = Log.dir.appendingPathComponent("eval")
+        let io = DispatchQueue(label: "eval-io")
         evalTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            guard let self, let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
-            for f in files where f.pathExtension == "js" {
-                guard let src = try? String(contentsOf: f, encoding: .utf8) else { continue }
-                try? FileManager.default.removeItem(at: f)
-                let out = f.deletingPathExtension().appendingPathExtension("out")
-                let started = Date()
-                Log.write("eval \(f.lastPathComponent)")
-                self.webView.callAsyncJavaScript(src, arguments: [:], in: nil, in: .page) { result in
-                    var text: String
-                    switch result {
-                    case .success(let v):
-                        if let s = v as? String { text = s }
-                        else if JSONSerialization.isValidJSONObject(v), let d = try? JSONSerialization.data(withJSONObject: v, options: [.prettyPrinted]) {
-                            text = String(data: d, encoding: .utf8)!
-                        } else { text = String(describing: v) }
-                    case .failure(let e): text = "ERROR: \(e)"
+            io.async {
+                guard let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+                for f in files where f.pathExtension == "js" {
+                    guard let src = try? String(contentsOf: f, encoding: .utf8) else { continue }
+                    try? FileManager.default.removeItem(at: f)
+                    let out = f.deletingPathExtension().appendingPathExtension("out")
+                    DispatchQueue.main.async {
+                        guard let self else { return }
+                        let started = Date()
+                        Log.write("eval \(f.lastPathComponent)")
+                        self.webView.callAsyncJavaScript(src, arguments: [:], in: nil, in: .page) { result in
+                            var text: String
+                            switch result {
+                            case .success(let v):
+                                if let s = v as? String { text = s }
+                                else if JSONSerialization.isValidJSONObject(v), let d = try? JSONSerialization.data(withJSONObject: v, options: [.prettyPrinted]) {
+                                    text = String(data: d, encoding: .utf8)!
+                                } else { text = String(describing: v) }
+                            case .failure(let e): text = "ERROR: \(e)"
+                            }
+                            text += "\n// elapsed \(String(format: "%.2f", Date().timeIntervalSince(started))) s\n"
+                            io.async { try? text.write(to: out, atomically: true, encoding: .utf8) }
+                        }
                     }
-                    text += "\n// elapsed \(String(format: "%.2f", Date().timeIntervalSince(started))) s\n"
-                    try? text.write(to: out, atomically: true, encoding: .utf8)
                 }
             }
         }
