@@ -17,7 +17,13 @@ const STATIC_DIRS = ['vendor', 'reader', 'reused', 'fonts'];
 fs.rmSync(OUT, {recursive: true, force: true});
 fs.mkdirSync(OUT, {recursive: true});
 let files = 0;
-const copy = (from, to) => { fs.mkdirSync(path.dirname(to), {recursive: true}); fs.copyFileSync(from, to); files++; };
+// The desktop GPU host's name stays out of the public bundle (shared Mac UI strings only label it).
+const scrub = text => text.replace(/\(scanstation2\)/g, '(Studio desktop)').replace(/scanstation2/g, 'the Studio desktop');
+const copy = (from, to) => {
+  fs.mkdirSync(path.dirname(to), {recursive: true});
+  if (/\.(m?js|html)$/.test(from)) fs.writeFileSync(to, scrub(fs.readFileSync(from, 'utf8'))); else fs.copyFileSync(from, to);
+  files++;
+};
 for (const name of fs.readdirSync(GLASS)) {
   const full = path.join(GLASS, name);
   if (fs.statSync(full).isFile() && STATIC_EXT.has(path.extname(name)) && !name.endsWith('.test.mjs') && !['index.html', 'webgpu-lab.html'].includes(name)) copy(full, path.join(OUT, name));
