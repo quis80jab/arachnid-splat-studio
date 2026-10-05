@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleDisplayName</key><string>ARACHNID Splat Studio</string>
+	<key>CFBundleName</key><string>ARACHNID Splat Studio</string>
+	<key>CFBundleExecutable</key><string>ARACHNIDSplatStudio</string>
+	<key>CFBundleIdentifier</key><string>com.arachnid.splatstudio</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>LSMinimumSystemVersion</key><string>13.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSHumanReadableCopyright</key><string>© ARACHNID Systems</string>
+	<!-- Service workers in WKWebView need the page host to be an App-Bound Domain.
+	     vercel.app is a public suffix, so each host is listed explicitly (max 10). -->
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>arachnid-splat-studio.vercel.app</string>
+		<string>arachnid-splat-studio-ju0mvnsz4-quis80jabs-projects.vercel.app</string>
+		<string>arachnid-splat-studio-quis80jabs-projects.vercel.app</string>
+	</array>
+</dict>
+</plist>
