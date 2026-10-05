@@ -44,7 +44,7 @@ const proxied = url => '/s3' + url.slice(BUCKET_ORIGIN.length);
 async function transport(url) {
   if (direct !== null) return direct;
   try {
-    const r = await fetch(url, {headers: {Range: 'bytes=0-0'}, mode: 'cors', credentials: 'omit'});
+    const r = await fetch(url, {headers: {Range: 'bytes=0-0'}, mode: 'cors', credentials: 'omit', cache: 'no-store'});
     direct = r.status === 206 && !!r.headers.get('content-range');
     try { r.body?.cancel(); } catch {}
   } catch { direct = false; }
@@ -52,15 +52,18 @@ async function transport(url) {
 }
 
 /** Raw ranged fetch (Range header passed through verbatim, or none). Retries
- * once with a fresh signature when S3 answers 403 (an expired presign). */
+ * once with a fresh signature when S3 answers 403 (an expired presign).
+ * cache: 'no-store' matters: every Range read of one capture shares one URL, and
+ * Chrome's HTTP-cache lock serialises concurrent requests for the same URL
+ * (measured: 24 parallel 5 KiB reads took 9.6 s in series vs 0.9 s with no-store). */
 export async function rangeFetch(s3Id, range, {signal, method = 'GET'} = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const url = await presign(s3Id, {fresh: attempt > 0});
     const viaDirect = await transport(url);
     const headers = range ? {Range: range} : {};
     const response = viaDirect
-      ? await fetch(url, {method, headers, signal, mode: 'cors', credentials: 'omit'})
-      : await fetch(proxied(url), {method, headers, signal});
+      ? await fetch(url, {method, headers, signal, mode: 'cors', credentials: 'omit', cache: 'no-store'})
+      : await fetch(proxied(url), {method, headers, signal, cache: 'no-store'});
     if (response.status === 403 && attempt === 0) { try { response.body?.cancel(); } catch {} continue; }
     return response;
   }
