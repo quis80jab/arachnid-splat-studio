@@ -239,6 +239,8 @@ export function nnRunPercent(job){
  const frac=Number.isFinite(job.completed)&&job.total?Math.min(1,job.completed/job.total):0;
  if(job.remote){const phase=job.remote.phase||'queued',remoteStage=job.remote.phase;
   if(phase==='downloading'&&job.remote.bytesTotal)return 8+27*Math.min(1,(job.remote.bytesDone||0)/job.remote.bytesTotal);
+  // Chunked staging / fetch-back report bytes: move within their span ("Sending model 40/142 MB").
+  if((phase==='staging'||phase==='returning')&&job.remote.bytesTotal){const [a,b]=REMOTE_PHASES[phase];return a+(b-a)*Math.min(1,(job.remote.bytesDone||0)/job.remote.bytesTotal)}
   if(phase==='extracting')return 37+10*frac;
   if(phase==='running'&&/model|RTX|Running|inference|loading/i.test(job.stage||'')&&job.total)return 47+47*frac;
   const span=REMOTE_PHASES[remoteStage]||[0,0];return span[0];

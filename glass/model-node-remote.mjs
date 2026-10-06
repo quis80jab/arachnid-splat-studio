@@ -19,9 +19,10 @@ import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {defaultRun,winJoin,toForwardSlash,parseWmic,buildKillCommand} from './cuda-trainer.mjs';
 import {rfdetrRemoteVenv,rfdetrInterpreterLine} from './rfdetr-interpreters.mjs';
+import {createResumableTransfer,fileSha256} from './remote-staging.mjs';
 
 const ROOT=path.dirname(fileURLToPath(import.meta.url));
-export const RUNTIME_FILES=['model_node_runtime.py','segmentation_runtime.py','nn_tiling.py','nn_remote_job.py'].map(name=>path.join(ROOT,'tools',name));
+export const RUNTIME_FILES=['model_node_runtime.py','segmentation_runtime.py','nn_tiling.py','nn_remote_job.py','nn_chunks.py'].map(name=>path.join(ROOT,'tools',name));
 export const TARGET={id:'rtx2080',label:'RTX 2080 · scanstation2'};
 export const REMOTE_DEFAULTS={
   host:'scanstation2',
@@ -33,6 +34,11 @@ export const REMOTE_DEFAULTS={
   allowedGpuImages:['logonui.exe','dwm.exe'],
   sshTimeoutMs:60_000,uploadTimeoutMs:1_800_000,downloadTimeoutMs:1_800_000,
   pollIntervalMs:2_000,jobTimeoutMs:6*3600*1000,
+  // The Tailscale link drops often: a run survives this many consecutive unreachable polls
+  // (with the poll interval between them) before it gives up on the job.
+  maxPollMisses:15,
+  // Chunked transfer tuning (remote-staging.mjs STAGING_DEFAULTS): chunkBytes, chunkTimeoutMs, maxAttempts, maxRetries, backoffMs…
+  staging:{},
 };
 export const remoteFail=(message,code='NN_REMOTE',statusCode=500)=>Object.assign(new Error(message),{code,statusCode,status:statusCode});
 const RUN_ID=/^[A-Za-z0-9_-]{1,120}$/;
@@ -160,9 +166,20 @@ export function createRemoteNnExecutor(config={}){
   const scp=(src,dest,{timeoutMs=cfg.sshTimeoutMs,signal,recursive=false}={})=>run(cfg.scpBin,[...cfg.sshOptions,...(recursive?['-r']:[]),src,dest],{timeoutMs,signal});
   const unreachable=r=>r.timedOut||r.code===255;
   const text=r=>`${r.stdout||''}\n${r.stderr||''}`;
+  const transfer=createResumableTransfer({ssh,scp,host:cfg.host,sleep,...(cfg.staging||{})});
+  /** Idempotent remote command: retried (bounded, with backoff) while the link is down. */
+  async function sshRetry(command,{signal,timeoutMs,attempts=4}={}){
+    let r;
+    for(let k=1;k<=attempts;k++){
+      r=await ssh(command,{signal,timeoutMs});
+      if(!unreachable(r)||signal?.aborted||k===attempts)return r;
+      await sleep(Math.min(15_000,2_000*2**(k-1)));
+    }
+    return r;
+  }
 
   async function admission({signal}={}){
-    const r=await ssh(buildAdmissionCommand(),{signal});
+    const r=await sshRetry(buildAdmissionCommand(),{signal,attempts:3});
     if(unreachable(r))return {allowed:false,code:'NN_REMOTE_UNAVAILABLE',reason:`${cfg.host} is unreachable over SSH (${r.timedOut?'timed out':'ssh exit 255'})`};
     return admissionDecision(parseAdmission(text(r)),cfg);
   }
@@ -187,31 +204,33 @@ export function createRemoteNnExecutor(config={}){
     throw remoteFail(`scanstation2 box lock ${cfg.boxLock} is held (${holder}); another GPU job is running`,'NN_REMOTE_LOCKED',409);
   }
   async function releaseBoxLock(owner){
-    await ssh(`findstr /b /c:"${owner}" "${cfg.boxLock}\\owner" >nul 2>&1 && rmdir /s /q "${cfg.boxLock}"`).catch(()=>{});
+    // Retried: a lock left behind by a link drop would block every later GPU job.
+    await sshRetry(`findstr /b /c:"${owner}" "${cfg.boxLock}\\owner" >nul 2>&1 && rmdir /s /q "${cfg.boxLock}"`,{attempts:5}).catch(()=>{});
   }
-  async function stageRuntime(signal){
+  async function stageRuntime(signal,onProgress){
     const digest=toolsDigest(files),dir=winJoin(cfg.root,'runtime',digest);
-    const probe=await ssh(`if exist "${winJoin(dir,'READY')}" (echo __READY__)`,{signal});
+    const probe=await sshRetry(`if exist "${winJoin(dir,'READY')}" (echo __READY__)`,{signal});
     if(/__READY__/.test(text(probe)))return dir;
-    const mk=await ssh(`if not exist "${dir}" mkdir "${dir}"`,{signal});if(mk.code!==0)throw remoteFail('Could not create the remote runtime directory','NN_REMOTE_STAGE');
-    for(const f of files){const up=await scp(f,`${cfg.host}:${toForwardSlash(winJoin(dir,path.basename(f)))}`,{signal});if(up.code!==0)throw remoteFail(`Runtime upload failed: ${text(up).trim().slice(-300)}`,'NN_REMOTE_STAGE')}
-    await ssh(`(echo ${digest})>"${winJoin(dir,'READY')}"`,{signal});
+    const mk=await sshRetry(`if not exist "${dir}" mkdir "${dir}"`,{signal});if(mk.code!==0)throw remoteFail('Could not create the remote runtime directory','NN_REMOTE_STAGE');
+    for(const f of files)await transfer.sendSmall({local:f,remote:winJoin(dir,path.basename(f)),label:`runtime ${path.basename(f)}`,signal,onProgress});
+    const ready=await sshRetry(`(echo ${digest})>"${winJoin(dir,'READY')}"`,{signal});
+    if(ready.code!==0)throw remoteFail('Could not mark the remote runtime ready','NN_REMOTE_STAGE');
     return dir;
   }
+  /** Weights go once per sha256 to models\<sha>\ in verified, resumable chunks (remote-staging.mjs). */
   async function stageWeights({path:local,sha256,name},signal,onProgress){
-    const dir=winJoin(cfg.root,'models',sha256),remote=winJoin(dir,name),py=remotePaths(cfg,'x').python;
-    const verify=async()=>{const v=await ssh(`"${py}" -c "import hashlib,sys;h=hashlib.sha256();f=open(sys.argv[1],'rb');[h.update(b) for b in iter(lambda:f.read(1<<20),b'')];print('__SHA__'+h.hexdigest())" "${remote}"`,{signal,timeoutMs:300_000});return (text(v).match(/__SHA__([a-f0-9]{64})/)||[])[1]};
-    if(await verify()===sha256)return {path:remote,cached:true};
-    onProgress?.({phase:'staging',stage:'Staging model weights on scanstation2 (cached by sha256)'});
-    await ssh(`if not exist "${dir}" mkdir "${dir}"`,{signal});
-    const up=await scp(local,`${cfg.host}:${toForwardSlash(remote)}`,{signal,timeoutMs:cfg.uploadTimeoutMs});
-    if(up.code!==0)throw remoteFail(`Weights upload failed: ${text(up).trim().slice(-300)}`,'NN_REMOTE_STAGE');
-    const got=await verify();
-    if(got!==sha256)throw remoteFail(`Staged weights sha256 ${got||'unreadable'} differs from ${sha256}`,'NN_REMOTE_STAGE');
-    return {path:remote,cached:false};
+    const staged=await transfer.upload({local,sha256,remoteDir:winJoin(cfg.root,'models',sha256),name,label:'model',signal,onProgress});
+    return {path:staged.path,cached:staged.cached,bytesSent:staged.bytesSent,bytesResumed:staged.bytesResumed,retries:staged.retries};
+  }
+  /** A local capture (no S3 folder) goes once per sha256 to inputs\<sha>\, also chunked + resumable. */
+  async function stageInput(local,signal,onProgress){
+    onProgress?.({phase:'staging',stage:`Hashing the local capture ${path.basename(local)}`});
+    const sha256=await fileSha256(local);
+    const staged=await transfer.upload({local,sha256,remoteDir:winJoin(cfg.root,'inputs',sha256),name:'source'+path.extname(local).toLowerCase(),label:'local capture',signal,onProgress});
+    return {...staged,sha256};
   }
   async function readJsonRemote(file,signal){
-    const r=await ssh(`if exist "${file}" type "${file}"`,{signal});
+    const r=await sshRetry(`if exist "${file}" type "${file}"`,{signal});
     const body=(r.stdout||'').trim();if(!body)return null;
     try{return JSON.parse(body)}catch{return null}
   }
@@ -230,26 +249,24 @@ export function createRemoteNnExecutor(config={}){
       throwIfAborted();
       boxLocked=await acquireBoxLock(owner,signal);
       emit({phase:'staging',stage:'Staging the runtime on scanstation2',gpu:decision.gpu});
-      const venvCheck=await ssh(`if exist "${r.python}" (echo __VENV__)`,{signal});
+      const venvCheck=await sshRetry(`if exist "${r.python}" (echo __VENV__)`,{signal});
       if(!/__VENV__/.test(text(venvCheck)))throw remoteFail(r.venv==='venv'?`scanstation2 has no NN runtime at ${r.python}; run Q:\\lfs-ref\\nn\\setup.cmd`:`scanstation2 has no ${r.venv} runtime at ${r.python} (this checkpoint needs its own rfdetr line); run Q:\\lfs-ref\\nn\\setup-${r.venv}.cmd`,'NN_REMOTE_UNAVAILABLE',503);
-      const runtimeDir=await stageRuntime(signal);throwIfAborted();
+      const runtimeDir=await stageRuntime(signal,emit);throwIfAborted();
       const staged=weights?await stageWeights(weights,signal,emit):null;throwIfAborted();
-      const mk=await ssh(`mkdir "${r.dir}" && xcopy /q /y /i "${runtimeDir}" "${winJoin(r.dir,'runtime')}" >nul`,{signal});
+      const mk=await sshRetry(`(if not exist "${r.dir}" mkdir "${r.dir}") && xcopy /q /y /i "${runtimeDir}" "${winJoin(r.dir,'runtime')}" >nul`,{signal});
       if(mk.code!==0)throw remoteFail(`Could not create the remote run directory: ${text(mk).trim().slice(-300)}`,'NN_REMOTE_STAGE');
       dirMade=true;
       const fullJob={...job,request:{...job.request,...(staged?{weights:staged.path}:{})}};
       if(sourceFile){
         emit({phase:'staging',stage:'Sending the local capture (no S3 folder) to scanstation2'});
-        const remoteSource=winJoin(r.dir,'source'+path.extname(sourceFile).toLowerCase());
-        const up=await scp(sourceFile,`${cfg.host}:${toForwardSlash(remoteSource)}`,{signal,timeoutMs:cfg.uploadTimeoutMs});
-        if(up.code!==0)throw remoteFail(`Capture upload failed: ${text(up).trim().slice(-300)}`,'NN_REMOTE_STAGE');
-        fullJob.source={...fullJob.source,kind:'file',path:remoteSource};
+        const input=await stageInput(sourceFile,signal,emit);throwIfAborted();
+        fullJob.source={...fullJob.source,kind:'file',path:input.path};
       }
       const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'nn-remote-'));
       try{
         fs.writeFileSync(path.join(tmp,'job.json'),JSON.stringify(fullJob,null,1));
         fs.writeFileSync(path.join(tmp,'run.cmd'),buildWrapper(cfg,runId,r.venv));
-        for(const name of ['job.json','run.cmd']){const up=await scp(path.join(tmp,name),`${cfg.host}:${r.dirFwd}/${name}`,{signal});if(up.code!==0)throw remoteFail(`Job upload failed: ${text(up).trim().slice(-300)}`,'NN_REMOTE_STAGE')}
+        for(const name of ['job.json','run.cmd'])await transfer.sendSmall({local:path.join(tmp,name),remote:winJoin(r.dir,name),label:name,signal,onProgress:emit});
       }finally{fs.rmSync(tmp,{recursive:true,force:true})}
       throwIfAborted();
       emit({phase:'launching',stage:'Launching on the RTX 2080'});
@@ -257,14 +274,20 @@ export function createRemoteNnExecutor(config={}){
       const w=parseWmic(text(launch));
       if(launch.code!==0||w.returnValue!==0||!w.pid)throw remoteFail(`Remote job did not launch (wmic returnValue=${w.returnValue})`,'NN_REMOTE_LAUNCH');
       launched=true;remotePid=w.pid;emit({phase:'running',stage:'Remote job started',remotePid});
-      const deadline=Date.now()+cfg.jobTimeoutMs;let exitCode=null,plan=null,last=null;
+      const deadline=Date.now()+cfg.jobTimeoutMs;let exitCode=null,plan=null,last=null,misses=0;
       while(exitCode===null){
         throwIfAborted();
         if(Date.now()>deadline)throw remoteFail('Remote NN job exceeded its time limit','NN_REMOTE_TIMEOUT',504);
         await sleep(cfg.pollIntervalMs);throwIfAborted();
         // Each `if` is parenthesized: in cmd an unparenthesized `if … & next` makes `next` conditional too.
         const poll=await ssh(buildPollCommand(cfg,runId),{signal});
-        if(unreachable(poll))throw remoteFail(`Lost SSH contact with ${cfg.host}`,'NN_REMOTE_SSH_LOST',503);
+        if(unreachable(poll)){
+          // The job runs detached on the box; a dropped link only pauses our view of it.
+          if(++misses>cfg.maxPollMisses)throw remoteFail(`Lost SSH contact with ${cfg.host} (${misses-1} polls in a row failed; the link kept dropping)`,'NN_REMOTE_SSH_LOST',503);
+          emit({phase:last?.stage||'running',stage:`Link to ${cfg.host} dropped · reconnecting (${misses}/${cfg.maxPollMisses})`,linkDrop:true});
+          continue;
+        }
+        misses=0;
         const out=poll.stdout||'',[statusPart='',exitPart='']=out.split('__EXIT__'),statusText=statusPart.replace('__STATUS__','').trim();
         if(statusText){try{last=JSON.parse(statusText)}catch{}}
         if(last){
@@ -276,25 +299,24 @@ export function createRemoteNnExecutor(config={}){
       if(exitCode!==0){const final=await readJsonRemote(r.status,signal)||last;const tail=(await ssh(`if exist "${r.log}" type "${r.log}"`).catch(()=>({stdout:''}))).stdout||'';throw remoteFail(`Remote NN job failed (exit ${exitCode}): ${final?.error||'no status'}${final?.trace?` · ${String(final.trace).trim().split(/\r?\n/).slice(-3).join(' | ')}`:''}${!final?.error&&tail?` · ${tail.trim().slice(-800)}`:''}`,'NN_REMOTE_FAILED')}
       throwIfAborted();
       emit({phase:'returning',stage:'Returning results from scanstation2'});
-      const pack=await ssh(`tar -cf "${r.tar}" -C "${r.dir}" out`,{signal,timeoutMs:cfg.downloadTimeoutMs});
+      const pack=await sshRetry(`tar -cf "${r.tar}" -C "${r.dir}" out`,{signal,timeoutMs:cfg.downloadTimeoutMs});
       if(pack.code!==0)throw remoteFail(`Could not pack remote results: ${text(pack).trim().slice(-300)}`,'NN_REMOTE_COLLECT');
       fs.mkdirSync(localOut,{recursive:true});
       const localTar=path.join(localOut,'out.tar');
-      const dl=await scp(`${cfg.host}:${r.tarFwd}`,localTar,{signal,timeoutMs:cfg.downloadTimeoutMs});
-      if(dl.code!==0)throw remoteFail(`Result download failed: ${text(dl).trim().slice(-300)}`,'NN_REMOTE_COLLECT');
+      await transfer.download({remoteFile:r.tar,local:localTar,python:r.python,helper:winJoin(r.dir,'runtime','nn_chunks.py'),label:'results',signal,onProgress:emit});
       const un=await run('tar',['-xf',localTar,'-C',localOut],{timeoutMs:cfg.downloadTimeoutMs,signal});
       if(un.code!==0)throw remoteFail('Could not unpack remote results','NN_REMOTE_COLLECT');
       fs.rmSync(localTar,{force:true});
       const outDir=path.join(localOut,'out');
       const provenance=JSON.parse(fs.readFileSync(path.join(outDir,'provenance.json'),'utf8'));
-      provenance.weights=staged?{remotePath:staged.path,cached:staged.cached}:null;provenance.remotePid=remotePid;provenance.host=cfg.host;provenance.venv=r.venv;
+      provenance.weights=staged?{remotePath:staged.path,cached:staged.cached,bytesSent:staged.bytesSent,bytesResumed:staged.bytesResumed,transferRetries:staged.retries}:null;provenance.remotePid=remotePid;provenance.host=cfg.host;provenance.venv=r.venv;
       emit({phase:'returned',stage:'Results returned',completed:last?.total,total:last?.total,plan});
       return {outDir,provenance,plan:plan||JSON.parse(fs.readFileSync(path.join(outDir,'plan.json'),'utf8'))};
     }catch(error){
-      if(launched&&remotePid)await ssh(buildKillCommand(remotePid)).catch(()=>{});
+      if(launched&&remotePid)await sshRetry(buildKillCommand(remotePid),{attempts:3}).catch(()=>{});
       throw error;
     }finally{
-      if(dirMade)await ssh(`rmdir /s /q "${r.dir}"`).catch(()=>{});
+      if(dirMade)await sshRetry(`rmdir /s /q "${r.dir}"`,{attempts:3}).catch(()=>{});
       if(boxLocked)await releaseBoxLock(owner);
       releaseMac?.();
     }

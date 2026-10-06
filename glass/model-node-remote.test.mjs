@@ -128,20 +128,22 @@ test('the Mac-side scanstation2 lock refuses a second holder and only its owner 
 
 function fakeHost({admission = IDLE, boxHeld = false, exitCode = 0, status = {stage: 'done', completed: 2, total: 2}} = {}) {
   const calls = [], uploads = {};
-  let polls = 0;
+  let polls = 0, resultTar = null;
+  const makeResultTar = async () => {
+    const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-fake-out-')), out = path.join(staging, 'out');
+    fs.mkdirSync(path.join(out, 'prediction'), {recursive: true});
+    fs.writeFileSync(path.join(out, 'provenance.json'), JSON.stringify({runtime: {gpu: 'NVIDIA GeForce RTX 2080', driver: '610.88', torch: '2.11.0+cu128', cudaRuntime: '12.8'}, source: {kind: 'url', sha256: 'f'.repeat(64)}, timings: {running: 1}}));
+    fs.writeFileSync(path.join(out, 'plan.json'), JSON.stringify({frames: [{sourceOrdinal: 0, logTime: '1'}]}));
+    const {execFileSync} = await import('node:child_process'), tar = path.join(staging, 'out.tar');
+    execFileSync('tar', ['-cf', tar, '-C', staging, 'out']); const bytes = fs.readFileSync(tar); fs.rmSync(staging, {recursive: true, force: true});
+    return bytes;
+  };
   const run = async (cmd, args) => {
     const command = args.at(-1); calls.push({cmd, command, args});
     if (cmd === 'scp') {
       const [src, dest] = args.slice(-2);
       if (!src.includes(':') && fs.existsSync(src) && fs.statSync(src).isFile()) uploads[dest] = fs.readFileSync(src, 'utf8').slice(0, 20000);
-      if (src.startsWith('scanstation2:')) { // results tar
-        const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-fake-out-')), out = path.join(staging, 'out');
-        fs.mkdirSync(path.join(out, 'prediction'), {recursive: true});
-        fs.writeFileSync(path.join(out, 'provenance.json'), JSON.stringify({runtime: {gpu: 'NVIDIA GeForce RTX 2080', driver: '610.88', torch: '2.11.0+cu128', cudaRuntime: '12.8'}, source: {kind: 'url', sha256: 'f'.repeat(64)}, timings: {running: 1}}));
-        fs.writeFileSync(path.join(out, 'plan.json'), JSON.stringify({frames: [{sourceOrdinal: 0, logTime: '1'}]}));
-        const {execFileSync} = await import('node:child_process');
-        execFileSync('tar', ['-cf', dest, '-C', staging, 'out']); fs.rmSync(staging, {recursive: true, force: true});
-      }
+      if (src.startsWith('scanstation2:')) fs.writeFileSync(dest, resultTar); // the single results part (tar < one chunk)
       return {code: 0, stdout: '', stderr: ''};
     }
     if (cmd === 'tar') { const {execFileSync} = await import('node:child_process'); execFileSync('tar', args); return {code: 0, stdout: '', stderr: ''}; }
@@ -150,7 +152,11 @@ function fakeHost({admission = IDLE, boxHeld = false, exitCode = 0, status = {st
     if (command.startsWith('type "Q:\\lfs-ref\\scanstation2.lock\\owner"')) return {code: 0, stdout: 'studio-nn other-run\r\n', stderr: ''};
     if (/^if exist ".*python\.exe" \(echo __VENV__\)/.test(command)) return {code: 0, stdout: '__VENV__\r\n', stderr: ''};
     if (/READY/.test(command) && command.startsWith('if exist')) return {code: 0, stdout: '__READY__', stderr: ''};
-    if (command.includes('hashlib')) return {code: 0, stdout: '__SHA__' + 'a'.repeat(64), stderr: ''};
+    if (/certutil -hashfile "Q:\\lfs-ref\\nn\\models\\a{64}\\[^\\"]+" SHA256\)$/.test(command)) return {code: 0, stdout: `SHA256 hash of x:\r\n${'a'.repeat(64)}\r\nCertUtil: -hashfile command completed successfully.\r\n`, stderr: ''};
+    if (/ -B ".*nn_chunks\.py" split "Q:\\lfs-ref\\nn\\runs\\[^"]+\\out\.tar"/.test(command)) {
+      resultTar = await makeResultTar();
+      return {code: 0, stdout: `__MANIFEST__${JSON.stringify({size: resultTar.length, sha256: sha(resultTar), chunks: [{index: 0, name: 'p00000', offset: 0, length: resultTar.length, sha256: sha(resultTar)}]})}\r\n`, stderr: ''};
+    }
     if (command.startsWith('wmic')) return {code: 0, stdout: 'ProcessId = 4242;\r\nReturnValue = 0;', stderr: ''};
     if (command.includes('__EXIT__')) { polls++; return {code: 0, stdout: `__STATUS__\r\n${JSON.stringify(polls < 2 ? {stage: 'running', completed: 1, total: 2} : status)}\r\n__EXIT__\r\n${polls < 2 ? '' : exitCode + ' \r\n'}`, stderr: ''}; }
     return {code: 0, stdout: '', stderr: ''};
@@ -209,6 +215,29 @@ test('a failing remote job reports its error, kills only the process it started,
     e => e.code === 'NN_REMOTE_FAILED' && /has no topic \/cam/.test(e.message));
   const commands = host.calls.map(c => c.command || '');
   assert.ok(commands.includes('taskkill /PID 4242 /T /F')); assert.ok(!fs.existsSync(macLock));
+});
+
+test('a dropped link during polling reconnects; a link that stays down fails clearly; locks are still released', async t => {
+  const dir = temporary(t), macLock = path.join(dir, '.lock'), job = buildRemoteJob({runId: 'run-3', source: {kind: 'url', url: 'u', key: 'k', name: 'n', bytes: 1, cache: 'Q:\\c'}, topic: '/cam', selection: {}, request: {}});
+  const drop = {code: 255, stdout: '', stderr: 'client_loop: send disconnect: Broken pipe', timedOut: false};
+  const flaky = fakeHost(), base = flaky.run; let pollDrops = 3, releaseDrops = 2;
+  flaky.run = async (cmd, args) => {
+    const c = args.at(-1) || '';
+    if (c.includes('__EXIT__') && pollDrops-- > 0) { flaky.calls.push({cmd, command: c}); return drop; }
+    if (c.startsWith('findstr') && releaseDrops-- > 0) { flaky.calls.push({cmd, command: c}); return drop; }
+    return base(cmd, args);
+  };
+  const progress = [];
+  const result = await createRemoteNnExecutor({run: flaky.run, sleep: async () => {}, macLock, runtimeFiles: []}).execute({runId: 'run-3', job, localOut: path.join(dir, 'o'), onProgress: p => progress.push(p)});
+  assert.equal(result.provenance.remotePid, 4242);
+  assert.equal(progress.filter(p => p.linkDrop && /dropped · reconnecting \(\d+\/15\)/.test(p.stage)).length, 3);
+  assert.equal(flaky.calls.filter(c => (c.command || '').startsWith('findstr')).length, 3, 'box lock release retried through the drop');
+  assert.ok(!flaky.calls.some(c => (c.command || '').startsWith('taskkill')));
+  const dead = fakeHost(), deadBase = dead.run;
+  dead.run = async (cmd, args) => (args.at(-1) || '').includes('__EXIT__') ? drop : deadBase(cmd, args);
+  await assert.rejects(createRemoteNnExecutor({run: dead.run, sleep: async () => {}, macLock, runtimeFiles: [], maxPollMisses: 4}).execute({runId: 'run-4', job, localOut: path.join(dir, 'o4')}),
+    e => e.code === 'NN_REMOTE_SSH_LOST' && /4 polls in a row failed/.test(e.message));
+  assert.ok(!fs.existsSync(macLock));
 });
 
 // ---------------------------------------------------------------- service integration (fake host)
