@@ -105,7 +105,7 @@ export async function fileSha256(file){
 export function createResumableTransfer({ssh,scp,host,sleep=ms=>new Promise(r=>setTimeout(r,ms)),tmpRoot=os.tmpdir(),...options}){
   const cfg=Object.freeze({...STAGING_DEFAULTS,...options});
   const text=r=>`${r?.stdout||''}\n${r?.stderr||''}`;
-  const brief=r=>r?.timedOut?'timed out':`exit ${r?.code}${text(r).trim()?': '+text(r).trim().split(/\r?\n/).slice(-2).join(' | ').slice(-240):''}`;
+  const brief=r=>r?.timedOut?'timed out':r?.code==null?'connection killed':`exit ${r?.code}${text(r).trim()?': '+text(r).trim().split(/\r?\n/).slice(-2).join(' | ').slice(-240):''}`;
 
   /** One transfer's retry budget: per-operation attempts + a total retry cap. */
   function budget({label,onProgress,signal}){
