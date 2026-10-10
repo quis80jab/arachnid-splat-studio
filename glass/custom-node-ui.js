@@ -319,6 +319,11 @@ export function mountCustomNodes({card, connect, redraw, ensureCollector, weave,
     decorateTopic(heading, record, topic) { const button = el('button', {className: 'topic-model cn-topic', textContent: 'CN＋', title: 'Add a custom node for this topic', 'aria-label': `Add custom node for ${topic}`, onclick: e => { e.stopPropagation(); pickType(record, topic); }}); heading.append(button); return button; },
     capture() { return [...nodes.values()].map(n => ({...n.config, x: n.node.offsetLeft, y: n.node.offsetTop, width: n.node.offsetWidth, height: n.node.offsetHeight, lastJobId: n.job?.id || n.config.lastJobId || null, connected: !!n.connected})); },
     viewNode(id) { const n = nodes.get(id); if (n?.job?.state === 'done') view(n); },
+    // Studio sketch page: run / describe an instance without its card.
+    runNode(id, {preview = false} = {}) { const n = nodes.get(id); if (n) return run(n, preview); },
+    describe(id) { const n = nodes.get(id); if (!n) return null; const busy = !!n.submitting || ['processing', 'cancelling'].includes(n.job?.state);
+      return {id, typeId: n.config.customNodeId, name: status.typeById(n.config.customNodeId)?.name || n.config.customNodeId, topic: n.config.topic, captureId: n.config.captureId, busy, done: n.job?.state === 'done', state: n.job?.state || 'idle', error: n.job?.error || '', output: n.job?.output ? structuredClone(n.job.output) : null}; },
+    removeNode(id) { const n = nodes.get(id); if (!n) return; if (n.submitting || ['processing', 'cancelling'].includes(n.job?.state)) throw Error('Cancel this job before removing its node'); discard(n); save(); },
     removeRecord(record) { for (const n of [...nodes.values()]) if (n.record === record) discard(n); },
     clear() { for (const n of [...nodes.values()]) discard(n); },
     types: () => types,

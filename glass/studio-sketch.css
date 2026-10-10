@@ -1,0 +1,204 @@
+/* Studio page (studio-sketch.js): Ben's sketch layout. Colours/type come from pro-theme.css; this
+   file owns the page geometry while body.sketch-mode is set and overrides the Flow pane layout
+   (pane-controls.css) only inside that mode. Desktop-first; no horizontal page scroll. */
+body.sketch-mode {
+  --sk-top: calc(var(--studio-header-height, 56px) + 8px);
+  --sk-bottom: calc(var(--studio-footer-height, 22px) + 8px);
+  --sk-left-w: clamp(220px, 19vw, 300px);
+  --sk-pal-w: 84px;
+  --sk-det-w: clamp(270px, 23vw, 340px);
+  --sk-center-l: calc(8px + var(--sk-left-w) + 8px);
+  --sk-center-r: calc(8px + var(--sk-det-w) + 6px + var(--sk-pal-w) + 8px);
+  --sk-canvas-h: clamp(220px, calc((100vh - 94px - var(--sk-rail-h, 96px)) * .48), 560px);
+  --sk-stage-top: calc(var(--sk-top) + var(--sk-canvas-h) + 8px);
+  --sk-stage-bottom: calc(var(--sk-bottom) + var(--sk-rail-h, 96px) + 8px);
+}
+#sketch-root[hidden] { display: none !important; }
+#sketch-tab[aria-pressed="true"] { background: #3a4558; color: #f3f6ff; }
+.sk-view-label { display: none; }
+
+/* ---- Flow-only chrome is hidden while the Studio page is shown ---- */
+body.sketch-mode :is(#space, #weave-view, #source-browser, #viewer-rail, .studio-pane-separator, .studio-pane-workspace-button, .studio-pane-restore, .hint, .zoom, #map-expand) { display: none !important; }
+body.sketch-mode #transport [data-studio-pane-control] { display: none !important; }
+body.sketch-mode #viewer-rail-toggle { display: none !important; }
+
+/* ---- centre bottom: the existing transport is the main playback view ---- */
+body.sketch-mode #transport, body.sketch-mode #transport[data-studio-pane-hidden] {
+  display: flex !important; flex-direction: column; position: fixed !important;
+  left: var(--sk-center-l) !important; right: var(--sk-center-r) !important;
+  top: var(--sk-stage-top) !important; bottom: var(--sk-stage-bottom) !important; height: auto !important;
+  padding: 8px 10px !important; z-index: 21;
+}
+body.sketch-mode #transport > .dock-heading { margin: 0 0 6px !important; flex: 0 0 auto; gap: 6px; flex-wrap: nowrap !important; overflow: hidden; }
+body.sketch-mode .sk-view-label { display: block; flex: 1 1 auto; min-width: 60px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #9fc0ff; font-size: 11px; letter-spacing: .04em; order: -1; }
+body.sketch-mode #transport > .dock-heading > .grow { display: none; }
+body.sketch-mode #transport > .dock-heading > :is(#review-source, #recording-choice) { max-width: 150px; }
+body.sketch-mode #transport > .dock-heading > #topic-choice { max-width: 210px; }
+body.sketch-mode #transport > .review-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; flex: 1 1 0; min-height: 0 !important; }
+body.sketch-mode #transport > .review-grid > * { display: none !important; }
+body.sketch-mode[data-sketch-view="pre"] #transport > .review-grid > [data-studio-pane="pre"],
+body.sketch-mode[data-sketch-view="post"] #transport > .review-grid > [data-studio-pane="post"],
+body.sketch-mode[data-sketch-view="map"] #transport > .review-grid > [data-studio-pane="map"] {
+  display: flex !important; flex-direction: column; grid-column: 1 !important; grid-row: 1 !important; min-width: 0; min-height: 0;
+}
+body.sketch-mode[data-sketch-view="slam"] #transport > .review-grid { visibility: hidden; }
+body.sketch-mode #playback-rail, body.sketch-mode #playback-rail[data-studio-pane-hidden] {
+  display: grid !important; position: fixed !important; left: var(--sk-center-l) !important; right: var(--sk-center-r) !important;
+  top: auto !important; bottom: var(--sk-bottom) !important; max-height: 40vh !important; z-index: 21;
+}
+
+/* SLAM: the Advanced SLAM viewer's 3D pane is borrowed into this host, over the review grid. */
+#sketch-slam-host { position: fixed; z-index: 22; left: calc(var(--sk-center-l) + 10px); right: calc(var(--sk-center-r) + 10px);
+  top: calc(var(--sk-stage-top) + 44px); bottom: calc(var(--sk-stage-bottom) + 8px); display: flex; flex-direction: column; min-height: 0;
+  background: #11151b; border: 1px solid #3b4656; border-radius: 3px; }
+#sketch-slam-host[hidden] { display: none; }
+#sketch-slam-host .sk-slam-label { font-size: 10px; letter-spacing: .1em; color: #8fa3bf; padding: 4px 8px; }
+#sketch-slam-host[data-empty]::after { content: attr(data-empty); margin: auto; padding: 16px; color: #e9a453; text-align: center; max-width: 420px; }
+#sketch-slam-host > .viewer-rail-pane { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: auto !important; max-height: none !important; }
+#sketch-slam-host > .viewer-rail-pane .viewer-pane-body { position: relative; min-height: 0; }
+#sketch-slam-host > .viewer-rail-pane canvas { width: 100% !important; height: 100% !important; }
+
+/* ---- shared panel chrome ---- */
+#sketch-sources, #sketch-canvas, #sketch-palette, #sketch-details { position: fixed; z-index: 21; top: var(--sk-top); border-radius: 4px; box-sizing: border-box; min-width: 0; }
+#sketch-root .sk-head { display: flex; align-items: baseline; gap: 8px; padding: 0 0 8px; }
+#sketch-root .sk-head b { font: 600 11px system-ui; letter-spacing: .14em; color: #c9d3e2; }
+#sketch-root .sk-head small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sketch-root .sk-muted { color: var(--muted); margin: 4px 0; line-height: 1.5; font-size: 11px; }
+
+/* ---- left: sources ---- */
+#sketch-sources { left: 8px; width: var(--sk-left-w); bottom: var(--sk-bottom); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+#sketch-sources input[type=search] { width: 100%; }
+#sketch-sources .sk-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: #191c21; border: 1px solid var(--border); border-radius: 4px; padding: 2px; }
+#sketch-sources .sk-chips button { border: 0; background: transparent; padding: 5px 2px; border-radius: 3px; font-size: 11px; }
+#sketch-sources .sk-chips button[aria-pressed="true"] { background: #3a4558; color: #f3f6ff; }
+#sketch-sources .sk-src-path { display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); min-height: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#sketch-sources .sk-src-path:empty { display: none; }
+#sketch-sources .sk-tiles { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; align-content: start; padding-right: 2px; }
+#sketch-sources .sk-src-status { font-size: 10.5px; line-height: 1.4; overflow-wrap: anywhere; }
+#sketch-sources .sk-src-status[data-tone="warn"] { color: var(--orange); }
+#sketch-sources .sk-src-status[data-tone="error"] { color: var(--red); }
+.sk-tile { display: flex; flex-direction: column; gap: 3px; padding: 5px; text-align: left; border: 1px solid #3b4250; background: #22262d; border-radius: 4px; min-width: 0; color: var(--text); }
+.sk-tile:hover { border-color: #7aa5ff; background: #272c35; }
+.sk-tile b { font-weight: 500; font-size: 11px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.sk-tile small { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-tile .sk-tile-face { aspect-ratio: 4 / 3; display: grid; place-items: center; background: #14171c; border: 1px solid #30363f; border-radius: 3px; overflow: hidden; }
+.sk-tile .sk-tile-face .source-thumb { width: 100%; height: 100%; display: grid; place-items: center; }
+.sk-tile .sk-tile-face img { width: 100%; height: 100%; object-fit: cover; }
+.sk-tile .sk-tile-face .source-thumb-note { font-size: 9px; color: #6c7889; padding: 4px; text-align: center; }
+.sk-tile .sk-glyph { font: 600 11px system-ui; letter-spacing: .12em; color: #7f8da3; }
+.sk-tile[data-kind="folder"] .sk-glyph { font-size: 26px; letter-spacing: 0; }
+.sk-tile[data-provider="gdrive"] .sk-tile-face { border-color: #3c5a46; }
+.sk-tile[data-provider="s3"] .sk-tile-face { border-color: #5a4c33; }
+.sk-tile.sk-tile-dim { opacity: .55; }
+.sk-tile.sk-loading { opacity: .6; pointer-events: none; outline: 1px dashed var(--orange); }
+.sk-tile-add { align-items: center; justify-content: center; border-style: dashed; min-height: 110px; }
+.sk-tile-add .sk-plus { font: 300 34px/1 system-ui; color: #9fc0ff; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #5880ba; border-radius: 50%; }
+
+/* ---- centre top: node canvas ---- */
+#sketch-canvas { left: var(--sk-center-l); right: var(--sk-center-r); height: var(--sk-canvas-h); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+#sketch-canvas .sk-canvas-eyebrow { flex: 0 0 auto; font: 600 10px system-ui; letter-spacing: .14em; color: #8fa3bf; padding: 7px 10px; border-bottom: 1px solid #30363f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sketch-canvas .sk-canvas-eyebrow span { font: 400 10px Plex, monospace; letter-spacing: 0; color: #6d7a8c; margin-left: 10px; }
+#sketch-canvas .sk-canvas-scroll { position: relative; flex: 1 1 auto; overflow: auto; min-height: 0;
+  background-color: #171a1f; background-image: radial-gradient(#2a3039 1px, transparent 1px); background-size: 22px 22px; }
+#sketch-canvas .sk-canvas-scroll.drop-ready { outline: 2px dashed #7aa5ff; outline-offset: -4px; }
+#sketch-plane { position: relative; width: 1900px; height: 900px; }
+#sketch-edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+#sketch-edges .sk-edge { fill: none; stroke: #7bbfce; stroke-width: 2.5; }
+#sketch-edges .sk-edge[data-dtype="depth"], #sketch-edges .sk-edge[data-dtype="reldepth"], #sketch-edges .sk-edge[data-dtype="metricdepth"] { stroke: #c4ab76; }
+#sketch-edges .sk-edge[data-dtype="thermal"] { stroke: #e98a5a; }
+#sketch-edges .sk-edge[data-dtype="pose"] { stroke: #a58fe0; }
+.sk-edge-remove { position: absolute; z-index: 15; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid #668e9b; background: #172c35; color: #d2e8ed; font: 12px/1 sans-serif; }
+.sk-edge-remove:hover, .sk-edge-remove:focus-visible { background: #823e47; }
+.sk-canvas-empty { position: absolute; left: 24px; top: 24px; max-width: 360px; color: #7f8b9c; line-height: 1.6; font-size: 12px; pointer-events: none; }
+#sketch-plane .graph-marquee { position: absolute; }
+
+/* nodes */
+#sketch-plane .sketch-node { width: 200px; min-height: 0; resize: none; overflow: visible; }
+#sketch-plane .sketch-node.sk-source { width: 236px; }
+#sketch-plane .sketch-node > .head { height: 30px; padding: 5px 9px; }
+#sketch-plane .sketch-node > .head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+#sketch-plane .sketch-node > .head > button { border: 0; background: transparent; color: #9aa6b6; padding: 0 4px; }
+#sketch-plane .sketch-node > .head i { width: 7px; height: 7px; border-radius: 50%; background: #5d6878; flex: none; }
+#sketch-plane .sketch-node > .body { padding: 6px 0 8px; display: flex; flex-direction: column; gap: 4px; }
+#sketch-plane .sketch-node .sk-badge { font: 600 9px system-ui; letter-spacing: .14em; color: #8fa3bf; padding: 0 10px; }
+#sketch-plane .sketch-node .sk-meta { padding: 0 10px; font-size: 10px; }
+#sketch-plane .sketch-node.selected { outline: 2px solid #91b0e9 !important; outline-offset: 1px; }
+.sk-ports { display: flex; flex-direction: column; gap: 3px; }
+.sk-port-row { position: relative; display: flex; align-items: center; gap: 6px; min-height: 20px; font-size: 11px; }
+.sk-port-row.sk-in { padding-left: 14px; }
+.sk-port-row.sk-out { justify-content: flex-end; padding-right: 14px; }
+.sk-port-row .sk-port-label { color: #c5cedb; cursor: pointer; }
+.sk-port-row.sk-out .sk-port-label:hover { color: #9fc0ff; text-decoration: underline; }
+.sk-port { position: absolute; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; min-width: 14px; padding: 0; border-radius: 50%;
+  border: 2px solid #a2d3db; background: #15323c; cursor: crosshair; touch-action: none; }
+.sk-port-in { left: -8px; }
+.sk-port-out { right: -8px; }
+.sk-port[data-dtype~="depth"], .sk-port[data-dtype~="reldepth"], .sk-port[data-dtype~="metricdepth"] { border-color: #c4ab76; }
+.sk-port[data-dtype="thermal"] { border-color: #e98a5a; }
+.sk-port[data-dtype="pose"] { border-color: #a58fe0; }
+.sk-port.port-pending { background: #7bbfce; box-shadow: 0 0 0 4px #7bbfce44; }
+.sk-node-status { margin: 2px 10px 0; font-size: 10.5px; line-height: 1.35; color: #9ba6b6; overflow-wrap: anywhere; }
+.sk-node-status:empty { display: none; }
+.sk-node-status[data-tone="warn"] { color: #d9b07a; }
+.sk-node-status[data-tone="error"] { color: var(--red); }
+
+/* ---- right: palette strip + details ---- */
+#sketch-palette { right: calc(8px + var(--sk-det-w) + 6px); width: var(--sk-pal-w); bottom: var(--sk-bottom); padding: 6px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.sk-pal { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border: 1px solid #3b4250; background: #22262d; border-radius: 4px; font-size: 10px; line-height: 1.2; text-align: center; cursor: grab; }
+.sk-pal:hover { border-color: #7aa5ff; background: #272c35; }
+.sk-pal .sk-pal-icon { font: 600 12px system-ui; font-style: normal; letter-spacing: .06em; width: 34px; height: 26px; display: grid; place-items: center; border-radius: 3px; background: #2f3d55; color: #dce7ff; }
+.sk-pal[data-type="depth-anything"] .sk-pal-icon, .sk-pal[data-type="depth-enhance"] .sk-pal-icon { background: #4b4230; color: #f2dfb5; }
+.sk-pal[data-type="slam"] .sk-pal-icon { background: #2f4a44; color: #c9f0e4; }
+.sk-pal[data-type="custom"] .sk-pal-icon { background: #3f3450; color: #e5d9fb; }
+#sketch-details { right: 8px; width: var(--sk-det-w); bottom: var(--sk-bottom); padding: 10px; display: flex; flex-direction: column; }
+#sketch-details .sk-det-body { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+.sk-sec { border-top: 1px solid #30363f; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sk-sec:first-child { border-top: 0; padding-top: 0; }
+.sk-sec h4 { margin: 0; font: 600 10px system-ui; letter-spacing: .12em; color: #8fa3bf; text-transform: uppercase; }
+.sk-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; min-width: 0; }
+.sk-field > span { color: #aab5c4; }
+.sk-field > small { font-size: 10px; line-height: 1.4; }
+.sk-field select, .sk-field input:not([type]) { width: 100%; }
+.sk-row { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.sk-row.sk-wrap { flex-wrap: wrap; }
+.sk-row > select { flex: 1; min-width: 0; }
+.sk-row input[type=range] { flex: 1; min-width: 0; }
+.sk-row output { min-width: 34px; text-align: right; font-size: 11px; }
+#sketch-details .btn { padding: 5px 8px; font-size: 11px; }
+.sk-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; background: #191c21; border: 1px solid var(--border); border-radius: 4px; padding: 2px; }
+.sk-seg button { border: 0; background: transparent; padding: 4px 4px; border-radius: 3px; font-size: 11px; }
+.sk-seg button[aria-pressed="true"] { background: #3a4558; color: #f3f6ff; }
+.sk-toggle { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; line-height: 1.4; }
+.sk-status { margin: 0; font-size: 10.5px; color: #aab5c4; line-height: 1.4; overflow-wrap: anywhere; }
+.sk-status:empty { display: none; }
+.sk-kv { font-size: 11px; color: #c5cedb; overflow-wrap: anywhere; }
+.sk-counts-table { display: flex; flex-direction: column; gap: 3px; }
+.sk-count-row { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; font-size: 11px; }
+.sk-count-row i, .sk-counts i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.sk-json { margin: 0; max-height: 220px; overflow: auto; font-size: 10px; background: #15181d; border: 1px solid #30363f; padding: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sk-borrowed { min-width: 0; }
+.sk-borrowed #slam-accumulation { display: flex; gap: 6px; flex-wrap: wrap; }
+.sk-borrowed #slam-accumulation select { flex: 1 1 80px; }
+.sk-train-host { min-width: 0; overflow-wrap: anywhere; font-size: 11px; }
+
+/* NN overlay + per-frame counts on the PRE frame */
+.frame-surface canvas.sk-overlay { background: transparent !important; pointer-events: none; z-index: 2; image-rendering: pixelated; }
+.frame-surface .sk-counts { position: absolute; z-index: 3; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; max-width: min(60%, 280px);
+  background: #0d1015d9; border: 1px solid #3b4656; border-radius: 3px; font-size: 10.5px; line-height: 1.35; pointer-events: none; }
+.frame-surface .sk-counts b { font-weight: 600; letter-spacing: .06em; color: #e6ecf5; }
+.frame-surface .sk-counts span { display: flex; gap: 6px; align-items: center; color: #d0d8e4; }
+.frame-surface .sk-counts small { color: #9aa6b6; }
+.frame-surface.sk-labels > canvas:not(.sk-overlay) { filter: brightness(.18) saturate(0); }
+.frame-surface .sk-counts[hidden], .frame-surface canvas.sk-overlay[hidden] { display: none !important; }
+
+/* Narrow desktop windows: keep everything on screen (no horizontal page scroll). */
+@media (max-width: 1180px) {
+  body.sketch-mode { --sk-left-w: 200px; --sk-pal-w: 64px; --sk-det-w: 250px; }
+  .sk-pal span { font-size: 9px; }
+}
+/* The one-off "Segmentation · Run frame" and saved-run review controls belong to Flow; nodes replace them here. */
+body.sketch-mode #transport > .dock-heading > :is(#review-source, #recording-choice, #model-choice, #run-frame, #cancel-frame, #exit-node-review) { display: none !important; }
+#sketch-canvas .sk-canvas-eyebrow { display: flex; align-items: center; gap: 10px; }
+#sketch-canvas .sk-canvas-eyebrow > span:not(.sk-zoom) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 0; }
+#sketch-canvas .sk-zoom { display: flex; align-items: center; gap: 4px; flex: none; }
+#sketch-canvas .sk-zoom output { font: 400 10px Plex, monospace; letter-spacing: 0; color: #aab5c4; min-width: 34px; text-align: center; }

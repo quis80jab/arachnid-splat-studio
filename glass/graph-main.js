@@ -133,9 +133,10 @@ function groundingColorTopic(captureId,depthTopic,preferred){
  const same=camera?rgb.find(t=>t.startsWith(camera+'/')):null;
  const pick=same||rgb.find(t=>/color|rgb/i.test(t))||rgb[0];if(!pick)throw Error('Grounding needs an RGB colour topic in the same recording');return pick;
 }
-async function runGrounding({captureId,topic,depthTopic,model='da3-small',maxFrames=8,onStage,alive}){
+async function runGrounding({captureId,topic,depthTopic,model='da3-small',maxFrames=8,aggression=null,onStage,alive,onJob}){
  const colorTopic=groundingColorTopic(captureId,depthTopic,topic);
- const job=await pollJob(await postJson('/api/depth/ground/run',{id:captureId,topic:colorTopic,...(depthTopic?{depthTopic}:{}),model,maxFrames}),{onStage,alive,label:'Grounding'});if(!job)return null;
+ const started=await postJson('/api/depth/ground/run',{id:captureId,topic:colorTopic,...(depthTopic?{depthTopic}:{}),model,maxFrames,...(aggression==null?{}:{aggression})});onJob?.(started);
+ const job=await pollJob(started,{onStage,alive,label:aggression==null?'Grounding':'Depth Enhance'});if(!job)return null;
  const grounded=job.output;if(!grounded)throw Error('Grounding produced no catalog output');
  const record=await openCapture(grounded),gtopic=job.depthTopic||GROUNDED_DEPTH_TOPIC;
  const list=groundedBy.get(captureId)||[];if(!list.some(g=>g.captureId===grounded.id))list.unshift({captureId:grounded.id,topic:gtopic,name:grounded.name,item:grounded});groundedBy.set(captureId,list);
@@ -504,7 +505,15 @@ window.studioWorkspaceApi={
  addDepthEnhancement:(record,topic)=>modelNodes.addDepthEnhancement(record,topic),
  detectVio:captureId=>{const r=[...imports.records.values()].find(x=>x.item.id===captureId);return r?detectVioPose(r):null},
  groundedFor:captureId=>{const out=[...(groundedBy.get(captureId)||[])],base=[...imports.records.values()].find(r=>r.item.id===captureId)?.item.name.replace(/\.[^.]+$/,'');for(const r of imports.records.values())if(r.state==='ready'&&(r.item.sourceCaptureId===captureId||(/^grounded-/.test(r.item.id)&&base&&r.item.name===`${base}-grounded.mcap`))&&r.topics?.has(GROUNDED_DEPTH_TOPIC)&&!out.some(g=>g.captureId===r.item.id))out.push({captureId:r.item.id,topic:GROUNDED_DEPTH_TOPIC,name:r.item.name,item:r.item});return out},
- groundDepth:({captureId,topic,depthTopic,model,maxFrames,onStage})=>runGrounding({captureId,topic,depthTopic,model,maxFrames,onStage}),
+ groundDepth:({captureId,topic,depthTopic,model,maxFrames,aggression,onStage,alive,onJob})=>runGrounding({captureId,topic,depthTopic,model,maxFrames,aggression,onStage,alive,onJob}),
+ // Studio sketch page (studio-sketch.js): drive NN / Depth Anything / custom nodes without their Flow cards.
+ nn:{add:(record,topic,config={})=>modelNodes.add(record,topic,{open:false,config}),update:(id,patch)=>modelNodes.update(id,patch),config:id=>modelNodes.config(id),describe:id=>modelNodes.describe(id),
+  preview:id=>modelNodes.previewNode(id),run:id=>modelNodes.runNode(id),runOnMax:(id,options)=>modelNodes.runOnMaxNode(id,options),cancel:id=>modelNodes.cancelNode(id),remove:id=>modelNodes.removeNode(id),
+  view:id=>modelNodes.viewNode(id),settings:id=>modelNodes.configureNode(id),attachInput:(id,record,topic)=>modelNodes.attachInput(id,record,topic),attachDepthReference:(id,record,topic)=>modelNodes.attachDepthReference(id,record,topic),
+  connectOutput:id=>modelNodes.connectOutput(id),status:id=>{const c=modelNodes.config(id);return c?modelNodes.list(c.captureId).find(n=>n.id===id)||null:null}},
+ custom:{types:()=>customNodes.types(),add:(record,topic,typeId)=>customNodes.add(record,topic,typeId),run:(id,options)=>customNodes.runNode(id,options),describe:id=>customNodes.describe(id),view:id=>customNodes.viewNode(id),
+  remove:id=>customNodes.removeNode(id),attachInput:(id,record,topic)=>customNodes.attachInput(id,record,topic),openWizard:()=>customNodes.openWizard(),openManager:()=>customNodes.openManager()},
+ slamPreview:detail=>document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail,bubbles:true})),
  resolveAdvanced:entry=>resolveSlamViewerDetail(entry),
  makeDataset:(entry,{onStage}={})=>runMakeDataset(entry,{onStage}),
  recoverPoses:(record,topic,options)=>runPoseRecovery(record,topic,options),

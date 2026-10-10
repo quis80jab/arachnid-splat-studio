@@ -237,3 +237,5 @@ mountRecordingWorkspace(sections,{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const pane of [bag,splat]){pane.p.classList.remove('viewer-expanded');pane.expand.textContent='⤢';pane.expand.setAttribute('aria-expanded','false')}});
 layout();clearSplat();
 if(window.studioRecordingSelection){latest=window.studioRecordingSelection;name.textContent=latest.capture?.name||name.textContent}
+// Studio sketch page (studio-sketch.js) borrows the 3D pane + accumulation bar while its SLAM node is selected.
+window.studioViewerRail={bagPane:bag.p,accumulation:accumBar};

@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {writeGroundedMcap, groundedCameraInfo, GROUNDED_DEPTH_TOPIC, GROUNDED_INFO_TOPIC} from './depth-ground.mjs';
+import {writeGroundedMcap, groundedCameraInfo, runDepthGround, depthEnhanceAggression, GROUNDED_DEPTH_TOPIC, GROUNDED_INFO_TOPIC} from './depth-ground.mjs';
 import {openRecording} from './weave.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
 import {normalizeDepth, previewChannels} from './slam-preview-data.js';
@@ -86,4 +86,55 @@ test('depth_ground.py grounding math (robust affine + full-frame apply + Z16)', 
   const r = spawnSync(PYTHON, [path.join(ROOT, 'tools', 'depth_ground_test.py')], {encoding: 'utf8'});
   assert.equal(r.status, 0, `depth_ground_test.py failed:\n${r.stdout}\n${r.stderr}`);
   assert.match(r.stdout, /depth_ground_test: PASS/);
+});
+
+test('depth_enhance_test.py: Depth Enhance aggression blend (sensor kept / holes filled / lerp)', {skip: !fs.existsSync(PYTHON) ? 'no numpy python' : false}, () => {
+  const r = spawnSync(PYTHON, [path.join(ROOT, 'tools', 'depth_enhance_test.py')], {encoding: 'utf8'});
+  assert.equal(r.status, 0, `depth_enhance_test.py failed:\n${r.stdout}\n${r.stderr}`);
+  assert.match(r.stdout, /depth_enhance_test: PASS/);
+});
+
+test('depthEnhanceAggression accepts 0..1 / absent and refuses everything else', () => {
+  assert.equal(depthEnhanceAggression(undefined), null);
+  assert.equal(depthEnhanceAggression(null), null);
+  assert.equal(depthEnhanceAggression(0), 0);
+  assert.equal(depthEnhanceAggression('0.35'), 0.35);
+  assert.equal(depthEnhanceAggression(1), 1);
+  for (const bad of [-0.01, 1.01, 'x', NaN, Infinity]) assert.throws(() => depthEnhanceAggression(bad), /aggression/);
+});
+
+test('runDepthGround passes --aggression to depth_ground.py and records it in the MCAP + provenance', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'enhance-'));
+  try {
+    const outDir = path.join(root, 'job'), w = 4, h = 2;
+    const runStudy = async ({outDir: studyDir}) => {
+      fs.mkdirSync(path.join(studyDir, 'inputs'), {recursive: true}); fs.mkdirSync(path.join(studyDir, 'prediction'), {recursive: true});
+      fs.writeFileSync(path.join(studyDir, 'inputs', 'inputs.json'), '{}'); fs.writeFileSync(path.join(studyDir, 'prediction', 'report.json'), '{}');
+      return {inputs: {registration: {registered: true}}, counts: null, depthSync: null, provenance: {depthTopic: '/d455/depth'}};
+    };
+    const calls = [];
+    const command = async (_python, args) => {
+      calls.push(args);
+      const groundDir = args[args.indexOf('--out') + 1];
+      fs.mkdirSync(path.join(groundDir, 'z16'), {recursive: true});
+      const z16 = Buffer.alloc(w * h * 2); for (let i = 0; i < w * h; i++) z16.writeUInt16LE(1000 + i, i * 2);
+      fs.writeFileSync(path.join(groundDir, 'z16', 'a.z16'), z16);
+      fs.writeFileSync(path.join(groundDir, 'report.json'), JSON.stringify({camera: {width: w, height: h, fx: 2, fy: 2, cx: 2, cy: 1},
+        frames: [{name: 'a.png', width: w, height: h, z16Path: 'z16/a.z16', logTimeNs: '5000', publishTimeNs: '5000', timestamp_ns: '5000', sequence: 0}]}));
+      return {tail: ''};
+    };
+    const result = await runDepthGround({capture: {id: 'cap', name: 'cap.mcap', kind: 'mcap'}, topic: '/d455/color', depthTopic: '/d455/depth', outDir, aggression: 0.25, runStudy, command});
+    assert.deepEqual(calls[0].slice(-2), ['--aggression', '0.25']);
+    assert.equal(result.provenance.aggression, 0.25);
+    const rec = await openRecording(result.out);
+    try {
+      const depthCh = [...rec.reader.channelsById.values()].find(c => c.topic === GROUNDED_DEPTH_TOPIC);
+      assert.equal(depthCh.metadata.get('depth_enhance_aggression'), '0.25');
+    } finally { await rec.close(); }
+    // Plain grounding (no aggression) keeps the original command line.
+    calls.length = 0;
+    await runDepthGround({capture: {id: 'cap', name: 'cap.mcap', kind: 'mcap'}, topic: '/d455/color', outDir: path.join(root, 'plain'), runStudy, command});
+    assert.ok(!calls[0].includes('--aggression'));
+    await assert.rejects(runDepthGround({capture: {id: 'cap', name: 'cap.mcap', kind: 'mcap'}, topic: '/c', outDir: path.join(root, 'bad'), aggression: 2, runStudy, command}), /aggression/);
+  } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });

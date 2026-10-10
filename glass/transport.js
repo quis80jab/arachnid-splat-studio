@@ -290,3 +290,6 @@ $('#nn-run-cancel').onclick=async()=>{const id=nnRun?.job?.id;if(!id)return;try{
 $('#nn-run-dismiss').onclick=()=>{nnDismissed=nnRun?.job?.id||null;paintNnRun()};
 $('#nn-run-open').onclick=()=>{const job=nnRun?.job;if(job?.output)document.dispatchEvent(new CustomEvent('model-node-open-output',{detail:{job}}))};
 window.addEventListener('resize',()=>drawNnCoverage());
+// Studio sketch page: keep one capture time when the main view switches between recordings (e.g. sensor
+// depth ⇄ Depth Enhance output). Seeks the topic in view to the frame nearest `timeSec` (capture clock, s).
+export function seekPlayhead(timeSec){if(!src||mode!=='mcap'||!Number.isFinite(timeSec))return false;const match=nearestTimelineIndex(src.chanTimeline.get(id),timeSec);if(!match)return false;stop();playheadTime=timeSec;index=match.index;syncGap=match.gap;void render({keepPlayhead:true});return true}

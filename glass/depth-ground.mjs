@@ -55,7 +55,7 @@ export function groundedCameraInfo(camera, width, height) {
 /** Write and verify the grounded-depth MCAP. `frames` are the depth_ground.py per-frame records
  * (each with an absolute `z16File`, width/height and exact source clocks). Returns
  * {out, signature?, verified, depthTopic, infoTopic}. */
-export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSignature} = {}) {
+export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSignature, aggression = null} = {}) {
   if (!Array.isArray(frames) || !frames.length) throw Error('No grounded frames to write');
   const first = frames[0];
   const info = groundedCameraInfo(camera, first.width, first.height);
@@ -73,7 +73,8 @@ export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSi
     const depthSchema = await writer.registerSchema({name: DEPTH_SCHEMA, encoding: 'jsonschema', data: Buffer.from(JSON.stringify({type: 'object', required: ['width', 'height', 'encoding', 'data', 'step', 'depth_scale_m']}))});
     const infoChannel = await writer.registerChannel({topic: GROUNDED_INFO_TOPIC, schemaId: infoSchema, messageEncoding: 'json', metadata: new Map([['distortion_model', 'none']])});
     const depthChannel = await writer.registerChannel({topic: GROUNDED_DEPTH_TOPIC, schemaId: depthSchema, messageEncoding: 'json',
-      metadata: new Map([['depth_scale_m', String(DEPTH_SCALE_M)], ['grounding', 'per-frame robust affine vs recorded metric depth topic'], ['metric', 'true']])});
+      metadata: new Map([['depth_scale_m', String(DEPTH_SCALE_M)], ['grounding', 'per-frame robust affine vs recorded metric depth topic'], ['metric', 'true'],
+        ...(aggression == null ? [] : [['depth_enhance_aggression', String(aggression)]])])});
     // One CameraInfo at the first frame's clock; the calibration is constant for the stream.
     await writer.addMessage({channelId: infoChannel, sequence: 0, logTime: u64(first.logTimeNs), publishTime: u64(first.publishTimeNs ?? first.logTimeNs),
       data: Buffer.from(JSON.stringify(info))});
@@ -92,7 +93,8 @@ export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSi
     await writer.addMetadata({name: 'arachnid.depth_grounded.provenance', metadata: new Map([
       ['depthTopic', GROUNDED_DEPTH_TOPIC], ['cameraInfoTopic', GROUNDED_INFO_TOPIC],
       ['metricAnchor', 'recorded sensor depth topic (LiDAR/D455)'],
-      ['applied', 'metric = relative*a + b over the full dense Depth-Anything frame'], ['depth_scale_m', String(DEPTH_SCALE_M)]])});
+      ['applied', 'metric = relative*a + b over the full dense Depth-Anything frame' + (aggression == null ? '' : `; Depth Enhance: sensor-valid pixels lerp(sensor, grounded, ${aggression}), sensor holes = grounded model depth`)],
+      ['depth_scale_m', String(DEPTH_SCALE_M)], ...(aggression == null ? [] : [['depthEnhanceAggression', String(aggression)]])])});
     await writer.end();
     fs.closeSync(fd); fd = undefined;
     signal?.throwIfAborted();
@@ -121,11 +123,20 @@ export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSi
  * sensor, and writes the verified /arachnid/depth_grounded MCAP.
  *
  * Returns recoverPose-shaped {out, frames, depthTopic, infoTopic, verified, provenance, report}. */
-export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, maxDeltaMs = 30,
+/** Depth Enhance aggression: null (plain grounding) or a number in [0, 1]. */
+export function depthEnhanceAggression(value) {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0 || n > 1) throw Error('Depth Enhance aggression must be from 0 to 1');
+  return n;
+}
+
+export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, maxDeltaMs = 30, aggression = null,
   signal, onProgress = () => {}, env = process.env,
   pythonPath = process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs', 'depth-anything', 'bin', 'python'),
   runStudy = runDepthStudy, command = runDepthCommand} = {}) {
   if (!capture || !['mcap', 'bag'].includes(capture.kind)) throw Error('Grounding needs an MCAP or rosbag recording with a registered metric depth topic');
+  aggression = depthEnhanceAggression(aggression);
   if (fs.existsSync(outDir)) throw Error('Grounding output already exists');
   fs.mkdirSync(outDir, {recursive: true});
 
@@ -141,9 +152,10 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
     throw Error('This recording has no registered metric depth (LiDAR/D455). Grounding requires a sensor depth topic registered to the colour camera' + (why ? ` (${why})` : '; use a rig bag or mcap with a registered depth topic') + '.');
   }
 
-  onProgress({stage: 'Grounding relative depth against recorded metric depth'});
+  onProgress({stage: aggression == null ? 'Grounding relative depth against recorded metric depth' : `Depth Enhance · grounding + sensor fusion (aggression ${aggression})`});
   const groundDir = path.join(outDir, 'grounded');
-  await command(pythonPath, [path.join(ROOT, 'tools', 'depth_ground.py'), '--sample-report', sampleReport, '--prediction', predictionDir, '--out', groundDir],
+  await command(pythonPath, [path.join(ROOT, 'tools', 'depth_ground.py'), '--sample-report', sampleReport, '--prediction', predictionDir, '--out', groundDir,
+    ...(aggression == null ? [] : ['--aggression', String(aggression)])],
     {cwd: ROOT, env, signal, onProgress, timeoutMs: 10 * 60 * 1000});
   signal?.throwIfAborted();
 
@@ -153,9 +165,9 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
 
   onProgress({stage: 'Writing and verifying grounded metric-depth MCAP'});
   const mcapOut = path.join(outDir, 'depth_grounded.mcap');
-  const written = await writeGroundedMcap(mcapOut, {frames, camera: report.camera, signal});
+  const written = await writeGroundedMcap(mcapOut, {frames, camera: report.camera, signal, aggression});
   return {out: written.out, frames: frames.length, depthTopic: written.depthTopic, infoTopic: written.infoTopic,
     verified: written.verified, report, counts: study.counts || null, depthSync: study.depthSync || null,
     provenance: {captureId: capture.id, name: capture.name, topic, depthTopic: study.provenance?.depthTopic ?? depthTopic ?? null, model, maxFrames, maxDeltaMs,
-      metricAnchor: 'recorded sensor depth topic', pose_source: null, scale_source: 'sensor-depth'}};
+      metricAnchor: 'recorded sensor depth topic', pose_source: null, scale_source: 'sensor-depth', aggression}};
 }

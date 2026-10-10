@@ -41,15 +41,66 @@ Z16_MAX = 65534
 DEPTH_SCALE_M = 0.001
 
 
-def ground_frame(relative, sensor, min_pixels=256):
+def check_aggression(aggression):
+    """Depth Enhance aggression in [0, 1]; None means the original grounding (model everywhere)."""
+    if aggression is None:
+        return None
+    try:
+        value = float(aggression)
+    except (TypeError, ValueError) as exc:
+        raise Refusal("aggression must be a number from 0 to 1") from exc
+    if not math.isfinite(value) or value < 0 or value > 1:
+        raise Refusal("aggression must be from 0 to 1")
+    return value
+
+
+def enhance_blend(grounded, sensor, aggression):
+    """Depth Enhance: fuse SENSOR metric depth with the grounded (metric-scaled) model depth.
+
+    Where the sensor measured a valid depth:  lerp(sensor, grounded, aggression)
+      aggression 0 -> keep the sensor value exactly (the model only fills holes)
+      aggression 1 -> trust the grounded model everywhere (the original grounding output)
+    Where the sensor has a hole (0 / non-finite): the grounded model depth (hole fill).
+    Where the model has no valid prediction but the sensor does, the sensor value is kept.
+    Returns (metric float64 HxW, stats dict). Invalid output pixels are 0.
+    """
+    grounded = np.asarray(grounded, dtype=np.float64)
+    sensor = np.asarray(sensor, dtype=np.float64)
+    if grounded.shape != sensor.shape:
+        raise Refusal("grounded and sensor depth shapes differ")
+    a = check_aggression(aggression)
+    sensor_ok = np.isfinite(sensor) & (sensor > 0)
+    model_ok = np.isfinite(grounded) & (grounded > 0)
+    both = sensor_ok & model_ok
+    out = np.zeros(grounded.shape, dtype=np.float64)
+    out[both] = sensor[both] + (grounded[both] - sensor[both]) * a
+    only_sensor = sensor_ok & ~model_ok
+    out[only_sensor] = sensor[only_sensor]
+    holes = ~sensor_ok & model_ok
+    out[holes] = grounded[holes]
+    keep = np.isfinite(out) & (out > 0)
+    out[~keep] = 0.0
+    stats = {"aggression": a, "sensorKeptPixels": int(np.count_nonzero(sensor_ok)),
+             "holeFilledPixels": int(np.count_nonzero(holes & keep)),
+             "holeFillFraction": float(np.count_nonzero(holes & keep) / max(1, out.size)),
+             "outputValidFraction": float(np.count_nonzero(keep) / max(1, out.size))}
+    return out, stats
+
+
+def ground_frame(relative, sensor, min_pixels=256, aggression=None):
     """Fit metric = relative*a + b on ALL valid sensor∩prediction pixels, apply to the full dense
     relative frame, and encode Z16.
+
+    With ``aggression`` (Depth Enhance, 0..1) the grounded model depth is then fused with the
+    sensor depth by enhance_blend(): sensor-valid pixels lerp(sensor, grounded, aggression), holes
+    take the grounded model depth. aggression=None keeps the original grounding (model everywhere).
 
     Returns (fit, z16, metric):
       fit    - robust_affine() result dict augmented with grounding coverage stats
       z16    - uint16 HxW little-endian-ready array (millimetres; 0 where invalid)
       metric - float32 HxW metres (0 where invalid), the dense grounded depth before quantisation
     """
+    aggression = check_aggression(aggression)
     relative = np.asarray(relative, dtype=np.float64)
     sensor = np.asarray(sensor, dtype=np.float64)
     if relative.shape != sensor.shape or relative.ndim != 2:
@@ -66,6 +117,10 @@ def ground_frame(relative, sensor, min_pixels=256):
     metric = relative * a + b                                   # full dense frame
     keep = pred_valid & np.isfinite(metric) & (metric > 0)
     metric = np.where(keep, metric, 0.0)
+    enhance = None
+    if aggression is not None:
+        metric, enhance = enhance_blend(metric, sensor, aggression)
+        keep = metric > 0
     mm = np.clip(np.rint(metric * 1000.0), 0, Z16_MAX).astype(np.uint16)
     mm[~keep] = 0
     fit = {**fit, "groundingPixels": observed_count, "method": "Huber IRLS, all valid pixels",
@@ -73,13 +128,17 @@ def ground_frame(relative, sensor, min_pixels=256):
            "sensorObservedFraction": float(sensor_valid.mean()),
            "metricMinM": float(metric[keep].min()) if keep.any() else 0.0,
            "metricMaxM": float(metric[keep].max()) if keep.any() else 0.0}
+    if enhance is not None:
+        fit["enhance"] = enhance
+        fit["method"] += f"; Depth Enhance blend aggression {aggression:g}"
     return fit, mm, metric.astype(np.float32)
 
 
-def ground(sample_report_path, prediction_dir, out_dir):
+def ground(sample_report_path, prediction_dir, out_dir, aggression=None):
     sample_report_path = Path(sample_report_path).resolve()
     prediction_dir = Path(prediction_dir).resolve()
     target = Path(out_dir).resolve()
+    aggression = check_aggression(aggression)
     if target.exists():
         raise Refusal("grounding output already exists")
     sample_root = sample_report_path.parent
@@ -112,7 +171,7 @@ def ground(sample_report_path, prediction_dir, out_dir):
                 continue
             image_path, sensor, relative = validate_pair(
                 sample_report, sample, by_name[name], sample_root, prediction_dir)
-            fit, mm, _metric = ground_frame(relative, sensor)
+            fit, mm, _metric = ground_frame(relative, sensor, aggression=aggression)
             height, width = mm.shape
             rel = f"z16/{Path(name).stem}.z16"
             mm.astype("<u2").tofile(staging / rel)
@@ -149,7 +208,11 @@ def ground(sample_report_path, prediction_dir, out_dir):
             "camera": camera,
             "grounding": {"method": "per-frame robust affine on all valid sensor pixels",
                           "metricAnchor": "recorded sensor depth topic (LiDAR/D455)",
-                          "applied": "metric = relative*a + b over the full dense Depth-Anything frame"},
+                          "applied": "metric = relative*a + b over the full dense Depth-Anything frame"
+                                     + ("" if aggression is None else
+                                        f"; Depth Enhance: sensor-valid pixels lerp(sensor, grounded, {aggression:g}),"
+                                        " sensor holes = grounded model depth"),
+                          "aggression": aggression},
             "frames": frames, "skipped": skipped,
             "limitations": [
                 "The affine scale/shift is fitted per frame; global metric consistency across frames "
@@ -178,9 +241,12 @@ def main():
     p.add_argument("--sample-report", required=True)
     p.add_argument("--prediction", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--aggression", type=float, default=None,
+                   help="Depth Enhance 0..1: 0 keeps sensor depth wherever valid and only fills holes, "
+                        "1 trusts the grounded model everywhere. Omit for plain grounding.")
     args = p.parse_args()
     try:
-        report = ground(args.sample_report, args.prediction, args.out)
+        report = ground(args.sample_report, args.prediction, args.out, aggression=args.aggression)
         print(json.dumps({"stage": "grounding", "status": "complete",
                           "report": str(Path(args.out) / "report.json"),
                           "frames": len(report["frames"]), "skipped": len(report["skipped"])}))
