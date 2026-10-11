@@ -133,9 +133,9 @@ function groundingColorTopic(captureId,depthTopic,preferred){
  const same=camera?rgb.find(t=>t.startsWith(camera+'/')):null;
  const pick=same||rgb.find(t=>/color|rgb/i.test(t))||rgb[0];if(!pick)throw Error('Grounding needs an RGB colour topic in the same recording');return pick;
 }
-async function runGrounding({captureId,topic,depthTopic,model='da3-small',maxFrames=8,aggression=null,onStage,alive,onJob}){
+async function runGrounding({captureId,topic,depthTopic,model='da3-small',maxFrames=8,coverage=null,aggression=null,onStage,alive,onJob}){
  const colorTopic=groundingColorTopic(captureId,depthTopic,topic);
- const started=await postJson('/api/depth/ground/run',{id:captureId,topic:colorTopic,...(depthTopic?{depthTopic}:{}),model,maxFrames,...(aggression==null?{}:{aggression})});onJob?.(started);
+ const started=await postJson('/api/depth/ground/run',{id:captureId,topic:colorTopic,...(depthTopic?{depthTopic}:{}),model,maxFrames,...(coverage?{coverage}:{}),...(aggression==null?{}:{aggression})});onJob?.(started);
  const job=await pollJob(started,{onStage,alive,label:aggression==null?'Grounding':'Depth Enhance'});if(!job)return null;
  const grounded=job.output;if(!grounded)throw Error('Grounding produced no catalog output');
  const record=await openCapture(grounded),gtopic=job.depthTopic||GROUNDED_DEPTH_TOPIC;
@@ -148,7 +148,8 @@ async function groundDepth(entry){
  const btn=entry.node.querySelector('[data-ground]');btn.disabled=true;setSlamStatus(entry,'Grounding depth · Depth Anything + recorded metric depth…');
  try{
   const colorFeed=entry.feeds.color?.type==='topic'&&entry.feeds.color.captureId===feed.captureId?entry.feeds.color.topic:null;
-  const g=await runGrounding({captureId:feed.captureId,topic:colorFeed,depthTopic:feed.topic,model:'da3-small',maxFrames:8,onStage:s=>setSlamStatus(entry,'Grounding · '+s),alive:()=>entry.node.isConnected});if(!g)return;
+  // Dense metric depth for SLAM (every 3rd frame, capped server-side) instead of an 8-frame sample.
+  const g=await runGrounding({captureId:feed.captureId,topic:colorFeed,depthTopic:feed.topic,model:'da3-small',coverage:{mode:'dense',stride:3},onStage:s=>setSlamStatus(entry,'Grounding · '+s),alive:()=>entry.node.isConnected});if(!g)return;
   const source=g.record.topics.get(g.topic);
   detachSlamFeedEdge(entry,'depth');
   entry.feeds.depth={type:'topic',captureId:g.grounded.id,topic:g.topic,grounded:true};
@@ -505,7 +506,7 @@ window.studioWorkspaceApi={
  addDepthEnhancement:(record,topic)=>modelNodes.addDepthEnhancement(record,topic),
  detectVio:captureId=>{const r=[...imports.records.values()].find(x=>x.item.id===captureId);return r?detectVioPose(r):null},
  groundedFor:captureId=>{const out=[...(groundedBy.get(captureId)||[])],base=[...imports.records.values()].find(r=>r.item.id===captureId)?.item.name.replace(/\.[^.]+$/,'');for(const r of imports.records.values())if(r.state==='ready'&&(r.item.sourceCaptureId===captureId||(/^grounded-/.test(r.item.id)&&base&&r.item.name===`${base}-grounded.mcap`))&&r.topics?.has(GROUNDED_DEPTH_TOPIC)&&!out.some(g=>g.captureId===r.item.id))out.push({captureId:r.item.id,topic:GROUNDED_DEPTH_TOPIC,name:r.item.name,item:r.item});return out},
- groundDepth:({captureId,topic,depthTopic,model,maxFrames,aggression,onStage,alive,onJob})=>runGrounding({captureId,topic,depthTopic,model,maxFrames,aggression,onStage,alive,onJob}),
+ groundDepth:({captureId,topic,depthTopic,model,maxFrames,coverage,aggression,onStage,alive,onJob})=>runGrounding({captureId,topic,depthTopic,model,maxFrames,coverage,aggression,onStage,alive,onJob}),
  // Studio sketch page (studio-sketch.js): drive NN / Depth Anything / custom nodes without their Flow cards.
  nn:{add:(record,topic,config={})=>modelNodes.add(record,topic,{open:false,config}),update:(id,patch)=>modelNodes.update(id,patch),config:id=>modelNodes.config(id),describe:id=>modelNodes.describe(id),
   preview:id=>modelNodes.previewNode(id),run:id=>modelNodes.runNode(id),runOnMax:(id,options)=>modelNodes.runOnMaxNode(id,options),cancel:id=>modelNodes.cancelNode(id),remove:id=>modelNodes.removeNode(id),

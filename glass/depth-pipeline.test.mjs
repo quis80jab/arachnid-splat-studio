@@ -188,3 +188,39 @@ test('sampling a colour-only MCAP writes an honest RGB-only (no depth registrati
     assert.equal(report.frames[0].sourceSha256,createHash('sha256').update(fs.readFileSync(path.join(sampled.imagesDir,'0001.png'))).digest('hex'));
   }finally{if(old===undefined)delete process.env.FFMPEG_BIN;else process.env.FFMPEG_BIN=old}
 });
+test('dense coverage samples every Nth colour frame (optionally windowed) and streams paired sensor depth to disk',async t=>{
+  const bin='/opt/homebrew/bin/ffmpeg';if(!fs.existsSync(bin)){t.skip('ffmpeg is needed for this decode integration test');return}
+  const {McapWriter}=createRequire(path.join(APP,'package.json'))('@mcap/core');
+  const root=temp(t),file=path.join(root,'dense.mcap'),chunks=[];let position=0n;
+  const writer=new McapWriter({writable:{position:()=>position,write:async bytes=>{chunks.push(Buffer.from(bytes));position+=BigInt(bytes.length)}},useStatistics:true,useChunks:true,useChunkIndex:true,useMessageIndex:true,useSummaryOffsets:true});
+  await writer.start({profile:'test',library:'dense-coverage-test'});
+  const cs=await writer.registerSchema({name:'arachnid.sensor.ColorImage',encoding:'jsonschema',data:Buffer.from('{}')});
+  const ds=await writer.registerSchema({name:'arachnid.sensor.DepthImage',encoding:'jsonschema',data:Buffer.from('{}')});
+  const color=await writer.registerChannel({topic:'/d455/color',schemaId:cs,messageEncoding:'json',metadata:new Map()});
+  const depth=await writer.registerChannel({topic:'/d455/depth',schemaId:ds,messageEncoding:'json',metadata:new Map()});
+  const t0=1781310295000000000n,step=50_000_000n;
+  for(let i=0;i<20;i++){const logTime=t0+BigInt(i)*step;
+    await writer.addMessage({channelId:color,sequence:i,logTime,publishTime:logTime,data:Buffer.from(JSON.stringify({width:2,height:2,step:6,encoding:'rgb8',data:Buffer.alloc(12,i*10).toString('base64')}))});
+    // Depth is written 2 ms after colour (within the 30 ms tolerance) and in REVERSED order inside the
+    // file for odd frames, so pairing must not rely on physical order.
+    const q=Buffer.alloc(8);for(let p=0;p<4;p++)q.writeUInt16LE(p===0?0:1000+i,p*2);
+    await writer.addMessage({channelId:depth,sequence:i,logTime:logTime+2_000_000n,publishTime:logTime,data:Buffer.from(JSON.stringify({width:2,height:2,step:4,encoding:'mono16',depth_scale_m:0.001,data:q.toString('base64')}))});
+  }
+  await writer.end();fs.writeFileSync(file,Buffer.concat(chunks));
+  const old=process.env.FFMPEG_BIN;process.env.FFMPEG_BIN=bin;
+  try{
+    const dense=await sampleMcapColor({file,topic:'/d455/color',depthTopic:'/d455/depth',outDir:path.join(root,'dense'),coverage:{mode:'dense',stride:3}});
+    assert.deepEqual(dense.frames.map(f=>f.sourceOrdinal),[0,3,6,9,12,15,18]);
+    assert.equal(dense.report.counts.registered,7);assert.equal(dense.report.coverage.stride,3);
+    for(const f of dense.frames){
+      assert.equal(f.depth.deltaMs,2);
+      const raw=fs.readFileSync(path.join(root,'dense',f.sensorDepth)),values=new Float32Array(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
+      assert.equal(values.length,4);assert.equal(values[0],0);assert.ok(Math.abs(values[1]-(1000+f.sourceOrdinal)*0.001)<1e-6,'streamed float32 metres match the paired frame');
+    }
+    const windowed=await sampleMcapColor({file,topic:'/d455/color',depthTopic:'/d455/depth',outDir:path.join(root,'win'),coverage:{mode:'dense',stride:3,startSec:0.3,endSec:0.6}});
+    assert.deepEqual(windowed.frames.map(f=>f.sourceOrdinal),[6,9,12]);
+    const capped=await sampleMcapColor({file,topic:'/d455/color',outDir:path.join(root,'cap'),coverage:{mode:'dense',stride:1,cap:4}});
+    assert.deepEqual(capped.frames.map(f=>f.sourceOrdinal),[0,1,2,3]);
+    await assert.rejects(sampleMcapColor({file,topic:'/d455/color',outDir:path.join(root,'none'),coverage:{mode:'dense',stride:3,startSec:50}}),/inside the requested coverage window/);
+  }finally{if(old===undefined)delete process.env.FFMPEG_BIN;else process.env.FFMPEG_BIN=old}
+});

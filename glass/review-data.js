@@ -155,7 +155,9 @@ export async function recordingTrack(source) {
       unscaled ||= d.scale_source==='none';frames.push({name:String(i),t:m.timeMs/1000,enu:isArkit?[p.x,-p.z,p.y]:[p.x,p.y,p.z],arkitOrientation:isArkit?orientation:null,q:!isArkit?orientation:null});
     }
     const stationary=frames.length>0&&frames.every(f=>f.enu.every((v,i)=>Math.abs(v-frames[0].enu[i])<1e-6));
-    return {origin:null,local:true,units:unscaled?'model units':'m',frames,stationary,source:unscaled?'COLMAP · recovered camera poses':isArkit?'ARKit · local tracking frame':'Local pose frame',altitudeModel:unscaled?'Relative reconstruction · scale and GPS are unanchored':stationary?'Fixed recorded position · orientation changes · no GPS anchor':'No GPS anchor · positions in metres from the capture origin',count:frames.length};
+    // Translation exactly 0 in every sample = a null / rotation-only track (e.g. a relayed ARKit orientation), not a fixed position.
+    const nullTrack=stationary&&frames[0].enu.every(v=>v===0);
+    return {origin:null,local:true,units:unscaled?'model units':'m',frames,stationary,source:unscaled?'COLMAP · recovered camera poses':isArkit?'ARKit · local tracking frame':'Local pose frame',altitudeModel:unscaled?'Relative reconstruction · scale and GPS are unanchored':nullTrack?'Null position track · translation is 0 in every sample · orientation only':stationary?'Fixed recorded position · orientation changes · no GPS anchor':'No GPS anchor · positions in metres from the capture origin',count:frames.length};
   }
   if (!pose) {
     return {origin: null, frames: [], source: 'No georeferenced pose track in this recording'};

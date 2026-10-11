@@ -3,6 +3,17 @@ import {ScanViewer, IndexedMcapSource, decodeJpegToRGB, decodeTransform} from '.
 import {BagSource} from './bag-source.js';
 import {indexedMessage, decodeMessage, nearestTimelineIndex} from './review-data.js';
 import {decodePreviewPixels} from './preview-pixels.js';
+import {sanitizePoseTrack,poseAt} from './pose-sanitize.js';
+import {estimateScaleFromDepth} from './pose-scale.js';
+import {rotateIntrinsics,rotateRaster,getSourceRotation,normalizeRotation,cameraUnrollQuat} from './source-rotation.js';
+
+// Per-source rotation (Studio source details / auto-detect): rotate depth + colour rasters and the
+// intrinsics together so back-projection stays unskewed (source-rotation.js).
+function rotateDepthFrame(depth,deg){if(!deg)return depth;const r=rotateRaster(depth.data,depth.width,depth.height,2,deg);return {...depth,data:r.data,width:r.width,height:r.height,step:r.width*2}}
+function rotateColorFrame(color,deg){if(!deg||!color?.rgb)return color;const r=rotateRaster(color.rgb,color.width,color.height,3,deg);return {...color,rgb:r.data,width:r.width,height:r.height}}
+// Rotated rasters roll the camera; compose the pose so world points (and the map) do not move.
+function unrollPose(p,deg){if(!deg||!p)return p;const q=quatMul([p.qx,p.qy,p.qz,p.qw],cameraUnrollQuat(deg));return {...p,qx:q[0],qy:q[1],qz:q[2],qw:q[3]}}
+function rotationFor(captureId,explicit){if(explicit!=null)return normalizeRotation(explicit);try{return getSourceRotation(captureId)??0}catch{return 0}}
 
 const bytes = data => typeof data === 'string' ? Uint8Array.from(atob(data), c=>c.charCodeAt(0))
   : data instanceof Uint8Array ? data : new Uint8Array(data || []);
@@ -258,7 +269,7 @@ export function createAccumulation(slam,{budget,voxel,framePoints=ACCUMULATION_D
   };
 }
 
-export async function createSlamSource(capture,{source,topic}={}) {
+export async function createSlamSource(capture,{source,topic,rotation:explicitRotation}={}) {
   source ||= capture.kind==='bag' ? await BagSource.open(capture) : await IndexedMcapSource.open(capture.url);
   if(!source)throw Error('This recording has no usable range index. Reimport or repair it before preview.');
   const channels=previewChannels(source,topic),tl=source.chanTimeline.get(channels.depth.id)||[];
@@ -266,12 +277,16 @@ export async function createSlamSource(capture,{source,topic}={}) {
   let disposed=false;const cache=new Map(),pending=new Map(),maxFrames=8;
   const live=()=>{if(disposed)throw new DOMException('SLAM source disposed','AbortError')};
   const decoded=async(c,i)=>{live();const m=await indexedMessage(source,c.id,i);live();return {m,d:decodeMessage(source,c.id,m)};};
-  const intr=cameraIntrinsics((await decoded(channels.info,0)).d),pairing=posePairing(source,channels,tl);
+  const rotation=rotationFor(capture?.id,explicitRotation);
+  const intr=rotateIntrinsics(cameraIntrinsics((await decoded(channels.info,0)).d),rotation),pairing=posePairing(source,channels,tl);
+  // Whole-track health (null / rotation-only tracks) is reported asynchronously for the status line;
+  // frame pairing below stays per-frame so a bad pose never places a frame at the origin.
+  let healthTask=null;const poseHealth=()=>healthTask||=(pairing.mode==='timestamp'&&channels.pose?poseTrackHealth(source,channels.pose.topic).catch(()=>null):Promise.resolve(null));// → {health,track}
   const pairingInfo=Object.freeze({mode:pairing.mode,...(pairing.reason?{reason:pairing.reason}:{}),
     ...(pairing.paired!=null?{paired:pairing.paired,unpaired:pairing.unpaired}:{}),...(pairing.windowMs!=null?{windowMs:pairing.windowMs}:{})});
   const sequence=Object.freeze(frameSequence(tl));
   async function loadFrame(index) {
-    const {m,d}=await decoded(channels.depth,index),depth=normalizeDepth(d);
+    const {m,d}=await decoded(channels.depth,index),depth=rotateDepthFrame(normalizeDepth(d),rotation);
     let color=null, pose=null, colorGap=null;
     const nearest=async(c,gap)=>{if(!c)return null;const near=nearestTimelineIndex(source.chanTimeline.get(c.id),m.timeMs/1000);return near&&near.gap<=gap?{...await decoded(c,near.index),gap:near.gap}:null;};
     const cm=await nearest(channels.color,.15);
@@ -280,8 +295,9 @@ export async function createSlamSource(capture,{source,topic}={}) {
       else {const rgba=decodePreviewPixels(c,raw),rgb=new Uint8Array(c.width*c.height*3);for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}color={width:c.width,height:c.height,rgb};}
     }
     const pm=pairing.indices?(pairing.indices[index]==null?null:await decoded(channels.pose,pairing.indices[index])):pairing.mode==='timestamp'?await nearest(channels.pose,.15):null;
-    if(pm)pose=previewPose(pm.d,pm.m.timeMs);
-    live();
+    // A JSON pose sample with an exact (0,0,0) translation is a null / rotation-only sample, not the origin.
+    if(pm){pose=previewPose(pm.d,pm.m.timeMs);if(pose&&!pairing.indices&&pose.tx===0&&pose.ty===0&&pose.tz===0)pose=null;pose=unrollPose(pose,rotation)}
+    live();color=rotateColorFrame(color,rotation);
     const viewer=new ScanViewer({intrinsics:intr,depthFrames:[depth],depthMessages:[{timeMs:m.timeMs}],poseFrames:pose?[pose]:[],colorFrames:color?[color]:[]});
     const result={viewer,pose,index,timeMs:m.timeMs,colorGap,hasColor:!!color};
     return result;
@@ -299,7 +315,7 @@ export async function createSlamSource(capture,{source,topic}={}) {
     }).finally(()=>pending.delete(index));
     pending.set(index,task);return task;
   }
-  return {capture,channels,intrinsics:intr,count:tl.length,frame,posePairing:pairingInfo,sequence,
+  return {capture,channels,intrinsics:intr,count:tl.length,frame,posePairing:pairingInfo,sequence,rotation,poseTrack:[],poseHealth,
     atTime:timeMs=>nearestTimelineIndex(tl,timeMs/1000)?.index??0,
     dispose(){disposed=true;cache.clear();pending.clear();}};
 }
@@ -326,16 +342,25 @@ export async function readExternalPoseTrack(source, topic, {maxPoses = 20000} = 
   // Native T265/D435i VIO track is geometry_msgs/Transform — a raw 56-byte struct with no Header;
   // decodeMessage/decodeRos1Preview does not decode it, so decode it directly (flat tx..qw).
   const isTransform = /(?:^|\/)Transform$/.test(schema);
-  const n = Math.min(timeline.length, maxPoses), poses = [];
+  const n = Math.min(timeline.length, maxPoses), raw = [];
   for (let i = 0; i < n; i++) {
     const m = await indexedMessage(source, id, i);
     const decoded = isTransform ? decodeTransform(bytes(m.data)) : decodeMessage(source, id, m);
-    const p = previewPose(decoded, m.timeMs);
-    if (p) poses.push(p);
+    raw.push(previewPose(decoded, m.timeMs));
   }
-  if (poses.length < 2) throw Error(`Pose topic ${topic} yielded too few valid poses (${poses.length})`);
-  poses.sort((a, b) => a.timeMs - b.timeMs);
+  // Null / NaN / zero-quaternion samples are dropped, isolated (0,0,0) translations are null samples,
+  // and a track with NO position at all (rotation-only, e.g. a relayed ARKit orientation) is refused
+  // with its reason instead of stacking every frame at the origin.
+  const health = sanitizePoseTrack(raw);
+  if (!health.valid) throw Object.assign(Error(`${topic}: ${health.reason}`), {poseHealth: health});
+  const poses = health.track;
+  Object.defineProperty(poses, 'health', {value: health, enumerable: false});
   return poses;
+}
+/** Read + sanitize a pose topic without throwing: {health, track}. */
+export async function poseTrackHealth(source, topic) {
+  try { const track = await readExternalPoseTrack(source, topic); return {health: track.health, track}; }
+  catch (e) { return {health: e.poseHealth || {valid: false, reason: e.message, total: 0, kept: 0, dropped: {}, spanM: 0}, track: []}; }
 }
 
 const NEAR_SORTED = (times, t) => {
@@ -360,6 +385,11 @@ function quatMul(a, b) { // [x,y,z,w] ⊗ [x,y,z,w]
     a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
     a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
     a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+}
+/** Camera→world pose whose camera axes are OpenCV-optical → the same pose with Three.js camera axes. */
+export function opticalToThreeCamera(p) {
+  const q = quatMul([p.qx, p.qy, p.qz, p.qw], [1, 0, 0, 0]);
+  return {...p, qx: q[0], qy: q[1], qz: q[2], qw: q[3]};
 }
 export function rotateByQuat(q, v) { // q [x,y,z,w] rotates vector v
   const [x, y, z, w] = q, [vx, vy, vz] = v;
@@ -514,7 +544,8 @@ export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200
   const depthSource = await source(detail.depth.ref);
   const baseSource = detail.capture?.ref ? await source(detail.capture.ref) : null;
   const {depthCh, infoD} = await advancedDepthChannels(depthSource, detail.depth.topic, baseSource, decoded);
-  const intr = cameraIntrinsics(infoD);
+  const rotation = rotationFor(detail.capture?.id, detail.rotation);
+  const intr = rotateIntrinsics(cameraIntrinsics(infoD), rotation);
   const tl = depthSource.chanTimeline.get(depthCh.id) || [];
   if (!tl.length) throw Error('The depth feed is empty');
 
@@ -531,24 +562,58 @@ export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200
   // true metric scale (VIO/ARKit) — Part C anchors the LichtFeld dataset on it.
   let track = [], poseMode = 'none', poseInfo = {}, poseMetric = false;
   const loadTrack = async ref => ref && ref.topic ? readExternalPoseTrack(await source(ref.ref || ref), ref.topic) : [];
+  // COLMAP's /arachnid/pose_refined rotations are camera→world in the OpenCV optical convention
+  // (x right, y DOWN, z FORWARD; colmap-bin.cameraQuaternion applies no flip), while ScanViewer
+  // back-projects into the Three.js / ARKit camera convention (y up, z back). Compose the 180° X flip
+  // so COLMAP-posed frames land where the camera actually looked.
+  const loadColmap = async ref => (await loadTrack(ref)).map(opticalToThreeCamera);
   const poseSpec = detail.pose || {mode: 'none'};
   try {
     if (poseSpec.mode === 'fused') {
-      const [cTrack, iTrack, vTrack] = await Promise.all([loadTrack(poseSpec.colmap), loadTrack(poseSpec.ipad), loadTrack(poseSpec.vio)]);
+      const [cTrack, iTrack, vTrack] = await Promise.all([loadColmap(poseSpec.colmap), loadTrack(poseSpec.ipad), loadTrack(poseSpec.vio)]);
       const fused = fusePoseTracks(cTrack, iTrack, vTrack); track = fused.track; poseMode = fused.mode;
       poseInfo = {fused: fused.fused, ...(fused.reason ? {reason: fused.reason} : {}), ...(fused.scale != null ? {scale: fused.scale, rmse: fused.rmseModelUnits, matched: fused.matched, filled: fused.filled} : {}), ...(fused.contributions ? {contributions: fused.contributions} : {})};
       poseMetric = poseMode === 'vio';   // a fused COLMAP anchor stays in COLMAP's scale; only a pure-VIO fallback is metric
     } else if (poseSpec.mode === 'vio') { const ref = poseSpec.vio; track = await loadTrack(ref); poseMode = track.length ? 'vio' : 'none'; poseMetric = track.length > 0; if (track.length) poseInfo = {...poseInfo, ...describeVisualTracking(cacheByUrl.get((ref?.ref || ref)?.url), 'device VIO track (T265 / ARKit)')}; }
     else if (poseSpec.mode === 'ipad') { const ref = poseSpec.ipad; track = await loadTrack(ref); poseMode = track.length ? 'ipad' : 'none'; poseMetric = track.length > 0; if (track.length) poseInfo = {...poseInfo, ...describeVisualTracking(cacheByUrl.get((ref?.ref || ref)?.url), 'iPad ARKit track')}; }
-    else if (poseSpec.mode === 'colmap') { track = await loadTrack(poseSpec.colmap); poseMode = track.length ? 'colmap' : 'none'; }
+    else if (poseSpec.mode === 'colmap') { track = await loadColmap(poseSpec.colmap); poseMode = track.length ? 'colmap' : 'none'; }
   } catch (e) { poseMode = 'none'; poseInfo = {reason: e.message}; }
+  // COLMAP translations are unscaled. With metric depth (sensor / grounded), recover the metric scale
+  // from how frame pairs' back-projected clouds overlap (pose-scale.js) so the map is not smeared.
+  const metricDepth = detail.depth.mode === 'grounded' || detail.depth.mode === 'topic';
+  if (poseMode === 'colmap' && track.length > 1 && metricDepth && detail.pose?.metricFromDepth !== false) {
+    try {
+      const est = await estimateColmapScale(track);
+      if (est.scale) { track = track.map(p => ({...p, tx: p.tx * est.scale, ty: p.ty * est.scale, tz: p.tz * est.scale})); poseMetric = true;
+        poseInfo = {...poseInfo, metricScale: est.scale, scaleScore: est.score, scaleSource: 'depth overlap (pose-scale.js)'}; }
+      else poseInfo = {...poseInfo, scaleNote: est.reason};
+    } catch (e) { poseInfo = {...poseInfo, scaleNote: 'scale estimate failed · ' + e.message}; }
+  }
   const posePairing = Object.freeze(track.length
     ? {mode: poseMode, metric: poseMetric, paired: track.length, unpaired: 0, windowMs: poseWindowMs, ...poseInfo}
     : {mode: 'unavailable', reason: poseInfo.reason || 'No external pose track for the advanced viewer'});
 
+  async function estimateColmapScale(poses) {
+    // Up to 6 frame pairs spread over the recording, ~1/8 of the depth stream apart, both posed.
+    const posedIdx = [];
+    for (let i = 0; i < tl.length; i++) { const t = Number(tl[i].t) / 1e6; if (poseAt(poses, t, {windowMs: poseWindowMs})) posedIdx.push(i); }
+    if (posedIdx.length < 2) return {scale: null, reason: 'fewer than two depth frames have a COLMAP pose'};
+    const gap = Math.max(1, Math.round(posedIdx.length / 8)), pairs = [];
+    for (let k = 0; k + gap < posedIdx.length && pairs.length < 6; k += Math.max(gap, Math.floor(posedIdx.length / 6))) pairs.push([posedIdx[k], posedIdx[k + gap]]);
+    const camFrame = async index => {
+      const {m, d} = await decoded(depthSource, depthCh.id, index), depth = rotateDepthFrame(normalizeDepth(d), rotation);
+      const v = new ScanViewer({intrinsics: intr, depthFrames: [depth], depthMessages: [{timeMs: m.timeMs}], poseFrames: [], colorFrames: []});
+      const flat = v.frame(0, {maxPoints: 2500}), pose = unrollPose(poseAt(poses, m.timeMs, {windowMs: poseWindowMs}), rotation), points = [];
+      for (let i = 0; i + 2 < (flat?.length || 0); i += 3) points.push([flat[i], flat[i + 1], flat[i + 2]]);
+      return {q: [pose.qx, pose.qy, pose.qz, pose.qw], t: [pose.tx, pose.ty, pose.tz], points};
+    };
+    const frames = [];
+    for (const [a, b] of pairs) frames.push([await camFrame(a), await camFrame(b)]);
+    return estimateScaleFromDepth(frames);
+  }
   const cache = new Map(), pending = new Map(), maxFrames = 8;
   async function loadFrame(index) {
-    const {m, d} = await decoded(depthSource, depthCh.id, index), depth = normalizeDepth(d);
+    const {m, d} = await decoded(depthSource, depthCh.id, index), depth = rotateDepthFrame(normalizeDepth(d), rotation);
     let color = null, colorGap = null;
     if (colorCh) {
       const near = nearestTimelineIndex(colorSource.chanTimeline.get(colorCh.id), m.timeMs / 1000);
@@ -560,8 +625,8 @@ export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200
         }
       }
     }
-    const pose = nearestPose(track, m.timeMs, poseWindowMs);
-    live();
+    const pose = unrollPose(poseAt(track, m.timeMs, {windowMs: poseWindowMs}), rotation);
+    live();color = rotateColorFrame(color, rotation);
     const viewer = new ScanViewer({intrinsics: intr, depthFrames: [depth], depthMessages: [{timeMs: m.timeMs}], poseFrames: [], colorFrames: color ? [color] : []});
     if (pose) viewer.setExternalPoses([pose]);
     return {viewer, pose, index, timeMs: m.timeMs, colorGap, hasColor: !!color};
@@ -577,7 +642,7 @@ export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200
   }
   return {capture: detail.capture, channels: {depth: depthCh, info: {}, color: colorCh, pose: null}, intrinsics: intr,
     count: tl.length, frame, posePairing, sequence: Object.freeze(frameSequence(tl)), advanced: true,
-    poseTrack: track, depthMode: detail.depth.mode, poseMode, poseMetric,
+    poseTrack: track, depthMode: detail.depth.mode, poseMode, poseMetric, rotation, depthMetric: detail.depth.mode === 'grounded' || detail.depth.mode === 'topic',
     atTime: timeMs => nearestTimelineIndex(tl, timeMs / 1000)?.index ?? 0,
     dispose() { disposed = true; cache.clear(); pending.clear(); for (const s of owned) try { s.dispose?.(); } catch {} }};
 }

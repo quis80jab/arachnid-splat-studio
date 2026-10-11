@@ -434,6 +434,21 @@ export async function mountPointCloudRenderer(canvas, opts = {}) {
   markerGroup.visible = (mode === "world");
   scene.add(markerGroup);
 
+  // Camera trajectory (Studio: pose shown by default). A polyline through the recorded/recovered
+  // camera positions in the same world frame as the accumulated cloud; drawn on top of the points.
+  const trajGeo = new THREE.BufferGeometry();
+  trajGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3));
+  const trajLine = new THREE.Line(trajGeo, new THREE.LineBasicMaterial({
+    color: 0x36d6ff, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }));
+  trajLine.renderOrder = 998; trajLine.frustumCulled = false;
+  scene.add(trajLine);
+  // Fixed-size dots on every pose so the path reads at any zoom (WebGL ignores line widths).
+  const trajDots = new THREE.Points(trajGeo, new THREE.PointsMaterial({
+    color: 0x36d6ff, size: 5, sizeAttenuation: false, depthTest: false, depthWrite: false, transparent: true }));
+  trajDots.renderOrder = 998; trajDots.frustumCulled = false;
+  scene.add(trajDots);
+  let poseVisible = true;
+
   let liveCount = 0;
   let accumOffset = 0;
   let alive = true;
@@ -756,7 +771,7 @@ export async function mountPointCloudRenderer(canvas, opts = {}) {
      *  centroid-stabilised mode). */
     setMode(m) {
       mode = m;
-      markerGroup.visible = (mode === "world");
+      markerGroup.visible = poseVisible && (mode === "world");
     },
     getMode() { return mode; },
 
@@ -1786,6 +1801,22 @@ export async function mountPointCloudRenderer(canvas, opts = {}) {
       markerGroup.quaternion.set(qx, qy, qz, qw);
     },
 
+    /** Camera path through [[x,y,z], …] world positions (empty clears it). */
+    setTrajectory(points) {
+      const pts = Array.isArray(points) ? points.filter(p => p && p.length >= 3 && p.every(Number.isFinite)) : [];
+      const arr = new Float32Array(pts.length * 3);
+      pts.forEach((p, i) => { arr[i * 3] = p[0]; arr[i * 3 + 1] = p[1]; arr[i * 3 + 2] = p[2]; });
+      trajGeo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+      trajGeo.setDrawRange(0, pts.length);
+      trajLine.visible = trajDots.visible = poseVisible && pts.length > 1;
+      return pts.length;
+    },
+    /** Show / hide the pose overlay (camera path + current-pose frustum). */
+    setPoseVisible(on) {
+      poseVisible = !!on;
+      trajLine.visible = trajDots.visible = poseVisible && (trajGeo.attributes.position?.count ?? 0) > 1;
+      markerGroup.visible = poseVisible && mode === "world";
+    },
     /** Clear the accumulated cloud. Call on RESET. */
     resetAccum() {
       accumPos.fill(0); accumCol.fill(0);

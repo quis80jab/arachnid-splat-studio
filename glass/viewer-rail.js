@@ -42,6 +42,21 @@ const bag=pane('3D SLAM PREVIEW','bag-viewer-pane');
 const canvas=node('canvas');canvas.id='slam-preview-canvas';canvas.setAttribute('aria-label','ARACHNID bag point cloud. Drag to orbit, scroll to zoom.');canvas.hidden=true;
 const empty=node('div','viewer-empty','Import a recording or connect its depth topic to a SLAM preview node.');bag.body.append(canvas,empty);
 const fit=button('Fit'),overview=button('Overview','Sample up to 24 recorded posed frames'),cancel=button('Stop');cancel.hidden=true;bag.actions.append(fit,overview,cancel);
+// Pose overlay (camera path + current-pose frustum) is ON by default; the toggle is remembered.
+const POSE_STORAGE='studio-viewer-pose-v1';let poseOn=true;try{poseOn=localStorage.getItem(POSE_STORAGE)!=='off'}catch{}
+const poseToggle=button('Pose','Show or hide the camera path and current pose');poseToggle.setAttribute('aria-pressed',String(poseOn));poseToggle.dataset.poseToggle='';bag.actions.prepend(poseToggle);
+poseToggle.onclick=()=>{poseOn=!poseOn;poseToggle.setAttribute('aria-pressed',String(poseOn));try{localStorage.setItem(POSE_STORAGE,poseOn?'on':'off')}catch{};renderer?.setPoseVisible(poseOn)};
+let poseNote='';
+async function applyPoseOverlay(s){
+  const r=await getRenderer();if(s!==slam)return;r.setPoseVisible(poseOn);
+  let track=s.poseTrack||[],health=null;
+  if(!track.length&&s.poseHealth){try{const h=await s.poseHealth();track=h?.track||[];health=h?.health||null}catch{}}
+  if(s!==slam)return;const n=r.setTrajectory(track.map(p=>[p.tx,p.ty,p.tz]));
+  const unavailable=s.posePairing?.mode==='unavailable'?s.posePairing.reason:health&&!health.valid?health.reason:'';
+  const pp=s.posePairing||{},scale=pp.metricScale?` · COLMAP metric scale ×${pp.metricScale.toFixed(3)} from depth overlap`:pp.scaleNote?` · COLMAP unscaled (${pp.scaleNote})`:'';
+  poseNote=n>1?`pose path · ${n} poses${scale}`:unavailable?`no usable poses — ${unavailable}`:'';
+  bag.p.dataset.poseNote=poseNote;bag.status.title=[bag.status.title,poseNote].filter(Boolean).join(' · ');
+}
 // Accumulation controls: explicit Start/Pause/Resume + Clear, budget and voxel
 // choices, and one honest progress line. Reuses the existing option-row look.
 const accumBar=node('div','viewer-splat-options');accumBar.id='slam-accumulation';accumBar.style.flexWrap='wrap';accumBar.setAttribute('aria-label','Point cloud accumulation');
@@ -90,7 +105,7 @@ function accumLabel(){
   accClear.disabled=!s||(!s.frames&&!s.running);budgetSelect.disabled=voxelSelect.disabled=!!s?.running;
 }
 function dropAccumulation(){const a=accum;accum=null;overviewShown=false;if(a)void a.cancel();renderer?.resetAccum();accumLabel();}
-function clearBag(){frameRevision++;stopOverview();dropAccumulation();slam?.dispose();slam=null;currentPoints=[];currentIndex=-1;renderer?.setPoints([]);canvas.hidden=true;empty.hidden=false;accumLabel();}
+function clearBag(){frameRevision++;stopOverview();dropAccumulation();slam?.dispose();slam=null;currentPoints=[];currentIndex=-1;renderer?.setPoints([]);renderer?.setTrajectory([]);poseNote='';canvas.hidden=true;empty.hidden=false;accumLabel();}
 async function ensureAccumulation(){
   if(accum)return accum;const s=slam,r=await getRenderer();if(s!==slam)throw Error('Recording changed');
   if(overviewShown){r.resetAccum();overviewShown=false;}
@@ -111,7 +126,7 @@ accStart.onclick=async()=>{
   const st=a.state,mode=s.posePairing.mode;
   if(st.error)status(bag,'Accumulation failed · '+st.error,'error');
   else if(st.done&&!st.posed)status(bag,'No frame had a usable recorded pose; nothing was accumulated','error');
-  else status(bag,`${st.cancelled?'Accumulation stopped':'Accumulated'} · ${st.posed} posed frames · ${st.points.toLocaleString()} points · ${mode==='native-ordinal'?'lockstep poses':mode==='native-timestamp'?`clock-paired poses ±${s.posePairing.windowMs} ms`:'timestamp poses'}`,st.posed?'ready':'idle');
+  else status(bag,`${st.cancelled?'Accumulation stopped':'Accumulated'} · ${st.posed} posed frames · ${st.points.toLocaleString()} points · ${mode==='native-ordinal'?'lockstep poses':mode==='native-timestamp'?`clock-paired poses ±${s.posePairing.windowMs} ms`:mode==='colmap'?'COLMAP poses':mode==='vio'||mode==='ipad'?'recorded poses':'timestamp poses'}${s.depthMode==='grounded'?' · metric enhanced depth':''}${poseNote?' · '+poseNote:''}`,st.posed?'ready':'idle');
   bag.status.title=`${st.skipped} frames skipped without a pose · ${st.dropped} points dropped at the ${st.budget.toLocaleString()} budget · ${st.duplicates} voxel duplicates`;
   accumLabel();
 };
@@ -131,7 +146,7 @@ const drawQueued=latestFrameQueue(async({timeMs,fitView,own,s})=>{
     currentPoints=points;currentIndex=f.index;if(fitView)r.frameView(pointBounds(points));
     // An armed accumulation (started once, not cleared) follows the playhead.
     if(accum&&!accum.state.running&&s===slam)accum.addFrame(f);
-    status(bag,`${f.pose?'Recorded poses':'Camera frame · no usable pose'} · ${index+1}/${s.count} · ${points.length.toLocaleString()} points · ${f.hasColor?'RGB':'depth colors'}`,'ready');
+    status(bag,`${f.pose?(f.pose.interpolated?'Pose (interpolated)':s.poseMode==='colmap'?'COLMAP pose':'Recorded poses'):'Camera frame · no usable pose'} · ${index+1}/${s.count} · ${points.length.toLocaleString()} points · ${f.hasColor?'RGB':'depth colors'}${s.depthMode==='grounded'?' · metric enhanced depth':''}${!f.pose&&poseNote?' · '+poseNote:''}`,'ready');
     bag.status.title=f.pose?'Recorded pose used for this frame':s.posePairing?.reason||'No pose within the matching timestamp window';
   }catch(e){if(own!==frameRevision)return;renderer?.setPoints([]);currentPoints=[];currentIndex=-1;
     // A single bad frame must not discard an accumulated world cloud.
@@ -139,7 +154,13 @@ const drawQueued=latestFrameQueue(async({timeMs,fitView,own,s})=>{
     status(bag,'Preview unavailable · '+e.message,'error');}
 });
 function drawFrame(timeMs,{fitView=false}={}){stopOverview();const own=++frameRevision;return drawQueued({timeMs,fitView,own,s:slam});}
-fit.onclick=()=>renderer?.frameView(accum?.bounds()||pointBounds(currentPoints));
+// Fit frames the bulk of the map (2nd–98th percentile per axis) so a few far depth outliers do not
+// shrink the cloud to a dot; falls back to the full bounds for tiny clouds.
+function robustAccumBounds(){const a=accum?.accumulator;if(!a?.count)return null;const n=a.count,step=Math.max(1,Math.floor(n/20000)),ax=[[],[],[]];
+  for(let i=0;i<n;i+=step)for(let k=0;k<3;k++)ax[k].push(a.positions[i*3+k]);if(ax[0].length<50)return accum.bounds();
+  const q=(v,f)=>v[Math.min(v.length-1,Math.max(0,Math.round(f*(v.length-1))))],min=[],max=[];for(let k=0;k<3;k++){ax[k].sort((x,y)=>x-y);min.push(q(ax[k],.02));max.push(q(ax[k],.98))}
+  const center=min.map((v,i)=>(v+max[i])/2);return {min,max,center,radius:Math.max(.05,Math.hypot(...max.map((v,i)=>(v-min[i])/2)))}}
+fit.onclick=()=>renderer?.frameView(robustAccumBounds()||accum?.bounds()||pointBounds(currentPoints));
 cancel.onclick=()=>{stopOverview();status(bag,'Overview stopped; current sampled geometry retained',currentPoints.length?'ready':'idle')};
 overview.onclick=async()=>{
   if(!slam||overviewRunning)return;const s=slam,owns=overviewGate.begin();frameRevision++;overviewRunning=true;cancel.hidden=false;overview.disabled=true;const points=[];
@@ -199,7 +220,7 @@ async function selectCapture(detail,{force=false}={}){
     const captureChanged=c.id!==capture?.id;selection={captureId:c.id,advanced:true,advancedKey:key};
     capture=c;source=null;generation++;const g=generation;clearBag();name.textContent=c.name;name.title=c.source||c.name;
     empty.textContent='Opening depth, pose and colour feeds…';status(bag,'Resolving advanced SLAM inputs…','processing');
-    try{const next=await createAdvancedSlamSource(detail);if(g!==generation){next.dispose();return;}slam=next;accumLabel();
+    try{const next=await createAdvancedSlamSource(detail);if(g!==generation){next.dispose();return;}slam=next;accumLabel();void applyPoseOverlay(next);
       status(bag,`Advanced SLAM · depth ${next.depthMode||'topic'} · pose ${next.poseMode||'none'}`,'processing');
       await drawFrame(latestTime?.captureId===c.id?latestTime.timeMs:null,{fitView:true});}
     catch(e){if(g!==generation)return;empty.textContent=e.message;status(bag,'No advanced SLAM geometry · '+e.message,'error');accumLabel();}
@@ -212,7 +233,7 @@ async function selectCapture(detail,{force=false}={}){
   const captureChanged=c.id!==capture?.id;selection=nextSelection;
   capture=c;source=nextSource;generation++;const g=generation;clearBag();name.textContent=c.name;name.title=c.source||c.name;
   empty.textContent='Opening indexed depth and calibration…';status(bag,'Reading recording index…','processing');
-  try{const next=await createSlamSource(c,{source,topic:detail.topic});if(g!==generation){next.dispose();return;}slam=next;accumLabel();await drawFrame(latestTime?.captureId===c.id?latestTime.timeMs:null,{fitView:true});}
+  try{const next=await createSlamSource(c,{source,topic:detail.topic});if(g!==generation){next.dispose();return;}slam=next;accumLabel();void applyPoseOverlay(next);await drawFrame(latestTime?.captureId===c.id?latestTime.timeMs:null,{fitView:true});}
   catch(e){if(g!==generation)return;empty.textContent=e.message;status(bag,'No SLAM geometry available','error');accumLabel();}
 }
 // Toggleable loads: the 3D SLAM source (index + frame decoding) loads only while Viewers is open,

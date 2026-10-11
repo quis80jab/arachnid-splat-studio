@@ -202,3 +202,14 @@ body.sketch-mode #transport > .dock-heading > :is(#review-source, #recording-cho
 #sketch-canvas .sk-canvas-eyebrow > span:not(.sk-zoom) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 0; }
 #sketch-canvas .sk-zoom { display: flex; align-items: center; gap: 4px; flex: none; }
 #sketch-canvas .sk-zoom output { font: 400 10px Plex, monospace; letter-spacing: 0; color: #aab5c4; min-width: 34px; text-align: center; }
+/* Per-source rotation (source-rotation.js): rotate the frame canvases in the PRE / POST wells. */
+.frame-surface[data-rotate="90"] > canvas, .frame-surface[data-rotate="270"] > canvas {
+  inset: auto !important; left: calc((var(--sk-fw) - var(--sk-fh)) / 2) !important; top: calc((var(--sk-fh) - var(--sk-fw)) / 2) !important;
+  width: var(--sk-fh) !important; height: var(--sk-fw) !important; }
+.frame-surface[data-rotate="90"] > canvas { transform: rotate(90deg); }
+.frame-surface[data-rotate="180"] > canvas { transform: rotate(180deg); }
+.frame-surface[data-rotate="270"] > canvas { transform: rotate(270deg); }
+.sk-tile-face[data-rotate="90"] img { transform: rotate(90deg) scale(1.34); }
+.sk-tile-face[data-rotate="180"] img { transform: rotate(180deg); }
+.sk-tile-face[data-rotate="270"] img { transform: rotate(270deg) scale(1.34); }
+#sketch-slam-host .sk-slam-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

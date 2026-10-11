@@ -21,6 +21,10 @@ import {curve} from './graph-main.js';
 import {getViewedFrame,seekPlayhead} from './transport.js';
 import {renderSourceThumbnail} from './source-thumbnail.js';
 import {lockDepthRange,sharedDepthRange} from './depth-colormap.js';
+import {poseTrackHealth} from './slam-preview-data.js';
+import {poseHealthLabel} from './pose-sanitize.js';
+import {getSourceRotation,setSourceRotation,getRotationInfo,setDetectedRotation,detectRotation} from './source-rotation.js';
+import {indexedMessage,decodeMessage} from './review-data.js';
 import {NODE_TYPES,PALETTE,DTYPES,connectionProblem,outputSpec,classifySourceTopics,sourcePortsFor,mergeSourceResults,isRecording,providerLabel,
   OVERLAY_MODES,hexToRgb,maskOverlayPixels,frameCountRows,summaryFrameFor,clampAggression,aggressionLabel,DA_SIZES,SLAM_POSE_MODES,viewerPoseMode,
   serializeGraph,normalizeSavedGraph} from './studio-sketch-state.js';
@@ -51,7 +55,7 @@ root.innerHTML=`
  <div class="sk-canvas-eyebrow"><b>NODES</b><span>click an output port, then an input · drag to wire · select a node to view its output</span><span class="sk-zoom"><button class="small-btn" data-zoom="-" aria-label="Zoom out">−</button><output data-zoom-out>100%</output><button class="small-btn" data-zoom="+" aria-label="Zoom in">+</button><button class="small-btn" data-zoom="fit" aria-label="Fit all nodes">Fit</button></span></div>
  <div class="sk-canvas-scroll" data-canvas><div id="sketch-plane"><svg id="sketch-edges"></svg><div class="sk-canvas-empty" data-canvas-empty>Pick a recording on the left. It appears here as a SOURCE node with one port per topic it has.</div></div></div>
 </section>
-<div id="sketch-slam-host" hidden><div class="sk-slam-label">SLAM · LIVE MAP</div></div>
+<div id="sketch-slam-host" hidden><div class="sk-slam-label" data-slam-label>SLAM · LIVE MAP</div></div>
 <nav id="sketch-palette" class="glass" aria-label="Node palette"></nav>
 <aside id="sketch-details" class="glass" aria-label="Node details and controls"><div class="sk-head"><b>DETAILS</b><small data-det-sub>Select a node</small></div><div class="sk-det-body" data-det-body><p class="sk-muted">Select a node on the canvas. Its controls appear here and the main playback switches to its output.</p></div></aside>`;
 document.body.append(root);
@@ -106,7 +110,8 @@ async function loadTiles(){
 function addTile(){const b=btn('','Import recordings or videos from this computer','sk-tile sk-tile-add');b.append(el('span','sk-plus','+'),el('small','','Import'));b.onclick=()=>{pendingImport={since:Date.now(),known:new Set(api.records().map(r=>r.item.id))};$('#input').click()};return b}
 function tile(item){
   const b=btn('',`${item.name}\n${providerLabel(item.provider)} · ${item.source||item.detail||item.kind||''}`,'sk-tile');b.dataset.provider=item.provider;b.dataset.kind=item.kind||item.sourceType||'file';
-  const thumb=renderSourceThumbnail(item);const face=el('span','sk-tile-face');
+  const thumb=renderSourceThumbnail(item);const face=el('span','sk-tile-face');b.dataset.itemId=item.id;
+  if(item.provider==='catalog'){const deg=getSourceRotation(item.id);if(deg)face.dataset.rotate=deg}
   if(thumb)face.append(thumb);else face.append(el('span','sk-glyph',item.kind==='folder'?'▤':item.kind==='bag'?'BAG':item.kind==='mcap'?'MCAP':(item.kind||'FILE').toUpperCase().slice(0,4)));
   const size=Number.isFinite(item.bytes)&&item.bytes?` · ${(item.bytes/1048576).toFixed(item.bytes>1e9?0:1)} MB`:'';
   b.append(face,el('b','',item.name||item.id),el('small','',`${providerLabel(item.provider)}${item.kind==='folder'?' · folder':size}`));
@@ -190,12 +195,12 @@ function addSourceNode(record,saved=null){
   n.portsEl.append(el('small','sk-meta',`${providerLabel(record.item.provider)} · ${record.item.kind?.toUpperCase()} · ${record.source.channels.size} topics`));
   for(const p of ports)portRow(n,'out',p);
   if(!ports.length)n.statusEl.textContent='No colour, depth, thermal or pose topic in this recording';
-  paintSource(n);redraw();if(!saved){select(n);save();fitIfHidden(n)}return n;
+  paintSource(n);redraw();void detectSourceRotation(record);if(!saved){select(n);save();fitIfHidden(n)}return n;
 }
 function paintSource(n){for(const [port,p] of n.outs){p.title=`${port} · ${n.settings.topics[port]} · click then an input`;p.parentElement.querySelector('.sk-port-label').textContent=port}n.statusEl.textContent=n.statusEl.textContent||''}
 function addNode(type,at=null){
   if(type==='source')return;const spec=NODE_TYPES[type];
-  const defaults={nn:{display:'outline',opacity:.6,view:'raw',exportMode:'all'},'depth-anything':{enabled:true,size:'mini'},'depth-enhance':{enabled:true,aggression:.5,frames:8},slam:{pose:'recorded',colour:'rgb'},custom:{typeId:''}}[type];
+  const defaults={nn:{display:'outline',opacity:.6,view:'raw',exportMode:'all'},'depth-anything':{enabled:true,size:'mini'},'depth-enhance':{enabled:true,aggression:.5,coverage:'dense',stride:3,range:'all',windowSec:10},slam:{pose:'recorded',colour:'rgb'},custom:{typeId:''}}[type];
   const n=newNode(type,at?{...at,settings:{...defaults,...(at.settings||{})}}:{settings:{...defaults}});
   makeCard(n,spec.title,spec.title.toUpperCase());
   for(const p of spec.inputs)portRow(n,'in',p);for(const p of spec.outputs)portRow(n,'out',p);
@@ -298,8 +303,8 @@ function paintNode(n){
     if(n.settings.enabled===false){set('Off · SLAM uses the sensor depth wired here');return}
     if(job?.state==='processing'){busy(true);set(job.stage||'Running…');return}
     if(job?.state==='failed'){err(true);set('Failed · '+job.error,'error');return}
-    if(n.backing.groundedCaptureId&&job?.state==='done'){done(true);set(`Enhanced metric depth · ${job.frames||''} frames · aggression ${job.aggression??n.settings.aggression}`);return}
-    set(miss.length?`Wire ${miss.map(p=>p==='da'?'Depth Anything':'sensor depth').join(' + ')}`:`Ready · aggression ${clampAggression(n.settings.aggression).toFixed(2)}`,miss.length?'warn':'');return;
+    if(n.backing.groundedCaptureId&&job?.state==='done'){done(deReady(n));set(`Metric depth · ${job.frames||''} frames${job.coverage?.mode==='dense'?` · every ${job.coverage.stride}`:' · quick check'} · aggression ${job.aggression??n.settings.aggression}${deReady(n)?'':' · settings changed'}`);return}
+    set(miss.length?`Wire ${miss.map(p=>p==='da'?'Depth Anything':'sensor depth').join(' + ')}`:`Ready · ${n.settings.coverage==='quick'?'quick check':`every ${n.settings.stride||3} frames`} · aggression ${clampAggression(n.settings.aggression).toFixed(2)}`,miss.length?'warn':'');return;
   }
   if(n.type==='slam'){const has=['color','depth','thermal','pose'].filter(p=>inputEdge(n,p));set(has.length?`Feeds: ${has.join(' · ')} · ${n.settings.pose==='colmap'?'COLMAP':'recorded'} poses`:'Wire depth (+ colour, pose)',has.includes('depth')?'':'warn');return}
   if(n.type==='custom'){const d=n.backing.customNodeId?api.custom.describe(n.backing.customNodeId):null;busy(d?.busy);done(d?.done);err(d?.state==='failed');set(d?`${d.name} · ${d.state}${d.error?' · '+d.error:''}`:n.settings.typeId?'Wire an image topic':'Choose a custom node type in Details','warn');return}
@@ -350,7 +355,7 @@ function showView(n){
     const at=getViewedFrame()?.timestampNs,keep=()=>{if(at!=null)seekPlayhead(Number(BigInt(at)/1000n)/1e6)};
     // A reopened workspace may not have imported the enhanced MCAP yet: import it (catalog item) and come back.
     if(gid&&!grounded&&n.backing.job?.output&&!n.importing){n.importing=true;api.openCapture(n.backing.job.output).then(()=>{n.importing=false;if(selected===n)showView(n)}).catch(e=>{n.importing=false;toast(e.message)})}
-    if(grounded&&n.settings.enabled!==false&&n.view!=='sensor'){focus(grounded,GROUNDED);keep();setView('pre',`Depth Enhance · metric depth · aggression ${grounded.item.aggression??n.backing.job?.aggression??''} · ${n.backing.job?.frames||''} enhanced frames · shared depth colormap`);return}
+    if(grounded&&n.settings.enabled!==false&&n.view!=='sensor'){focus(grounded,GROUNDED);keep();setView('pre',`Depth Enhance · METRIC depth (m, Z16 mm) · aggression ${grounded.item.aggression??n.backing.job?.aggression??''} · ${n.backing.job?.frames||''} enhanced frames · metre legend · shared depth colormap`);return}
     if(sensor){focus(sensor.record,sensor.topic);keep();setView('pre',`Depth Enhance · sensor depth input · ${sensor.topic} · shared depth colormap`);return}
     setView('pre','Depth Enhance · wire sensor depth, Depth Anything and colour');return;
   }
@@ -395,44 +400,147 @@ document.addEventListener('studio-playhead',()=>{if(!active)return;if(selected?.
 new MutationObserver(()=>{if(active&&!overlay.hidden&&$('#pre-canvas').hidden)overlay.hidden=true}).observe($('#pre-canvas'),{attributes:true,attributeFilter:['hidden']});
 
 // ---------------- SLAM main view: the Advanced SLAM viewer's 3D pane, moved in while selected ----------------
-const slamHost=q('#sketch-slam-host');let slamPaneHome=null,accumHome=null;
+const slamHost=q('#sketch-slam-host'),slamLabel=q('[data-slam-label]');let slamPaneHome=null,accumHome=null;
 function borrow(node,host,homeRef){if(!node)return null;const home=homeRef||{parent:node.parentElement,next:node.nextSibling};host.append(node);return home}
 // viewer-rail.js publishes its 3D pane and accumulation bar (they may not be mounted in the rail yet).
 const railParts=()=>window.studioViewerRail||{bagPane:$('#bag-viewer-pane'),accumulation:$('#slam-accumulation')};
 function giveBack(node,home){if(!node||!home)return;if(home.parent)home.parent.insertBefore(node,home.next&&home.next.parentElement===home.parent?home.next:null);else node.remove()}
 function returnSlamPane(){if(slamPaneHome)giveBack(railParts().bagPane,slamPaneHome);slamPaneHome=null;slamHost.hidden=true}
 function returnAccum(){if(accumHome)giveBack(railParts().accumulation,accumHome);accumHome=null}
-function slamEntry(n){
-  const depthUp=upstream(n,'depth'),colorUp=n.settings.colour==='thermal'?upstream(n,'thermal')||upstream(n,'color'):upstream(n,'color')||upstream(n,'thermal'),poseUp=upstream(n,'pose');
-  const feed=u=>{
-    if(!u?.node)return null;const s=u.node;
-    if(s.type==='source')return {type:'topic',captureId:s.captureId,topic:s.settings.topics[u.port]};
-    if(s.type==='depth-anything'){if(!s.backing.modelNodeId)throw Error('The Depth Anything node has no input yet');if(s.settings.enabled===false){const ref=api.nn.config(s.backing.modelNodeId);return ref?.depthSourceTopic?{type:'topic',captureId:ref.captureId,topic:ref.depthSourceTopic}:null}return {type:'model',modelNodeId:s.backing.modelNodeId,nnEnabled:true}}
-    if(s.type==='depth-enhance'){if(s.settings.enabled===false){const sen=sourceTopic(s,'sensor');if(!sen)throw Error('Depth Enhance is off and has no sensor depth wired');return {type:'topic',captureId:sen.captureId,topic:sen.topic}}
-      if(!s.backing.groundedCaptureId||!api.record(s.backing.groundedCaptureId))throw Error('Run Depth Enhance before using its metric depth in SLAM');return {type:'topic',captureId:s.backing.groundedCaptureId,topic:GROUNDED,grounded:true}}
-    return null;
-  };
-  const depth=feed(depthUp);if(!depth)throw Error('Wire a depth feed into SLAM (sensor depth, Depth Anything or Depth Enhance)');
-  const baseId=[depthUp,colorUp,poseUp].map(u=>u?.node?.type==='source'?u.node.captureId:null).find(Boolean)||nodes.get(depthUp.node.id)?.captureId;
-  const record=api.record(baseId)||api.record(depth.captureId);if(!record)throw Error('The SLAM base recording is not imported');
-  let pose=feed(poseUp);
-  if(n.settings.pose==='colmap'){pose=n.backing.colmap&&api.record(n.backing.colmap.captureId)?{type:'topic',captureId:n.backing.colmap.captureId,topic:n.backing.colmap.topic}:null;if(!pose)throw Error('Recover COLMAP poses first (Details → COLMAP), or switch to recorded poses')}
-  return {record,feeds:{depth,color:feed(colorUp),pose},poseMode:viewerPoseMode(n.settings.pose,{hasRecordedPose:!!pose||!!api.detectVio(record.item.id)}),poseFill:null};
+// ---- Depth Enhance coverage + "output for the current settings" ----
+function deCoverage(n){
+  if(n.settings.coverage==='quick')return {mode:'sampled',maxFrames:8};
+  const c={mode:'dense',stride:Number(n.settings.stride)||3};
+  if(n.settings.range==='window'){const src=sourceTopic(n,'color')||sourceTopic(n,'sensor'),rel=playheadRelSec(src),half=Number(n.settings.windowSec)||10;
+    if(rel!=null){c.startSec=Math.max(0,Math.round((rel-half)*100)/100);c.endSec=Math.round((rel+half)*100)/100}}
+  return c;
 }
-function openSlam(n,{quiet=false}={}){
+// Seconds of the playhead relative to the colour topic's FIRST frame (the server's coverage origin).
+function playheadRelSec(src){
+  const v=getViewedFrame();if(!src?.record?.source||!v?.timestampNs)return null;
+  const id=[...src.record.source.channels].find(([,c])=>c.topic===src.topic)?.[0],first=src.record.source.chanTimeline.get(id)?.[0]?.t;
+  return first==null?null:Number(BigInt(v.timestampNs)-BigInt(first))/1e9;
+}
+function deSettingsKey(n){
+  const sensor=sourceTopic(n,'sensor'),color=sourceTopic(n,'color'),da=upstream(n,'da')?.node,c=deCoverage(n);
+  return JSON.stringify([sensor?.captureId,sensor?.topic,color?.topic||null,da?daModelId(da):null,clampAggression(n.settings.aggression),c.mode,c.stride||c.maxFrames,n.settings.range||'all',n.settings.range==='window'?Number(n.settings.windowSec)||10:null]);
+}
+const deReady=n=>!!(n.backing.groundedCaptureId&&n.backing.job?.state==='done'&&n.backing.outputKey===deSettingsKey(n));
+// Server depth / pose jobs are exclusive (409 while another runs): queue the Studio's own runs.
+let jobQueue=Promise.resolve();
+const queued=fn=>{const run=jobQueue.then(fn,fn);jobQueue=run.catch(()=>{});return run};
+async function runEnhance(n){
+  if(n.running)return n.running;
+  const sensor=sourceTopic(n,'sensor'),color=sourceTopic(n,'color'),da=upstream(n,'da');
+  if(!sensor)throw Error('Wire a source DEPTH port into “sensor depth”');if(!da)throw Error('Wire a Depth Anything node into “DA depth”');
+  const key=deSettingsKey(n),coverage=deCoverage(n),aggression=clampAggression(n.settings.aggression);
+  n.backing.job={state:'processing',stage:'Queued',aggression,coverage};paintNode(n);redraw();updateLiveDetails();
+  n.running=queued(async()=>{
+    try{const g=await api.groundDepth({captureId:sensor.captureId,topic:color?.topic,depthTopic:sensor.topic,model:daModelId(da.node),coverage,aggression,
+        onJob:job=>{n.backing.job={...n.backing.job,id:job.id,stage:'Submitted'}},onStage:stage=>{n.backing.job={...n.backing.job,stage};paintNode(n);redraw();updateLiveDetails();document.dispatchEvent(new CustomEvent('studio-enhance-progress',{detail:n.id}))}});
+      if(!g)return null;
+      n.backing.groundedCaptureId=g.grounded.id;n.backing.outputKey=key;
+      n.backing.job={state:'done',id:g.job.id,frames:g.frames,aggression:g.job.aggression??aggression,coverage,output:g.grounded};
+      n.view=null;save();toast(`Depth Enhance ready · ${g.frames} metric frames`);return g;
+    }catch(e){n.backing.job={...n.backing.job,state:'failed',error:e.message};throw e}
+    finally{n.running=null;paintNode(n);redraw();save();updateLiveDetails();document.dispatchEvent(new CustomEvent('studio-enhance-done',{detail:n.id}))}
+  });
+  return n.running;
+}
+
+// ---- SLAM inputs: depth (enhanced metric when ready, else sensor while it runs), colour, pose ----
+function depthFeedFor(n){
+  const u=upstream(n,'depth');if(!u?.node)throw Error('Wire a depth feed into SLAM (sensor depth, Depth Anything or Depth Enhance)');const s=u.node;
+  if(s.type==='source')return {feed:{type:'topic',captureId:s.captureId,topic:s.settings.topics[u.port]},label:'sensor depth (metric)'};
+  if(s.type==='depth-anything'){if(!s.backing.modelNodeId)throw Error('The Depth Anything node has no input yet');if(s.settings.enabled===false){const ref=api.nn.config(s.backing.modelNodeId);return {feed:ref?.depthSourceTopic?{type:'topic',captureId:ref.captureId,topic:ref.depthSourceTopic}:null,label:'sensor depth (Depth Anything off)'}}return {feed:{type:'model',modelNodeId:s.backing.modelNodeId,nnEnabled:true},label:'Depth Anything (relative, not metric)'}}
+  if(s.type==='depth-enhance'){
+    const sen=sourceTopic(s,'sensor');
+    if(s.settings.enabled===false){if(!sen)throw Error('Depth Enhance is off and has no sensor depth wired');return {feed:{type:'topic',captureId:sen.captureId,topic:sen.topic},label:'sensor depth (Depth Enhance off)'}}
+    if(deReady(s)&&api.record(s.backing.groundedCaptureId))return {feed:{type:'topic',captureId:s.backing.groundedCaptureId,topic:GROUNDED,grounded:true},label:`metric enhanced depth (${s.backing.job.frames} frames, every ${s.backing.job.coverage?.stride||'—'})`,de:s};
+    if(!sen)throw Error('Wire sensor depth into Depth Enhance');
+    return {feed:{type:'topic',captureId:sen.captureId,topic:sen.topic},label:'sensor depth while Depth Enhance runs',de:s,pending:true};
+  }
+  throw Error('Unsupported depth feed');
+}
+function sourceNodeOf(n){for(const p of ['depth','color','pose','thermal']){let u=upstream(n,p);while(u?.node&&u.node.type!=='source'){const next=['sensor','color','depth','image'].map(q=>upstream(u.node,q)).find(Boolean);u=next}if(u?.node?.type==='source')return u.node}return null}
+const poseHealthCache=new Map();
+async function poseHealthFor(record,topic){const key=record.item.id+'|'+topic;if(!poseHealthCache.has(key))poseHealthCache.set(key,poseTrackHealth(record.source,topic).then(r=>r.health));return poseHealthCache.get(key)}
+function imuStatus(record){
+  const ch=[...record.source.channels].find(([,c])=>/imu/i.test(c.topic)||/Imu$/.test(record.source.schemas?.get(c.schemaId)?.name||''));
+  if(!ch)return {available:false,note:'no IMU topic'};
+  const count=record.source.chanTimeline.get(ch[0])?.length||0;
+  return count?{available:false,topic:ch[1].topic,note:`${ch[1].topic} has ${count} samples, but IMU-only odometry is not implemented here (VIO comes from the device track)`}:{available:false,topic:ch[1].topic,note:`${ch[1].topic} has no messages`};
+}
+/** Pose feed for SLAM: the wired (or the source's own) recorded pose topic when it is usable, else an
+ *  automatic fallback — IMU VIO (not available here, said so) → COLMAP recovery (queued, then reopen). */
+async function resolvePose(n,base){
+  if(n.settings.pose==='colmap'){
+    if(n.backing.colmap&&api.record(n.backing.colmap.captureId))return {feed:{type:'topic',captureId:n.backing.colmap.captureId,topic:n.backing.colmap.topic},mode:'colmap',label:'COLMAP (unscaled)'};
+    return {feed:null,mode:'none',label:'COLMAP poses not recovered yet',recover:true};
+  }
+  const up=upstream(n,'pose');let topic=up?.node?.type==='source'?up.node.settings.topics[up.port]:null,record=up?.node?.type==='source'?liveRecord(up.node):null,auto=false;
+  if(!topic&&base?.settings.topics.pose){topic=base.settings.topics.pose;record=liveRecord(base);auto=true}   // pose shown by default: pick the source's own pose topic
+  if(topic&&record){
+    const h=await poseHealthFor(record,topic);
+    if(h.valid)return {feed:{type:'topic',captureId:record.item.id,topic},mode:'vio',label:`${topic}${auto?' (auto)':''} · ${h.kept}/${h.total} valid`,health:h};
+    const imu=imuStatus(record),colmap=n.backing.colmap&&api.record(n.backing.colmap.captureId);
+    const why=`${topic}: ${h.reason}`;
+    if(colmap)return {feed:{type:'topic',captureId:n.backing.colmap.captureId,topic:n.backing.colmap.topic},mode:'colmap',label:`COLMAP fallback (unscaled) — ${why}; IMU: ${imu.note}`,health:h,fallback:true};
+    return {feed:null,mode:'none',label:`no usable poses — ${why}; IMU: ${imu.note}; recovering COLMAP poses…`,health:h,recover:true};
+  }
+  const colmap=n.backing.colmap&&api.record(n.backing.colmap.captureId);
+  if(colmap)return {feed:{type:'topic',captureId:n.backing.colmap.captureId,topic:n.backing.colmap.topic},mode:'colmap',label:'COLMAP (no recorded pose topic)',fallback:true};
+  return {feed:null,mode:'none',label:'no pose topic in this recording',recover:false};
+}
+async function recoverColmap(n){
+  if(n.recovering)return n.recovering;
+  const col=sourceTopic(n,'color')||(()=>{const b=sourceNodeOf(n);return b?.settings.topics.color?{record:liveRecord(b),topic:b.settings.topics.color}:null})();
+  if(!col)throw Error('COLMAP recovery needs a colour topic');
+  n.recovering=queued(async()=>{try{n.recoverStage='COLMAP pose recovery · queued';const job=await api.recoverPoses(col.record,col.topic,{maxFrames:48,onStage:x=>{n.recoverStage='COLMAP · '+x;document.dispatchEvent(new CustomEvent('studio-enhance-progress',{detail:n.id}))}});
+    n.backing.colmap={captureId:job.output.id,topic:'/arachnid/pose_refined'};save();return job}finally{n.recovering=null;n.recoverStage=''}});
+  return n.recovering;
+}
+async function slamEntry(n){
+  const depth=depthFeedFor(n),colorUp=n.settings.colour==='thermal'?upstream(n,'thermal')||upstream(n,'color'):upstream(n,'color')||upstream(n,'thermal');
+  const base=sourceNodeOf(n),record=(base&&liveRecord(base))||api.record(depth.feed?.captureId);if(!record)throw Error('The SLAM base recording is not imported');
+  const color=colorUp?.node?.type==='source'?{type:'topic',captureId:colorUp.node.captureId,topic:colorUp.node.settings.topics[colorUp.port]}:null;
+  const pose=await resolvePose(n,base);
+  return {record,depth,pose,entry:{record,feeds:{depth:depth.feed,color,pose:pose.feed},poseMode:pose.feed?(pose.mode==='colmap'?'colmap':'vio'):'colmap',poseFill:null}};
+}
+let slamToken=0;
+async function openSlam(n,{quiet=false}={}){
+  const own=++slamToken;
   const de=upstream(n,'depth')?.node;
   if(de?.type==='depth-enhance'&&de.backing.job?.output&&!api.record(de.backing.groundedCaptureId)&&!de.importing){
     de.importing=true;api.openCapture(de.backing.job.output).then(()=>{de.importing=false;if(selected===n)openSlam(n,{quiet})}).catch(e=>{de.importing=false;toast(e.message)});
     setView('slam','SLAM · importing the enhanced depth…');slamHost.hidden=false;slamHost.dataset.empty='Importing the Depth Enhance output…';return null;
   }
-  let detail;try{detail=api.resolveAdvanced(slamEntry(n))}catch(e){setView('slam','SLAM · '+e.message);slamHost.hidden=false;slamHost.dataset.empty=e.message;if(!quiet)toast(e.message);n.statusEl.textContent=e.message;n.statusEl.dataset.tone='warn';redraw();return null}
+  let info;
+  try{info=await slamEntry(n)}catch(e){if(own!==slamToken)return null;setView('slam','SLAM · '+e.message);slamHost.hidden=false;slamHost.dataset.empty=e.message;if(!quiet)toast(e.message);n.statusEl.textContent=e.message;n.statusEl.dataset.tone='warn';redraw();return null}
+  if(own!==slamToken||selected!==n)return null;
+  // Auto-run: Depth Enhance enabled + wired into SLAM with no output for its current settings.
+  if(info.depth.pending&&info.depth.de&&!info.depth.de.running&&info.depth.de.backing.job?.state!=='failed'){
+    runEnhance(info.depth.de).then(()=>{if(active&&selected===n)openSlam(n,{quiet:true})}).catch(e=>toast('Depth Enhance failed · '+e.message));
+  }
+  if(info.pose.recover&&!n.recovering&&!n.recoverFailed){
+    recoverColmap(n).then(()=>{if(active&&selected===n)openSlam(n,{quiet:true})}).catch(e=>{n.recoverFailed=e.message;toast('COLMAP recovery failed · '+e.message);if(active&&selected===n)openSlam(n,{quiet:true})});
+  }
+  let detail;try{detail=api.resolveAdvanced(info.entry)}catch(e){setView('slam','SLAM · '+e.message);slamHost.hidden=false;slamHost.dataset.empty=e.message;return null}
   delete slamHost.dataset.empty;
   // The viewer-rail owns the 3D renderer, accumulation and splat panes; we only borrow its pane.
   api.slamPreview(detail);
   slamPaneHome=borrow(railParts().bagPane,slamHost,slamPaneHome);slamHost.hidden=false;
-  setView('slam',`SLAM · live map · depth ${detail.depth.mode} · pose ${detail.pose?.mode||'none'}`);
+  n.slamInfo={depth:info.depth.label,pose:info.pose.label,pending:!!info.depth.pending,poseFallback:!!info.pose.fallback||!!info.pose.recover};
+  paintSlamLabel(n);paintNode(n);redraw();
   setTimeout(()=>window.dispatchEvent(new Event('resize')),50);return detail;
 }
+function paintSlamLabel(n){
+  if(selected!==n||!n.slamInfo)return;
+  const de=upstream(n,'depth')?.node,progress=de?.type==='depth-enhance'&&de.backing.job?.state==='processing'?` · Depth Enhance: ${de.backing.job.stage||'running'}`:'',rec=n.recoverStage?` · ${n.recoverStage}`:'';
+  setView('slam',`SLAM · live map · depth: ${n.slamInfo.depth}${progress} · pose: ${n.slamInfo.pose}${rec}`);
+  slamLabel.textContent=`SLAM · LIVE MAP · ${n.slamInfo.pending?'sensor depth (metric) — enhancing…':/metric enhanced/.test(n.slamInfo.depth)?'METRIC enhanced depth (m)':n.slamInfo.depth}`;
+}
+document.addEventListener('studio-enhance-progress',()=>{if(active&&selected?.type==='slam')paintSlamLabel(selected)});
 
 // ============================== details / control panel ==============================
 const det=q('[data-det-body]'),detSub=q('[data-det-sub]');let liveUpdate=null;
@@ -455,6 +563,11 @@ function detSource(n){
   for(const [port,list] of Object.entries(n.classified.candidates)){if(!list.length)continue;
     const row=el('div','sk-row');const b=btn(port.toUpperCase(),`Show ${port} in the main playback`,'btn'+(n.settings.view===port?' primary':''));b.onclick=()=>select(n,port);
     row.append(b,select_(list.map(t=>[t,t]),n.settings.topics[port],v=>{n.settings.topics[port]=v;paintSource(n);save();if(n.settings.view===port)showView(n)},`${port} topic`));s.append(row)}
+  // Rotation (0/90/180/270 CW): auto-detected from orientation metadata or a transposed camera_info,
+  // overridable here. Applies to the main playback, the source tile and the SLAM back-projection.
+  const rot=section('Rotation');const info=getRotationInfo(n.captureId);
+  rot.append(field('Rotate',segmented([['auto','Auto'],['0','0°'],['90','90°'],['180','180°'],['270','270°']],info.override==null?'auto':String(info.override),v=>{setSourceRotation(n.captureId,v==='auto'?null:Number(v));renderDetails()},'Source rotation'),
+    `Effective ${info.effective}° clockwise · auto: ${info.detected?`${info.detected.deg}° (${info.detected.reason})`:'detecting…'}`));
   liveRecord(n);const m=section('Recording');m.append(el('p','sk-muted',`${n.record.item.name} · ${n.record.item.source||''}`));
   const ws=btn('Open recording workspace','Viewers · depth · poses · reconstruction for this recording (Flow page rail)');ws.onclick=()=>{exit();api.focusTopic(n.record,n.settings.topics.color||undefined);document.dispatchEvent(new CustomEvent('studio-workspace-open',{detail:{section:'viewers'}}))};m.append(ws);
 }
@@ -529,24 +642,28 @@ function detDE(n){
   const s=section('Node');s.append(toggle('On (off = pass the sensor depth through)',n.settings.enabled!==false,v=>{n.settings.enabled=v;save();paintNode(n);showView(n);renderDetails()}));
   const out=el('output','',aggressionLabel(n.settings.aggression));
   s.append(field('Aggression',range(0,1,.05,clampAggression(n.settings.aggression),v=>{n.settings.aggression=clampAggression(v);out.textContent=aggressionLabel(v);save();paintNode(n)},'Depth Enhance aggression'),'0 = keep sensor wherever valid and only fill holes · 1 = trust Depth Anything fully'),out);
-  s.append(field('Frames',select_([4,8,16,32].map(v=>[String(v),`${v} sampled frames`]),String(n.settings.frames||8),v=>{n.settings.frames=Number(v);save()},'Frames to enhance'),'Frames sampled across the recording (a short range is fast)'));
   const sensor=sourceTopic(n,'sensor'),color=sourceTopic(n,'color'),da=upstream(n,'da');
-  s.append(el('p','sk-muted',`Sensor: ${sensor?.topic||'not wired'} · Colour guide: ${color?.topic||'auto (same camera)'} · Depth Anything: ${da?'wired':'not wired'}`));
-  const r=section('Run');const run=btn('Run Depth Enhance','Per frame: robust affine fit of Depth Anything to the sensor metric depth, then fuse by aggression; output = dense metric depth at colour resolution','btn primary'),cancel=btn('Cancel'),status=el('p','sk-status');
-  const row=el('div','sk-row');row.append(run,cancel);r.append(row,status);
+  s.append(el('p','sk-muted',`Sensor: ${sensor?.topic||'not wired'} · Colour guide: ${color?.topic||'auto (same camera)'} · Depth Anything: ${da?'wired':'not wired'} · output: metric depth, Z16 mm`));
+  // Coverage: dense metric depth for SLAM (every Nth frame, whole recording or a window around the
+  // playhead, capped server-side at 800 frames), or the 8-frame quick check.
+  const cov=section('Coverage');
+  cov.append(field('Mode',segmented([['dense','Dense (for SLAM)'],['quick','Quick check · 8 frames']],n.settings.coverage==='quick'?'quick':'dense',v=>{n.settings.coverage=v;save();paintNode(n);renderDetails()},'Depth Enhance coverage')));
+  if(n.settings.coverage!=='quick'){
+    cov.append(field('Every',segmented([1,2,3,5,10].map(v=>[String(v),String(v)]),String(n.settings.stride||3),v=>{n.settings.stride=Number(v);save();paintNode(n);updateLiveDetails()},'Frame stride'),'Enhance every Nth colour frame (default 3)'));
+    cov.append(field('Range',segmented([['all','Whole recording'],['window','Around playhead']],n.settings.range==='window'?'window':'all',v=>{n.settings.range=v;save();paintNode(n);renderDetails()},'Coverage range')));
+    if(n.settings.range==='window')cov.append(field('Window ± seconds',select_([5,10,20,30,60].map(v=>[String(v),`± ${v} s`]),String(n.settings.windowSec||10),v=>{n.settings.windowSec=Number(v);save();paintNode(n)},'Window half-width'),'Centred on the playhead when the run starts'));
+  }
+  const estimate=el('small','sk-muted');cov.append(estimate);
+  const paintEstimate=()=>{const c=deCoverage(n),src=color||sensor;let frames=null;
+    if(src?.record?.source){const id=[...src.record.source.channels].find(([,ch])=>ch.topic===src.topic)?.[0],tl=src.record.source.chanTimeline.get(id)||[];
+      if(c.mode==='sampled')frames=Math.min(8,tl.length);else{const first=tl[0]?.t;let k=0,firstIn=null;tl.forEach((e,i)=>{const rel=Number(BigInt(e.t)-BigInt(first))/1e9;if((c.startSec!=null&&rel<c.startSec)||(c.endSec!=null&&rel>c.endSec))return;firstIn??=i;if((i-firstIn)%c.stride===0)k++});frames=Math.min(800,k)}}
+    estimate.textContent=frames==null?'':`≈ ${frames} metric frames · Depth Anything ≈ ${Math.round(frames*.6)}–${Math.round(frames*1.2)} s on this Mac${deReady(n)?' · output is current':n.backing.groundedCaptureId?' · settings changed since the last run':''}`};
+  const r=section('Run');const run=btn('Run Depth Enhance','Per frame: robust affine fit of Depth Anything to the sensor metric depth, then fuse by aggression; output = dense metric depth (Z16 mm) at colour resolution','btn primary'),cancel=btn('Cancel'),status=el('p','sk-status');
+  const row=el('div','sk-row');row.append(run,cancel);r.append(row,status,el('small','sk-muted','Wired into SLAM, an enabled Depth Enhance with no output for these settings runs automatically when the SLAM map opens.'));
   const cmp=section('Compare');const seg=segmented([['out','Enhanced'],['sensor','Sensor input']],n.view==='sensor'?'sensor':'out',v=>{n.view=v==='sensor'?'sensor':null;showView(n)},'Main view');cmp.append(seg);
-  run.onclick=async()=>{
-    if(!sensor)return toast('Wire a source DEPTH port into “sensor depth”');if(!da)return toast('Wire a Depth Anything node into “DA depth”');
-    const daNode=da.node,daModel=daModelId(daNode);
-    n.backing.job={state:'processing',stage:'Submitting',aggression:clampAggression(n.settings.aggression)};paintNode(n);paintStatus();redraw();
-    try{const g=await api.groundDepth({captureId:sensor.captureId,topic:color?.topic,depthTopic:sensor.topic,model:daModel,maxFrames:n.settings.frames||8,aggression:clampAggression(n.settings.aggression),
-        onJob:job=>{n.backing.job={...n.backing.job,id:job.id}},onStage:stage=>{n.backing.job={...n.backing.job,stage};paintNode(n);paintStatus();redraw()}});
-      if(!g)return;n.backing.groundedCaptureId=g.grounded.id;n.backing.job={state:'done',id:g.job.id,frames:g.frames,aggression:g.job.aggression??clampAggression(n.settings.aggression),output:g.grounded};
-      n.view=null;save();toast(`Depth Enhance ready · ${g.frames} frames`);if(selected===n)showView(n);
-    }catch(e){n.backing.job={...n.backing.job,state:'failed',error:e.message};toast(e.message)}finally{paintNode(n);paintStatus();redraw();save()}
-  };
+  run.onclick=async()=>{try{await runEnhance(n);if(selected===n)showView(n)}catch(e){toast(e.message)}};
   cancel.onclick=async()=>{const id=n.backing.job?.id;if(!id)return;try{await getJson(`/api/depth/ground/studies/${id}/cancel`,{method:'POST'})}catch(e){toast(e.message)}};
-  function paintStatus(){const j=n.backing.job;run.disabled=j?.state==='processing';cancel.hidden=j?.state!=='processing';status.textContent=j?(j.state==='processing'?j.stage||'Running…':j.state==='done'?`Done · ${j.frames} frames · aggression ${j.aggression}`:`Failed · ${j.error}`):''}
+  function paintStatus(){const j=n.backing.job;run.disabled=j?.state==='processing';cancel.hidden=j?.state!=='processing';status.textContent=j?(j.state==='processing'?j.stage||'Running…':j.state==='done'?`Done · ${j.frames} metric frames${j.coverage?.mode==='dense'?` (every ${j.coverage.stride})`:''} · aggression ${j.aggression}`:`Failed · ${j.error}`):'';paintEstimate()}
   paintStatus();
   const e=section('Extra output');const g=n.backing.groundedCaptureId&&api.record(n.backing.groundedCaptureId);
   if(g){const a=el('a','btn','Enhanced depth MCAP');a.href=g.item.url;a.download=g.item.name;e.append(a,el('p','sk-muted',`${GROUNDED} · Z16 mm · metric · ${g.item.name}`))}else e.append(el('p','sk-muted','Run the node to export its enhanced metric-depth MCAP (/arachnid/depth_grounded + camera_info).'));
@@ -556,23 +673,24 @@ function detSLAM(n){
   const s=section('Feeds');const lbl=p=>{const u=upstream(n,p);return u?`${u.node.type==='source'?u.node.settings.topics[u.port]:NODE_TYPES[u.node.type].title}`:'—'};
   for(const p of ['color','depth','thermal','pose'])s.append(el('div','sk-kv',`${p}: ${lbl(p)}`));
   if(upstream(n,'color')&&upstream(n,'thermal'))s.append(field('Colour points from',segmented([['rgb','RGB'],['thermal','Thermal']],n.settings.colour||'rgb',v=>{n.settings.colour=v;save()},'Point colour source')));
-  const p=section('Poses');p.append(field('Pose source',segmented(SLAM_POSE_MODES,n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);renderDetails()},'Pose source')));
-  if(n.settings.pose==='colmap'){
-    const c=n.backing.colmap,rec=btn(c?'Re-run COLMAP pose recovery':'Recover COLMAP poses','COLMAP pose recovery from the colour topic (global SfM, recorded intrinsics)'),st=el('p','sk-status',c?`COLMAP poses · ${c.topic}`:'Scale-ambiguous; ground the depth for metric scale');
-    rec.onclick=async()=>{const col=sourceTopic(n,'color');if(!col)return toast('Wire a source COLOR port into SLAM first');rec.disabled=true;st.textContent='Recovering poses…';
-      try{const job=await api.recoverPoses(col.record,col.topic,{maxFrames:32,onStage:x=>st.textContent='COLMAP · '+x});n.backing.colmap={captureId:job.output.id,topic:'/arachnid/pose_refined'};save();st.textContent='COLMAP poses ready';paintNode(n)}catch(e){st.textContent='Failed · '+e.message}finally{rec.disabled=false}};
-    p.append(rec,st);
-  }
+  const p=section('Poses');p.append(field('Pose source',segmented(SLAM_POSE_MODES,n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP.'));
+  const health=el('p','sk-status');p.append(health);
+  const c=n.backing.colmap,rec=btn(c?'Re-run COLMAP pose recovery':'Recover COLMAP poses','COLMAP pose recovery from the colour topic (global SfM, recorded intrinsics)'),st=el('p','sk-status',c?`COLMAP poses · ${c.topic} (unscaled)`:'');
+  rec.onclick=async()=>{rec.disabled=true;n.recoverFailed=null;n.backing.colmap=null;st.textContent='Recovering poses…';try{await recoverColmap(n);st.textContent='COLMAP poses ready';paintNode(n);if(selected===n)openSlam(n,{quiet:true})}catch(e){st.textContent='Failed · '+e.message}finally{rec.disabled=false}};
+  p.append(rec,st);
+  (async()=>{const base=sourceNodeOf(n),up=upstream(n,'pose'),topic=up?.node?.type==='source'?up.node.settings.topics[up.port]:base?.settings.topics.pose;const rec2=up?.node?.type==='source'?liveRecord(up.node):base&&liveRecord(base);
+    if(!topic||!rec2){health.textContent='No recorded pose topic · '+(n.backing.colmap?'using COLMAP':'COLMAP recovery available');return}
+    const h=await poseHealthFor(rec2,topic);health.textContent=poseHealthLabel(h,topic)+(h.valid?'':` · fallback: ${n.backing.colmap?'COLMAP (unscaled)':'COLMAP recovery (automatic when the map opens)'} · IMU: ${imuStatus(rec2).note}`);health.dataset.tone=h.valid?'':'warn'})();
   const r=section('Run');const run=btn('Run','Open the live map and accumulate posed depth frames','btn primary'),stop=btn('Stop','Pause the accumulation');const row=el('div','sk-row');row.append(run,stop);r.append(row);
-  run.onclick=async()=>{if(!openSlam(n))return;await new Promise(x=>setTimeout(x,400));const a=railParts().accumulation?.querySelector('button');if(a&&/Accumulate|Resume/.test(a.textContent))a.click()};
+  run.onclick=async()=>{if(!await openSlam(n))return;await new Promise(x=>setTimeout(x,400));const a=railParts().accumulation?.querySelector('button');if(a&&/Accumulate|Resume/.test(a.textContent))a.click()};
   stop.onclick=()=>{const a=railParts().accumulation?.querySelector('button');if(a&&a.textContent==='Pause')a.click()};
   // The viewer rail's own density (point budget) / voxel / accumulate / clear controls, borrowed.
   const acc=el('div','sk-borrowed');r.append(field('Density · voxel',acc,'100k–800k points · 1 / 2 / 5 cm voxels (the Advanced SLAM accumulation controls)'));accumHome=borrow(railParts().accumulation,acc,accumHome);
   const t=section('Train splat · LichtFeld');
   const ds=btn('Make metric dataset','Advanced SLAM: recorded metric poses + grounded-depth seeds → a LichtFeld COLMAP dataset'),dsSt=el('p','sk-status');
-  ds.onclick=async()=>{let entry;try{entry=slamEntry(n)}catch(e){return toast(e.message)}ds.disabled=true;dsSt.textContent='Preparing…';try{const job=await api.makeDataset(entry,{onStage:x=>dsSt.textContent='Dataset · '+x});dsSt.textContent=`Dataset ${job.datasetId} · ${job.dataset?.frames||''} frames`}catch(e){dsSt.textContent=e.message}finally{ds.disabled=false}};
+  ds.onclick=async()=>{let entry;try{entry=(await slamEntry(n)).entry}catch(e){return toast(e.message)}ds.disabled=true;dsSt.textContent='Preparing…';try{const job=await api.makeDataset(entry,{onStage:x=>dsSt.textContent='Dataset · '+x});dsSt.textContent=`Dataset ${job.datasetId} · ${job.dataset?.frames||''} frames`}catch(e){dsSt.textContent=e.message}finally{ds.disabled=false}};
   const host=el('div','sk-train-host');const load=btn('RTX 2080 · scanstation2…','Load the reconstruction run controls (worker status, datasets, CUDA target)'),local=btn('Local Metal · results…','LichtFeld results for this recording, with the local Apple GPU (Metal) training controls');
-  const base=()=>{try{return slamEntry(n).record}catch{const u=upstream(n,'color')||upstream(n,'depth');return u?.node?liveRecord(u.node)||null:null}};
+  const base=()=>{const b=sourceNodeOf(n);return b?liveRecord(b):null};
   load.onclick=async()=>{const rec=base();if(!rec)return toast('Wire the SLAM inputs first');host.replaceChildren(el('p','sk-muted','Loading training controls…'));try{const {mountReconstructionRun}=await import('./reconstruction-run-ui.js');n.trainRun?.dispose?.();host.replaceChildren();n.trainRun=mountReconstructionRun(host,{...rec.item,size:rec.item.bytes},{onCompleted:async()=>{}})}catch(e){host.replaceChildren(el('p','sk-status',e.message))}};
   local.onclick=()=>{const rec=base();if(!rec)return toast('Wire the SLAM inputs first');api.showReconstruction({...rec.item,size:rec.item.bytes},{focusResults:true})};
   const tr=el('div','sk-row sk-wrap');tr.append(ds,load,local);t.append(tr,dsSt,host);
@@ -584,6 +702,35 @@ function detCustom(n){
   if(!types.length)s.append(el('p','sk-muted','No custom node types yet. Create one with the wizard.'));
   if(n.backing.customNodeId){const paint=runButtons(n,{custom:true});liveUpdate=paint}
 }
+
+// ============================== source rotation ==============================
+async function detectSourceRotation(record){
+  try{
+    const src=record.source,chs=[...src.channels],schema=c=>src.schemas?.get(c.schemaId)?.name||'';
+    const color=chs.find(([,c])=>/Image$/.test(schema(c))&&/color|rgb|image/i.test(c.topic)&&!/depth|thermal|camera_info/i.test(c.topic));
+    if(!color){setDetectedRotation(record.item.id,{deg:0,source:'none',reason:'no colour topic'});return}
+    const stem=color[1].topic.replace(/\/(?:image\/data|image_raw|image)$/,''),info=chs.find(([,c])=>/CameraInfo$/.test(schema(c))&&(c.topic===stem+'/camera_info'||c.topic===stem+'/info/camera_info'||c.topic===color[1].topic+'/camera_info'));
+    const first=async([id])=>{const m=await indexedMessage(src,id,0);return decodeMessage(src,id,m)};
+    const img=await first(color),cam=info?await first(info):null,meta=color[1].metadata instanceof Map?Object.fromEntries(color[1].metadata):(color[1].metadata||{});
+    setDetectedRotation(record.item.id,detectRotation({imageWidth:img?.width,imageHeight:img?.height,info:cam,metadata:{...meta,...(img?.orientation!=null?{orientation:img.orientation}:{}),...(img?.rotation!=null&&typeof img.rotation!=='object'?{rotation:img.rotation}:{})}}));
+  }catch(e){setDetectedRotation(record.item.id,{deg:0,source:'none',reason:'detection failed · '+e.message})}
+}
+// Main playback (PRE / POST wells, Flow and Studio alike): rotate the frame canvases with CSS so the
+// overlay canvas, legends and transport drawing stay untouched.
+const rotSurfaces=['pre','post'].map(side=>$(`#${side}-canvas`)?.parentElement).filter(Boolean);
+function rotationOfCapture(id){if(!id)return 0;const own=getSourceRotation(id);if(own!=null)return own;const src=api.record(id)?.item?.sourceCaptureId;return (src&&getSourceRotation(src))||0}
+function applyDisplayRotation(){
+  const deg=rotationOfCapture(getViewedFrame()?.captureId);
+  for(const s of rotSurfaces){if(deg){s.dataset.rotate=deg;s.style.setProperty('--sk-fw',s.clientWidth+'px');s.style.setProperty('--sk-fh',s.clientHeight+'px')}else delete s.dataset.rotate}
+}
+const rotObserver=new ResizeObserver(()=>applyDisplayRotation());rotSurfaces.forEach(s=>rotObserver.observe(s));
+document.addEventListener('studio-playhead',applyDisplayRotation);document.addEventListener('studio-recording-selected',()=>setTimeout(applyDisplayRotation,0));
+document.addEventListener('studio-source-rotation',e=>{
+  applyDisplayRotation();
+  for(const t of tiles.querySelectorAll('.sk-tile[data-provider="catalog"]')){if(t.dataset.itemId!==e.detail?.captureId)continue;const face=t.querySelector('.sk-tile-face'),deg=getSourceRotation(t.dataset.itemId);if(deg)face.dataset.rotate=deg;else delete face.dataset.rotate}
+  if(active&&selected?.type==='source'&&selected.captureId===e.detail?.captureId)renderDetails();
+  if(active&&selected?.type==='slam'&&sourceNodeOf(selected)?.captureId===e.detail?.captureId)openSlam(selected,{quiet:true});
+});
 
 // ============================== persistence ==============================
 function save(){if(restoring)return;try{localStorage.setItem(STORE,JSON.stringify(serializeGraph({nodes:[...nodes.values()].map(n=>({...n,x:n.el?.offsetLeft??n.x,y:n.el?.offsetTop??n.y,backing:{...n.backing,job:n.backing.job?.state==='done'?n.backing.job:null}})),edges})))}catch{}}

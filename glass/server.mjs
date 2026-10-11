@@ -12,6 +12,7 @@ import {normalizeLibrary} from './library-state.js';
 import {FRONTEND,inspectCapture,recoveredModel,prepareRecoveredDataset} from './reconstruction.mjs';
 import {DEPTH_MODELS,DEPTH_MODEL_PROFILES,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateDepthStudyArtifacts} from './depth-pipeline.mjs';
 import {runDepthGround,depthEnhanceAggression} from './depth-ground.mjs';
+import {normalizeCoverage,coverageKey} from './depth-coverage.mjs';
 import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
@@ -131,13 +132,15 @@ function startDepthGround(spec){
  const maxDeltaMs=Number.isFinite(Number(spec.maxDeltaMs))?Number(spec.maxDeltaMs):30;
  // Depth Enhance (Studio sketch page): optional 0..1 sensor⊕model blend; absent = plain grounding.
  const aggression=depthEnhanceAggression(spec.aggression);
- const id=randomUUID(),dir=groundStudyDir(id),controller=new AbortController(),job={id,kind:'depth-ground',...(aggression==null?{}:{aggression}),state:'processing',stage:'Reading capture',started:new Date().toISOString()};
+ // Coverage: {mode:'dense',stride,startSec,endSec} feeds SLAM (every Nth frame, capped); absent = sampled maxFrames.
+ const coverage=normalizeCoverage(spec.coverage,{legacyMaxFrames:maxFrames});
+ const id=randomUUID(),dir=groundStudyDir(id),controller=new AbortController(),job={id,kind:'depth-ground',...(aggression==null?{}:{aggression}),coverage,state:'processing',stage:'Reading capture',started:new Date().toISOString()};
  jobs.set(id,job);groundControllers.set(id,controller);
  const task=Promise.resolve().then(async()=>{try{
-   const studyKey=createHash('sha256').update(JSON.stringify([sourceSignature,spec.topic,depthTopic??null,model,maxFrames,maxDeltaMs,DEPTH_MODEL_PROFILES[model]?.checkpointSha256??null])).digest('hex').slice(0,32);
-   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,maxDeltaMs,aggression,studyCache:{dir:path.join(groundRoot,'study-cache',studyKey)},signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
+   const studyKey=createHash('sha256').update(JSON.stringify([sourceSignature,spec.topic,depthTopic??null,model,coverageKey(coverage),maxDeltaMs,DEPTH_MODEL_PROFILES[model]?.checkpointSha256??null])).digest('hex').slice(0,32);
+   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,coverage,maxDeltaMs,aggression,studyCache:{dir:path.join(groundRoot,'study-cache',studyKey)},signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
    controller.signal.throwIfAborted();if(fileSignature(capture.path)!==sourceSignature)throw Error('Capture changed during grounding');
-   const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:aggression==null?`Metric-grounded depth · ${spec.topic}`:`Depth Enhance · aggression ${aggression} · ${spec.topic}`,sourceCaptureId:capture.id,...(aggression==null?{}:{aggression})};
+   const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:(aggression==null?`Metric-grounded depth · ${spec.topic}`:`Depth Enhance · aggression ${aggression} · ${spec.topic}`)+(coverage.mode==='dense'?` · every ${coverage.stride} frame(s) · ${result.frames} frames`:''),sourceCaptureId:capture.id,...(aggression==null?{}:{aggression}),coverage};
    catalog.set(output.id,output);save();
    Object.assign(job,{state:'done',stage:'Grounded metric depth ready',output:publicItem(output),depthTopic:result.depthTopic,infoTopic:result.infoTopic,frames:result.frames,verified:result.verified,counts:result.counts,depthSync:result.depthSync,provenance:{...result.provenance,fileSignature:sourceSignature},finished:new Date().toISOString()});
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}

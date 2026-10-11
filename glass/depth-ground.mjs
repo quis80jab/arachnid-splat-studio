@@ -14,6 +14,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {APP, openRecording} from './weave.mjs';
 import {runDepthCommand, runDepthStudy} from './depth-pipeline.mjs';
+import {normalizeCoverage} from './depth-coverage.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(path.join(APP, 'package.json'));
@@ -151,12 +152,14 @@ function storeStudy(dir, studyDir, study) {
   } catch (error) { fs.rmSync(tmp, {recursive: true, force: true}); console.error('Depth study cache not written:', error.message); }
 }
 
-export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, maxDeltaMs = 30, aggression = null,
+export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, coverage = null, maxDeltaMs = 30, aggression = null,
   studyCache = null, signal, onProgress = () => {}, env = process.env,
   pythonPath = process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs', 'depth-anything', 'bin', 'python'),
   runStudy = runDepthStudy, command = runDepthCommand} = {}) {
   if (!capture || !['mcap', 'bag'].includes(capture.kind)) throw Error('Grounding needs an MCAP or rosbag recording with a registered metric depth topic');
   aggression = depthEnhanceAggression(aggression);
+  // Dense coverage (every Nth frame, optional window, capped) feeds SLAM; sampled = the quick check.
+  const cover = normalizeCoverage(coverage, {legacyMaxFrames: maxFrames});
   if (fs.existsSync(outDir)) throw Error('Grounding output already exists');
   fs.mkdirSync(outDir, {recursive: true});
 
@@ -167,7 +170,7 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
     onProgress({stage: 'Reusing Depth Anything result for these frames'});
   } else {
     onProgress({stage: 'Depth Anything 3 · relative depth at colour resolution'});
-    study = await runStudy({capture, topic, depthTopic, outDir: studyDir, model, maxFrames, maxDeltaMs, signal, onProgress});
+    study = await runStudy({capture, topic, depthTopic, outDir: studyDir, model, maxFrames, coverage: cover, maxDeltaMs, signal, onProgress});
     signal?.throwIfAborted();
     if (studyCache?.dir && study?.inputs?.registration?.registered) storeStudy(studyCache.dir, studyDir, study);
   }
@@ -183,7 +186,8 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
   const groundDir = path.join(outDir, 'grounded');
   await command(pythonPath, [path.join(ROOT, 'tools', 'depth_ground.py'), '--sample-report', sampleReport, '--prediction', predictionDir, '--out', groundDir,
     ...(aggression == null ? [] : ['--aggression', String(aggression)])],
-    {cwd: ROOT, env, signal, onProgress, timeoutMs: 10 * 60 * 1000});
+    // ~1 s per 1280x720 frame for the robust fit + fusion; dense runs get a proportional budget.
+    {cwd: ROOT, env, signal, onProgress, timeoutMs: Math.max(10 * 60 * 1000, (study?.inputs?.counts?.sampled || study?.counts?.sampled || 0) * 4000)});
   signal?.throwIfAborted();
 
   const report = JSON.parse(fs.readFileSync(path.join(groundDir, 'report.json'), 'utf8'));
@@ -195,6 +199,6 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
   const written = await writeGroundedMcap(mcapOut, {frames, camera: report.camera, signal, aggression});
   return {out: written.out, frames: frames.length, depthTopic: written.depthTopic, infoTopic: written.infoTopic,
     verified: written.verified, report, counts: study.counts || null, depthSync: study.depthSync || null,
-    provenance: {captureId: capture.id, name: capture.name, topic, depthTopic: study.provenance?.depthTopic ?? depthTopic ?? null, model, maxFrames, maxDeltaMs,
+    provenance: {captureId: capture.id, name: capture.name, topic, depthTopic: study.provenance?.depthTopic ?? depthTopic ?? null, model, maxFrames, coverage: cover, maxDeltaMs,
       metricAnchor: 'recorded sensor depth topic', pose_source: null, scale_source: 'sensor-depth', aggression}};
 }
