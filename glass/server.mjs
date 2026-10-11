@@ -14,6 +14,7 @@ import {DEPTH_MODELS,DEPTH_MODEL_PROFILES,inspectBagCapture,runDepthStudy,safeSt
 import {runDepthGround,depthEnhanceAggression} from './depth-ground.mjs';
 import {normalizeCoverage,coverageKey} from './depth-coverage.mjs';
 import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
+import {runRgbdOdometry,normalizeRgbdRequest,RGBD_POSE_TOPIC,RGBD_POSE_LABEL,RGBD_PYTHON} from './rgbd-odometry.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {ingestVideoToMcap} from './video-ingest.mjs';
@@ -179,6 +180,32 @@ function startSlamViewerDataset(spec){
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{slamDatasetControllers.delete(id);slamDatasetTasks.delete(id)}});
  slamDatasetTasks.set(id,task);task.catch(error=>console.error('Could not persist SLAM dataset job:',error.message));return job;
+}
+// RGB-D odometry pose source (SLAM node "RGB-D odometry (metric)"): colour + METRIC depth →
+// tools/rgbd_odometry.py (Open3D) → a verified /arachnid/pose_rgbd MCAP in metres, registered as a
+// catalog capture the SLAM viewer consumes like a device VIO track. Mirrors startDepthGround.
+const rgbdRoot=path.join(WORK,'rgbd-odometry'),rgbdControllers=new Map(),rgbdTasks=new Map();
+function startRgbdOdometry(spec){
+ if(lifecycle.stopping)throw Error('Server is shutting down');
+ const request=normalizeRgbdRequest(spec),colorCapture=item(request.id),depthCapture=item(request.depthId);
+ const sig={color:fileSignature(colorCapture.path),depth:fileSignature(depthCapture.path)};
+ const id=randomUUID(),outDir=path.join(rgbdRoot,id),controller=new AbortController();
+ const job={id,kind:'rgbd-odometry',state:'processing',stage:'Queued · RGB-D odometry',request,started:new Date().toISOString()};
+ jobs.set(id,job);rgbdControllers.set(id,controller);
+ const task=Promise.resolve().then(async()=>{try{
+   const result=await runRgbdOdometry({colorCapture,depthCapture,request,outDir,signal:controller.signal,
+     onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null){job.completed=p.completed;job.total=p.total;job.stage=`RGB-D odometry · frame ${p.completed}/${p.total}`}}});
+   controller.signal.throwIfAborted();
+   if(fileSignature(colorCapture.path)!==sig.color||fileSignature(depthCapture.path)!==sig.depth)throw Error('A source recording changed during RGB-D odometry');
+   const len=result.stats?.trajectoryLengthM,base=path.basename(colorCapture.name,path.extname(colorCapture.name));
+   const output={id:'rgbd-'+id,name:`${base}-rgbd-poses.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),
+     source:`${RGBD_POSE_LABEL} · ${request.colorTopic} + ${request.depthTopic} · ${result.poses} poses${Number.isFinite(len)?` · ${len.toFixed(2)} m`:''}`,
+     sourceCaptureId:colorCapture.id,depthCaptureId:depthCapture.id,poseTopic:result.topic};
+   catalog.set(output.id,output);save();
+   Object.assign(job,{state:'done',stage:`Metric poses ready · ${result.poses} poses`,output:publicItem(output),topic:result.topic,poses:result.poses,stats:result.stats,verified:result.verified,finished:new Date().toISOString()});
+ }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
+ finally{rgbdControllers.delete(id);rgbdTasks.delete(id)}});
+ rgbdTasks.set(id,task);task.catch(error=>console.error('Could not persist RGB-D odometry job:',error.message));return job;
 }
 const trainedRoot=path.join(WORK,'lichtfeld-test');
 const viewerRoot=process.env.SPLAT_STUDIO_LICHTFELD_VIEWER||path.join(os.homedir(),'dev','arachnid-lichtfeld','src','visualizer','gui','resources','viewer');
@@ -557,6 +584,14 @@ async function handleRequest(req,res){try{
  }
  if(/^\/api\/depth\/ground\/studies\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST'){
   const id=url.pathname.split('/')[5],controller=groundControllers.get(id);if(!controller)return json(res,409,{error:'This grounding is not processing'});controller.abort();return json(res,202,{id,state:'cancelling'});
+ }
+ if(url.pathname==='/api/slam/rgbd-odometry'&&req.method==='GET'){const python=process.env.SPLAT_STUDIO_SLAM_REFINE_PYTHON||RGBD_PYTHON;return json(res,200,{label:RGBD_POSE_LABEL,topic:RGBD_POSE_TOPIC,python,runtimeReady:fs.existsSync(python)&&fs.existsSync(path.join(ROOT,'tools','rgbd_odometry.py'))})}
+ if(url.pathname==='/api/slam/rgbd-odometry/run'&&req.method==='POST'){
+  if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
+  return json(res,202,startRgbdOdometry(await body(req)));
+ }
+ if(/^\/api\/slam\/rgbd-odometry\/[a-f0-9-]{36}\/cancel$/.test(url.pathname)&&req.method==='POST'){
+  const id=url.pathname.split('/')[4],controller=rgbdControllers.get(id);if(!controller)return json(res,409,{error:'This RGB-D odometry run is not processing'});controller.abort();return json(res,202,{id,state:'cancelling'});
  }
  if(/^\/api\/depth\/studies\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST'){
   const id=url.pathname.split('/')[4],controller=depthControllers.get(id);if(!controller)return json(res,409,{error:'This depth study is not processing'});controller.abort();return json(res,202,{id,state:'cancelling'});

@@ -1,0 +1,11 @@
+# ~/.venvs/slam-refine — Open3D runtime for SLAM pose refinement / RGB-D odometry
+# (tools/rgbd_odometry.py, tools/pose_track_compare.py). Shared venv: keep open3d pinned at 0.19.0.
+#   uv venv -p 3.11 ~/.venvs/slam-refine
+#   VIRTUAL_ENV=~/.venvs/slam-refine uv pip install -r tools/slam_refine_requirements.txt
+# open3d also pulls dash/plotly/pandas/etc.; pin those from a working `uv pip freeze` if needed.
+open3d==0.19.0
+numpy==2.4.6
+mcap==1.4.0
+lz4==4.4.5
+zstandard==0.25.0
+opencv-python-headless==5.0.0.93

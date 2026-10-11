@@ -28,6 +28,7 @@ import {indexedMessage,decodeMessage} from './review-data.js';
 import {NODE_TYPES,PALETTE,DTYPES,connectionProblem,outputSpec,classifySourceTopics,sourcePortsFor,mergeSourceResults,isRecording,providerLabel,
   OVERLAY_MODES,hexToRgb,maskOverlayPixels,frameCountRows,summaryFrameFor,clampAggression,aggressionLabel,DA_SIZES,SLAM_POSE_MODES,viewerPoseMode,
   serializeGraph,normalizeSavedGraph} from './studio-sketch-state.js';
+import {RGBD_POSE_MODE,resolveRgbdPose,runRgbdOdometry,mountRgbdControls} from './studio-rgbd-pose.js';
 
 const api=window.studioWorkspaceApi;
 const STORE='studio-sketch-graph-v1',GROUNDED='/arachnid/depth_grounded';
@@ -306,7 +307,7 @@ function paintNode(n){
     if(n.backing.groundedCaptureId&&job?.state==='done'){done(deReady(n));set(`Metric depth · ${job.frames||''} frames${job.coverage?.mode==='dense'?` · every ${job.coverage.stride}`:' · quick check'} · aggression ${job.aggression??n.settings.aggression}${deReady(n)?'':' · settings changed'}`);return}
     set(miss.length?`Wire ${miss.map(p=>p==='da'?'Depth Anything':'sensor depth').join(' + ')}`:`Ready · ${n.settings.coverage==='quick'?'quick check':`every ${n.settings.stride||3} frames`} · aggression ${clampAggression(n.settings.aggression).toFixed(2)}`,miss.length?'warn':'');return;
   }
-  if(n.type==='slam'){const has=['color','depth','thermal','pose'].filter(p=>inputEdge(n,p));set(has.length?`Feeds: ${has.join(' · ')} · ${n.settings.pose==='colmap'?'COLMAP':'recorded'} poses`:'Wire depth (+ colour, pose)',has.includes('depth')?'':'warn');return}
+  if(n.type==='slam'){const has=['color','depth','thermal','pose'].filter(p=>inputEdge(n,p));set(has.length?`Feeds: ${has.join(' · ')} · ${{colmap:'COLMAP',rgbd:'RGB-D odometry'}[n.settings.pose]||'recorded'} poses`:'Wire depth (+ colour, pose)',has.includes('depth')?'':'warn');return}
   if(n.type==='custom'){const d=n.backing.customNodeId?api.custom.describe(n.backing.customNodeId):null;busy(d?.busy);done(d?.done);err(d?.state==='failed');set(d?`${d.name} · ${d.state}${d.error?' · '+d.error:''}`:n.settings.typeId?'Wire an image topic':'Choose a custom node type in Details','warn');return}
 }
 function refreshAll(){for(const n of nodes.values())paintNode(n);redraw()}
@@ -474,6 +475,7 @@ function imuStatus(record){
 /** Pose feed for SLAM: the wired (or the source's own) recorded pose topic when it is usable, else an
  *  automatic fallback — IMU VIO (not available here, said so) → COLMAP recovery (queued, then reopen). */
 async function resolvePose(n,base){
+  if(n.settings.pose==='rgbd')return resolveRgbdPose(n,rgbdCtx);
   if(n.settings.pose==='colmap'){
     if(n.backing.colmap&&api.record(n.backing.colmap.captureId))return {feed:{type:'topic',captureId:n.backing.colmap.captureId,topic:n.backing.colmap.topic},mode:'colmap',label:'COLMAP (unscaled)'};
     return {feed:null,mode:'none',label:'COLMAP poses not recovered yet',recover:true};
@@ -500,6 +502,8 @@ async function recoverColmap(n){
     n.backing.colmap={captureId:job.output.id,topic:'/arachnid/pose_refined'};save();return job}finally{n.recovering=null;n.recoverStage=''}});
   return n.recovering;
 }
+// RGB-D odometry (metric) pose source: studio-rgbd-pose.js owns the job + controls; it borrows these helpers.
+const rgbdCtx={api,upstream,sourceTopic,sourceNodeOf,liveRecord,depthFeedFor,queued,save:()=>save()};
 async function slamEntry(n){
   const depth=depthFeedFor(n),colorUp=n.settings.colour==='thermal'?upstream(n,'thermal')||upstream(n,'color'):upstream(n,'color')||upstream(n,'thermal');
   const base=sourceNodeOf(n),record=(base&&liveRecord(base))||api.record(depth.feed?.captureId);if(!record)throw Error('The SLAM base recording is not imported');
@@ -525,6 +529,9 @@ async function openSlam(n,{quiet=false}={}){
   if(info.pose.recover&&!n.recovering&&!n.recoverFailed){
     recoverColmap(n).then(()=>{if(active&&selected===n)openSlam(n,{quiet:true})}).catch(e=>{n.recoverFailed=e.message;toast('COLMAP recovery failed · '+e.message);if(active&&selected===n)openSlam(n,{quiet:true})});
   }
+  if(info.pose.run){const reopen=()=>{if(active&&selected===n)openSlam(n,{quiet:true})};
+    runRgbdOdometry(n,rgbdCtx,{onStage:()=>{document.dispatchEvent(new CustomEvent('studio-enhance-progress',{detail:n.id}));updateLiveDetails()}}).then(reopen).catch(e=>{toast('RGB-D odometry failed · '+e.message);reopen()})}
+  if(info.pose.importOutput&&!n.rgbdImporting){n.rgbdImporting=true;api.openCapture(info.pose.importOutput).then(()=>{n.rgbdImporting=false;if(active&&selected===n)openSlam(n,{quiet:true})}).catch(e=>{n.rgbdImporting=false;toast(e.message)})}
   let detail;try{detail=api.resolveAdvanced(info.entry)}catch(e){setView('slam','SLAM · '+e.message);slamHost.hidden=false;slamHost.dataset.empty=e.message;return null}
   delete slamHost.dataset.empty;
   // The viewer-rail owns the 3D renderer, accumulation and splat panes; we only borrow its pane.
@@ -536,7 +543,7 @@ async function openSlam(n,{quiet=false}={}){
 }
 function paintSlamLabel(n){
   if(selected!==n||!n.slamInfo)return;
-  const de=upstream(n,'depth')?.node,progress=de?.type==='depth-enhance'&&de.backing.job?.state==='processing'?` · Depth Enhance: ${de.backing.job.stage||'running'}`:'',rec=n.recoverStage?` · ${n.recoverStage}`:'';
+  const de=upstream(n,'depth')?.node,progress=de?.type==='depth-enhance'&&de.backing.job?.state==='processing'?` · Depth Enhance: ${de.backing.job.stage||'running'}`:'',rec=n.recoverStage?` · ${n.recoverStage}`:n.rgbdStage?` · ${n.rgbdStage}`:'';
   setView('slam',`SLAM · live map · depth: ${n.slamInfo.depth}${progress} · pose: ${n.slamInfo.pose}${rec}`);
   slamLabel.textContent=`SLAM · LIVE MAP · ${n.slamInfo.pending?'sensor depth (metric) — enhancing…':/metric enhanced/.test(n.slamInfo.depth)?'METRIC enhanced depth (m)':n.slamInfo.depth}`;
 }
@@ -673,11 +680,12 @@ function detSLAM(n){
   const s=section('Feeds');const lbl=p=>{const u=upstream(n,p);return u?`${u.node.type==='source'?u.node.settings.topics[u.port]:NODE_TYPES[u.node.type].title}`:'—'};
   for(const p of ['color','depth','thermal','pose'])s.append(el('div','sk-kv',`${p}: ${lbl(p)}`));
   if(upstream(n,'color')&&upstream(n,'thermal'))s.append(field('Colour points from',segmented([['rgb','RGB'],['thermal','Thermal']],n.settings.colour||'rgb',v=>{n.settings.colour=v;save()},'Point colour source')));
-  const p=section('Poses');p.append(field('Pose source',segmented(SLAM_POSE_MODES,n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP.'));
+  const p=section('Poses');p.append(field('Pose source',segmented([...SLAM_POSE_MODES,RGBD_POSE_MODE],n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP.'));
   const health=el('p','sk-status');p.append(health);
   const c=n.backing.colmap,rec=btn(c?'Re-run COLMAP pose recovery':'Recover COLMAP poses','COLMAP pose recovery from the colour topic (global SfM, recorded intrinsics)'),st=el('p','sk-status',c?`COLMAP poses · ${c.topic} (unscaled)`:'');
   rec.onclick=async()=>{rec.disabled=true;n.recoverFailed=null;n.backing.colmap=null;st.textContent='Recovering poses…';try{await recoverColmap(n);st.textContent='COLMAP poses ready';paintNode(n);if(selected===n)openSlam(n,{quiet:true})}catch(e){st.textContent='Failed · '+e.message}finally{rec.disabled=false}};
   p.append(rec,st);
+  if(n.settings.pose==='rgbd')liveUpdate=mountRgbdControls(p,n,rgbdCtx,{el,btn,field,segmented,onDone:()=>{paintNode(n);if(selected===n)openSlam(n,{quiet:true})}});
   (async()=>{const base=sourceNodeOf(n),up=upstream(n,'pose'),topic=up?.node?.type==='source'?up.node.settings.topics[up.port]:base?.settings.topics.pose;const rec2=up?.node?.type==='source'?liveRecord(up.node):base&&liveRecord(base);
     if(!topic||!rec2){health.textContent='No recorded pose topic · '+(n.backing.colmap?'using COLMAP':'COLMAP recovery available');return}
     const h=await poseHealthFor(rec2,topic);health.textContent=poseHealthLabel(h,topic)+(h.valid?'':` · fallback: ${n.backing.colmap?'COLMAP (unscaled)':'COLMAP recovery (automatic when the map opens)'} · IMU: ${imuStatus(rec2).note}`);health.dataset.tone=h.valid?'':'warn'})();
