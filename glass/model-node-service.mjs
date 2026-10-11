@@ -7,7 +7,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {PNG} from 'pngjs';
 import {APP, openRecording} from './weave.mjs';
 import {fileSignature} from './server-history.mjs';
-import {DEPTH_MODEL_PROFILES, packedImage, readImageDimensions, readValidatedPng, runDepthCommand} from './depth-pipeline.mjs';
+import {DEPTH_MODELS, DEPTH_MODEL_PROFILES, packedImage, readImageDimensions, readValidatedPng, runDepthCommand} from './depth-pipeline.mjs';
 import {
   modelNodeError as fail, digestBytes, captureRevision, sameCaptureRevision,
   openModelRecording, modelNodeWindow, inModelNodeWindow, createModelNodeReplacementResolver,
@@ -83,11 +83,11 @@ function specFrom(raw) {
 
 function modelRevision(models, id, adapter = 'auto') {
   const profile = has(DEPTH_MODEL_PROFILES, id) ? DEPTH_MODEL_PROFILES[id] : null;
-  if (profile && adapter !== 'onnx') return {id, name: 'Depth Anything 3 · Small', builtin: true,
+  if (profile && adapter !== 'onnx') return {id, name: DEPTH_MODELS.find(m => m.id === id)?.name || id, builtin: true,
     profile: clone(profile), path: null, bytes: null, mtime: profile.modelRevision,
     fileSignature: `${profile.modelRepository}@${profile.modelRevision}:${profile.checkpointSha256}:${profile.codeRevision}`,
     sha256: profile.checkpointSha256, probe: {framework: profile.producer, architecture: id}};
-  if (adapter === 'depth-anything') throw fail('Choose the pinned built-in Depth Anything model da3-small', 400);
+  if (adapter === 'depth-anything') throw fail(`Choose a pinned built-in Depth Anything model (${Object.keys(DEPTH_MODEL_PROFILES).join(', ')})`, 400);
   const entry = models.resolveFile(id);
   if (!entry || typeof entry.path !== 'string' || (entry.id != null && entry.id !== id)) throw fail('Model registry returned a different model', 409);
   const real = fs.realpathSync(entry.path), stat = fs.statSync(real);

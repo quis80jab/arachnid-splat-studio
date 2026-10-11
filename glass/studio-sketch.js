@@ -246,12 +246,13 @@ async function bind(a,fromPort,b,toPort){
     if(b.backing.annotationId)api.annotations.update(b.backing.annotationId,{mode:b.settings.exportMode||'all'});
   }
   if(b.type==='depth-anything'){
+    const modelId=daModelId(b);
     if(!src)throw Error('Depth Anything takes a source colour and depth topic');
     const id=b.backing.modelNodeId&&api.nn.config(b.backing.modelNodeId)?b.backing.modelNodeId:null;
-    if(toPort==='color'){if(id)api.nn.attachInput(id,src.record,src.topic);else{const m=api.nn.add(src.record,src.topic,{adapter:'depth-anything',modelId:'da3-small',output:'depth'});b.backing.modelNodeId=m.config.nodeId}}
+    if(toPort==='color'){if(id)api.nn.attachInput(id,src.record,src.topic);else{const m=api.nn.add(src.record,src.topic,{adapter:'depth-anything',modelId,output:'depth'});b.backing.modelNodeId=m.config.nodeId}}
     else{ // sensor depth → the DA node's depth reference port (same camera colour picked automatically)
       if(id){const cfg=api.nn.config(id);if(!cfg.depthEnhancement)api.nn.update(id,{depthEnhancement:true,depthSourceTopic:src.topic,depthReferenceConnected:false});api.nn.attachDepthReference(id,src.record,src.topic)}
-      else{const m=api.addDepthEnhancement(src.record,src.topic);if(!m)throw Error('Depth Anything node could not be created');b.backing.modelNodeId=m.config.nodeId}
+      else{const m=api.addDepthEnhancement(src.record,src.topic);if(!m)throw Error('Depth Anything node could not be created');b.backing.modelNodeId=m.config.nodeId;if(modelId!=='da3-small')api.nn.update(m.config.nodeId,{modelId})}
     }
     b.captureId=src.record.item.id;
   }
@@ -277,6 +278,7 @@ scroll.addEventListener('drop',e=>{const type=e.dataTransfer.getData('applicatio
   const n=addNode(type,{x:Math.max(0,(e.clientX-r.left)/zoom-100),y:Math.max(0,(e.clientY-r.top)/zoom-20)});select(n);save()});
 
 // ============================== node status ==============================
+function daModelId(n){return DA_SIZES.find(z=>z.id===(n.settings?.size||'mini')&&z.available)?.modelId||'da3-small'}
 function nnInfo(n){const id=n.backing.modelNodeId;return id?{cfg:api.nn.config(id),info:api.nn.describe(id),status:api.nn.status(id)}:null}
 function deState(n){return n.backing.job||null}
 function paintNode(n){
@@ -514,7 +516,7 @@ function depthColormapSection(){
 function detDA(n){
   const x=nnInfo(n),on=n.settings.enabled!==false;
   const s=section('Node');s.append(toggle('On (off = downstream nodes use the sensor depth)',on,v=>{n.settings.enabled=v;save();paintNode(n);showView(n);renderDetails()}));
-  s.append(field('Model size',segmented(DA_SIZES.map(z=>[z.id,z.label+(z.available?'':' · n/a')]),n.settings.size||'mini',v=>{const z=DA_SIZES.find(d=>d.id===v);if(!z.available){toast(z.note);renderDetails();return}n.settings.size=v;save()},'Depth Anything model size'),DA_SIZES.map(z=>`${z.label}: ${z.note}`).join(' · ')));
+  s.append(field('Model size',segmented(DA_SIZES.map(z=>[z.id,z.label+(z.available?'':' · n/a')]),n.settings.size||'mini',v=>{const z=DA_SIZES.find(d=>d.id===v);if(!z.available){toast(z.note);renderDetails();return}const id=n.backing.modelNodeId;if(id&&api.nn.config(id)){try{api.nn.update(id,{modelId:z.modelId})}catch(e){toast(e.message);renderDetails();return}}n.settings.size=v;save()},'Depth Anything model size'),DA_SIZES.map(z=>`${z.label}: ${z.note}`).join(' · ')));
   if(!x?.cfg){section('Input').append(el('p','sk-muted','Wire a source COLOR port (and the sensor DEPTH port as the reference) into this node.'));depthColormapSection();return}
   s.append(el('p','sk-muted',`Colour: ${x.cfg.inputConnected===false?'not connected':x.cfg.topic} · Depth reference: ${x.cfg.depthEnhancement?x.cfg.depthSourceTopic:'not connected'}`));
   const paintRun=runButtons(n);
@@ -535,7 +537,7 @@ function detDE(n){
   const cmp=section('Compare');const seg=segmented([['out','Enhanced'],['sensor','Sensor input']],n.view==='sensor'?'sensor':'out',v=>{n.view=v==='sensor'?'sensor':null;showView(n)},'Main view');cmp.append(seg);
   run.onclick=async()=>{
     if(!sensor)return toast('Wire a source DEPTH port into “sensor depth”');if(!da)return toast('Wire a Depth Anything node into “DA depth”');
-    const daNode=da.node,daModel=DA_SIZES.find(z=>z.id===(daNode.settings.size||'mini'))?.modelId||'da3-small';
+    const daNode=da.node,daModel=daModelId(daNode);
     n.backing.job={state:'processing',stage:'Submitting',aggression:clampAggression(n.settings.aggression)};paintNode(n);paintStatus();redraw();
     try{const g=await api.groundDepth({captureId:sensor.captureId,topic:color?.topic,depthTopic:sensor.topic,model:daModel,maxFrames:n.settings.frames||8,aggression:clampAggression(n.settings.aggression),
         onJob:job=>{n.backing.job={...n.backing.job,id:job.id}},onStage:stage=>{n.backing.job={...n.backing.job,stage};paintNode(n);paintStatus();redraw()}});

@@ -131,8 +131,28 @@ export function depthEnhanceAggression(value) {
   return n;
 }
 
+// studyCache {dir}: keep the Depth Anything study per (capture, topics, model, frames) so a
+// Depth Enhance re-run that only changes aggression skips the model and redoes the fusion.
+function cachedStudy(dir) {
+  try {
+    if (!dir || !fs.existsSync(path.join(dir, 'prediction', 'report.json')) || !fs.existsSync(path.join(dir, 'inputs', 'inputs.json'))) return null;
+    return JSON.parse(fs.readFileSync(path.join(dir, 'study.json'), 'utf8'));
+  } catch { return null; }
+}
+function storeStudy(dir, studyDir, study) {
+  const tmp = `${dir}.tmp-${process.pid}-${Date.now()}`;
+  try {
+    fs.mkdirSync(path.dirname(dir), {recursive: true});
+    fs.cpSync(path.join(studyDir, 'prediction'), path.join(tmp, 'prediction'), {recursive: true});
+    fs.cpSync(path.join(studyDir, 'inputs'), path.join(tmp, 'inputs'), {recursive: true});
+    fs.writeFileSync(path.join(tmp, 'study.json'), JSON.stringify(study));
+    fs.rmSync(dir, {recursive: true, force: true});
+    fs.renameSync(tmp, dir);
+  } catch (error) { fs.rmSync(tmp, {recursive: true, force: true}); console.error('Depth study cache not written:', error.message); }
+}
+
 export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, maxDeltaMs = 30, aggression = null,
-  signal, onProgress = () => {}, env = process.env,
+  studyCache = null, signal, onProgress = () => {}, env = process.env,
   pythonPath = process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs', 'depth-anything', 'bin', 'python'),
   runStudy = runDepthStudy, command = runDepthCommand} = {}) {
   if (!capture || !['mcap', 'bag'].includes(capture.kind)) throw Error('Grounding needs an MCAP or rosbag recording with a registered metric depth topic');
@@ -140,10 +160,17 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
   if (fs.existsSync(outDir)) throw Error('Grounding output already exists');
   fs.mkdirSync(outDir, {recursive: true});
 
-  const studyDir = path.join(outDir, 'study');
-  onProgress({stage: 'Depth Anything 3 · relative depth at colour resolution'});
-  const study = await runStudy({capture, topic, depthTopic, outDir: studyDir, model, maxFrames, maxDeltaMs, signal, onProgress});
-  signal?.throwIfAborted();
+  let studyDir = path.join(outDir, 'study');
+  let study = cachedStudy(studyCache?.dir);
+  if (study) {
+    studyDir = studyCache.dir;
+    onProgress({stage: 'Reusing Depth Anything result for these frames'});
+  } else {
+    onProgress({stage: 'Depth Anything 3 · relative depth at colour resolution'});
+    study = await runStudy({capture, topic, depthTopic, outDir: studyDir, model, maxFrames, maxDeltaMs, signal, onProgress});
+    signal?.throwIfAborted();
+    if (studyCache?.dir && study?.inputs?.registration?.registered) storeStudy(studyCache.dir, studyDir, study);
+  }
   const sampleReport = path.join(studyDir, 'inputs', 'inputs.json');
   const predictionDir = path.join(studyDir, 'prediction');
   if (!fs.existsSync(sampleReport) || !fs.existsSync(path.join(predictionDir, 'report.json'))) throw Error('Depth study did not produce a prediction and sample report');

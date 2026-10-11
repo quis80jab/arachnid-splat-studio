@@ -27,7 +27,9 @@ CODE_REPOSITORY = "https://github.com/ByteDance-Seed/Depth-Anything-3"
 CODE_REVISION = "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4"
 MODEL_REPOSITORY = "depth-anything/DA3-SMALL"
 MODEL_REVISION = "e08cab65ca0ec38e7826075418411ab90cab4da3"
-MODELS = {"da3-small": (MODEL_REPOSITORY, MODEL_REVISION)}
+MODELS = {"da3-small": (MODEL_REPOSITORY, MODEL_REVISION),
+          # Next size up, same Apache-2.0 licence (DA3 Large/Giant are CC BY-NC). 541,518,028-byte checkpoint.
+          "da3-base": ("depth-anything/DA3-BASE", "f4a6c9b3c95e41c82048423d3493a81ec3fa810e")}
 
 
 class Refusal(ValueError):
@@ -274,7 +276,7 @@ def _load_model(args):
     if device == "mps" and not torch.backends.mps.is_available():
         raise Refusal("MPS requested but unavailable")
     torch.set_num_threads(args.threads)
-    progress("model", message="Loading pinned DA3 small checkpoint", model=args.model, device=device)
+    progress("model", message=f"Loading pinned {args.model} checkpoint", model=args.model, device=device)
     snapshot = resolve_checkpoint(args.model, args.offline)
     # Same network and processors as api.py, but skip its eager, unused exporter
     # imports. In particular pycolmap + torch load conflicting libomp copies on Mac.

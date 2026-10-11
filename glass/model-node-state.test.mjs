@@ -11,6 +11,8 @@ test('preview has one frame while a whole-topic run retains full coverage settin
 });
 test('Depth Anything always uses float relative depth and the pinned model',()=>{
  const c={...config(),adapter:'depth-anything',modelId:''};const r=modelNodeRequest(c);assert.equal(r.modelId,'da3-small');assert.equal(r.output,'depth');assert.equal(modelNodeProblem(c),'');
+ assert.equal(modelNodeRequest({...c,modelId:'da3-base'}).modelId,'da3-base');
+ assert.equal(modelNodeRequest({...c,modelId:'yolo.pt'}).modelId,'da3-small');
 });
 test('custom models retain the explicit ONNX preprocessing contract',()=>{
  const c={...config(),adapter:'onnx',modelId:'local/custom.onnx'};c.onnx.mean=[.4,.5,.6];const r=modelNodeRequest(c);assert.deepEqual(r.onnx.mean,[.4,.5,.6]);assert.equal(modelNodeProblem(c),'');assert.match(modelNodeProblem({...c,onnx:{...c.onnx,std:[0,1,1]}}),/positive/);

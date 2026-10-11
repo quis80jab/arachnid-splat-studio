@@ -164,7 +164,7 @@ export function aggressionLabel(value) {
 // Depth Anything sizes offered on the node. Only the pinned DA3 Small checkpoint exists on this host.
 export const DA_SIZES = Object.freeze([
   {id: 'mini', label: 'Mini', modelId: 'da3-small', available: true, note: 'Depth Anything 3 · Small (pinned)'},
-  {id: 'med', label: 'Med', modelId: 'da3-base', available: false, note: 'DA3 Base is not pinned in tools/depth_anything_export.py on this host yet'},
+  {id: 'med', label: 'Med', modelId: 'da3-base', available: true, note: 'Depth Anything 3 · Base (pinned; first run downloads the 542 MB checkpoint)'},
 ]);
 export const SLAM_POSE_MODES = Object.freeze([['recorded', 'Recorded poses'], ['colmap', 'COLMAP']]);
 /** Map the SLAM node's pose choice onto the Advanced SLAM viewer's poseMode. */

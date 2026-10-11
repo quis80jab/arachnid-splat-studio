@@ -13,7 +13,8 @@ import {topicRole} from './reconstruction.mjs';
 const ROOT=path.dirname(fileURLToPath(import.meta.url));
 const {indexBag}=await import(pathToFileURL(path.join(APP,'lib/rosbag.mjs')));
 const {unfilter}=await import(pathToFileURL(path.join(APP,'lib/png-gray.mjs')));
-export const DEPTH_MODELS=[{id:'da3-small',name:'Depth Anything 3 · Small',representation:'relative-depth',metric:false}];
+export const DEPTH_MODELS=[{id:'da3-small',name:'Depth Anything 3 · Small',representation:'relative-depth',metric:false},
+  {id:'da3-base',name:'Depth Anything 3 · Base',representation:'relative-depth',metric:false}];
 // Reviewed producer/checkpoint identity, not an arbitrary name supplied by a tool.
 export const DEPTH_MODEL_PROFILES=Object.freeze({'da3-small':Object.freeze({
   producer:'depth-anything-3',modelRepository:'depth-anything/DA3-SMALL',
@@ -21,6 +22,13 @@ export const DEPTH_MODEL_PROFILES=Object.freeze({'da3-small':Object.freeze({
   codeRepository:'https://github.com/ByteDance-Seed/Depth-Anything-3',
   codeRevision:'3d835ec1a5802d64a8b8b15f817a1ab54809bfe4',
   checkpointSha256:'364492e38a3a06d221ac75da7f6621ada3f2361cd24fde11ba79091e9f40efcf'
+}),'da3-base':Object.freeze({
+  producer:'depth-anything-3',modelRepository:'depth-anything/DA3-BASE',
+  modelRevision:'f4a6c9b3c95e41c82048423d3493a81ec3fa810e',
+  codeRepository:'https://github.com/ByteDance-Seed/Depth-Anything-3',
+  codeRevision:'3d835ec1a5802d64a8b8b15f817a1ab54809bfe4',
+  // Hub LFS sha256 of model.safetensors at this revision (the same lookup reproduces da3-small's pinned hash).
+  checkpointSha256:'e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5'
 })});
 const readJSON=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const writeJSON=(file,value)=>fs.writeFileSync(file,JSON.stringify(value,null,2));

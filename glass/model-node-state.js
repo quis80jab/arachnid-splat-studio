@@ -78,7 +78,7 @@ export function modelNodeDefaults(captureId, topic, id) {
 export function modelNodeRequest(config, {preview=false, startSec, frameIndex}={}) {
   const request={...config,onnx:{...config.onnx},outputTopic:config.route==='replace'?config.topic:config.outputTopic};
   delete request.route;delete request.lastJobId;delete request.connected;delete request.x;delete request.y;
-  if(config.adapter==='depth-anything'){request.modelId='da3-small';request.output='depth'}
+  if(config.adapter==='depth-anything'){request.modelId=/^da3-(small|base)$/.test(config.modelId||'')?config.modelId:'da3-small';request.output='depth'}
   request.tiling=normalizeTiling(config.tiling??null).tiling;
   if(preview){request.maxFrames=1;request.stride=1;if(Number.isSafeInteger(frameIndex)&&frameIndex>=0)request.frameIndex=frameIndex;if(Number.isFinite(startSec))request.startSec=Math.max(0,startSec)}
   return request;

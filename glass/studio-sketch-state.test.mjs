@@ -99,7 +99,7 @@ test('Depth Enhance aggression, DA sizes and SLAM pose mode helpers', () => {
   assert.match(aggressionLabel(0), /keep sensor/);
   assert.match(aggressionLabel(1), /trust Depth Anything/);
   assert.match(aggressionLabel(.25), /sensor 75% \/ model 25%/);
-  assert.deepEqual(DA_SIZES.filter(d => d.available).map(d => d.modelId), ['da3-small']);
+  assert.deepEqual(DA_SIZES.filter(d => d.available).map(d => d.modelId), ['da3-small', 'da3-base']);
   assert.equal(viewerPoseMode('colmap', {hasRecordedPose: true}), 'colmap');
   assert.equal(viewerPoseMode('recorded', {hasRecordedPose: true}), 'vio');
 });

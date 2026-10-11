@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {pipeline} from 'node:stream/promises';
 import {Transform} from 'node:stream';
 import {APP,describeRecording,weaveTopics} from './weave.mjs';
 import {recoverPose} from './recover-pose.mjs';
 import {normalizeLibrary} from './library-state.js';
 import {FRONTEND,inspectCapture,recoveredModel,prepareRecoveredDataset} from './reconstruction.mjs';
-import {DEPTH_MODELS,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateDepthStudyArtifacts} from './depth-pipeline.mjs';
+import {DEPTH_MODELS,DEPTH_MODEL_PROFILES,inspectBagCapture,runDepthStudy,safeStudyArtifact,validateDepthStudyArtifacts} from './depth-pipeline.mjs';
 import {runDepthGround,depthEnhanceAggression} from './depth-ground.mjs';
 import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
@@ -134,7 +134,8 @@ function startDepthGround(spec){
  const id=randomUUID(),dir=groundStudyDir(id),controller=new AbortController(),job={id,kind:'depth-ground',...(aggression==null?{}:{aggression}),state:'processing',stage:'Reading capture',started:new Date().toISOString()};
  jobs.set(id,job);groundControllers.set(id,controller);
  const task=Promise.resolve().then(async()=>{try{
-   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,maxDeltaMs,aggression,signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
+   const studyKey=createHash('sha256').update(JSON.stringify([sourceSignature,spec.topic,depthTopic??null,model,maxFrames,maxDeltaMs,DEPTH_MODEL_PROFILES[model]?.checkpointSha256??null])).digest('hex').slice(0,32);
+   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,maxDeltaMs,aggression,studyCache:{dir:path.join(groundRoot,'study-cache',studyKey)},signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
    controller.signal.throwIfAborted();if(fileSignature(capture.path)!==sourceSignature)throw Error('Capture changed during grounding');
    const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:aggression==null?`Metric-grounded depth · ${spec.topic}`:`Depth Enhance · aggression ${aggression} · ${spec.topic}`,sourceCaptureId:capture.id,...(aggression==null?{}:{aggression})};
    catalog.set(output.id,output);save();

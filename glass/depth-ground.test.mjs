@@ -136,5 +136,16 @@ test('runDepthGround passes --aggression to depth_ground.py and records it in th
     await runDepthGround({capture: {id: 'cap', name: 'cap.mcap', kind: 'mcap'}, topic: '/d455/color', outDir: path.join(root, 'plain'), runStudy, command});
     assert.ok(!calls[0].includes('--aggression'));
     await assert.rejects(runDepthGround({capture: {id: 'cap', name: 'cap.mcap', kind: 'mcap'}, topic: '/c', outDir: path.join(root, 'bad'), aggression: 2, runStudy, command}), /aggression/);
+    // Study cache: the second run with a new aggression reuses Depth Anything and only re-fuses.
+    let studies = 0; const counting = async o => { studies++; return runStudy(o); };
+    const studyCache = {dir: path.join(root, 'cache', 'k1')}, stages = [];
+    await runDepthGround({capture: {id: 'cap', name: 'cap.mcap', kind: 'mcap'}, topic: '/d455/color', outDir: path.join(root, 'c1'), aggression: 0.2, studyCache, runStudy: counting, command});
+    calls.length = 0;
+    const again = await runDepthGround({capture: {id: 'cap', name: 'cap.mcap', kind: 'mcap'}, topic: '/d455/color', outDir: path.join(root, 'c2'), aggression: 0.8, studyCache, runStudy: counting, command, onProgress: p => p.stage && stages.push(p.stage)});
+    assert.equal(studies, 1);
+    assert.ok(stages.some(s => /Reusing Depth Anything/.test(s)));
+    assert.equal(calls[0][calls[0].indexOf('--prediction') + 1], path.join(studyCache.dir, 'prediction'));
+    assert.deepEqual(calls[0].slice(-2), ['--aggression', '0.8']);
+    assert.equal(again.provenance.aggression, 0.8);
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });
