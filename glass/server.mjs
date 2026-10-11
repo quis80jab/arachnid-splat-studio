@@ -14,6 +14,7 @@ import {DEPTH_MODELS,DEPTH_MODEL_PROFILES,inspectBagCapture,runDepthStudy,safeSt
 import {runDepthGround,depthEnhanceAggression} from './depth-ground.mjs';
 import {normalizeCoverage,coverageKey} from './depth-coverage.mjs';
 import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
+import {createSlamRefineService} from './slam-refine-service.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {ingestVideoToMcap} from './video-ingest.mjs';
@@ -180,6 +181,9 @@ function startSlamViewerDataset(spec){
  finally{slamDatasetControllers.delete(id);slamDatasetTasks.delete(id)}});
  slamDatasetTasks.set(id,task);task.catch(error=>console.error('Could not persist SLAM dataset job:',error.message));return job;
 }
+// SLAM drift tools (drift check / frame-to-map ICP / pose-graph loop closure) → metric pose MCAPs
+// registered as catalog captures the SLAM viewer consumes as a pose feed. See slam-refine.mjs.
+const slamRefine=createSlamRefineService({workRoot:WORK,jobs,getCapture:item,catalog,save,publicItem,fileSignature,lifecycle:{get stopping(){return lifecycle.stopping},track:t=>lifecycle.track(t)}});
 const trainedRoot=path.join(WORK,'lichtfeld-test');
 const viewerRoot=process.env.SPLAT_STUDIO_LICHTFELD_VIEWER||path.join(os.homedir(),'dev','arachnid-lichtfeld','src','visualizer','gui','resources','viewer');
 function trainedRunDir(id){if(!/^[A-Za-z0-9_-]{1,120}$/.test(id))throw Error('Invalid training run id');return path.join(trainedRoot,id)}
@@ -551,6 +555,7 @@ async function handleRequest(req,res){try{
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
   return json(res,202,startSlamViewerDataset(await body(req)));
  }
+ if(url.pathname.startsWith('/api/slam/refine/')&&await slamRefine.handle(req,res,url,{json,body,busy:()=>preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing')}))return;
  if(url.pathname==='/api/depth/ground/run'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
   return json(res,202,startDepthGround(await body(req)));
@@ -607,7 +612,7 @@ async function handleRequest(req,res){try{
  sendFile(req,res,full);
  }catch(error){const status=error.status??error.statusCode;if(!res.headersSent)json(res,Number.isInteger(status)&&status>=400&&status<600?status:400,sourceErrorPayload(error));else res.destroy()}}
 const server=http.createServer((req,res)=>{lifecycle.track(handleRequest(req,res))});
-const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,cudaReconstruction.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup,annotationJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();cudaReconstruction.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting();annotationJobs.stopAccepting()}});
+const lifecycle=createServerLifecycle({server,depthControllers,depthTasks,managedJobs:[reconstructionJobs.managedGroup,preparationJobs.managedGroup,cudaReconstruction.managedGroup,segmentationFrames.managedGroup,modelNodeJobs.managedGroup,annotationJobs.managedGroup],onStopping:()=>{captureImports.cancelAll();for(const c of slamRefine.controllers.values())c.abort();lifecycle.track(localLichtfeld.dispose());lifecycle.track(appleTraining.dispose());reconstructionJobs.stopAccepting();preparationJobs.stopAccepting();cudaReconstruction.stopAccepting();segmentationFrames.stopAccepting();modelNodeJobs.stopAccepting();annotationJobs.stopAccepting()}});
 lifecycle.install();
 reconstructionJobs.reconcileInterrupted();
 server.listen(PORT,'127.0.0.1',()=>console.log(`Studio review + feed weave: http://127.0.0.1:${PORT}`));

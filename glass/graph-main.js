@@ -103,7 +103,8 @@ function resolveSlamViewerDetail(entry){
  if(entry.poseMode==='ipad')pose={mode:'ipad',ipad:fill||anchor,metric:true};
  else if(entry.poseMode==='vio')pose={mode:'vio',vio:fill||anchor||vio,metric:true};
  else if(entry.poseMode==='fused')pose={mode:'fused',colmap:anchor,ipad:fill,vio};
- else pose=anchor?{mode:'colmap',colmap:anchor}:{mode:'none'};
+ // A metric COLMAP-convention track (Refined ICP / Optimised loop closure) skips the depth-overlap rescale.
+ else pose=anchor?{mode:'colmap',colmap:anchor,...(entry.poseMetric?{metric:true,metricFromDepth:false,metricSource:entry.poseMetric}:{})}:{mode:'none'};
  if(!['fused','vio'].includes(entry.poseMode)&&!anchor&&!fill)pose={mode:'none'};
  if(entry.poseMode==='vio'&&!pose.vio)pose={mode:'none'};
  return {capture:{id:base.id,name:base.name,source:base.source,ref:{url:base.url,kind:base.kind,id:base.id,name:base.name}},

@@ -23,6 +23,7 @@ import {renderSourceThumbnail} from './source-thumbnail.js';
 import {lockDepthRange,sharedDepthRange} from './depth-colormap.js';
 import {poseTrackHealth} from './slam-preview-data.js';
 import {poseHealthLabel} from './pose-sanitize.js';
+import {DRIFT_POSE_MODES,driftPoseFeed,mountDriftSection} from './studio-slam-drift.js';
 import {getSourceRotation,setSourceRotation,getRotationInfo,setDetectedRotation,detectRotation} from './source-rotation.js';
 import {indexedMessage,decodeMessage} from './review-data.js';
 import {NODE_TYPES,PALETTE,DTYPES,connectionProblem,outputSpec,classifySourceTopics,sourcePortsFor,mergeSourceResults,isRecording,providerLabel,
@@ -200,7 +201,7 @@ function addSourceNode(record,saved=null){
 function paintSource(n){for(const [port,p] of n.outs){p.title=`${port} · ${n.settings.topics[port]} · click then an input`;p.parentElement.querySelector('.sk-port-label').textContent=port}n.statusEl.textContent=n.statusEl.textContent||''}
 function addNode(type,at=null){
   if(type==='source')return;const spec=NODE_TYPES[type];
-  const defaults={nn:{display:'outline',opacity:.6,view:'raw',exportMode:'all'},'depth-anything':{enabled:true,size:'mini'},'depth-enhance':{enabled:true,aggression:.5,coverage:'dense',stride:3,range:'all',windowSec:10},slam:{pose:'recorded',colour:'rgb'},custom:{typeId:''}}[type];
+  const defaults={nn:{display:'outline',opacity:.6,view:'raw',exportMode:'all'},'depth-anything':{enabled:true,size:'mini'},'depth-enhance':{enabled:true,aggression:0,coverage:'dense',stride:3,range:'all',windowSec:10},slam:{pose:'recorded',colour:'rgb'},custom:{typeId:''}}[type];
   const n=newNode(type,at?{...at,settings:{...defaults,...(at.settings||{})}}:{settings:{...defaults}});
   makeCard(n,spec.title,spec.title.toUpperCase());
   for(const p of spec.inputs)portRow(n,'in',p);for(const p of spec.outputs)portRow(n,'out',p);
@@ -306,7 +307,7 @@ function paintNode(n){
     if(n.backing.groundedCaptureId&&job?.state==='done'){done(deReady(n));set(`Metric depth · ${job.frames||''} frames${job.coverage?.mode==='dense'?` · every ${job.coverage.stride}`:' · quick check'} · aggression ${job.aggression??n.settings.aggression}${deReady(n)?'':' · settings changed'}`);return}
     set(miss.length?`Wire ${miss.map(p=>p==='da'?'Depth Anything':'sensor depth').join(' + ')}`:`Ready · ${n.settings.coverage==='quick'?'quick check':`every ${n.settings.stride||3} frames`} · aggression ${clampAggression(n.settings.aggression).toFixed(2)}`,miss.length?'warn':'');return;
   }
-  if(n.type==='slam'){const has=['color','depth','thermal','pose'].filter(p=>inputEdge(n,p));set(has.length?`Feeds: ${has.join(' · ')} · ${n.settings.pose==='colmap'?'COLMAP':'recorded'} poses`:'Wire depth (+ colour, pose)',has.includes('depth')?'':'warn');return}
+  if(n.type==='slam'){const has=['color','depth','thermal','pose'].filter(p=>inputEdge(n,p));set(has.length?`Feeds: ${has.join(' · ')} · ${({colmap:'COLMAP',icp:'Refined (ICP)',optimized:'Optimised'})[n.settings.pose]||'recorded'} poses`:'Wire depth (+ colour, pose)',has.includes('depth')?'':'warn');return}
   if(n.type==='custom'){const d=n.backing.customNodeId?api.custom.describe(n.backing.customNodeId):null;busy(d?.busy);done(d?.done);err(d?.state==='failed');set(d?`${d.name} · ${d.state}${d.error?' · '+d.error:''}`:n.settings.typeId?'Wire an image topic':'Choose a custom node type in Details','warn');return}
 }
 function refreshAll(){for(const n of nodes.values())paintNode(n);redraw()}
@@ -474,6 +475,7 @@ function imuStatus(record){
 /** Pose feed for SLAM: the wired (or the source's own) recorded pose topic when it is usable, else an
  *  automatic fallback — IMU VIO (not available here, said so) → COLMAP recovery (queued, then reopen). */
 async function resolvePose(n,base){
+  const drift=await driftPoseFeed(n,api);if(drift)return drift;   // Refined (ICP) / Optimised (loop closure) tracks
   if(n.settings.pose==='colmap'){
     if(n.backing.colmap&&api.record(n.backing.colmap.captureId))return {feed:{type:'topic',captureId:n.backing.colmap.captureId,topic:n.backing.colmap.topic},mode:'colmap',label:'COLMAP (unscaled)'};
     return {feed:null,mode:'none',label:'COLMAP poses not recovered yet',recover:true};
@@ -505,7 +507,7 @@ async function slamEntry(n){
   const base=sourceNodeOf(n),record=(base&&liveRecord(base))||api.record(depth.feed?.captureId);if(!record)throw Error('The SLAM base recording is not imported');
   const color=colorUp?.node?.type==='source'?{type:'topic',captureId:colorUp.node.captureId,topic:colorUp.node.settings.topics[colorUp.port]}:null;
   const pose=await resolvePose(n,base);
-  return {record,depth,pose,entry:{record,feeds:{depth:depth.feed,color,pose:pose.feed},poseMode:pose.feed?(pose.mode==='colmap'?'colmap':'vio'):'colmap',poseFill:null}};
+  return {record,depth,pose,entry:{record,feeds:{depth:depth.feed,color,pose:pose.feed},poseMode:pose.feed?(pose.mode==='colmap'?'colmap':'vio'):'colmap',poseMetric:pose.metric||null,poseFill:null}};
 }
 let slamToken=0;
 async function openSlam(n,{quiet=false}={}){
@@ -673,11 +675,12 @@ function detSLAM(n){
   const s=section('Feeds');const lbl=p=>{const u=upstream(n,p);return u?`${u.node.type==='source'?u.node.settings.topics[u.port]:NODE_TYPES[u.node.type].title}`:'—'};
   for(const p of ['color','depth','thermal','pose'])s.append(el('div','sk-kv',`${p}: ${lbl(p)}`));
   if(upstream(n,'color')&&upstream(n,'thermal'))s.append(field('Colour points from',segmented([['rgb','RGB'],['thermal','Thermal']],n.settings.colour||'rgb',v=>{n.settings.colour=v;save()},'Point colour source')));
-  const p=section('Poses');p.append(field('Pose source',segmented(SLAM_POSE_MODES,n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP.'));
+  const p=section('Poses');p.append(field('Pose source',segmented([...SLAM_POSE_MODES,...DRIFT_POSE_MODES],n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP.'));
   const health=el('p','sk-status');p.append(health);
   const c=n.backing.colmap,rec=btn(c?'Re-run COLMAP pose recovery':'Recover COLMAP poses','COLMAP pose recovery from the colour topic (global SfM, recorded intrinsics)'),st=el('p','sk-status',c?`COLMAP poses · ${c.topic} (unscaled)`:'');
   rec.onclick=async()=>{rec.disabled=true;n.recoverFailed=null;n.backing.colmap=null;st.textContent='Recovering poses…';try{await recoverColmap(n);st.textContent='COLMAP poses ready';paintNode(n);if(selected===n)openSlam(n,{quiet:true})}catch(e){st.textContent='Failed · '+e.message}finally{rec.disabled=false}};
   p.append(rec,st);
+  mountDriftSection(n,{section,el,btn,api,queued,toast,save,slamEntry,reopen:()=>{if(selected===n){renderDetails();openSlam(n,{quiet:true})}}});
   (async()=>{const base=sourceNodeOf(n),up=upstream(n,'pose'),topic=up?.node?.type==='source'?up.node.settings.topics[up.port]:base?.settings.topics.pose;const rec2=up?.node?.type==='source'?liveRecord(up.node):base&&liveRecord(base);
     if(!topic||!rec2){health.textContent='No recorded pose topic · '+(n.backing.colmap?'using COLMAP':'COLMAP recovery available');return}
     const h=await poseHealthFor(rec2,topic);health.textContent=poseHealthLabel(h,topic)+(h.valid?'':` · fallback: ${n.backing.colmap?'COLMAP (unscaled)':'COLMAP recovery (automatic when the map opens)'} · IMU: ${imuStatus(rec2).note}`);health.dataset.tone=h.valid?'':'warn'})();

@@ -213,3 +213,14 @@ body.sketch-mode #transport > .dock-heading > :is(#review-source, #recording-cho
 .sk-tile-face[data-rotate="180"] img { transform: rotate(180deg); }
 .sk-tile-face[data-rotate="270"] img { transform: rotate(270deg) scale(1.34); }
 #sketch-slam-host .sk-slam-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- SLAM node · Drift check (studio-slam-drift.js) ---- */
+.sk-drift h5 { margin: 8px 0 4px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.sk-drift-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.sk-drift-table th, .sk-drift-table td { padding: 3px 4px; text-align: right; border-bottom: 1px solid rgba(127,127,127,.18); white-space: nowrap; }
+.sk-drift-table th:first-child { text-align: left; font-weight: 500; opacity: .8; }
+.sk-drift-table tr:first-child th { font-weight: 600; opacity: .9; }
+.sk-drift-table td.better { color: #2fbf71; }
+.sk-drift-table td.worse { color: #e5534b; }
+.sk-drift-compare { overflow-x: auto; }
+.sk-drift-table td small { display: block; opacity: .7; font-size: 10px; }

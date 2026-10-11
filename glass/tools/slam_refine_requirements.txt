@@ -1,0 +1,6 @@
+# Python for the SLAM drift tools (tools/slam_drift_metric.py, tools/slam_refine.py).
+# The server looks for SPLAT_STUDIO_SLAM_PYTHON, then ~/.venvs/slam-refine, then ~/.venvs/tsdf311
+# (which already has these on the Studio Mac).
+#   python3.11 -m venv ~/.venvs/slam-refine && ~/.venvs/slam-refine/bin/pip install -r tools/slam_refine_requirements.txt
+open3d==0.19.0
+numpy==2.4.6

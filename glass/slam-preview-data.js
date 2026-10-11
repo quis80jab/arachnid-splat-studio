@@ -581,6 +581,8 @@ export async function createAdvancedSlamSource(detail, {open, poseWindowMs = 200
   // COLMAP translations are unscaled. With metric depth (sensor / grounded), recover the metric scale
   // from how frame pairs' back-projected clouds overlap (pose-scale.js) so the map is not smeared.
   const metricDepth = detail.depth.mode === 'grounded' || detail.depth.mode === 'topic';
+  // Refined (ICP) / Optimised (loop closure) tracks share COLMAP's camera convention but are already metric.
+  if (poseMode === 'colmap' && track.length && detail.pose?.metric) { poseMetric = true; poseInfo = {...poseInfo, scaleSource: `metric track (${detail.pose.metricSource || 'refined'})`, metricTrack: detail.pose.metricSource || true}; }
   if (poseMode === 'colmap' && track.length > 1 && metricDepth && detail.pose?.metricFromDepth !== false) {
     try {
       const est = await estimateColmapScale(track);

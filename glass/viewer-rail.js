@@ -126,7 +126,7 @@ accStart.onclick=async()=>{
   const st=a.state,mode=s.posePairing.mode;
   if(st.error)status(bag,'Accumulation failed · '+st.error,'error');
   else if(st.done&&!st.posed)status(bag,'No frame had a usable recorded pose; nothing was accumulated','error');
-  else status(bag,`${st.cancelled?'Accumulation stopped':'Accumulated'} · ${st.posed} posed frames · ${st.points.toLocaleString()} points · ${mode==='native-ordinal'?'lockstep poses':mode==='native-timestamp'?`clock-paired poses ±${s.posePairing.windowMs} ms`:mode==='colmap'?'COLMAP poses':mode==='vio'||mode==='ipad'?'recorded poses':'timestamp poses'}${s.depthMode==='grounded'?' · metric enhanced depth':''}${poseNote?' · '+poseNote:''}`,st.posed?'ready':'idle');
+  else status(bag,`${st.cancelled?'Accumulation stopped':'Accumulated'} · ${st.posed} posed frames · ${st.points.toLocaleString()} points · ${mode==='native-ordinal'?'lockstep poses':mode==='native-timestamp'?`clock-paired poses ±${s.posePairing.windowMs} ms`:mode==='colmap'?(s.posePairing.metricTrack?`${s.posePairing.metricTrack==='optimized'?'optimised (loop closure)':'refined (ICP)'} metric poses`:'COLMAP poses'):mode==='vio'||mode==='ipad'?'recorded poses':'timestamp poses'}${s.depthMode==='grounded'?' · metric enhanced depth':''}${poseNote?' · '+poseNote:''}`,st.posed?'ready':'idle');
   bag.status.title=`${st.skipped} frames skipped without a pose · ${st.dropped} points dropped at the ${st.budget.toLocaleString()} budget · ${st.duplicates} voxel duplicates`;
   accumLabel();
 };
@@ -259,4 +259,4 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const pane of [b
 layout();clearSplat();
 if(window.studioRecordingSelection){latest=window.studioRecordingSelection;name.textContent=latest.capture?.name||name.textContent}
 // Studio sketch page (studio-sketch.js) borrows the 3D pane + accumulation bar while its SLAM node is selected.
-window.studioViewerRail={bagPane:bag.p,accumulation:accumBar};
+window.studioViewerRail={bagPane:bag.p,accumulation:accumBar,get posePairing(){return slam?.posePairing||null}};
