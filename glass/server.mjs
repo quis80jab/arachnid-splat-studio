@@ -14,11 +14,8 @@ import {DEPTH_MODELS,DEPTH_MODEL_PROFILES,inspectBagCapture,runDepthStudy,safeSt
 import {runDepthGround,depthEnhanceAggression} from './depth-ground.mjs';
 import {normalizeCoverage,coverageKey} from './depth-coverage.mjs';
 import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
-<<<<<<< HEAD
 import {createSlamRefineService} from './slam-refine-service.mjs';
-=======
 import {runRgbdOdometry,normalizeRgbdRequest,RGBD_POSE_TOPIC,RGBD_POSE_LABEL,RGBD_PYTHON} from './rgbd-odometry.mjs';
->>>>>>> slam-learned
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {ingestVideoToMcap} from './video-ingest.mjs';
@@ -185,11 +182,9 @@ function startSlamViewerDataset(spec){
  finally{slamDatasetControllers.delete(id);slamDatasetTasks.delete(id)}});
  slamDatasetTasks.set(id,task);task.catch(error=>console.error('Could not persist SLAM dataset job:',error.message));return job;
 }
-<<<<<<< HEAD
 // SLAM drift tools (drift check / frame-to-map ICP / pose-graph loop closure) → metric pose MCAPs
 // registered as catalog captures the SLAM viewer consumes as a pose feed. See slam-refine.mjs.
 const slamRefine=createSlamRefineService({workRoot:WORK,jobs,getCapture:item,catalog,save,publicItem,fileSignature,lifecycle:{get stopping(){return lifecycle.stopping},track:t=>lifecycle.track(t)}});
-=======
 // RGB-D odometry pose source (SLAM node "RGB-D odometry (metric)"): colour + METRIC depth →
 // tools/rgbd_odometry.py (Open3D) → a verified /arachnid/pose_rgbd MCAP in metres, registered as a
 // catalog capture the SLAM viewer consumes like a device VIO track. Mirrors startDepthGround.
@@ -216,7 +211,6 @@ function startRgbdOdometry(spec){
  finally{rgbdControllers.delete(id);rgbdTasks.delete(id)}});
  rgbdTasks.set(id,task);task.catch(error=>console.error('Could not persist RGB-D odometry job:',error.message));return job;
 }
->>>>>>> slam-learned
 const trainedRoot=path.join(WORK,'lichtfeld-test');
 const viewerRoot=process.env.SPLAT_STUDIO_LICHTFELD_VIEWER||path.join(os.homedir(),'dev','arachnid-lichtfeld','src','visualizer','gui','resources','viewer');
 function trainedRunDir(id){if(!/^[A-Za-z0-9_-]{1,120}$/.test(id))throw Error('Invalid training run id');return path.join(trainedRoot,id)}
