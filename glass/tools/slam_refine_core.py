@@ -152,8 +152,8 @@ class Params:
     loop_budget_r0: float = 6.0
     loop_budget_r_per_m: float = 1.0
     loop_budget_r_max: float = 15.0
-    loop_fb_t: float = 0.05           # forward/backward ICP agreement (i->j vs j->i)
-    loop_fb_r: float = 2.0
+    loop_fb_t: float = 0.10           # forward/backward ICP agreement (i->j vs j->i)
+    loop_fb_r: float = 3.0
     loop_cluster_t: float = 0.15      # neighbouring loops must imply the same drift correction
     loop_cluster_r: float = 4.0
     loop_residual_t: float = 0.10     # after optimising, loops the graph cannot satisfy are dropped
