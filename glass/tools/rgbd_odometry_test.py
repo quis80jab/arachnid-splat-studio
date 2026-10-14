@@ -121,6 +121,24 @@ class OdometryTest(unittest.TestCase):
         with self.assertRaises(ro.Refusal):
             ro.decode_depth({**msg, "depth_scale_m": None})
 
+    def test_cdr_payloads(self):
+        # arachnid packed-LE cdr (iPad / rig recordings), the layout reader/scan-viewer.js decodes.
+        import struct
+        fid = b"cam"
+        px = np.full((2, 3), 1500, "<u2").tobytes()
+        depth = struct.pack("<QH", 7, len(fid)) + fid + struct.pack("<IId", 3, 2, 0.001) + struct.pack("<I", len(px)) + px
+        d = ro.decode_cdr("arachnid.sensor.DepthImage", depth)
+        self.assertEqual((d["width"], d["height"], d["encoding"], d["depth_scale_m"]), (3, 2, "mono16", 0.001))
+        np.testing.assert_allclose(ro.decode_depth(d), 1.5)
+        rgb = bytes(range(18))
+        color = struct.pack("<QH", 7, len(fid)) + fid + struct.pack("<IIB", 3, 2, 1) + struct.pack("<I", len(rgb)) + rgb
+        c = ro.decode_cdr("arachnid.sensor.ColorImage", color)
+        self.assertEqual(c["encoding"], "rgb8")
+        self.assertEqual(ro.decode_color(c).shape, (2, 3, 3))
+        self.assertEqual(ro.decode_cdr("arachnid.sensor.CameraInfo", b'{"fx": 1}'), {"fx": 1})
+        with self.assertRaises(ro.Refusal):
+            ro.decode_cdr("arachnid.sensor.DepthImage", depth[:-4])
+
     def test_cli_mcap_round_trip_and_compare(self):
         from mcap.writer import Writer
         with tempfile.TemporaryDirectory() as tmp:

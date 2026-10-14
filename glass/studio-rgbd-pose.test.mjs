@@ -67,3 +67,33 @@ test('resolveRgbdPose: run when missing, metric topic feed when ready, re-run wh
   assert.match(resolveRgbdPose(slam, ctx).label, /failed · boom/);
   assert.equal(resolveRgbdPose(slam, ctx).run, undefined, 'no automatic retry loop after a failure');
 });
+
+test('shouldAutoRunRgbd: once, only on the rgbd choice with no current output, never over a running / failed job', async () => {
+  const {shouldAutoRunRgbd} = await import('./studio-rgbd-pose.js');
+  const {slam, ctx} = graph();
+  assert.equal(shouldAutoRunRgbd(slam, ctx), true);
+  slam.rgbdRunning = Promise.resolve(); assert.equal(shouldAutoRunRgbd(slam, ctx), false, 'no double start');
+  slam.rgbdRunning = null; slam.rgbdFailed = 'boom'; assert.equal(shouldAutoRunRgbd(slam, ctx), false, 'failures need an explicit re-run');
+  slam.rgbdFailed = null; slam.settings.pose = 'recorded'; assert.equal(shouldAutoRunRgbd(slam, ctx), false);
+  slam.settings.pose = 'rgbd';
+  const key = rgbdKey(rgbdInputs(slam, ctx));
+  slam.backing.rgbd = {key, captureId: 'rgbd-1', topic: RGBD_TOPIC, poses: 10};
+  const imported = graph({imported: new Set(['rgbd-1'])}); imported.slam.backing.rgbd = slam.backing.rgbd;
+  assert.equal(shouldAutoRunRgbd(imported.slam, imported.ctx), false, 'output for these settings exists');
+  imported.slam.settings.rgbdStride = 4;
+  assert.equal(shouldAutoRunRgbd(imported.slam, imported.ctx), true, 'settings changed → run again');
+});
+
+test('runRgbdOdometry: the status paints only once the job is marked running (no stale "not run yet")', async () => {
+  const {runRgbdOdometry} = await import('./studio-rgbd-pose.js');
+  const {slam, ctx} = graph();
+  let release; const gate = new Promise(r => { release = r; });
+  ctx.queued = fn => gate.then(fn);   // another server job holds the queue
+  const seen = [];
+  const run = runRgbdOdometry(slam, ctx, {onStage: s => seen.push([s, !!slam.rgbdRunning])});
+  assert.deepEqual(seen[0], ['RGB-D odometry · queued', true]);
+  assert.equal(runRgbdOdometry(slam, ctx), run, 'second call joins the running job');
+  globalThis.fetch = async () => ({ok: false, status: 500, json: async () => ({error: 'stop here'})});
+  release(); await assert.rejects(run, /stop here/);
+  assert.equal(slam.rgbdRunning, null); assert.equal(slam.rgbdFailed, 'stop here');
+});

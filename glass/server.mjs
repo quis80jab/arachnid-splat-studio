@@ -15,6 +15,7 @@ import {runDepthGround,depthEnhanceAggression} from './depth-ground.mjs';
 import {normalizeCoverage,coverageKey} from './depth-coverage.mjs';
 import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
 import {createSlamRefineService} from './slam-refine-service.mjs';
+import {createBuildIdRoute} from './studio-build-id.mjs';
 import {runRgbdOdometry,normalizeRgbdRequest,RGBD_POSE_TOPIC,RGBD_POSE_LABEL,RGBD_PYTHON} from './rgbd-odometry.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
@@ -46,6 +47,7 @@ import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs
 import {createCustomNodeStore,createCustomNodeRunner,dryRunCustomNode,draftAdapterWithClaude,claudeDraftStatus,adapterTemplate,pythonFor,ADAPTER_CONTRACT,CUSTOM_LABEL} from './custom-nodes.mjs';
 import {withThermalChannel,withThermalChannelAligned,isThermalChannel,readThermalMessage,attachThermalSidecar,stageBagForWeave} from './thermal-sidecar.mjs';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace'),PORT=Number(process.env.PORT)||8798;
+const buildIdRoute=createBuildIdRoute(ROOT);
 fs.mkdirSync(WORK,{recursive:true});
 const workspaces=createWorkspaceStore({dir:path.join(WORK,'workspaces'),normalizeState:normalizeWorkspaceState});
 const {createSourceRegistry}=await import(pathToFileURL(path.join(APP,'lib/sources.mjs')));
@@ -422,6 +424,7 @@ async function handleRequest(req,res){try{
  if(/^\/api\/segmentation\/runs\/[a-f0-9-]+\/cancel$/.test(url.pathname)&&req.method==='POST')return json(res,202,segmentationFrames.cancel(url.pathname.split('/')[4]));
  if(/^\/api\/segmentation\/runs\/[a-f0-9-]+\/[^/]+$/.test(url.pathname)&&req.method==='GET'){sendFile(req,res,segmentationFrames.artifact(url.pathname.split('/')[4],url.pathname.split('/')[5]));return}
  if(url.pathname==='/WORKER-V2-INTEGRATION.md'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(FRONTEND,'WORKER-V2-INTEGRATION.md')));return}
+ if(url.pathname==='/api/build-id'&&req.method==='GET')return json(res,200,buildIdRoute());
  if(url.pathname==='/api/catalog')return json(res,200,{items:[...catalog.values()].filter(i=>fs.existsSync(i.path)).map(publicItem),defaultId:null});
  if(url.pathname==='/api/library'&&req.method==='GET')return json(res,200,library);
  if(url.pathname==='/api/library'&&req.method==='PUT'){library=normalizeLibrary(await body(req));saveLibrary();return json(res,200,library)}

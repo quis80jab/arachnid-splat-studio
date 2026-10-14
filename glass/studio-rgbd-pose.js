@@ -6,7 +6,7 @@
 // no after-the-fact pose-scale.js. Self-contained: studio-sketch.js only routes the 'rgbd' pose
 // choice here (resolvePose / openSlam / detSLAM hooks) and passes its graph helpers in `ctx`.
 //
-// ctx = {api, upstream(n,port), sourceTopic(n,port), sourceNodeOf(n), liveRecord(node), depthFeedFor(n), queued(fn), save()}
+// ctx = {api, upstream(n,port), sourceTopic(n,port), sourceNodeOf(n), liveRecord(node), depthFeedFor(n), queued(fn), save(), onStage?(n, stage)}
 export const RGBD_POSE_MODE = Object.freeze(['rgbd', 'RGB-D odometry (metric)']);
 export const RGBD_TOPIC = '/arachnid/pose_rgbd';
 export const RGBD_DEPTH_CHOICES = Object.freeze([['sensor', 'Sensor depth'], ['feed', 'SLAM depth feed']]);
@@ -54,11 +54,18 @@ async function postJson(url, body) {
   return d;
 }
 
+/** Auto-run decision for the 'rgbd' pose choice: start only when the node is on RGB-D odometry, has
+ *  valid inputs, no output for the current settings, nothing running and no failure to show. */
+export function shouldAutoRunRgbd(n, ctx) {
+  if (n?.settings?.pose !== 'rgbd' || n.rgbdRunning || n.rgbdFailed) return false;
+  return !!resolveRgbdPose(n, ctx).run;
+}
+
 /** Start (queued behind the Studio's other server jobs), poll, import the pose capture. */
 export function runRgbdOdometry(n, ctx, {onStage = () => {}} = {}) {
   if (n.rgbdRunning) return n.rgbdRunning;
   const inputs = rgbdInputs(n, ctx), key = rgbdKey(inputs);
-  n.rgbdFailed = null; n.rgbdStage = 'RGB-D odometry · queued'; onStage(n.rgbdStage);
+  n.rgbdFailed = null; n.rgbdStage = 'RGB-D odometry · queued';
   n.rgbdRunning = ctx.queued(async () => {
     try {
       let job = await postJson('/api/slam/rgbd-odometry/run', {id: inputs.color.captureId, colorTopic: inputs.color.topic,
@@ -79,6 +86,9 @@ export function runRgbdOdometry(n, ctx, {onStage = () => {}} = {}) {
     } catch (e) { n.rgbdFailed = e.message; throw e; }
     finally { n.rgbdRunning = null; n.rgbdJobId = null; n.rgbdStage = ''; onStage(''); }
   });
+  // Paint only once rgbdRunning is set: a status painted before it would still read "not run yet"
+  // (and stay that way while the job waits in the queue behind another server job).
+  onStage(n.rgbdStage);
   return n.rgbdRunning;
 }
 
@@ -110,7 +120,9 @@ export function mountRgbdControls(host, n, ctx, {el, btn, field, segmented, onDo
     } catch (e) { text = e.message; tone = 'warn'; }
     status.textContent = text; status.dataset.tone = tone; run.disabled = !!n.rgbdRunning; cancel.disabled = !n.rgbdRunning;
   }
-  run.onclick = () => { n.backing.rgbd = null; runRgbdOdometry(n, ctx, {onStage: paint}).then(() => { paint(); onDone?.(); }).catch(() => paint()); paint(); };
+  // The details panel can be re-rendered while the job runs (importing its output changes the
+  // workspace): stage updates also go through ctx.onStage, which repaints whichever panel is current.
+  run.onclick = () => { n.backing.rgbd = null; runRgbdOdometry(n, ctx, {onStage: s => { paint(); ctx.onStage?.(n, s); }}).then(() => { paint(); onDone?.(); }).catch(() => { paint(); ctx.onStage?.(n, ''); }); paint(); };
   cancel.onclick = () => cancelRgbdOdometry(n).catch(e => { status.textContent = e.message; });
   paint();
   return paint;

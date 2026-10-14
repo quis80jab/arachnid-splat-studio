@@ -79,3 +79,18 @@ export function jobProgressText(job) {
   if (job.state === 'done') return `${job.stage || 'Done'}${job.seconds ? ` · ${job.seconds.toFixed(0)} s` : ''}`;
   return '';
 }
+
+/** Is one decoded depth message metric? Accepts 16-bit depth with a recorded scale (mono16 / 16UC1 /
+ *  Z16 + depth_scale_m — the same rule tools/rgbd_odometry.py applies) and float32 metres (32FC1).
+ *  Returns {metric, encoding, scaleM?, reason?}. */
+export const METRIC_U16 = Object.freeze(['mono16', '16UC1', 'z16', 'Z16']);
+export const METRIC_F32 = Object.freeze(['32FC1', 'float32', 'f32']);
+export function metricDepthInfo(d) {
+  if (!d || typeof d !== 'object') return {metric: false, reason: 'the depth message could not be decoded'};
+  const encoding = d.encoding || 'mono16';
+  if (METRIC_F32.includes(encoding)) return {metric: true, encoding, scaleM: 1};
+  if (!METRIC_U16.includes(encoding)) return {metric: false, encoding, reason: `${encoding} depth is not a metric format (needs mono16/16UC1/Z16 with depth_scale_m, or float32 metres)`};
+  const scale = d.depth_scale_m ?? d.depthScaleM;
+  if (scale != null) return Number.isFinite(Number(scale)) && Number(scale) > 0 ? {metric: true, encoding, scaleM: Number(scale)} : {metric: false, encoding, reason: `invalid depth_scale_m ${scale}`};
+  return {metric: false, encoding, reason: `${encoding} depth without depth_scale_m has no known unit`};
+}

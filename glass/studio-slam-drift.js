@@ -8,7 +8,8 @@
 //
 // Self-contained on purpose: studio-sketch.js only adds the pose options, asks driftPoseFeed() first
 // in resolvePose(), and mounts mountDriftSection() in the SLAM details panel.
-import {DRIFT_POSE_MODES, DRIFT_TOPICS, DRIFT_LABELS, driftRows, compareTable, gateText, jobProgressText, depthTermRows} from './slam-drift-view.js';
+import {DRIFT_POSE_MODES, DRIFT_TOPICS, DRIFT_LABELS, driftRows, compareTable, gateText, jobProgressText, depthTermRows, metricDepthInfo} from './slam-drift-view.js';
+import {indexedMessage, decodeMessage} from './review-data.js';
 
 export {DRIFT_POSE_MODES};
 const GROUNDED = '/arachnid/depth_grounded';
@@ -46,16 +47,46 @@ export async function driftPoseFeed(n, api) {
     label: `${DRIFT_LABELS[mode]} · metric${b.gate && !b.gate.passed ? ' · worse than its input (see Drift check)' : ''}`};
 }
 
+const metricProbe = new Map();   // captureId#topic -> Promise<metricDepthInfo>
+/** Decode the first message of a recorded depth topic and say whether it is metric (cached). */
+export function probeMetricDepth(api, captureId, topic) {
+  const key = `${captureId}#${topic}`;
+  if (!metricProbe.has(key)) metricProbe.set(key, (async () => {
+    const record = api.record(captureId);
+    if (!record?.source) return {metric: false, reason: 'the depth recording is not open'};
+    const ch = [...record.source.channels].find(([, c]) => c.topic === topic);
+    if (!ch) return {metric: false, reason: `${topic} is not in ${record.item.name}`};
+    try { return metricDepthInfo(decodeMessage(record.source, ch[0], await indexedMessage(record.source, ch[0], 0))); }
+    catch (e) { return {metric: false, reason: `${topic} could not be decoded · ${e.message}`}; }
+  })());
+  const p = metricProbe.get(key); p.then(r => { if (!r.metric) metricProbe.delete(key); }, () => metricProbe.delete(key));
+  return p;
+}
+
+/** Which metric depth the drift tools read: the Depth Enhance output, or the recorded sensor depth when
+ *  SLAM's depth feed is a metric source topic (no Depth Enhance needed). Throws a user-facing reason. */
+export async function driftDepthInput(depth, api) {
+  if (depth.feed?.grounded && depth.feed.topic === GROUNDED) return {id: depth.feed.captureId, topic: depth.feed.topic, kind: 'enhanced'};
+  if (depth.pending) throw Error('Depth Enhance is still running; drift tools need its metric output (or wire the source DEPTH port straight into SLAM)');
+  if (depth.feed?.type !== 'topic') throw Error('Drift tools need metric depth: wire the source DEPTH port (recorded sensor depth) or Depth Enhance into SLAM — Depth Anything alone is relative');
+  const record = api.record(depth.feed.captureId);
+  if (record && record.item.kind !== 'mcap') throw Error(`Drift tools read MCAP recordings; ${record.item.name} is a ${record.item.kind || 'non-MCAP'} source (convert it first, or use Depth Enhance)`);
+  const m = await probeMetricDepth(api, depth.feed.captureId, depth.feed.topic);
+  if (!m.metric) throw Error(`${depth.feed.topic} is not metric depth: ${m.reason}. Wire Depth Enhance into SLAM instead`);
+  return {id: depth.feed.captureId, topic: depth.feed.topic, kind: 'sensor', encoding: m.encoding};
+}
+
 /** The metric depth feed + the pose track a job should read, from the node's current SLAM inputs. */
 async function jobInputs(n, ctx, mode) {
   const {depth, pose, record} = await ctx.slamEntry(n);
-  if (!depth.feed?.grounded || depth.feed.topic !== GROUNDED) throw Error(depth.pending ? 'Depth Enhance is still running; drift tools need its metric output' : 'Drift tools need the metric Depth Enhance output wired into SLAM (Source → Depth Anything → Depth Enhance → SLAM)');
-  const depthIn = {id: depth.feed.captureId, topic: depth.feed.topic};
+  const {kind: depthKind, encoding: _enc, ...depthIn} = await driftDepthInput(depth, ctx.api);
   // Rotation prior: the recording's own orientation stream (on the Orin rig /arkit/pose is the D455
   // Madgwick orientation with zero translation — useless as a position track, good as a rotation check).
   const imuTopic = [...(record?.topics?.keys?.() || [])].find(t => /(^|\/)pose$/i.test(t) && !/^\/arachnid\//.test(t));
   const sensorTopic = [...(record?.topics?.keys?.() || [])].find(t => /depth$/i.test(t) && !/^\/arachnid\//.test(t));
-  const imu = {...(imuTopic ? {imu: {id: record.item.id, topic: imuTopic}} : {}), ...(sensorTopic ? {sensorDepth: {id: record.item.id, topic: sensorTopic}} : {})};
+  // The raw sensor depth splits pose term vs depth term — only meaningful when the job reads enhanced depth.
+  const withSensor = sensorTopic && depthKind === 'enhanced';
+  const imu = {...(imuTopic ? {imu: {id: record.item.id, topic: imuTopic}} : {}), ...(withSensor ? {sensorDepth: {id: record.item.id, topic: sensorTopic}} : {})};
   const rail = window.studioViewerRail?.posePairing;
   const colmap = n.backing.colmap && ctx.api.record(n.backing.colmap.captureId) ? n.backing.colmap : null;
   // The viewer's own COLMAP metric scale (pose-scale.js) when it is showing COLMAP; else the scale an
@@ -79,7 +110,7 @@ async function jobInputs(n, ctx, mode) {
   const withPrior = p => {
     if (imu.imu && p && imu.imu.id === p.id && imu.imu.topic === p.topic) (n.backing.drift ||= {}).priorIsTrack = `${p.id}#${p.topic}`;
     const skip = imu.imu && n.backing.drift?.priorIsTrack === `${imu.imu.id}#${imu.imu.topic}`;
-    const {imu: prior, ...rest} = imu; return {...(skip ? rest : imu), depth: depthIn, pose: p};
+    const {imu: prior, ...rest} = imu; return {...(skip ? rest : imu), depth: depthIn, depthKind, pose: p};
   };
   if (mode === 'drift') return withPrior(current() || fromColmap());
   // Refine starts from the current track (ARKit, RGB-D odometry or COLMAP), never from its own output.
@@ -100,15 +131,16 @@ export async function runDriftJob(n, mode, ctx) {
       // Optimising the ICP track: measure on the refine job's revisit pairs so Input → ICP → Optimised
       // in the before/after table are all evaluated on the same frame pairs.
       const pairs = mode === 'optimize' && inputs.pose.label === DRIFT_LABELS.icp ? n.backing.drift?.icp?.before?.revisitPairs : null;
-      slot.job = await postJson('/api/slam/refine/run', {mode, ...inputs, ...(pairs?.length ? {options: {revisitPairs: pairs}} : {})}); notify();
+      const {depthKind, ...body} = inputs;
+      slot.job = await postJson('/api/slam/refine/run', {mode, ...body, ...(pairs?.length ? {options: {revisitPairs: pairs}} : {})}); notify();
       const job = await poll(slot.job, j => { slot.job = j; notify(); });
       const d = n.backing.drift ||= {};
       const usedScale = job.report?.scale ?? job.scale;
       if (!inputs.pose.metric && Number.isFinite(usedScale)) d.colmapScale = {captureId: inputs.pose.id, scale: usedScale};
-      if (mode === 'drift') d.check = {track: inputs.pose.label, report: job.report, at: job.finished};
+      if (mode === 'drift') d.check = {track: inputs.pose.label, report: job.report, at: job.finished, depthKind: inputs.depthKind};
       else {
         d[mode === 'refine' ? 'icp' : 'optimized'] = {captureId: job.output.id, topic: job.topic, output: job.output, gate: job.gate,
-          before: job.before, after: job.after, input: inputs.pose.label, registeredOn: job.registeredOn, seconds: job.seconds, poses: job.poses, stats: job.refine || job.optimize || null};
+          before: job.before, after: job.after, input: inputs.pose.label, registeredOn: inputs.depthKind === 'sensor' ? 'sensor' : job.registeredOn, depthKind: inputs.depthKind, seconds: job.seconds, poses: job.poses, stats: job.refine || job.optimize || null};
         await ctx.api.openCapture(job.output);
         // Use the new track only when it is at least as consistent as its input (the gate).
         if (job.gate?.passed !== false) n.settings.pose = mode === 'refine' ? 'icp' : 'optimized';
@@ -124,7 +156,7 @@ export async function runDriftJob(n, mode, ctx) {
 export function mountDriftSection(n, ctx) {
   const {el, btn} = ctx, sec = ctx.section('Drift check');
   sec.dataset.driftCheck = '';
-  sec.append(el('p', 'sk-muted', 'Objective drift of the current pose track against the metric depth: revisits (same place, far apart in time), frame-to-frame ICP and the loop gap. Refine = frame-to-map ICP; Optimise = pose-graph loop closure (offline BA).'));
+  sec.append(el('p', 'sk-muted', 'Objective drift of the current pose track against the metric depth (Depth Enhance output, or the recorded sensor depth wired straight into SLAM): revisits (same place, far apart in time), frame-to-frame ICP and the loop gap. Refine = frame-to-map ICP; Optimise = pose-graph loop closure (offline BA).'));
   const row = el('div', 'sk-row sk-wrap'), check = btn('Drift check', 'Measure drift of the pose track SLAM uses now'),
     refine = btn('Refine (ICP)', 'Frame-to-map point-to-plane ICP of every depth frame against the previous frames → /arachnid/pose_icp'),
     optimize = btn('Optimise (loop closure)', 'Pose graph: ICP odometry + verified revisit loops, Levenberg–Marquardt with line-process pruning → /arachnid/pose_optimized'),
@@ -158,7 +190,7 @@ export function mountDriftSection(n, ctx) {
     out.replaceChildren();
     const d = n.backing.drift || {};
     if (d.check?.report) {
-      const box = el('div', 'sk-drift-check'); box.append(el('h5', '', `Drift check · ${d.check.track} poses${d.check.report.scale && d.check.report.scale !== 1 ? ` · scale ×${d.check.report.scale.toFixed(3)}` : ''}`));
+      const box = el('div', 'sk-drift-check'); box.append(el('h5', '', `Drift check · ${d.check.track} poses · ${d.check.depthKind === 'sensor' ? 'raw sensor depth' : 'enhanced depth'}${d.check.report.scale && d.check.report.scale !== 1 ? ` · scale ×${d.check.report.scale.toFixed(3)}` : ''}`));
       for (const r of driftRows(d.check.report)) { const kv = el('div', 'sk-kv', `${r.label}: ${r.value}${r.detail ? ` (${r.detail})` : ''}`); if (r.hint) kv.title = r.hint; box.append(kv); }
       const dt = depthTermRows(d.check.report);
       if (dt) {

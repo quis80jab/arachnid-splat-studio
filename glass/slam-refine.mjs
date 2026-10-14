@@ -23,6 +23,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {APP, openRecording} from './weave.mjs';
 import {runDepthCommand} from './depth-pipeline.mjs';
 import {sanitizePoseTrack, poseAt} from './pose-sanitize.js';
+import {decodeArachnidPayload} from './reader/scan-viewer.js';
+import {normalizeDepth} from './slam-preview-data.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(path.join(APP, 'package.json'));
@@ -77,32 +79,71 @@ async function readTopic(file, topic, each) {
   } finally { await opened.close(); }
 }
 
-/** Grounded / Depth Enhance depth: [{index, timeNs, width, height, depthScaleM, z16 (LE Buffer)}] + CameraInfo. */
+/** Any arachnid / Studio stream message (JSON, or CDR by schema — the recorded rig / iPad depth), decoded
+ * exactly as the viewer decodes it (reader/scan-viewer.js decodeArachnidPayload). */
+async function readDecodedTopic(file, topic, each, {stride = 1} = {}) {
+  const opened = await openRecording(file);
+  try {
+    const ch = [...opened.reader.channelsById.values()].find(c => c.topic === topic);
+    if (!ch) throw Error(`${path.basename(file)} has no ${topic} topic`);
+    if (ch.messageEncoding === 'ros1') throw Error(`${topic} is ROS1-encoded; convert the rosbag to an arachnid MCAP first`);
+    const schema = opened.reader.schemasById.get(ch.schemaId)?.name || '';
+    let k = 0;
+    for await (const m of opened.reader.readMessages({topics: [topic]})) { if (k++ % stride) continue; await each(decodeArachnidPayload(schema, ch.messageEncoding, m.data), m); }
+    return {channel: ch, count: Number(opened.reader.statistics?.channelMessageCounts.get(ch.id) || 0n)};
+  } finally { await opened.close(); }
+}
+async function topicCount(file, topic) {
+  const opened = await openRecording(file);
+  try { const ch = [...opened.reader.channelsById.values()].find(c => c.topic === topic); return ch ? Number(opened.reader.statistics?.channelMessageCounts.get(ch.id) || 0n) : 0; }
+  finally { await opened.close(); }
+}
+
+/** One decoded depth message → tightly packed LE Z16 + its metre scale. 16-bit depth goes through the
+ * SLAM viewer's own normalizeDepth (stride / endianness / depth_scale_m); float32 metres (32FC1) are
+ * quantised to millimetres (0 = invalid, beyond 65.535 m dropped). */
+export function depthToZ16(d) {
+  const enc = d?.encoding || 'mono16';
+  if (['32FC1', 'float32', 'f32'].includes(enc)) {
+    const {width: w, height: h} = d;
+    if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w < 1 || h < 1 || w * h > MAX_PIXELS) throw Error('Invalid depth dimensions');
+    const raw = toBuffer(d.data), step = d.step || w * 4, be = Boolean(d.is_bigendian || d.isBigEndian);
+    if (raw.length < (h - 1) * step + w * 4) throw Error('Incomplete depth rows');
+    const z16 = Buffer.alloc(w * h * 2);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const v = be ? raw.readFloatBE(y * step + x * 4) : raw.readFloatLE(y * step + x * 4), mm = Math.round(v * 1000);
+      z16.writeUInt16LE(Number.isFinite(v) && v > 0 && mm <= 65535 ? mm : 0, (y * w + x) * 2);
+    }
+    return {width: w, height: h, depthScaleM: .001, z16};
+  }
+  if (!['mono16', '16UC1', 'z16', 'Z16'].includes(enc)) throw Error(`SLAM refinement needs metric depth (Z16 / mono16 with depth_scale_m, or float32 metres); ${enc} is not one`);
+  if (!(d.width * d.height <= MAX_PIXELS)) throw Error('Invalid depth dimensions');
+  const n = normalizeDepth({...d, data: toBuffer(d.data)});
+  return {width: n.width, height: n.height, depthScaleM: n.depthScaleM, z16: Buffer.from(n.data.buffer, n.data.byteOffset, n.data.byteLength)};
+}
+
+/** Metric depth stream — Depth Enhance's /arachnid/depth_grounded (JSON Z16) or a recorded sensor
+ * depth topic (rig / iPad: JSON or CDR, Z16 / mono16 + depth_scale_m, or float32 metres):
+ * [{index, timeNs, width, height, depthScaleM, z16 (LE Buffer)}] + CameraInfo. Recordings with more
+ * than maxFrames depth frames are read at an even stride (frameStride in the result). */
 export async function readDepthStream(file, topic, {infoTopic = topic + '/camera_info', maxFrames = MAX_FRAMES, signal} = {}) {
   let camera = null;
-  try { await readTopic(file, infoTopic, d => { camera ??= d; }); } catch (e) { if (!/has no/.test(e.message)) throw e; }
+  try { await readDecodedTopic(file, infoTopic, d => { camera ??= d; }); } catch (e) { if (!/has no/.test(e.message)) throw e; }
+  const total = await topicCount(file, topic), stride = Math.max(1, Math.ceil(total / maxFrames));
   const frames = [];
-  await readTopic(file, topic, (d, m) => {
+  await readDecodedTopic(file, topic, (d, m) => {
     signal?.throwIfAborted();
-    if (frames.length >= maxFrames) throw Error(`More than ${maxFrames} depth frames; raise the Depth Enhance stride`);
-    const {width: w, height: h} = d, enc = d.encoding || 'mono16';
-    if (!['mono16', '16UC1', 'z16', 'Z16'].includes(enc)) throw Error(`SLAM refinement needs metric Z16 depth; ${enc} is not one`);
-    if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w < 1 || h < 1 || w * h > MAX_PIXELS) throw Error('Invalid depth dimensions');
-    const raw = toBuffer(d.data), step = d.step || w * 2, be = Boolean(d.is_bigendian || d.isBigEndian);
-    if (raw.length < (h - 1) * step + w * 2) throw Error('Incomplete depth rows');
-    const z16 = Buffer.alloc(w * h * 2);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = y * step + x * 2, b = (y * w + x) * 2; z16[b] = raw[a + (be ? 1 : 0)]; z16[b + 1] = raw[a + (be ? 0 : 1)]; }
-    const scale = d.depth_scale_m ?? d.depthScaleM ?? .001;
-    if (!Number.isFinite(scale) || scale <= 0) throw Error('Invalid recorded depth scale');
-    frames.push({index: frames.length, timeNs: m.logTime.toString(), width: w, height: h, depthScaleM: scale, z16, ...(d.source?.fit ? {fit: pickFit(d.source.fit)} : {})});
-  });
+    if (frames.length >= maxFrames) return;
+    const z = depthToZ16(d);
+    frames.push({index: frames.length, timeNs: m.logTime.toString(), ...z, ...(d.source?.fit ? {fit: pickFit(d.source.fit)} : {})});
+  }, {stride});
   if (!frames.length) throw Error(`${topic} has no depth frames`);
   if (!camera) throw Error('The depth stream carries no CameraInfo; refinement never invents calibration');
   let {fx, fy, cx, cy} = camera;
   if ((fx == null || fy == null) && Array.isArray(camera.K) && camera.K.length === 9) { fx ??= camera.K[0]; fy ??= camera.K[4]; cx ??= camera.K[2]; cy ??= camera.K[5]; }
   if (![fx, fy, cx, cy].every(Number.isFinite) || fx <= 0 || fy <= 0) throw Error('Depth CameraInfo has no usable pinhole intrinsics');
   const cw = camera.width || frames[0].width, ch = camera.height || frames[0].height, sx = frames[0].width / cw, sy = frames[0].height / ch;
-  return {intrinsics: {fx: fx * sx, fy: fy * sy, cx: cx * sx, cy: cy * sy, width: frames[0].width, height: frames[0].height}, frames};
+  return {intrinsics: {fx: fx * sx, fy: fy * sy, cx: cx * sx, cy: cy * sy, width: frames[0].width, height: frames[0].height}, frames, frameStride: stride};
 }
 
 const pickFit = f => ({a: f.a ?? null, b: f.b ?? null, weightedTrainingRmseM: f.weightedTrainingRmseM ?? null, weightedCorrelation: f.weightedCorrelation ?? null,
@@ -223,7 +264,7 @@ export async function writePoseMcap(outFile, {topic, frames, poseSource, metadat
 export async function runSlamRefine({mode, depth, pose, imu = null, sensorDepth = null, outDir, options = {}, signal, onProgress = () => {},
   python = slamRefinePython(), command = runDepthCommand, timeoutMs = 30 * 60 * 1000} = {}) {
   if (!SLAM_REFINE_MODES.includes(mode)) throw Error('Unknown SLAM refinement mode');
-  if (!depth?.path || !depth.topic) throw Error('Wire a metric depth feed (Depth Enhance / grounded depth) into SLAM first');
+  if (!depth?.path || !depth.topic) throw Error('Wire a metric depth feed (recorded sensor depth or Depth Enhance) into SLAM first');
   if (!pose?.path || !pose.topic) throw Error('SLAM refinement needs a pose track (COLMAP or a previous refinement)');
   const scale = pose.metric ? null : (Number.isFinite(Number(pose.scale)) && Number(pose.scale) > 0 ? Number(pose.scale) : null);
   fs.mkdirSync(outDir, {recursive: true});

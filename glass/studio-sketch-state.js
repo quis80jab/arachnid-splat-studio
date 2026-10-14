@@ -170,6 +170,58 @@ export const SLAM_POSE_MODES = Object.freeze([['recorded', 'Recorded poses'], ['
 /** Map the SLAM node's pose choice onto the Advanced SLAM viewer's poseMode. */
 export function viewerPoseMode(choice, {hasRecordedPose = false} = {}) { return choice === 'colmap' ? 'colmap' : hasRecordedPose ? 'vio' : 'colmap'; }
 
+// ---------------- canvas placement / graph reach ----------------
+const overlaps = (a, b, gx = 28, gy = 16) => !(a.x + a.w + gx <= b.x || a.x >= b.x + b.w + gx || a.y + a.h + gy <= b.y || a.y >= b.y + b.h + gy);
+const inside = (r, v, m = 8) => r.x >= v.x + m && r.y >= v.y + m && r.x + r.w <= v.x + v.w - m && r.y + r.h <= v.y + v.h - m;
+/**
+ * Where a new node goes on the canvas (plane coordinates, unzoomed). Prefers a free spot right of the
+ * anchor (the selected / last node), then below it, then any free spot in the visible area `view`
+ * ({x,y,w,h} — the scrolled viewport in plane units). Never overlaps `boxes`. Returns {x, y, visible}:
+ * visible=false means nothing fitted in view and the caller should scroll to the node.
+ */
+export function placeNewNode({boxes = [], size = {w: 220, h: 170}, view = {x: 0, y: 0, w: 900, h: 600}, anchor = null, source = false, step = 20} = {}) {
+  const {w, h} = size, free = p => boxes.every(b => !overlaps({x: p.x, y: p.y, w, h}, b));
+  const clampX = x => Math.max(8, Math.round(x)), clampY = y => Math.max(8, Math.round(y));
+  const candidates = [];
+  if (anchor && !source) {
+    const right = anchor.x + anchor.w + 60;
+    for (let dy = 0; dy <= 600; dy += step) candidates.push({x: right, y: anchor.y + dy}, ...(dy ? [{x: right, y: anchor.y - dy}] : []));
+    for (let dx = 0; dx <= 600; dx += 40) candidates.push({x: anchor.x + dx, y: anchor.y + anchor.h + 30});
+  }
+  // The visible area, row by row (sources keep to the left edge of the view).
+  const vx0 = view.x + 16, vy0 = view.y + 16, vx1 = view.x + view.w - w - 16, vy1 = view.y + view.h - h - 16;
+  for (let y = vy0; y <= Math.max(vy0, vy1); y += step) for (let x = vx0; x <= (source ? vx0 : Math.max(vx0, vx1)); x += 40) candidates.push({x, y});
+  const norm = candidates.map(p => ({x: clampX(p.x), y: clampY(p.y)}));
+  const hit = norm.find(p => free(p) && inside({...p, w, h}, view));
+  if (hit) return {...hit, visible: true};
+  // Nothing fits in view: first free spot near the anchor (or below everything), caller scrolls to it.
+  const near = norm.find(free);
+  if (near) return {...near, visible: false};
+  const bottom = boxes.reduce((m, b) => Math.max(m, b.y + b.h), 0);
+  return {x: clampX(anchor ? anchor.x : view.x + 16), y: clampY(bottom + 30), visible: false};
+}
+/** Scroll offsets (plane px × zoom) that bring box into the viewport, or null when already visible. */
+export function revealScroll(box, {scrollLeft, scrollTop, width, height, zoom = 1, margin = 24}) {
+  const x0 = box.x * zoom, y0 = box.y * zoom, x1 = (box.x + box.w) * zoom, y1 = (box.y + box.h) * zoom;
+  let left = scrollLeft, top = scrollTop;
+  if (x0 < scrollLeft + margin) left = x0 - margin; else if (x1 > scrollLeft + width - margin) left = Math.min(x0 - margin, x1 - width + margin);
+  if (y0 < scrollTop + margin) top = y0 - margin; else if (y1 > scrollTop + height - margin) top = Math.min(y0 - margin, y1 - height + margin);
+  left = Math.max(0, Math.round(left)); top = Math.max(0, Math.round(top));
+  return left === Math.round(scrollLeft) && top === Math.round(scrollTop) ? null : {left, top};
+}
+/** True when `nodeId` is `targetId` or feeds it through any chain of edges ([{from:{node}, to:{node}}]). */
+export function feedsInto(edges, targetId, nodeId) {
+  if (!targetId || !nodeId) return false;
+  const seen = new Set(), stack = [targetId];
+  while (stack.length) {
+    const id = stack.pop();
+    if (id === nodeId) return true;
+    if (seen.has(id)) continue; seen.add(id);
+    for (const e of edges) if (e.to.node === id) stack.push(e.from.node);
+  }
+  return false;
+}
+
 // ---------------- persistence ----------------
 export function serializeGraph({nodes = [], edges = []} = {}) {
   return {version: 1, nodes: nodes.map(n => ({id: n.id, type: n.type, x: Math.round(n.x), y: Math.round(n.y), captureId: n.captureId || null, backing: n.backing || null, settings: n.settings || {}})),

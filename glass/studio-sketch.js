@@ -28,8 +28,8 @@ import {getSourceRotation,setSourceRotation,getRotationInfo,setDetectedRotation,
 import {indexedMessage,decodeMessage} from './review-data.js';
 import {NODE_TYPES,PALETTE,DTYPES,connectionProblem,outputSpec,classifySourceTopics,sourcePortsFor,mergeSourceResults,isRecording,providerLabel,
   OVERLAY_MODES,hexToRgb,maskOverlayPixels,frameCountRows,summaryFrameFor,clampAggression,aggressionLabel,DA_SIZES,SLAM_POSE_MODES,viewerPoseMode,
-  serializeGraph,normalizeSavedGraph} from './studio-sketch-state.js';
-import {RGBD_POSE_MODE,resolveRgbdPose,runRgbdOdometry,mountRgbdControls} from './studio-rgbd-pose.js';
+  serializeGraph,normalizeSavedGraph,placeNewNode,revealScroll,feedsInto} from './studio-sketch-state.js';
+import {RGBD_POSE_MODE,resolveRgbdPose,runRgbdOdometry,mountRgbdControls,shouldAutoRunRgbd} from './studio-rgbd-pose.js';
 
 const api=window.studioWorkspaceApi;
 const STORE='studio-sketch-graph-v1',GROUNDED='/arachnid/depth_grounded';
@@ -145,7 +145,9 @@ function fitCanvas(){
   const l=Math.min(...list.map(n=>n.offsetLeft)),t=Math.min(...list.map(n=>n.offsetTop)),r=Math.max(...list.map(n=>n.offsetLeft+n.offsetWidth)),b=Math.max(...list.map(n=>n.offsetTop+n.offsetHeight));
   setZoom(Math.min(1,(scroll.clientWidth-36)/(r-l+24),(scroll.clientHeight-30)/(b-t+24)));scroll.scrollLeft=Math.max(0,(l-12)*zoom);scroll.scrollTop=Math.max(0,(t-12)*zoom);redraw();
 }
-function fitIfHidden(n){const z=zoom,x=n.el.offsetLeft*z-scroll.scrollLeft,y=n.el.offsetTop*z-scroll.scrollTop;if(x<0||y<0||x+n.el.offsetWidth*z>scroll.clientWidth||y+n.el.offsetHeight*z>scroll.clientHeight)fitCanvas()}
+// A new node must be visible without Fit: pan (never re-zoom) until its card is inside the viewport.
+function revealNode(n){if(!n?.el)return;const to=revealScroll({x:n.el.offsetLeft,y:n.el.offsetTop,w:n.el.offsetWidth,h:n.el.offsetHeight},{scrollLeft:scroll.scrollLeft,scrollTop:scroll.scrollTop,width:scroll.clientWidth,height:scroll.clientHeight,zoom});
+  if(to){scroll.scrollLeft=to.left;scroll.scrollTop=to.top;redraw()}}
 root.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>b.dataset.zoom==='fit'?fitCanvas():setZoom(zoom+(b.dataset.zoom==='+'?.1:-.1)));
 scroll.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.08:1/1.08))},{passive:false});
 function redraw(){
@@ -158,12 +160,14 @@ function redraw(){
   q('[data-canvas-empty]').hidden=nodes.size>0;
 }
 document.addEventListener('graph-layout',()=>{if(active)redraw()});scroll.addEventListener('scroll',redraw);
+let lastAdded=null;
+const boxOf=n=>({x:n.el.offsetLeft,y:n.el.offsetTop,w:n.el.offsetWidth,h:n.el.offsetHeight});
+/** A free spot in the VISIBLE canvas, next to the selected (else last added) node when possible. */
 function freePosition(w=230,h=150,type=''){
-  const boxes=[...nodes.values()].filter(n=>n.el).map(n=>({x:n.el.offsetLeft,y:n.el.offsetTop,w:n.el.offsetWidth,h:n.el.offsetHeight}));
-  // Sources stack in the first column; processing nodes fill rows to their right (left-to-right pipeline).
-  const minX=type==='source'?24:290,maxX=type==='source'?24:Math.max(560,(scroll.clientWidth||900)/Math.max(zoom,.7)-w-24);
-  for(let y=20;y<900;y+=30)for(let x=minX;x<=maxX;x+=40)if(boxes.every(b=>x+w+28<=b.x||x>=b.x+b.w+28||y+h+16<=b.y||y>=b.y+b.h+16))return {x,y};
-  return {x:24+nodes.size*30,y:20+nodes.size*20};
+  const boxes=[...nodes.values()].filter(n=>n.el).map(boxOf);
+  const view={x:scroll.scrollLeft/zoom,y:scroll.scrollTop/zoom,w:(scroll.clientWidth||900)/zoom,h:(scroll.clientHeight||600)/zoom};
+  const anchorNode=[selected,lastAdded].find(n=>n?.el&&nodes.has(n.id));
+  return placeNewNode({boxes,size:{w,h},view,anchor:anchorNode?boxOf(anchorNode):null,source:type==='source'});
 }
 function makeCard(n,title,badge){
   const c=el('section','card glass sketch-node');c.dataset.sketchId=n.id;c.dataset.sketchType=n.type;c.style.left=n.x+'px';c.style.top=n.y+'px';
@@ -185,7 +189,7 @@ function portRow(n,direction,spec){
 function newNode(type,props={}){
   const pos=props.x!=null?{x:props.x,y:props.y}:freePosition(type==='source'?250:220,type==='slam'?190:170,type);
   const n={id:props.id||crypto.randomUUID(),type,x:pos.x,y:pos.y,ins:new Map(),outs:new Map(),captureId:props.captureId||null,backing:props.backing||{},settings:props.settings||{},view:null};
-  nodes.set(n.id,n);return n;
+  nodes.set(n.id,n);if(props.x==null)lastAdded=n;return n;
 }
 function addSourceNode(record,saved=null){
   const existing=[...nodes.values()].find(n=>n.type==='source'&&n.captureId===record.item.id);if(existing&&!saved){select(existing);return existing}
@@ -197,7 +201,7 @@ function addSourceNode(record,saved=null){
   n.portsEl.append(el('small','sk-meta',`${providerLabel(record.item.provider)} · ${record.item.kind?.toUpperCase()} · ${record.source.channels.size} topics`));
   for(const p of ports)portRow(n,'out',p);
   if(!ports.length)n.statusEl.textContent='No colour, depth, thermal or pose topic in this recording';
-  paintSource(n);redraw();void detectSourceRotation(record);if(!saved){select(n);save();fitIfHidden(n)}return n;
+  paintSource(n);redraw();void detectSourceRotation(record);if(!saved){select(n);save();revealNode(n)}return n;
 }
 function paintSource(n){for(const [port,p] of n.outs){p.title=`${port} · ${n.settings.topics[port]} · click then an input`;p.parentElement.querySelector('.sk-port-label').textContent=port}n.statusEl.textContent=n.statusEl.textContent||''}
 function addNode(type,at=null){
@@ -206,7 +210,7 @@ function addNode(type,at=null){
   const n=newNode(type,at?{...at,settings:{...defaults,...(at.settings||{})}}:{settings:{...defaults}});
   makeCard(n,spec.title,spec.title.toUpperCase());
   for(const p of spec.inputs)portRow(n,'in',p);for(const p of spec.outputs)portRow(n,'out',p);
-  paintNode(n);redraw();if(!at){select(n);save();fitIfHidden(n)}return n;
+  paintNode(n);redraw();if(!at){select(n);save();revealNode(n)}return n;
 }
 function removeNode(n){
   try{
@@ -214,9 +218,14 @@ function removeNode(n){
     if(n.backing.annotationId)document.querySelector(`[data-annotation-node-id="${n.backing.annotationId}"] .head button`)?.click();
     if(n.backing.customNodeId)api.custom.remove(n.backing.customNodeId);
   }catch(e){toast(e.message);return}
+  const fed=selected&&selected!==n&&feedsInto(edges,selected.id,n.id);
+  const downstream=edges.filter(e=>e.from.node===n.id).map(e=>nodes.get(e.to.node)).filter(Boolean);
   for(const e of edges.filter(e=>e.from.node===n.id||e.to.node===n.id))removeEdge(e,{unbind:false});
+  for(const x of downstream)paintNode(x);
+  if(lastAdded===n)lastAdded=null;
   if(selected===n){selected=null;renderDetails();hideOverlay();document.body.dataset.sketchView='pre'}
   cardObserver.unobserve(n.el);n.el.remove();nodes.delete(n.id);redraw();save();
+  if(fed)afterWiring(selected.id,{wasUpstream:true});
 }
 
 // ---------------- wiring ----------------
@@ -229,7 +238,14 @@ async function connect(from,to){
   for(const e of edges.filter(e=>e.to.node===b.id&&e.to.port===to.port))removeEdge(e,{unbind:false});
   const e=addEdge(a,from.port,b,to.port);
   if(!restoring)try{await bind(a,from.port,b,to.port)}catch(err){removeEdge(e,{unbind:false});throw err}
-  paintNode(b);save();if(selected===b)renderDetails();
+  paintNode(b);save();afterWiring(b.id);
+}
+/** An edge into `changedId` was added / removed: when that node is the selected one or feeds it, the
+ *  details and the main view (SLAM map, Depth Enhance input, NN input…) depend on it — refresh both. */
+function afterWiring(changedId,{wasUpstream=false}={}){
+  if(!active||!selected||restoring)return;
+  if(!wasUpstream&&!feedsInto(edges,selected.id,changedId))return;
+  if(!detailsBusy())renderDetails();showView(selected);
 }
 function addEdge(a,fromPort,b,toPort){
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.classList.add('sk-edge');path.dataset.dtype=outputSpec(a.type,fromPort)?.dtype||'';edgesSvg.append(path);
@@ -237,7 +253,7 @@ function addEdge(a,fromPort,b,toPort){
   const e={from:{node:a.id,port:fromPort},to:{node:b.id,port:toPort},fromEl:a.outs.get(fromPort),toEl:b.ins.get(toPort),path,remove};
   remove.onclick=ev=>{ev.stopPropagation();removeEdge(e)};edges.push(e);redraw();return e;
 }
-function removeEdge(e,{unbind=true}={}){edges=edges.filter(x=>x!==e);e.path.remove();e.remove.remove();const b=nodes.get(e.to.node);if(unbind&&b){b.unbound=e.to.port;paintNode(b);if(selected===b)renderDetails()}redraw();save()}
+function removeEdge(e,{unbind=true}={}){edges=edges.filter(x=>x!==e);e.path.remove();e.remove.remove();const b=nodes.get(e.to.node);if(unbind&&b){b.unbound=e.to.port;paintNode(b);afterWiring(b.id)}redraw();save()}
 const inputEdge=(n,port)=>edges.find(e=>e.to.node===n.id&&e.to.port===port);
 function upstream(n,port){const e=inputEdge(n,port);return e?{node:nodes.get(e.from.node),port:e.from.port}:null}
 /** The recording + topic an input is fed from (following a Source port). */
@@ -505,7 +521,17 @@ async function recoverColmap(n){
   return n.recovering;
 }
 // RGB-D odometry (metric) pose source: studio-rgbd-pose.js owns the job + controls; it borrows these helpers.
-const rgbdCtx={api,upstream,sourceTopic,sourceNodeOf,liveRecord,depthFeedFor,queued,save:()=>save()};
+const rgbdCtx={api,upstream,sourceTopic,sourceNodeOf,liveRecord,depthFeedFor,queued,save:()=>save(),
+  onStage:n=>{document.dispatchEvent(new CustomEvent('studio-enhance-progress',{detail:n.id}));paintNode(n);if(selected===n)updateLiveDetails()}};
+/** RGB-D odometry chosen with no output for the current inputs: start it (once — a running or failed
+ *  job is never restarted automatically; Re-run is explicit). Independent of the map opening, so a
+ *  SLAM node whose viewer cannot open yet still gets its poses. */
+function autoRunRgbd(n){
+  try{if(!shouldAutoRunRgbd(n,rgbdCtx))return false}catch{return false}
+  const reopen=()=>{paintNode(n);updateLiveDetails();if(active&&selected===n)openSlam(n,{quiet:true})};
+  runRgbdOdometry(n,rgbdCtx,{onStage:()=>rgbdCtx.onStage(n)}).then(reopen).catch(e=>{toast('RGB-D odometry failed · '+e.message);reopen()});
+  return true;
+}
 async function slamEntry(n){
   const depth=depthFeedFor(n),colorUp=n.settings.colour==='thermal'?upstream(n,'thermal')||upstream(n,'color'):upstream(n,'color')||upstream(n,'thermal');
   const base=sourceNodeOf(n),record=(base&&liveRecord(base))||api.record(depth.feed?.captureId);if(!record)throw Error('The SLAM base recording is not imported');
@@ -522,7 +548,7 @@ async function openSlam(n,{quiet=false}={}){
     setView('slam','SLAM · importing the enhanced depth…');slamHost.hidden=false;slamHost.dataset.empty='Importing the Depth Enhance output…';return null;
   }
   let info;
-  try{info=await slamEntry(n)}catch(e){if(own!==slamToken)return null;setView('slam','SLAM · '+e.message);slamHost.hidden=false;slamHost.dataset.empty=e.message;if(!quiet)toast(e.message);n.statusEl.textContent=e.message;n.statusEl.dataset.tone='warn';redraw();return null}
+  try{info=await slamEntry(n)}catch(e){autoRunRgbd(n);if(own!==slamToken)return null;setView('slam','SLAM · '+e.message);slamHost.hidden=false;slamHost.dataset.empty=e.message;if(!quiet)toast(e.message);n.statusEl.textContent=e.message;n.statusEl.dataset.tone='warn';redraw();return null}
   if(own!==slamToken||selected!==n)return null;
   // Auto-run: Depth Enhance enabled + wired into SLAM with no output for its current settings.
   if(info.depth.pending&&info.depth.de&&!info.depth.de.running&&info.depth.de.backing.job?.state!=='failed'){
@@ -531,22 +557,31 @@ async function openSlam(n,{quiet=false}={}){
   if(info.pose.recover&&!n.recovering&&!n.recoverFailed){
     recoverColmap(n).then(()=>{if(active&&selected===n)openSlam(n,{quiet:true})}).catch(e=>{n.recoverFailed=e.message;toast('COLMAP recovery failed · '+e.message);if(active&&selected===n)openSlam(n,{quiet:true})});
   }
-  if(info.pose.run){const reopen=()=>{if(active&&selected===n)openSlam(n,{quiet:true})};
-    runRgbdOdometry(n,rgbdCtx,{onStage:()=>{document.dispatchEvent(new CustomEvent('studio-enhance-progress',{detail:n.id}));updateLiveDetails()}}).then(reopen).catch(e=>{toast('RGB-D odometry failed · '+e.message);reopen()})}
+  if(info.pose.run)autoRunRgbd(n);
   if(info.pose.importOutput&&!n.rgbdImporting){n.rgbdImporting=true;api.openCapture(info.pose.importOutput).then(()=>{n.rgbdImporting=false;if(active&&selected===n)openSlam(n,{quiet:true})}).catch(e=>{n.rgbdImporting=false;toast(e.message)})}
   let detail;try{detail=api.resolveAdvanced(info.entry)}catch(e){setView('slam','SLAM · '+e.message);slamHost.hidden=false;slamHost.dataset.empty=e.message;return null}
   delete slamHost.dataset.empty;
   // The viewer-rail owns the 3D renderer, accumulation and splat panes; we only borrow its pane.
-  api.slamPreview(detail);
+  // Focus first: a transport focus re-selects the viewer rail's recording, which would replace the
+  // SLAM detail if it came after slamPreview.
+  syncSlamTopic(info.entry.feeds);api.slamPreview(detail);
   slamPaneHome=borrow(railParts().bagPane,slamHost,slamPaneHome);slamHost.hidden=false;
   n.slamInfo={depth:info.depth.label,pose:info.pose.label,pending:!!info.depth.pending,poseFallback:!!info.pose.fallback||!!info.pose.recover};
   paintSlamLabel(n);paintNode(n);redraw();
   setTimeout(()=>window.dispatchEvent(new Event('resize')),50);return detail;
 }
+// The main-view topic picker follows the transport's focused recording. Importing a pose output
+// (RGB-D odometry, Refine, Optimise — even one the gate rejected) focuses THAT capture, so after the
+// map opens point the transport at the pose feed SLAM actually uses (else colour), keeping the time.
+function syncSlamTopic(feeds){
+  const f=[feeds.pose,feeds.color,feeds.depth].find(x=>x?.type==='topic'&&x.captureId&&x.topic);if(!f)return;
+  const r=api.record(f.captureId),v=getViewedFrame();if(!r||(v?.captureId===f.captureId&&v?.topic===f.topic))return;
+  const at=v?.timestampNs;focus(r,f.topic);if(at!=null)try{seekPlayhead(Number(BigInt(at)/1000n)/1e6)}catch{}
+}
 function paintSlamLabel(n){
   if(selected!==n||!n.slamInfo)return;
   const de=upstream(n,'depth')?.node,progress=de?.type==='depth-enhance'&&de.backing.job?.state==='processing'?` · Depth Enhance: ${de.backing.job.stage||'running'}`:'',rec=n.recoverStage?` · ${n.recoverStage}`:n.rgbdStage?` · ${n.rgbdStage}`:'';
-  setView('slam',`SLAM · live map · depth: ${n.slamInfo.depth}${progress} · pose: ${n.slamInfo.pose}${rec}`);
+  setView('slam',`SLAM · live map · depth: ${n.slamInfo.depth}${progress} · pose: ${n.rgbdRunning&&n.settings.pose==='rgbd'?'RGB-D odometry':n.slamInfo.pose}${rec}`);
   slamLabel.textContent=`SLAM · LIVE MAP · ${n.slamInfo.pending?'sensor depth (metric) — enhancing…':/metric enhanced/.test(n.slamInfo.depth)?'METRIC enhanced depth (m)':n.slamInfo.depth}`;
 }
 document.addEventListener('studio-enhance-progress',()=>{if(active&&selected?.type==='slam')paintSlamLabel(selected)});
@@ -682,7 +717,7 @@ function detSLAM(n){
   const s=section('Feeds');const lbl=p=>{const u=upstream(n,p);return u?`${u.node.type==='source'?u.node.settings.topics[u.port]:NODE_TYPES[u.node.type].title}`:'—'};
   for(const p of ['color','depth','thermal','pose'])s.append(el('div','sk-kv',`${p}: ${lbl(p)}`));
   if(upstream(n,'color')&&upstream(n,'thermal'))s.append(field('Colour points from',segmented([['rgb','RGB'],['thermal','Thermal']],n.settings.colour||'rgb',v=>{n.settings.colour=v;save()},'Point colour source')));
-  const p=section('Poses');p.append(field('Pose source',segmented([...SLAM_POSE_MODES,RGBD_POSE_MODE,...DRIFT_POSE_MODES],n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP. RGB-D odometry is metric from sensor depth; Refined / Optimised correct drift.'));
+  const p=section('Poses');p.append(field('Pose source',segmented([...SLAM_POSE_MODES,RGBD_POSE_MODE,...DRIFT_POSE_MODES],n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);autoRunRgbd(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP. RGB-D odometry is metric from sensor depth; Refined / Optimised correct drift.'));
   const health=el('p','sk-status');p.append(health);
   const c=n.backing.colmap,rec=btn(c?'Re-run COLMAP pose recovery':'Recover COLMAP poses','COLMAP pose recovery from the colour topic (global SfM, recorded intrinsics)'),st=el('p','sk-status',c?`COLMAP poses · ${c.topic} (unscaled)`:'');
   rec.onclick=async()=>{rec.disabled=true;n.recoverFailed=null;n.backing.colmap=null;st.textContent='Recovering poses…';try{await recoverColmap(n);st.textContent='COLMAP poses ready';paintNode(n);if(selected===n)openSlam(n,{quiet:true})}catch(e){st.textContent='Failed · '+e.message}finally{rec.disabled=false}};
@@ -764,6 +799,27 @@ function restoreGraph(){
   if(skipped)toast(`Studio: ${skipped} source node${skipped===1?'':'s'} skipped · import the recording to restore it`);refreshAll();
   const first=[...nodes.values()].find(n=>n.type==='source');if(first&&!selected)select(first);
 }
+
+// ============================== stale page notice ==============================
+// A page opened before the browser modules on disk changed keeps running the old code. On focus /
+// visibility, compare the server's front-end build id with the one this page loaded with.
+let loadedBuild=null,buildCheck=0;const staleNote=el('div','sk-stale');staleNote.hidden=true;staleNote.setAttribute('role','status');
+const reloadBtn=btn('Reload','Reload the page to run the updated Studio','small-btn');reloadBtn.onclick=()=>location.reload();
+const dismissBtn=btn('×','Dismiss until the next update','small-btn');dismissBtn.setAttribute('aria-label','Dismiss');
+staleNote.append(el('span','','Studio was updated on this machine — reload to use the new version.'),reloadBtn,dismissBtn);document.body.append(staleNote);
+let dismissedBuild=null;dismissBtn.onclick=()=>{dismissedBuild=staleNote.dataset.build;staleNote.hidden=true};
+async function checkBuild(){
+  if(Date.now()-buildCheck<3000)return;buildCheck=Date.now();
+  let id;try{const r=await fetch('/api/build-id',{cache:'no-store'});if(!r.ok)return;id=(await r.json()).buildId}catch{return}
+  if(!id)return;if(loadedBuild==null){loadedBuild=id;return}
+  if(id!==loadedBuild&&id!==dismissedBuild){staleNote.dataset.build=id;staleNote.hidden=false}
+}
+void checkBuild();window.addEventListener('focus',()=>void checkBuild());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkBuild()});
+
+// The borrowed 3D pane's expand (⤢) toggles .viewer-expanded; its CSS lives under .viewer-rail, so the
+// Studio host styles it (studio-sketch.css) and the renderer needs a resize to fill the new size.
+slamHost.addEventListener('click',e=>{if(e.target.closest?.('.viewer-pane-head button'))requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!slamHost.hidden)requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))});
 
 if(location.hash==='#studio')enter();
 // Debug / verification handle (read-only views + entry points used by the browser checks).

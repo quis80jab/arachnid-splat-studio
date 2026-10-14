@@ -224,3 +224,15 @@ body.sketch-mode #transport > .dock-heading > :is(#review-source, #recording-cho
 .sk-drift-table td.worse { color: #e5534b; }
 .sk-drift-compare { overflow-x: auto; }
 .sk-drift-table td small { display: block; opacity: .7; font-size: 10px; }
+
+/* Expand (⤢) on the borrowed SLAM 3D pane: viewer-rail.css only styles .viewer-expanded inside the
+   rail, so in the Studio host it did nothing. Expanded = a large overlay over the whole page. */
+#sketch-slam-host > .viewer-rail-pane.viewer-expanded { position: fixed; inset: 56px 12px 24px; z-index: 190; background: #12161c;
+  border: 1px solid #607088; box-shadow: 0 0 0 100vmax #000b; }
+#sketch-slam-host > .viewer-rail-pane.viewer-expanded .viewer-pane-head { overflow: visible; }
+
+/* "Studio was updated — reload" notice. */
+.sk-stale { position: fixed; z-index: 400; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px 6px 12px; background: #2a2414; color: #f2d48a; border: 1px solid #8a6d2a; border-radius: 4px; font: 12px system-ui; box-shadow: 0 4px 18px #0008; }
+.sk-stale[hidden] { display: none; }
+#sketch-slam-host:has(> .viewer-rail-pane.viewer-expanded) { z-index: 190; }

@@ -96,14 +96,53 @@ def pose_record(T):
 
 # ----------------------------------------------------------------------------- MCAP decoding
 
+_CDR_COLOR_ENCODINGS = ("bgr8", "rgb8", "bgra8", "jpeg")
+
+
+def decode_cdr(schema_name, data):
+    """arachnid packed-LE "cdr" payloads (iPad / rig recordings), the same layout the viewer decodes
+    (reader/scan-viewer.js decodeCdrDepthImage / decodeCdrColorImage): u64 timestamp_ns, u16-prefixed
+    frame_id, u32 width, u32 height, then f64 depth_scale_m (DepthImage) or u8 encoding enum
+    (ColorImage), then a u32-prefixed data blob. JSON-payload schemas on cdr channels parse as JSON."""
+    import struct
+    if schema_name not in ("arachnid.sensor.DepthImage", "arachnid.sensor.ColorImage"):
+        return json.loads(data)
+    buf = memoryview(data)
+    def take(fmt, off):
+        n = struct.calcsize(fmt)
+        if off + n > len(buf):
+            raise Refusal(f"{schema_name} cdr payload is truncated")
+        return struct.unpack_from(fmt, buf, off), off + n
+    (ts,), o = take("<Q", 0)
+    (flen,), o = take("<H", o)
+    frame_id = bytes(buf[o:o + flen]).decode("utf-8", "replace"); o += flen
+    (w, h), o = take("<II", o)
+    if schema_name == "arachnid.sensor.DepthImage":
+        (scale,), o = take("<d", o)
+        extra = {"encoding": "mono16", "depth_scale_m": scale, "step": w * 2}
+    else:
+        (enum,), o = take("<B", o)
+        if enum >= len(_CDR_COLOR_ENCODINGS):
+            raise Refusal(f"ColorImage cdr: unknown encoding enum {enum}")
+        enc = _CDR_COLOR_ENCODINGS[enum]
+        extra = {"encoding": enc, "step": {"bgra8": 4, "jpeg": 0}.get(enc, 3) * w}
+    (n,), o = take("<I", o)
+    if o + n > len(buf):
+        raise Refusal(f"{schema_name} cdr payload is truncated")
+    return {"timestamp_ns": ts, "frame_id": frame_id, "width": w, "height": h, **extra, "data": bytes(buf[o:o + n])}
+
+
 def _messages(path, topic):
     from mcap.reader import make_reader
     with open(path, "rb") as f:
         reader = make_reader(f)
-        for _schema, channel, message in reader.iter_messages(topics=[topic]):
-            if channel.message_encoding != "json":
-                raise Refusal(f"{topic} is {channel.message_encoding}-encoded; RGB-D odometry reads arachnid JSON MCAPs")
-            yield int(message.log_time), json.loads(message.data)
+        for schema, channel, message in reader.iter_messages(topics=[topic]):
+            if channel.message_encoding == "json":
+                yield int(message.log_time), json.loads(message.data)
+            elif channel.message_encoding == "cdr":
+                yield int(message.log_time), decode_cdr(schema.name if schema else "", message.data)
+            else:
+                raise Refusal(f"{topic} is {channel.message_encoding}-encoded; RGB-D odometry reads arachnid JSON / cdr MCAPs")
 
 
 def camera_info(path, topic):

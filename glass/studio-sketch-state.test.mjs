@@ -114,3 +114,47 @@ test('graph persistence round-trips and drops dangling nodes / edges', () => {
   assert.deepEqual(normalizeSavedGraph({version: 2}), {nodes: [], edges: []});
   assert.deepEqual(normalizeSavedGraph({version: 1, nodes: [{id: 'x', type: 'bogus', x: 0, y: 0}], edges: []}).nodes, []);
 });
+
+test('new nodes land in the visible canvas next to the anchor, never overlapping', async () => {
+  const {placeNewNode} = await import('./studio-sketch-state.js');
+  const src = {x: 24, y: 20, w: 236, h: 160}, view = {x: 0, y: 0, w: 900, h: 420};
+  const a = placeNewNode({boxes: [src], size: {w: 200, h: 170}, view, anchor: src});
+  assert.deepEqual([a.x, a.y, a.visible], [320, 20, true]);
+  // The column right of the anchor is full in view: go below / elsewhere, still visible, no overlap.
+  const b1 = {x: 320, y: 20, w: 200, h: 170}, b2 = {x: 320, y: 220, w: 200, h: 170};
+  const b = placeNewNode({boxes: [src, b1, b2], size: {w: 200, h: 170}, view, anchor: src});
+  assert.equal(b.visible, true);
+  for (const box of [src, b1, b2]) assert.ok(b.x + 200 + 28 <= box.x || b.x >= box.x + box.w + 28 || b.y + 170 + 16 <= box.y || b.y >= box.y + box.h + 16, JSON.stringify(b));
+  assert.ok(b.x >= 0 && b.x + 200 <= 900 && b.y + 170 <= 420);
+  // Scrolled far right: the anchor is off-screen, the node still lands inside the viewport.
+  const far = {x: 1200, y: 300, w: 900, h: 420};
+  const c = placeNewNode({boxes: [src], size: {w: 200, h: 170}, view: far, anchor: src});
+  assert.equal(c.visible, true); assert.ok(c.x >= 1200 && c.x + 200 <= 2100 && c.y >= 300 && c.y + 170 <= 720, JSON.stringify(c));
+  // No room in view at all: a free spot is still returned, flagged for scrolling.
+  const tiny = placeNewNode({boxes: [{x: 0, y: 0, w: 400, h: 300}], size: {w: 200, h: 170}, view: {x: 0, y: 0, w: 300, h: 200}});
+  assert.equal(tiny.visible, false);
+  // Sources keep to the left edge of the view.
+  assert.equal(placeNewNode({boxes: [], size: {w: 236, h: 160}, view: {x: 400, y: 0, w: 900, h: 420}, source: true}).x, 416);
+});
+
+test('revealScroll pans (never zooms) just enough to show a box', async () => {
+  const {revealScroll} = await import('./studio-sketch-state.js');
+  const vp = {scrollLeft: 0, scrollTop: 0, width: 600, height: 300, zoom: 1};
+  assert.equal(revealScroll({x: 20, y: 20, w: 200, h: 150}, vp), null);
+  assert.deepEqual(revealScroll({x: 900, y: 20, w: 200, h: 150}, vp), {left: 524, top: 0});
+  assert.deepEqual(revealScroll({x: 100, y: 500, w: 200, h: 150}, {...vp, zoom: .5}), {left: 0, top: 49});
+  assert.deepEqual(revealScroll({x: 10, y: 10, w: 100, h: 100}, {...vp, scrollLeft: 400, scrollTop: 300}), {left: 0, top: 0});
+});
+
+test('feedsInto: wiring changes reach the selected node through any upstream chain', async () => {
+  const {feedsInto} = await import('./studio-sketch-state.js');
+  const e = (a, b) => ({from: {node: a}, to: {node: b}});
+  const edges = [e('src', 'da'), e('da', 'de'), e('src', 'de'), e('de', 'slam'), e('src', 'nn')];
+  assert.equal(feedsInto(edges, 'slam', 'slam'), true);
+  assert.equal(feedsInto(edges, 'slam', 'de'), true);
+  assert.equal(feedsInto(edges, 'slam', 'da'), true);
+  assert.equal(feedsInto(edges, 'slam', 'nn'), false);
+  assert.equal(feedsInto(edges, 'nn', 'slam'), false);
+  assert.equal(feedsInto([...edges, e('slam', 'da')], 'slam', 'nn'), false, 'cycles terminate');
+  assert.equal(feedsInto(edges, null, 'x'), false);
+});
