@@ -74,13 +74,20 @@ async function jobInputs(n, ctx, mode) {
     if (pose.feed && /\.mcap$/i.test(ctx.api.record(pose.feed.captureId)?.item.name || '')) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, convention: 'arkit', label: n.settings.pose === 'rgbd' ? 'RGB-D odometry' : 'recorded'};
     return null;
   };
-  if (mode === 'drift') return {...imu, depth: depthIn, pose: current() || fromColmap()};
+  // A recorded device track (iPad ARKit) IS /arkit/pose: comparing it with itself as a rotation prior
+  // would flag every refinement as worse. Only keep the prior when it is a different stream.
+  const withPrior = p => {
+    if (imu.imu && p && imu.imu.id === p.id && imu.imu.topic === p.topic) (n.backing.drift ||= {}).priorIsTrack = `${p.id}#${p.topic}`;
+    const skip = imu.imu && n.backing.drift?.priorIsTrack === `${imu.imu.id}#${imu.imu.topic}`;
+    const {imu: prior, ...rest} = imu; return {...(skip ? rest : imu), depth: depthIn, pose: p};
+  };
+  if (mode === 'drift') return withPrior(current() || fromColmap());
   // Refine starts from the current track (ARKit, RGB-D odometry or COLMAP), never from its own output.
-  if (mode === 'refine') { const c = current(); return {...imu, depth: depthIn, pose: c && !DRIFT_TOPICS[n.settings.pose] ? c : fromColmap()}; }
+  if (mode === 'refine') { const c = current(); return withPrior(c && !DRIFT_TOPICS[n.settings.pose] ? c : fromColmap()); }
   // optimise: from the ICP track when it exists and did not make things worse, else from COLMAP.
   const icp = n.backing.drift?.icp;
-  if (icp && ctx.api.record(icp.captureId) && icp.gate?.passed !== false) return {...imu, depth: depthIn, pose: {id: icp.captureId, topic: icp.topic, metric: true, label: DRIFT_LABELS.icp}};
-  const c = current(); return {...imu, depth: depthIn, pose: c && !DRIFT_TOPICS[n.settings.pose] ? c : fromColmap()};
+  if (icp && ctx.api.record(icp.captureId) && icp.gate?.passed !== false) return withPrior({id: icp.captureId, topic: icp.topic, metric: true, label: DRIFT_LABELS.icp});
+  const c = current(); return withPrior(c && !DRIFT_TOPICS[n.settings.pose] ? c : fromColmap());
 }
 
 export async function runDriftJob(n, mode, ctx) {
