@@ -213,3 +213,13 @@ test('end to end: real Python drift check + refinement on a synthetic grounded M
     assert.equal((await readPoseStream(r.out, ICP_POSE_TOPIC)).length, r.poses);
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
+
+test('arkitToOptical equals R_arkit · diag(1,-1,-1) (ARKit camera axes → optical axes)', async () => {
+  const {arkitToOptical} = await import('./slam-refine.mjs');
+  const R = ({x, y, z, w}) => [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]];
+  for (const raw of [[0, 0, 0, 1], [.1, .3, -.2, .92], [.5, -.5, .5, .5], [-.3, .1, .8, .2]]) {
+    const n = Math.hypot(...raw), q = {x: raw[0] / n, y: raw[1] / n, z: raw[2] / n, w: raw[3] / n};
+    const want = R(q).map(r => [r[0], -r[1], -r[2]]).flat(), got = R(arkitToOptical(q)).flat();
+    for (let i = 0; i < 9; i++) assert.ok(Math.abs(want[i] - got[i]) < 1e-12, `element ${i}`);
+  }
+});

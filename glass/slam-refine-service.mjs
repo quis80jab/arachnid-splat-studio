@@ -43,7 +43,7 @@ export function createSlamRefineService({workRoot, jobs, getCapture, catalog, sa
         const result = await run({mode, outDir, options: spec.options || {}, signal: controller.signal,
           depth: {path: depthCapture.path, topic: spec.depth.topic},
           imu, sensorDepth,
-          pose: {path: poseCapture.path, topic: spec.pose.topic, metric: !!spec.pose.metric, scale: spec.pose.scale, label: spec.pose.label || spec.pose.topic},
+          pose: {path: poseCapture.path, topic: spec.pose.topic, metric: !!spec.pose.metric, scale: spec.pose.scale, label: spec.pose.label || spec.pose.topic, convention: spec.pose.convention === 'arkit' ? 'arkit' : 'optical'},
           onProgress: p => { if (p.stage) job.stage = p.stage; if (p.completed != null) job.completed = p.completed; if (p.total != null) job.total = p.total; }});
         controller.signal.throwIfAborted();
         if (fileSignature(depthCapture.path) !== sig.depth || fileSignature(poseCapture.path) !== sig.pose) throw Error('An input recording changed during the SLAM job');

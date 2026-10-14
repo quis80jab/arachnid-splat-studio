@@ -60,23 +60,27 @@ async function jobInputs(n, ctx, mode) {
   const colmap = n.backing.colmap && ctx.api.record(n.backing.colmap.captureId) ? n.backing.colmap : null;
   // The viewer's own COLMAP metric scale (pose-scale.js) when it is showing COLMAP; else the scale an
   // earlier drift job used for this node's COLMAP track, so BEFORE numbers stay comparable.
-  const remembered = n.backing.drift?.colmapScale?.captureId === colmap?.captureId ? n.backing.drift.colmapScale.scale : null;
+  const remembered = colmap && n.backing.drift?.colmapScale?.captureId === colmap.captureId ? n.backing.drift.colmapScale.scale : null;
   const viewerScale = rail?.mode === 'colmap' && !rail.metricTrack && Number.isFinite(rail.metricScale) ? rail.metricScale : remembered;
   const fromColmap = () => {
     if (!colmap) throw Error('No COLMAP track yet: choose COLMAP poses (or open the map once so they are recovered)');
     return {id: colmap.captureId, topic: colmap.topic, metric: false, scale: viewerScale, label: 'COLMAP'};
   };
-  if (mode === 'drift') {
-    if (pose.metric && pose.feed) return {...imu, depth: depthIn, pose: {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, label: DRIFT_LABELS[pose.metric]}};
-    if (pose.mode === 'colmap' && pose.feed) return {...imu, depth: depthIn, pose: {id: pose.feed.captureId, topic: pose.feed.topic, metric: false, scale: viewerScale, label: 'COLMAP'}};
-    if (pose.feed && /\.mcap$/i.test(ctx.api.record(pose.feed.captureId)?.item.name || '')) return {...imu, depth: depthIn, pose: {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, label: 'recorded'}};
-    return {...imu, depth: depthIn, pose: fromColmap()};
-  }
-  if (mode === 'refine') return {...imu, depth: depthIn, pose: fromColmap()};
+  // The track SLAM is showing now, when it is already metric: a refined/optimised track, RGB-D odometry,
+  // or a recorded device track (iPad ARKit). Only an unscaled COLMAP track needs the viewer's scale.
+  const current = () => {
+    if (pose.metric && pose.feed) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, label: DRIFT_LABELS[pose.metric]};
+    if (pose.mode === 'colmap' && pose.feed) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: false, scale: viewerScale, label: 'COLMAP'};
+    if (pose.feed && /\.mcap$/i.test(ctx.api.record(pose.feed.captureId)?.item.name || '')) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, convention: 'arkit', label: n.settings.pose === 'rgbd' ? 'RGB-D odometry' : 'recorded'};
+    return null;
+  };
+  if (mode === 'drift') return {...imu, depth: depthIn, pose: current() || fromColmap()};
+  // Refine starts from the current track (ARKit, RGB-D odometry or COLMAP), never from its own output.
+  if (mode === 'refine') { const c = current(); return {...imu, depth: depthIn, pose: c && !DRIFT_TOPICS[n.settings.pose] ? c : fromColmap()}; }
   // optimise: from the ICP track when it exists and did not make things worse, else from COLMAP.
   const icp = n.backing.drift?.icp;
   if (icp && ctx.api.record(icp.captureId) && icp.gate?.passed !== false) return {...imu, depth: depthIn, pose: {id: icp.captureId, topic: icp.topic, metric: true, label: DRIFT_LABELS.icp}};
-  return {...imu, depth: depthIn, pose: fromColmap()};
+  const c = current(); return {...imu, depth: depthIn, pose: c && !DRIFT_TOPICS[n.settings.pose] ? c : fromColmap()};
 }
 
 export async function runDriftJob(n, mode, ctx) {

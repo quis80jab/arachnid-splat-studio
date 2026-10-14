@@ -126,10 +126,15 @@ export function attachSensorDepth(frames, sensorFrames, {maxDeltaMs = 20} = {}) 
 }
 
 /** JSON PoseStamped track (COLMAP / refined), sanitized like the viewer's readExternalPoseTrack. */
-export async function readPoseStream(file, topic) {
+// convention 'arkit': camera→world with ARKit camera axes (x right, y up, z backward), as the iPad
+// ARKit track and RGB-D odometry write it. Converted on read to the optical axes the refine tools use
+// (x right, y down, z forward): R_cv = R_ar · Rx(180°), i.e. q_cv = q_ar ⊗ (1, 0, 0, 0). Positions are unchanged.
+export function arkitToOptical({x, y, z, w}) { return {x: w, y: z, z: -y, w: -x}; }
+export async function readPoseStream(file, topic, {convention = 'optical'} = {}) {
   const raw = [];
   await readTopic(file, topic, (d, m) => {
-    const t = d.translation ?? d.position ?? d.pose?.position, q = d.rotation ?? d.orientation ?? d.pose?.orientation;
+    const t = d.translation ?? d.position ?? d.pose?.position; let q = d.rotation ?? d.orientation ?? d.pose?.orientation;
+    if (q && convention === 'arkit') q = arkitToOptical(q);
     raw.push(t && q ? {tx: t.x, ty: t.y, tz: t.z, qx: q.x, qy: q.y, qz: q.z, qw: q.w, timeMs: Number(m.logTime) / 1e6} : null);
   });
   const health = sanitizePoseTrack(raw);
@@ -223,7 +228,7 @@ export async function runSlamRefine({mode, depth, pose, imu = null, sensorDepth 
   const scale = pose.metric ? null : (Number.isFinite(Number(pose.scale)) && Number(pose.scale) > 0 ? Number(pose.scale) : null);
   fs.mkdirSync(outDir, {recursive: true});
   onProgress({stage: 'Reading metric depth and pose track'});
-  const [d, track] = await Promise.all([readDepthStream(depth.path, depth.topic, {signal}), readPoseStream(pose.path, pose.topic)]);
+  const [d, track] = await Promise.all([readDepthStream(depth.path, depth.topic, {signal}), readPoseStream(pose.path, pose.topic, {convention: pose.convention === 'arkit' ? 'arkit' : 'optical'})]);
   signal?.throwIfAborted();
   let imuTrack = null, imuNote = null;
   if (imu?.path && imu.topic) { try { imuTrack = await readOrientationStream(imu.path, imu.topic); } catch (e) { imuNote = e.message; } }
