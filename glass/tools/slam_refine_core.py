@@ -137,6 +137,29 @@ class Params:
     max_imu_disagree_deg: float = 10.0  # reject an ICP/loop rotation whose angle disagrees with the IMU's
     map_frames: int = 8           # K previous frames in the local map
     map_voxel: float = 0.03
+    # Pose graph (optimize). Odometry: an ICP edge between consecutive frames is trusted only when it
+    # agrees with the input track's relative pose within these bounds; otherwise (and for every pair
+    # ICP rejects) the input track's relative motion is the edge, as strong as a typical ICP edge.
+    odo_max_t: float = 0.15
+    odo_max_r: float = 5.0
+    prior_info_scale: float = 1.0  # prior (device / input track) odometry information = scale × median ICP information
+    companion_info_scale: float = 0.0  # pairs ICP verified ALSO keep the input track's motion, at this × prior information (0 = off)
+    # Loop closures: the ICP transform may differ from the input track's relative pose by at most the
+    # drift the track can have accumulated between the two frames (grows with the path walked).
+    loop_budget_t0: float = 0.30
+    loop_budget_t_per_m: float = 0.03
+    loop_budget_t_max: float = 1.5
+    loop_budget_r0: float = 6.0
+    loop_budget_r_per_m: float = 1.0
+    loop_budget_r_max: float = 15.0
+    loop_fb_t: float = 0.05           # forward/backward ICP agreement (i->j vs j->i)
+    loop_fb_r: float = 2.0
+    loop_cluster_t: float = 0.15      # neighbouring loops must imply the same drift correction
+    loop_cluster_r: float = 4.0
+    loop_residual_t: float = 0.10     # after optimising, loops the graph cannot satisfy are dropped
+    loop_residual_r: float = 3.0
+    preference_loop_closure: float = 1.0
+    edge_prune: float = 0.25
 
     @staticmethod
     def from_dict(d):
@@ -336,6 +359,23 @@ def centers(poses):
 def path_length(poses):
     c = [T[:3, 3] for T in poses if T is not None]
     return float(sum(np.linalg.norm(b - a) for a, b in zip(c, c[1:])))
+
+
+def drift_budget(path_m, params: Params):
+    """(metres, degrees) the input track may plausibly have drifted over `path_m` of walking."""
+    return (min(params.loop_budget_t_max, params.loop_budget_t0 + params.loop_budget_t_per_m * path_m),
+            min(params.loop_budget_r_max, params.loop_budget_r0 + params.loop_budget_r_per_m * path_m))
+
+
+def relative_deviation(A, B):
+    """Per consecutive posed pair: how much track B's relative motion differs from track A's
+    (metres, degrees). Independent of depth and ICP: it measures bending of B against A."""
+    ids = [i for i in range(len(A)) if A[i] is not None and B[i] is not None]
+    out = []
+    for i, j in zip(ids, ids[1:]):
+        dt, dr = delta_magnitude(inv(inv(A[i]) @ A[j]) @ (inv(B[i]) @ B[j]))
+        out.append({"i": i, "j": j, "m": dt, "deg": dr})
+    return out
 
 
 def revisit_candidates(frames, poses, *, min_gap_frames=None, min_gap_s=2.0, radius=1.0, max_angle=50.0, max_pairs=60):
