@@ -232,7 +232,7 @@ def main():
               "before": before, "after": after, "gate": gate(before, after) if before and after else None,
               "params": params.__dict__}
     core.write_json(a.out, result)
-    print(json.dumps({"done": True, "mode": a.mode, "gate": result["gate"], "seconds": result["seconds"], **extra}, default=str), flush=True)
+    print(json.dumps(core.finite_json({"done": True, "mode": a.mode, "gate": result["gate"], "seconds": result["seconds"], **extra}), default=str), flush=True)
 
 
 if __name__ == "__main__":

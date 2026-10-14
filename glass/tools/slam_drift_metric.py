@@ -183,7 +183,7 @@ def main():
     rep.update({"track": manifest.get("track") or a.label or "input", "scale": scale, "scaleNote": note,
                 "params": params.__dict__, "units": {"translation": "m", "rotation": "deg"}})
     core.write_json(a.out, rep)
-    print(json.dumps({"done": True, "summary": rep["summary"], "loop": rep["loop"]}), flush=True)
+    print(json.dumps(core.finite_json({"done": True, "summary": rep["summary"], "loop": rep["loop"]})), flush=True)
 
 
 if __name__ == "__main__":

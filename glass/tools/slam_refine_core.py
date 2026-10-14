@@ -397,10 +397,24 @@ def progress(stage, completed=None, total=None):
     print(json.dumps(msg), flush=True)
 
 
+def finite_json(obj):
+    """JSON-safe copy: numpy arrays/scalars → lists/floats, and inf/NaN → None. A failed ICP pair
+    reports rmse=inf; JSON has no Infinity, and the Node side must be able to parse the report."""
+    if hasattr(obj, "tolist"):
+        obj = obj.tolist()
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: finite_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [finite_json(v) for v in obj]
+    return obj
+
+
 def write_json(path, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf8") as f:
-        json.dump(obj, f, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+        json.dump(finite_json(obj), f, indent=1, allow_nan=False, default=str)
     os.replace(tmp, path)
 
 
