@@ -45,9 +45,10 @@ def scaled_poses(frames, manifest, K, params):
     return out, scale, note
 
 
-def drift_report(frames, poses, K, params, *, label="", progress=core.progress, revisit_opts=None, revisit_pairs=None):
+def drift_report(frames, poses, K, params, *, label="", progress=core.progress, revisit_opts=None, revisit_pairs=None, loop_pair=None):
     """revisit_pairs: evaluate exactly these (i, j) pairs instead of selecting candidates from this
-    track — used to compare an output track with its input on the SAME revisits."""
+    track — used to compare an output track with its input on the SAME revisits. loop_pair: likewise
+    for the start/end loop-gap pair."""
     cache = core.CloudCache(frames, K, params)
     posed = [i for i, T in enumerate(poses) if T is not None]
     if len(posed) < 2:
@@ -79,9 +80,20 @@ def drift_report(frames, poses, K, params, *, label="", progress=core.progress, 
     end_gap = float(np.linalg.norm(c[last] - c[first]))
     loop = {"pathLengthM": plen, "endToStartM": end_gap, "returnsToStart": bool(plen > 0 and end_gap < max(0.5, 0.2 * plen))}
     if loop["returnsToStart"]:
-        r = core.pair_check(cache, first, last, poses[first], poses[last], params)
+        # Not blindly first vs last: the start and end frames may look at different things. Pick the
+        # closest start/end pair (first and last 10 % of the track) as placed by this track, or the
+        # given pair, so before/after compare the same frames. Only a verified pair is a measurement.
+        if loop_pair is not None and poses[loop_pair[0]] is not None and poses[loop_pair[1]] is not None:
+            a, b = loop_pair
+        else:
+            span = max(3, len(posed) // 10)
+            half = len(posed) // 2
+            a, b = min(((x, y) for x in posed[:min(span, half)] for y in posed[max(-span, -half):] if y > x),
+                       key=lambda p: float(np.linalg.norm(c[p[0]] - c[p[1]])) + 0.01 * core.rot_angle_deg(poses[p[0]][:3, :3].T @ poses[p[1]][:3, :3]))
+        r = core.pair_check(cache, a, b, poses[a], poses[b], params)
         r.pop("T")
-        loop.update({"gapM": r["correctionM"], "gapDeg": r["correctionDeg"], "fitness": r["fitness"], "verified": r["verified"]})
+        loop.update({"i": a, "j": b, "pairDistanceM": float(np.linalg.norm(c[a] - c[b])), "gapM": r["correctionM"], "gapDeg": r["correctionDeg"],
+                     "fitness": r["fitness"], "overlap": r["overlap"], "verified": r["verified"]})
     lv = [r for r in local if r["verified"]]
     summary = {
         "localCorrectionM": core.stats([r["correctionM"] for r in lv]),

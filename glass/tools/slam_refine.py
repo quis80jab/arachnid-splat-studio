@@ -102,65 +102,203 @@ def refine_track(frames, priors, K, params, progress=core.progress):
     return out, status
 
 
-def optimize_track(frames, poses, K, params, progress=core.progress, revisit_opts=None, prune=0.25):
-    cache = core.CloudCache(frames, K, params)
-    ids = [i for i, T in enumerate(poses) if T is not None]
-    if len(ids) < 3:
-        raise ValueError("fewer than three posed frames for a pose graph")
+def _icp_information(cache, i, j, T, params):
+    fine = params.voxel * params.levels[-1]
+    return np.asarray(REG.get_information_matrix_from_point_clouds(cache.level(j, fine), cache.level(i, fine), fine * params.max_corr_mult, T))
+
+
+def _solve(poses, ids, odometry, loops, params, prune):
+    """One Levenberg-Marquardt pose-graph solve from the INPUT poses. Returns (poses, kept loop count)."""
     node_of = {i: k for k, i in enumerate(ids)}
     graph = REG.PoseGraph()
     for i in ids:
         graph.nodes.append(REG.PoseGraphNode(poses[i].copy()))
-    weak = np.eye(6) * 10.0
-    odo_ok = 0
+    for e in odometry:
+        graph.edges.append(REG.PoseGraphEdge(node_of[e["j"]], node_of[e["i"]], e["T"], e["info"], uncertain=False))
+    for e in loops:
+        graph.edges.append(REG.PoseGraphEdge(node_of[e["j"]], node_of[e["i"]], e["T"], e["info"], uncertain=True))
+    option = REG.GlobalOptimizationOption(max_correspondence_distance=params.voxel * params.levels[-1] * params.max_corr_mult,
+                                          edge_prune_threshold=prune, preference_loop_closure=params.preference_loop_closure, reference_node=0)
+    core.o3d.utility.set_verbosity_level(core.o3d.utility.VerbosityLevel.Error)
+    REG.global_optimization(graph, REG.GlobalOptimizationLevenbergMarquardt(), REG.GlobalOptimizationConvergenceCriteria(), option)
+    out = [None] * len(poses)
+    for i in ids:
+        out[i] = np.array(graph.nodes[node_of[i]].pose)
+    kept = {(ids[e.target_node_id], ids[e.source_node_id]) for e in graph.edges if e.uncertain}
+    return out, kept
+
+
+def _loop_residual(out, e):
+    """How far the solved poses are from satisfying loop edge e (metres, degrees)."""
+    return core.delta_magnitude(core.inv(e["T"]) @ (core.inv(out[e["i"]]) @ out[e["j"]]))
+
+
+def _cluster_reject(loops, poses, params, window):
+    """Neighbouring loops (both ends within `window` frames) must imply the same world correction of
+    the later frame; a loop that disagrees with most of its (>= 2) neighbours is an outlier. Drift is
+    smooth along the track, a false match on repetitive structure is not."""
+    def placed(e):  # where the loop puts frame j's camera centre, and the world correction rotation
+        W = poses[e["i"]] @ e["T"] @ core.inv(poses[e["j"]])
+        return W
+    Ws = [placed(e) for e in loops]
+    bad = set()
+    for a, ea in enumerate(loops):
+        nb = [b for b, eb in enumerate(loops) if b != a and abs(eb["i"] - ea["i"]) <= window and abs(eb["j"] - ea["j"]) <= window]
+        if len(nb) < 2:
+            continue
+        c = poses[ea["j"]][:3, 3]
+        disagree = 0
+        for b in nb:
+            dt = float(np.linalg.norm((Ws[a][:3, :3] @ c + Ws[a][:3, 3]) - (Ws[b][:3, :3] @ c + Ws[b][:3, 3])))
+            dr = core.rot_angle_deg(Ws[a][:3, :3].T @ Ws[b][:3, :3])
+            if dt > params.loop_cluster_t or dr > params.loop_cluster_r:
+                disagree += 1
+        if disagree * 2 > len(nb):
+            bad.add(a)
+    return bad
+
+
+def optimize_track(frames, poses, K, params, progress=core.progress, revisit_opts=None, prune=None):
+    """Pose graph over the input track.
+
+    Odometry: every consecutive posed pair gets an edge. ICP's transform is used when ICP verifies AND
+    agrees with the input track's relative motion (odo_max_t / odo_max_r) AND the IMU; otherwise the
+    input track's own relative motion is the edge, with an information matrix as strong as a typical
+    ICP edge (a frame ICP could not register is still rigidly chained by the device's motion).
+    Loops: revisit candidates verified by ICP, then rejected when the correction exceeds the drift the
+    track can have accumulated over the path between the two frames, when forward and backward ICP
+    disagree, or when neighbouring loops imply a different correction. After solving, the loop the
+    graph satisfies worst is dropped and the graph re-solved from the input until every remaining loop
+    is within loop_residual_t / loop_residual_r (switchable-constraint style, two or more passes)."""
+    prune = params.edge_prune if prune is None else prune
+    cache = core.CloudCache(frames, K, params)
+    ids = [i for i, T in enumerate(poses) if T is not None]
+    if len(ids) < 3:
+        raise ValueError("fewer than three posed frames for a pose graph")
+    odometry, icp_infos = [], []
     pairs = list(zip(ids, ids[1:]))
+    odo_counts = {"icp": 0, "prior": 0, "priorIcpFailed": 0, "priorIcpDisagrees": 0, "priorImu": 0}
     for k, (i, j) in enumerate(pairs):
         progress("Optimise · odometry edges", k, len(pairs))
         r = core.pair_check(cache, i, j, poses[i], poses[j], params)
         prior_rel = core.inv(poses[i]) @ poses[j]
-        if r["verified"]:
-            fine = params.voxel * params.levels[-1]
-            info = REG.get_information_matrix_from_point_clouds(cache.level(j, fine), cache.level(i, fine), fine * params.max_corr_mult, r["T"])
-            graph.edges.append(REG.PoseGraphEdge(node_of[j], node_of[i], r["T"], info, uncertain=False))
-            odo_ok += 1
+        e = {"i": i, "j": j, "correctionM": r["correctionM"], "correctionDeg": r["correctionDeg"], "fitness": r["fitness"]}
+        if not r["verified"]:
+            e.update(source="prior", reason="icp")
+            odo_counts["priorIcpFailed"] += 1
+        elif r["correctionM"] > params.odo_max_t or r["correctionDeg"] > params.odo_max_r:
+            e.update(source="prior", reason="disagrees")
+            odo_counts["priorIcpDisagrees"] += 1
         else:
-            graph.edges.append(REG.PoseGraphEdge(node_of[j], node_of[i], prior_rel, weak, uncertain=False))
+            dis = core.imu_disagreement_deg(frames, i, j, r["T"][:3, :3])
+            if dis is not None and dis > params.max_imu_disagree_deg:
+                e.update(source="prior", reason="imu")
+                odo_counts["priorImu"] += 1
+            else:
+                info = _icp_information(cache, i, j, r["T"], params)
+                icp_infos.append(np.diag(info))
+                e.update(source="icp", T=r["T"], info=info)
+                odo_counts["icp"] += 1
+        if e["source"] == "prior":
+            e["T"] = prior_rel
+            odo_counts["prior"] += 1
+        odometry.append(e)
+    # Prior odometry information: diagonal, the median of the accepted ICP edges' (so a device-motion
+    # edge weighs as much as a typical registered pair), never the near-zero weight that lets loops
+    # fold the chain at every frame ICP could not register.
+    diag = np.median(np.array(icp_infos), axis=0) if icp_infos else np.array([1e4, 1e4, 1e4, 1e3, 1e3, 1e3])
+    prior_info = np.diag(np.maximum(diag, 1.0) * params.prior_info_scale)
+    for e in list(odometry):
+        if e["source"] == "prior":
+            e["info"] = prior_info
+        elif params.companion_info_scale > 0:
+            # Optional: also keep the device motion beside a verified ICP edge (weighted by
+            # companion_info_scale). Off by default: on orin-jun13 it halves what the loops can correct.
+            odometry.append({"i": e["i"], "j": e["j"], "source": "prior-companion", "T": core.inv(poses[e["i"]]) @ poses[e["j"]], "info": prior_info * params.companion_info_scale})
+
     cands = [(i, j) for i, j in core.revisit_candidates(frames, poses, **(revisit_opts or {})) if not core.is_holdout(i, j)]
-    loops, imu_rejected = [], 0
+    loops, rejected = [], {"icp": 0, "imu": 0, "budget": 0, "forwardBackward": 0, "cluster": 0}
+    report = []
     for k, (i, j) in enumerate(cands):
         progress("Optimise · loop-closure candidates", k, len(cands))
         r = core.pair_check(cache, i, j, poses[i], poses[j], params)
+        plen = core.path_length([poses[x] for x in range(i, j + 1)])
+        bt, br = core.drift_budget(plen, params)
+        row = {"i": i, "j": j, "correctionM": r["correctionM"], "correctionDeg": r["correctionDeg"], "fitness": r["fitness"], "rmse": r["rmse"],
+               "overlap": r["overlap"], "pathM": plen, "budgetM": bt, "budgetDeg": br}
+        report.append(row)
         if not r["verified"]:
+            row["status"] = "rejected-icp"
+            rejected["icp"] += 1
+            continue
+        if r["correctionM"] > bt or r["correctionDeg"] > br:
+            row["status"] = "rejected-budget"
+            rejected["budget"] += 1
             continue
         dis = core.imu_disagreement_deg(frames, i, j, r["T"][:3, :3])
         if dis is not None and dis > params.max_imu_disagree_deg:
-            imu_rejected += 1
+            row["status"] = "rejected-imu"
+            rejected["imu"] += 1
             continue
-        fine = params.voxel * params.levels[-1]
-        info = REG.get_information_matrix_from_point_clouds(cache.level(j, fine), cache.level(i, fine), fine * params.max_corr_mult, r["T"])
-        graph.edges.append(REG.PoseGraphEdge(node_of[j], node_of[i], r["T"], info, uncertain=True))
-        loops.append({"i": i, "j": j, "correctionM": r["correctionM"], "correctionDeg": r["correctionDeg"], "fitness": r["fitness"]})
-    edges_before = len(graph.edges)
+        back = core.pair_check(cache, j, i, poses[j], poses[i], params)
+        fb_t, fb_r = core.delta_magnitude(back["T"] @ r["T"])
+        row.update(fbM=fb_t, fbDeg=fb_r)
+        # Agreement of the two directions, not the backward fitness gate: fitness is the share of the
+        # SOURCE frame matched, so it is asymmetric when one view sees more than the other.
+        if not np.isfinite(back["rmse"]) or fb_t > params.loop_fb_t or fb_r > params.loop_fb_r:
+            row["status"] = "rejected-forward-backward"
+            rejected["forwardBackward"] += 1
+            continue
+        row["status"] = "verified"
+        loops.append({"i": i, "j": j, "T": r["T"], "info": _icp_information(cache, i, j, r["T"], params), "row": row})
+    for a in sorted(_cluster_reject(loops, poses, params, window=max(3, len(ids) // 20)), reverse=True):
+        loops[a]["row"]["status"] = "rejected-cluster"
+        rejected["cluster"] += 1
+        del loops[a]
+    verified = len(loops)
+
     progress("Optimise · Levenberg-Marquardt", 0, 1)
-    option = REG.GlobalOptimizationOption(max_correspondence_distance=params.voxel * params.levels[-1] * params.max_corr_mult,
-                                          edge_prune_threshold=prune, preference_loop_closure=1.0, reference_node=0)
-    core.o3d.utility.set_verbosity_level(core.o3d.utility.VerbosityLevel.Error)
-    REG.global_optimization(graph, REG.GlobalOptimizationLevenbergMarquardt(), REG.GlobalOptimizationConvergenceCriteria(), option)
-    kept_loops = sum(1 for e in graph.edges if e.uncertain)
-    out = [None] * len(frames)
-    for i in ids:
-        out[i] = np.array(graph.nodes[node_of[i]].pose)
-    summary = {"nodes": len(ids), "odometryEdges": len(pairs), "odometryVerified": odo_ok,
-               "loopCandidates": len(cands), "loopVerified": len(loops), "loopKept": kept_loops,
-               "loopPruned": len(loops) - kept_loops, "loopImuRejected": imu_rejected, "edgesBefore": edges_before, "edgesAfter": len(graph.edges),
-               "loops": loops}
+    active, dropped, passes = list(loops), [], 0
+    while True:
+        passes += 1
+        out, kept = _solve(poses, ids, odometry, active, params, prune)
+        res = [(_loop_residual(out, e), e) for e in active if (e["i"], e["j"]) in kept]
+        worst = max(res, key=lambda x: max(x[0][0] / params.loop_residual_t, x[0][1] / params.loop_residual_r), default=None)
+        if worst is None or (worst[0][0] <= params.loop_residual_t and worst[0][1] <= params.loop_residual_r):
+            break
+        e = worst[1]
+        e["row"].update(status="dropped-residual", residualM=worst[0][0], residualDeg=worst[0][1])
+        dropped.append(e)
+        active = [x for x in active if x is not e]
+    for e in active:
+        if (e["i"], e["j"]) in kept:
+            rm, rd = _loop_residual(out, e)
+            e["row"].update(status="kept", residualM=rm, residualDeg=rd)
+        else:
+            e["row"]["status"] = "pruned-line-process"
+    dev = core.relative_deviation(poses, out)
+    # Fold check: how far the solved chain is from the odometry edges it was given. Loops spread a
+    # drift correction thinly over many pairs; a false loop folds the chain at a few pairs instead.
+    odo_res = [core.delta_magnitude(core.inv(e["T"]) @ (core.inv(out[e["i"]]) @ out[e["j"]])) for e in odometry if e["source"] != "prior-companion"]
+    summary = {"nodes": len(ids), "odometryEdges": len(pairs), "odometryVerified": odo_counts["icp"], "odometry": odo_counts,
+               "priorInformationDiag": np.diag(prior_info).tolist(),
+               "loopCandidates": len(cands), "loopVerified": verified, "loopKept": len(kept), "loopPruned": len(active) - len(kept),
+               "loopDropped": len(dropped), "loopRejected": rejected, "loopImuRejected": rejected["imu"], "passes": passes,
+               "edgesBefore": len(odometry) + verified, "edgesAfter": len(odometry) + len(kept),
+               # Bending vs the input track, per consecutive pair (no ICP involved).
+               "bendM": core.stats([d["m"] for d in dev]), "bendDeg": core.stats([d["deg"] for d in dev]),
+               "odometryResidualM": core.stats([r[0] for r in odo_res]), "odometryResidualDeg": core.stats([r[1] for r in odo_res]),
+               "loops": report}
     return out, summary
 
 
-def gate(before, after):
+def gate(before, after, fold=None, params=None):
     """Is the output at least as consistent as the input? Compares the drift indicators that do not
-    reward fitting: revisit (all and held-out) corrections and the local residual."""
-    reasons, better = [], []
+    reward fitting: revisit (all and held-out) corrections, the local residual and the start/end loop
+    gap (only when that pair actually registers: an unverified ICP correction is not a measurement).
+    fold = per-odometry-edge residual of the solved graph (optimise): one consecutive pair pulled past
+    the odometry bound away from its own odometry measurement means loops folded the chain there."""
+    reasons, better, notes = [], [], []
 
     def cmp(name, key, tol=1.10):  # within ±10 % is "unchanged" (held-out sets are small)
         b, a = before["summary"].get(key, {}), after["summary"].get(key, {})
@@ -176,13 +314,22 @@ def gate(before, after):
     cmp("IMU rotation gap (deg)", "imuRevisitRotDeg")
     lb, la = before.get("loop", {}), after.get("loop", {})
     if lb.get("gapM") is not None and la.get("gapM") is not None:
-        if la["gapM"] > lb["gapM"] * 1.10 + 1e-3:
-            reasons.append(f"loop gap {lb['gapM']:.3f} → {la['gapM']:.3f} m")
-        elif la["gapM"] < lb["gapM"] * 0.95:
-            better.append(f"loop gap {lb['gapM']:.3f} → {la['gapM']:.3f} m")
+        if lb.get("verified") and la.get("verified"):
+            if la["gapM"] > lb["gapM"] * 1.10 + 1e-3:
+                reasons.append(f"loop gap {lb['gapM']:.3f} → {la['gapM']:.3f} m")
+            elif la["gapM"] < lb["gapM"] * 0.95:
+                better.append(f"loop gap {lb['gapM']:.3f} → {la['gapM']:.3f} m")
+        elif lb.get("verified"):
+            reasons.append(f"loop pair {lb.get('i')}–{lb.get('j')} no longer registers (fitness {lb.get('fitness', 0):.2f} → {la.get('fitness', 0):.2f})")
+        else:
+            notes.append(f"loop gap not compared: start/end pair {lb.get('i')}–{lb.get('j')} does not register (fitness {lb.get('fitness', 0):.2f})")
     if after["summary"].get("revisitVerified", 0) < before["summary"].get("revisitVerified", 0) * 0.8:
         reasons.append(f"verified revisits {before['summary']['revisitVerified']} → {after['summary']['revisitVerified']}")
-    return {"passed": not reasons, "worse": reasons, "better": better}
+    if fold and fold["m"].get("n"):
+        p = params or core.Params()
+        if fold["m"]["max"] > p.odo_max_t or fold["deg"]["max"] > p.odo_max_r:
+            reasons.append(f"chain folded: a consecutive pair ends {fold['m']['max']:.3f} m / {fold['deg']['max']:.1f}° from its odometry edge")
+    return {"passed": not reasons, "worse": reasons, "better": better, "notes": notes}
 
 
 def strip(report):
@@ -217,19 +364,21 @@ def main():
             poses, status = refine_track(frames, priors, K, params)
             extra = {"refine": {s: sum(1 for x in status if x["status"] == s) for s in ("anchor", "refined", "rejected-kept-prior", "dropped", "unposed")}}
         else:
-            poses, extra_opt = optimize_track(frames, priors, K, params, prune=float(opts.get("prune", 0.25)))
+            poses, extra_opt = optimize_track(frames, priors, K, params, prune=float(opts["prune"]) if opts.get("prune") is not None else None)
             status = [{"status": "optimized" if T is not None else "unposed"} for T in poses]
             extra = {"optimize": extra_opt}
         # Same revisit pairs as the input report, so before/after compare like with like (candidate
         # selection from the output track would change the pair set and the verified count).
         after = None if a.no_metric else drift_report(frames, poses, K, params, label=" · output",
-                                                      revisit_pairs=[(r["i"], r["j"]) for r in before["revisit"]])
+                                                      revisit_pairs=[(r["i"], r["j"]) for r in before["revisit"]],
+                                                      loop_pair=(before["loop"]["i"], before["loop"]["j"]) if "i" in before["loop"] else None)
     except ValueError as e:
         core.fail(str(e))
     result = {"mode": a.mode, "registeredOn": registered_on, "scale": scale, "scaleNote": note, "seconds": round(time.time() - t0, 2), **extra,
               "frames": [{"index": f.index, "timeNs": str(f.time_ns), "pose": core.T_to_pose(T) if T is not None else None, **s}
                          for f, T, s in zip(frames, poses, status)],
-              "before": before, "after": after, "gate": gate(before, after) if before and after else None,
+              "before": before, "after": after,
+              "gate": gate(before, after, fold=extra.get("optimize") and {"m": extra["optimize"]["odometryResidualM"], "deg": extra["optimize"]["odometryResidualDeg"]}, params=params) if before and after else None,
               "params": params.__dict__}
     core.write_json(a.out, result)
     print(json.dumps(core.finite_json({"done": True, "mode": a.mode, "gate": result["gate"], "seconds": result["seconds"], **extra}), default=str), flush=True)

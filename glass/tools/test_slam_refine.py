@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -232,6 +233,112 @@ class LoopClosure(unittest.TestCase):
         g = gate(b, a)
         self.assertFalse(g["passed"])
         self.assertIn("revisit", g["worse"][0])
+
+
+class RobustLoopClosure(unittest.TestCase):
+    """The pose graph must not let one wrong revisit edge (repetitive / symmetric structure) or frames
+    ICP could not register fold the chain."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gt = circle_track(n=48, turns=1.5)  # second lap revisits the first: many loop candidates
+        cls.bad = drifted(cls.gt, yaw_per_frame_deg=0.15, t_per_frame=(0.004, 0.0, 0.002))
+        cls.frames = frames_for(cls.gt, cls.bad)
+
+    @staticmethod
+    def inject(false_edges):
+        """pair_check that returns a wrong (but ICP-verified, high-fitness) transform for the given
+        (i, j) pairs, and the consistent inverse for (j, i): a false match ICP was confident about."""
+        real = core.pair_check
+
+        def fake(cache, i, j, T_i, T_j, params, sample=1500):
+            r = real(cache, i, j, T_i, T_j, params, sample)
+            if (i, j) in false_edges:
+                r["T"] = r["T"] @ false_edges[(i, j)]
+            elif (j, i) in false_edges:  # the backward check sees the same false match, inverted
+                r["T"] = core.inv(real(cache, j, i, T_j, T_i, params, sample)["T"] @ false_edges[(j, i)])
+            else:
+                return r
+            r.update(fitness=0.9, rmse=0.01, verified=True)
+            r["correctionM"], r["correctionDeg"] = core.delta_magnitude(core.inv(core.inv(T_i) @ T_j) @ r["T"])
+            return r
+        return mock.patch.object(core, "pair_check", fake)
+
+    def bend_at(self, out, pairs):
+        dev = {(d["i"], d["j"]): d for d in core.relative_deviation(self.bad, out)}
+        return max(dev[p]["deg"] for p in pairs), max(dev[p]["m"] for p in pairs)
+
+    def test_false_loop_closures_are_rejected(self):
+        clean, _ = optimize_track(self.frames, self.bad, K, PARAMS, progress=QUIET)
+        gross = core.make_T([0, math.radians(25), 0], [0.6, 0, 0.3])   # 180°-symmetry-style mismatch
+        subtle = core.make_T([0, math.radians(6), 0], [0.25, 0, 0])    # inside the drift budget
+        with self.inject({(7, 40): gross, (8, 41): subtle}):
+            out, summary = optimize_track(self.frames, self.bad, K, PARAMS, progress=QUIET)
+        status = {(r["i"], r["j"]): r["status"] for r in summary["loops"]}
+        self.assertEqual(status[(7, 40)], "rejected-budget")
+        self.assertTrue(status[(8, 41)].startswith(("rejected", "dropped")), status[(8, 41)])
+        self.assertGreater(summary["loopKept"], 5)
+        # The loop still closes, as well as without the false edges, and nothing is folded.
+        self.assertLess(ate(out, self.gt), 0.5 * ate(self.bad, self.gt))
+        self.assertLess(ate(out, self.gt), ate(clean, self.gt) + 0.02)
+        self.assertLess(summary["bendDeg"]["max"], PARAMS.odo_max_r)
+
+    def test_isolated_false_loop_cannot_fold_the_chain_at_unregistered_frames(self):
+        """The tank failure: one wrong revisit edge, nothing else contradicting it, and a stretch of
+        frames ICP could not register. The old graph gave those pairs a 10·I 'weak' edge and the
+        false loop folded the track there (7.8° kink, ATE 0.13 → 0.23 m on this case)."""
+        frames = frames_for(self.gt, self.bad)
+        for k in range(30, 34):
+            frames[k].depth[:] = 0
+            frames[k].depth[:4, :4] = 1.0
+        only = {"max_pairs": 3}  # a single (non-held-out) loop candidate: (11, 44)
+        cands = [(i, j) for i, j in core.revisit_candidates(frames, self.bad, **only) if not core.is_holdout(i, j)]
+        self.assertEqual(cands, [(11, 44)])
+        with self.inject({(11, 44): core.make_T([0, math.radians(25), 0], [0.6, 0, 0.3])}):
+            out, summary = optimize_track(frames, self.bad, K, PARAMS, progress=QUIET, revisit_opts=only)
+        self.assertEqual(summary["loops"][0]["status"], "rejected-budget")
+        self.assertLessEqual(ate(out, self.gt), ate(self.bad, self.gt) + 1e-6)
+        self.assertLess(summary["bendDeg"]["max"], 1.0)
+
+    def test_false_icp_odometry_edge_is_not_trusted(self):
+        """A consecutive pair ICP 'verifies' with a 20° turn the device never made (the tank's 174→175
+        edge: 85°, fitness 0.38) must not become a hard odometry edge."""
+        with self.inject({(24, 25): core.make_T([0, math.radians(20), 0], [0.3, 0, 0])}):
+            out, summary = optimize_track(self.frames, self.bad, K, PARAMS, progress=QUIET)
+        self.assertGreaterEqual(summary["odometry"]["priorIcpDisagrees"], 1)
+        deg, m = self.bend_at(out, [(24, 25)])
+        self.assertLess(deg, 1.0)
+        self.assertLess(ate(out, self.gt), 0.5 * ate(self.bad, self.gt))
+
+    def test_icp_rejected_frames_stay_rigid(self):
+        frames = frames_for(self.gt, self.bad)
+        for k in range(20, 24):  # sensor dropout: four frames ICP cannot register
+            frames[k].depth[:] = 0
+            frames[k].depth[:4, :4] = 1.0
+        out, summary = optimize_track(frames, self.bad, K, PARAMS, progress=QUIET)
+        self.assertGreaterEqual(summary["odometry"]["priorIcpFailed"], 5)  # 19-20 ... 23-24
+        self.assertGreater(summary["loopKept"], 0)
+        # Each unregistered pair keeps the input track's relative motion: the loop correction is spread
+        # over the chain, not dumped into the pairs ICP could not check.
+        deg, m = self.bend_at(out, [(k, k + 1) for k in range(19, 24)])
+        self.assertLess(deg, 1.0)
+        self.assertLess(m, 0.03)
+        self.assertLess(ate(out, self.gt), 0.5 * ate(self.bad, self.gt))
+
+
+class Gate(unittest.TestCase):
+    def test_unverified_loop_gap_is_not_compared_and_folds_fail(self):
+        b = {"summary": {}, "loop": {"i": 2, "j": 99, "gapM": 0.5, "verified": False, "fitness": 0.27}}
+        a = {"summary": {}, "loop": {"i": 2, "j": 99, "gapM": 2.3, "verified": False, "fitness": 0.10}}
+        g = gate(b, a)
+        self.assertTrue(g["passed"], g)
+        self.assertIn("not compared", g["notes"][0])
+        b["loop"].update(verified=True, fitness=0.4)
+        self.assertIn("no longer registers", gate(b, a)["worse"][0])
+        fold = {"m": {"n": 5, "max": 0.69}, "deg": {"n": 5, "max": 82.0}}
+        self.assertIn("folded", gate(b, b, fold=fold)["worse"][0])
+        ok = {"m": {"n": 5, "max": 0.02}, "deg": {"n": 5, "max": 0.5}}
+        self.assertTrue(gate(b, b, fold=ok)["passed"])
 
 
 class ImuPrior(unittest.TestCase):
