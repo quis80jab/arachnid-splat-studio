@@ -160,14 +160,17 @@ async function groundDepth(entry){
 }
 // Turn the viewer's resolved inputs into a trainable metric COLMAP dataset (VIO/ARKit metric poses
 // + grounded-depth seeds). Requires the grounded depth feed, a colour feed and a metric pose mode.
-async function runMakeDataset(entry,{onStage,alive}={}){
+async function runMakeDataset(entry,{onStage,alive,...opts}={}){
  const detail=resolveSlamViewerDetail(entry);
  if(detail.depth.mode!=='grounded')throw Error('Ground the depth first — the metric dataset seeds from the grounded depth feed');
  if(!detail.color)throw Error('Connect a colour feed to colour the dataset');
- const poseRef=detail.pose?.vio||detail.pose?.ipad;
- if(!detail.pose?.metric||!poseRef?.ref?.id||!poseRef?.topic)throw Error('Set the pose mode to VIO or iPad — a metric pose anchor is required (COLMAP alone is scale-ambiguous)');
+ // Metric anchors: a VIO / iPad ARKit track (ARKit camera axes), or a metric COLMAP-convention track
+ // (Refined ICP / Optimised loop closure, optical axes). Unscaled COLMAP stays refused.
+ const optical=detail.pose?.mode==='colmap'&&detail.pose.metric&&detail.pose.metricFromDepth===false;
+ const poseRef=detail.pose?.vio||detail.pose?.ipad||(optical?detail.pose.colmap:null);
+ if(!detail.pose?.metric||!poseRef?.ref?.id||!poseRef?.topic)throw Error('Use a metric pose track (VIO / iPad ARKit, or Refined / Optimised) — unscaled COLMAP alone is scale-ambiguous');
  const spec={color:{id:detail.color.ref.id,topic:detail.color.topic},depth:{id:detail.depth.ref.id,topic:detail.depth.topic},
-  pose:{id:poseRef.ref.id,topic:poseRef.topic,mode:detail.pose.mode,metric:true},maxFrames:32};
+  pose:{id:poseRef.ref.id,topic:poseRef.topic,mode:detail.pose.mode,metric:true,convention:optical?'optical':'arkit'},maxFrames:Math.max(8,Math.min(512,Number(opts.maxFrames)||256))};
  const job=await pollJob(await postJson('/api/slam-viewer/dataset',spec),{onStage,alive,label:'Dataset preparation'});
  document.dispatchEvent(new Event('workspace-change'));return job;
 }

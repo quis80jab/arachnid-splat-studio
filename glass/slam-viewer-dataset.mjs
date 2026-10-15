@@ -108,7 +108,7 @@ function nearestPose(sorted, times, tNs) {
 export async function prepareSlamViewerDataset({
   colorCapture, colorTopic = '/d455/color',
   depthCapture, depthTopic = GROUNDED_DEPTH_TOPIC,
-  poseCapture, poseTopic, poseMode = 'vio', poseMetric = true,
+  poseCapture, poseTopic, poseMode = 'vio', poseMetric = true, poseConvention = 'optical',
   outDir, maxFrames = 32, seedStride = 4, maxSeedDepthM = 20, poseToleranceMs = 50,
   source = null, signal, onProgress = () => {}} = {}) {
   if (!colorCapture?.path || !depthCapture?.path || !poseCapture?.path) throw Error('colorCapture, depthCapture (grounded) and poseCapture paths are required');
@@ -120,7 +120,9 @@ export async function prepareSlamViewerDataset({
 
   onProgress({stage: 'Reading grounded metric depth'});
   const grounded = await readGroundedDepth(depthCapture.path, depthTopic, {signal});
-  const depthFrames = grounded.frames.slice(0, maxFrames);
+  // Evenly spaced over the whole recording (not the first N), so a long walk keeps full coverage.
+  const all = grounded.frames, depthFrames = all.length <= maxFrames ? all
+    : Array.from({length: maxFrames}, (_, i) => all[Math.round(i * (all.length - 1) / (maxFrames - 1))]);
   if (depthFrames.length < 8) throw Error(`Only ${depthFrames.length} grounded depth frames; at least 8 are needed (ground more frames first)`);
   const wantedLogs = new Set(depthFrames.map(f => f.logTimeNs));
 
@@ -130,6 +132,10 @@ export async function prepareSlamViewerDataset({
 
   onProgress({stage: 'Reading metric pose track'});
   const track = await readPoseTrack({file: poseCapture.path, kind: poseCapture.kind || 'mcap', topic: poseTopic, signal});
+  // ARKit / VIO tracks are camera→world with ARKit camera axes (x right, y up, z backward); COLMAP and the
+  // seed deprojection below use optical axes (y down, z forward): R_opt = R_arkit · diag(1,-1,-1), i.e.
+  // q_opt = q_arkit ⊗ (1,0,0,0). Refined / optimised / COLMAP tracks are already optical.
+  if (poseConvention === 'arkit') for (const p of track.poses) { const [x, y, z, w] = p.q; p.q = [w, z, -y, -x]; }
   const poses = [...track.poses].sort((a, b) => a.tNs < b.tNs ? -1 : a.tNs > b.tNs ? 1 : 0);
   const poseTimes = poses.map(p => p.tNs), tolNs = BigInt(Math.round(poseToleranceMs * 1e6));
 

@@ -174,7 +174,7 @@ function startSlamViewerDataset(spec){
    const result=await prepareSlamViewerDataset({
      colorCapture:{path:colorCapture.path,kind:colorCapture.kind,id:colorCapture.id,name:colorCapture.name},colorTopic,
      depthCapture:{path:depthCapture.path},depthTopic,
-     poseCapture:{path:poseCapture.path,kind:poseCapture.kind},poseTopic,poseMode:poseSpec.mode||'vio',poseMetric:!!poseSpec.metric,
+     poseCapture:{path:poseCapture.path,kind:poseCapture.kind},poseTopic,poseMode:poseSpec.mode||'vio',poseMetric:!!poseSpec.metric,poseConvention:poseSpec.convention==='arkit'?'arkit':'optical',
      outDir,maxFrames,seedStride,maxSeedDepthM,source:derived,signal:controller.signal,
      onProgress:p=>{if(p.stage)job.stage=p.stage}});
    controller.signal.throwIfAborted();
