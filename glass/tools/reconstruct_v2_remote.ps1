@@ -324,7 +324,9 @@ try {
                     Check-Cancel
                     if (Owned-Task) { throw 'Owned task already exists; reconcile instead of relaunching' }
                     $actionObj=New-ScheduledTaskAction -Execute 'C:\Program Files\PowerShell\7\pwsh.exe' -Argument $Spec.taskArguments -WorkingDirectory $Spec.remote
-                    $principal=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+                    # S4U: run as this account whether or not anyone is logged on (an Interactive task never starts on an unattended box).
+                    # Verified on scanstation2: S4U tasks start and see the RTX 2080 with no desktop session.
+                    $principal=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType S4U -RunLevel Limited
                     $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Seconds 1200) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
                     $null=Register-ScheduledTask -TaskName $Spec.task -TaskPath '\' -Action $actionObj -Principal $principal -Settings $settings -Description $Spec.specHash
                     $null=Owned-Task
