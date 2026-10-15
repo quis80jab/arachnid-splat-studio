@@ -58,3 +58,29 @@ export function splatChoices(runs,appleJobs=[]) {
   }
   return out.sort((a,b)=>String(b.time).localeCompare(String(a.time)));
 }
+
+/**
+ * Expand (⤢ overlay) / fold (−) state of the viewer panes, one reducer for every path that can
+ * change it (button, fold, Esc, the Studio re-parenting the pane, the pane becoming invisible).
+ * panes: {[id]: {expanded, folded}}. Rules: at most one pane is expanded; expanding unfolds it (an
+ * expanded pane with a folded body is an empty overlay); folding un-expands; a pane that is not
+ * rendered (hidden rail, moved between hosts) can't be expanded; Esc / 'reset' un-expand all.
+ * action: {type:'expand'|'fold'|'escape'|'reset'|'hidden', id?, visible?}
+ */
+export function paneViewState(panes = {}, action = {}) {
+  const next = Object.fromEntries(Object.entries(panes).map(([k, v]) => [k, {expanded: !!v?.expanded, folded: !!v?.folded}]));
+  const unexpandAll = () => { for (const v of Object.values(next)) v.expanded = false; };
+  const p = action.id != null ? (next[action.id] ||= {expanded: false, folded: false}) : null;
+  switch (action.type) {
+    case 'expand':
+      if (p.expanded || action.visible === false) { p.expanded = false; break; }
+      unexpandAll(); p.expanded = true; p.folded = false; break;
+    case 'fold':
+      p.folded = !p.folded; if (p.folded) p.expanded = false; break;
+    case 'hidden':
+      if (p) p.expanded = false; break;
+    case 'escape': case 'reset':
+      unexpandAll(); break;
+  }
+  return next;
+}
