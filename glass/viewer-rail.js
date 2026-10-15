@@ -2,7 +2,7 @@ import {mountPointCloudRenderer} from './reused/pc-renderer.js';
 import {createSlamSource,createAdvancedSlamSource,createAccumulation,pointBounds,previewChannels} from './slam-preview-data.js';
 import {createWorkspaceSections,mountRecordingWorkspace} from './recording-workspace.js';
 import {pointCloudDepthOptions} from './depth-colormap.js';
-import {railLayout,splatChoices,revisionGate,samePreviewSelection,latestFrameQueue,accumulationSummary,accumulationOptions,ACCUM_BUDGETS,ACCUM_VOXELS} from './viewer-rail-state.js';
+import {railLayout,splatChoices,revisionGate,samePreviewSelection,latestFrameQueue,accumulationSummary,accumulationOptions,ACCUM_BUDGETS,ACCUM_VOXELS,paneViewState} from './viewer-rail-state.js';
 
 const STORAGE='studio-viewer-rail-v1',ACCUM_STORAGE='studio-viewer-accum-v1';
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
@@ -28,16 +28,34 @@ sections.section('poses','Poses','recorded · VIO · COLMAP');
 sections.section('reconstruction','Reconstruction & LichtFeld','budget · voxel · dataset · train · results');
 sections.section('annotations','Annotations','overlay · counts per frame · colored / masked / JSON export');
 function pane(title,id){
-  const p=node('section','viewer-rail-pane');p.id=id;
+  const p=node('section','viewer-rail-pane');p.id=id;p.dataset.title=title;
   const h=node('header','viewer-pane-head'),titleNode=node('strong','',title),dot=node('span','viewer-state-dot');dot.dataset.state='idle';
   const actions=node('div','viewer-pane-actions'),expand=button('⤢',`Expand ${title}`),collapse=button('−',`Collapse ${title}`);
   expand.setAttribute('aria-label',expand.title);collapse.setAttribute('aria-label',collapse.title);
   h.append(dot,titleNode,actions,expand,collapse);p.append(h);
-  expand.onclick=()=>{p.classList.toggle('viewer-expanded');expand.textContent=p.classList.contains('viewer-expanded')?'↙':'⤢';expand.setAttribute('aria-expanded',String(p.classList.contains('viewer-expanded')));};
-  collapse.onclick=()=>{p.classList.toggle('viewer-collapsed');collapse.textContent=p.classList.contains('viewer-collapsed')?'+':'−';collapse.setAttribute('aria-expanded',String(!p.classList.contains('viewer-collapsed')));};
+  expand.onclick=e=>{e.stopPropagation();paneAction({type:'expand',id,visible:paneRendered(p)});};
+  collapse.onclick=e=>{e.stopPropagation();paneAction({type:'fold',id});};
   const body=node('div','viewer-pane-body'),status=node('div','viewer-pane-status','Select a recording in the workspace');status.setAttribute('role','status');p.append(body,status);
-  return {p,body,status,actions,dot,expand};
+  const v={p,body,status,actions,dot,expand,collapse};panes.set(id,v);return v;
 }
+// ---- expand (overlay) / fold state: one reducer (viewer-rail-state paneViewState) for the buttons,
+// Esc, and the Studio page moving the 3D pane between hosts. The DOM classes are only ever WRITTEN
+// from that state, so an expanded+folded (empty) overlay or a stale expanded class can't happen.
+const panes=new Map();let paneState={};
+// Rendered = connected, not display:none anywhere up the tree (the rail is hidden on the Studio page).
+function paneRendered(p){return p.isConnected&&p.getClientRects().length>0}
+function applyPaneState(){
+  for(const [id,v] of panes){const s=paneState[id]||{};
+    v.p.classList.toggle('viewer-expanded',!!s.expanded);v.p.classList.toggle('viewer-collapsed',!!s.folded);
+    v.expand.textContent=s.expanded?'↙':'⤢';v.expand.title=`${s.expanded?'Restore':'Expand'} ${v.p.dataset.title}`;v.expand.setAttribute('aria-label',v.expand.title);v.expand.setAttribute('aria-expanded',String(!!s.expanded));
+    v.collapse.textContent=s.folded?'+':'−';v.collapse.setAttribute('aria-expanded',String(!s.folded));}
+  document.body.classList.toggle('viewer-pane-expanded',Object.values(paneState).some(s=>s.expanded));
+  // The renderer's ResizeObserver follows the canvas; a window resize also re-lays out hosts that size from it.
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+function paneAction(action){paneState=paneViewState(paneState,action);applyPaneState();}
+/** Un-expand any pane that is no longer rendered (moved into the hidden rail, host hidden). */
+function settlePanes(){let changed=false;for(const [id,v] of panes)if(paneState[id]?.expanded&&!paneRendered(v.p)){paneState=paneViewState(paneState,{type:'hidden',id});changed=true}if(changed)applyPaneState();}
 const bag=pane('3D SLAM PREVIEW','bag-viewer-pane');
 const canvas=node('canvas');canvas.id='slam-preview-canvas';canvas.setAttribute('aria-label','ARACHNID bag point cloud. Drag to orbit, scroll to zoom.');canvas.hidden=true;
 const empty=node('div','viewer-empty','Import a recording or connect its depth topic to a SLAM preview node.');bag.body.append(canvas,empty);
@@ -247,7 +265,7 @@ document.addEventListener('studio-recording-selected',e=>{
   if(viewersOpen())void loadViewer(d);
   else if(changed){generation++;capture=null;selection=null;source=null;clearBag();empty.textContent='Import a recording or connect its depth topic to a SLAM preview node.';status(bag,'Open Viewers to load the 3D SLAM preview')}
 });
-document.addEventListener('studio-slam-preview',e=>{state.hidden=false;layout(true);bag.p.classList.remove('viewer-collapsed');forced=e.detail;sections.open('viewers');forced=null;void loadViewer(e.detail,{force:true})});
+document.addEventListener('studio-slam-preview',e=>{state.hidden=false;layout(true);if(paneState['bag-viewer-pane']?.folded)paneAction({type:'fold',id:'bag-viewer-pane'});forced=e.detail;sections.open('viewers');forced=null;void loadViewer(e.detail,{force:true})});
 document.addEventListener('studio-workspace-open',e=>{state.hidden=false;layout(true);sections.open(e.detail?.section||'viewers')});
 document.addEventListener('studio-playhead',e=>{latestTime=e.detail;if(viewersOpen()&&capture?.id===e.detail?.captureId)void drawFrame(e.detail.timeMs)});
 document.addEventListener('studio-recording-cleared',()=>{generation++;latest=null;capture=null;selection=null;source=null;clearBag();clearSplat();splatFor=null;name.textContent='No recording selected';empty.textContent='Import a recording or connect its depth topic to a SLAM preview node.';status(bag,'Select a recording in the workspace');status(splat,'Select a recording in the workspace')});
@@ -255,8 +273,11 @@ mountRecordingWorkspace(sections,{
   viewers:{mount:host=>host.append(bag.p),onOpen:()=>{if(!forced&&latest)void loadViewer(latest)},onClose:()=>{stopOverview()}},
   reconstruction:{mountAccumulation:host=>host.append(accumBar),mountResults:host=>host.append(splat.p),refreshResults:()=>refreshSplat(),onOpen:()=>{if(latest&&splatFor!==latest.capture.id)void refreshSplat()}},
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const pane of [bag,splat]){pane.p.classList.remove('viewer-expanded');pane.expand.textContent='⤢';pane.expand.setAttribute('aria-expanded','false')}});
+// Capture phase on window: Esc restores even when a control inside the pane has focus.
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&Object.values(paneState).some(s=>s.expanded))paneAction({type:'escape'})},true);
 layout();clearSplat();
 if(window.studioRecordingSelection){latest=window.studioRecordingSelection;name.textContent=latest.capture?.name||name.textContent}
 // Studio sketch page (studio-sketch.js) borrows the 3D pane + accumulation bar while its SLAM node is selected.
-window.studioViewerRail={bagPane:bag.p,accumulation:accumBar,get posePairing(){return slam?.posePairing||null}};
+window.studioViewerRail={bagPane:bag.p,accumulation:accumBar,get posePairing(){return slam?.posePairing||null},
+  // The Studio page calls these when it moves the pane or switches node / page.
+  restorePanes:()=>{if(Object.values(paneState).some(s=>s.expanded))paneAction({type:'reset'})},settlePanes};

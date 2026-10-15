@@ -71,7 +71,7 @@ function enter(){
   document.dispatchEvent(new CustomEvent('studio-view',{detail:'flow'}));// restore Flow panes (map un-maximised, transport shown)
   active=true;document.body.classList.add('sketch-mode');root.hidden=false;setTabs();
   try{if(location.hash!=='#studio')history.replaceState(null,'','#studio')}catch{}
-  layoutRail();if(!tilesLoaded)void loadTiles();restoreGraph();refreshAll();
+  layoutRail();settlePanes();if(!tilesLoaded)void loadTiles();restoreGraph();refreshAll();
   if(!document.body.dataset.sketchView)setView('pre','select a node');if(selected)showView(selected);redraw();
 }
 function exit(){
@@ -336,6 +336,7 @@ document.addEventListener('annotation-node-change',e=>{if(!active)return;const n
 
 // ============================== selection → main playback ==============================
 function select(n,port=null){
+  if(n!==selected)restorePanes();   // an expanded 3D overlay belongs to the node it was opened on
   selected=n;for(const x of nodes.values())x.el.classList.toggle('selected',x===n);
   if(port)n.view=port;renderDetails();showView(n);
 }
@@ -423,7 +424,7 @@ function borrow(node,host,homeRef){if(!node)return null;const home=homeRef||{par
 // viewer-rail.js publishes its 3D pane and accumulation bar (they may not be mounted in the rail yet).
 const railParts=()=>window.studioViewerRail||{bagPane:$('#bag-viewer-pane'),accumulation:$('#slam-accumulation')};
 function giveBack(node,home){if(!node||!home)return;if(home.parent)home.parent.insertBefore(node,home.next&&home.next.parentElement===home.parent?home.next:null);else node.remove()}
-function returnSlamPane(){if(slamPaneHome)giveBack(railParts().bagPane,slamPaneHome);slamPaneHome=null;slamHost.hidden=true}
+function returnSlamPane(){if(slamPaneHome){restorePanes();giveBack(railParts().bagPane,slamPaneHome)}slamPaneHome=null;slamHost.hidden=true}
 function returnAccum(){if(accumHome)giveBack(railParts().accumulation,accumHome);accumHome=null}
 // ---- Depth Enhance coverage + "output for the current settings" ----
 function deCoverage(n){
@@ -816,10 +817,11 @@ async function checkBuild(){
 }
 void checkBuild();window.addEventListener('focus',()=>void checkBuild());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkBuild()});
 
-// The borrowed 3D pane's expand (⤢) toggles .viewer-expanded; its CSS lives under .viewer-rail, so the
-// Studio host styles it (studio-sketch.css) and the renderer needs a resize to fill the new size.
-slamHost.addEventListener('click',e=>{if(e.target.closest?.('.viewer-pane-head button'))requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!slamHost.hidden)requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))});
+// The borrowed 3D pane's expand (⤢) / fold (−) state is owned by viewer-rail.js (paneViewState);
+// studio-sketch.css styles the expanded overlay inside the Studio host. The Studio only asks the rail
+// to restore it whenever the pane leaves the main view or the selection changes.
+function restorePanes(){try{window.studioViewerRail?.restorePanes?.()}catch{}}
+function settlePanes(){try{window.studioViewerRail?.settlePanes?.()}catch{}}
 
 if(location.hash==='#studio')enter();
 // Debug / verification handle (read-only views + entry points used by the browser checks).
