@@ -2,6 +2,22 @@ import {createHash} from 'node:crypto';
 import {openRecording} from './weave.mjs';
 import {readBagIndex,readBagMessage} from './bag-review.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
+import path from 'node:path';
+import {pathToFileURL as toUrl} from 'node:url';
+import {APP as ROS_APP} from './weave.mjs';
+// ROS1-encoded topics (e.g. video imports stored as sensor_msgs/CompressedImage) use the app's rosbag decoders.
+const ros = await import(toUrl(path.join(ROS_APP, 'lib/rosbag.mjs')).href);
+export function decodeRecoveryPayload(schemaName, messageEncoding, data) {
+  if (messageEncoding !== 'ros1') return decodeArachnidPayload(schemaName, messageEncoding, data);
+  const bytes = Buffer.from(data.buffer, data.byteOffset, data.byteLength), schema = (schemaName || '').replace('/msg/', '/');
+  if (schema === 'sensor_msgs/CompressedImage') {
+    const c = ros.decodeRosCompressedImage(bytes);
+    return {encoding: /png/i.test(c.format) ? 'png' : 'jpeg', data: c.data};
+  }
+  if (schema === 'sensor_msgs/Image') { const i = ros.decodeRosImage(bytes); return {width: i.width, height: i.height, encoding: i.encoding, step: i.step, data: i.data}; }
+  if (schema === 'sensor_msgs/CameraInfo') { const k = ros.decodeRosCameraInfo(bytes); return k; }
+  throw Error(`Unsupported ROS1 message type for recovery: ${schemaName}`);
+}
 import {readImageDimensions} from './depth-pipeline.mjs';
 
 export function recoveryImage(decoded){
@@ -66,7 +82,7 @@ export async function openRecoverySource({file,kind,topic,signal}){
     const info=[...reader.channelsById.values()].find(c=>c.topic!==topic&&(c.topic===topic+'/camera_info'||c.topic===topic.replace(/\/image$/,'/camera_info')));
     let camera=null;
     if(info)for await(const m of reader.readMessages({topics:[info.topic]})){
-      signal?.throwIfAborted();camera=decodeArachnidPayload(reader.schemasById.get(info.schemaId)?.name,info.messageEncoding,m.data);if(camera&&typeof camera==='object')camera={...camera,topic:info.topic};break;
+      signal?.throwIfAborted();camera=decodeRecoveryPayload(reader.schemasById.get(info.schemaId)?.name,info.messageEncoding,m.data);if(camera&&typeof camera==='object')camera={...camera,topic:info.topic};break;
     }
     const poseTopics=[...reader.channelsById.values()].filter(c=>POSE_SCHEMA.test(reader.schemasById.get(c.schemaId)?.name||'')&&Number(reader.statistics?.channelMessageCounts.get(c.id)||0n)>=8).map(c=>c.topic);
     return {count:Number(reader.statistics?.channelMessageCounts.get(channel.id)||0n),camera,poseTopics,close:()=>recording.close(),async *selected(ordinals){
@@ -74,7 +90,7 @@ export async function openRecoverySource({file,kind,topic,signal}){
       for await(const m of reader.readMessages({topics:[topic]})){
         signal?.throwIfAborted();
         if(!ordinals.has(ordinal++))continue;
-        yield {decoded:decodeArachnidPayload(reader.schemasById.get(channel.schemaId)?.name,channel.messageEncoding,m.data),sourceOrdinal:ordinal-1,logTime:String(m.logTime),publishTime:String(m.publishTime),sequence:m.sequence};
+        yield {decoded:decodeRecoveryPayload(reader.schemasById.get(channel.schemaId)?.name,channel.messageEncoding,m.data),sourceOrdinal:ordinal-1,logTime:String(m.logTime),publishTime:String(m.publishTime),sequence:m.sequence};
       }
     }};
   }catch(error){await recording.close();throw error}
