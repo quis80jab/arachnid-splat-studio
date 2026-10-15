@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 
 import numpy as np
@@ -158,6 +159,28 @@ def _cluster_reject(loops, poses, params, window):
     return bad
 
 
+def _calibrate(odometry, loops, poses, ids, params):
+    """Per-pair noise (metres, radians) of the input track and of frame-to-frame ICP, from this recording.
+    Input track: a verified loop's correction is the drift accumulated over the n pairs between its
+    frames; for a random walk that is sigma * sqrt(n), so sigma = median(correction / sqrt(n)).
+    ICP: a consecutive correction holds the ICP error plus one pair of input-track error, so
+    sigma_icp^2 = median(correction)^2 - sigma_prior^2. Measured on the tank (iPad ARKit, raw LiDAR):
+    track 2.1 cm / 0.21° per pair, ICP 2.3 cm / 0.90°. None with fewer than two loops (no evidence)."""
+    if len(loops) < 2:
+        return None
+    icp = [e for e in odometry if e["source"] == "icp"]
+    if not icp:
+        return None
+    pos = {i: k for k, i in enumerate(ids)}
+    n = [max(1, pos[e["j"]] - pos[e["i"]]) for e in loops]
+    pt = float(np.median([e["row"]["correctionM"] / math.sqrt(k) for e, k in zip(loops, n)]))
+    pr = float(np.median([math.radians(e["row"]["correctionDeg"]) / math.sqrt(k) for e, k in zip(loops, n)]))
+    ct = float(np.median([e["correctionM"] for e in icp]))
+    cr = float(np.median([math.radians(e["correctionDeg"]) for e in icp]))
+    it, ir = math.sqrt(max(ct * ct - pt * pt, 0.0)), math.sqrt(max(cr * cr - pr * pr, 0.0))
+    return {"priorM": pt, "priorRad": pr, "icpM": it, "icpRad": ir, "priorDeg": math.degrees(pr), "icpDeg": math.degrees(ir)}
+
+
 def optimize_track(frames, poses, K, params, progress=core.progress, revisit_opts=None, prune=None):
     """Pose graph over the input track.
 
@@ -256,6 +279,19 @@ def optimize_track(frames, poses, K, params, progress=core.progress, revisit_opt
         rejected["cluster"] += 1
         del loops[a]
     verified = len(loops)
+    noise = _calibrate(odometry, loops, poses, ids, params) if params.odometry_weighting == "auto" else None
+    odometry_mode = "icp"
+    if params.odometry_weighting == "prior" or (noise and (noise["icpRad"] > noise["priorRad"] or noise["icpM"] > noise["priorM"])):
+        # Frame-to-frame ICP is noisier per pair than the input track's own motion (a VIO track such as
+        # iPad ARKit): its edges would replace good relative motion with worse, and over a few hundred
+        # pairs that walks further than the drift the loops remove. Chain every pair by the input track.
+        odometry_mode = "prior"
+        for e in odometry:
+            if e["source"] == "icp":
+                e.update(source="prior", reason="icp-noisier", T=core.inv(poses[e["i"]]) @ poses[e["j"]], info=prior_info)
+                odo_counts["icp"] -= 1
+                odo_counts["prior"] += 1
+                odo_counts["priorIcpNoisier"] = odo_counts.get("priorIcpNoisier", 0) + 1
 
     progress("Optimise · Levenberg-Marquardt", 0, 1)
     active, dropped, passes = list(loops), [], 0
@@ -281,7 +317,7 @@ def optimize_track(frames, poses, K, params, progress=core.progress, revisit_opt
     # drift correction thinly over many pairs; a false loop folds the chain at a few pairs instead.
     odo_res = [core.delta_magnitude(core.inv(e["T"]) @ (core.inv(out[e["i"]]) @ out[e["j"]])) for e in odometry if e["source"] != "prior-companion"]
     summary = {"nodes": len(ids), "odometryEdges": len(pairs), "odometryVerified": odo_counts["icp"], "odometry": odo_counts,
-               "priorInformationDiag": np.diag(prior_info).tolist(),
+               "priorInformationDiag": np.diag(prior_info).tolist(), "noise": noise, "odometryMode": odometry_mode,
                "loopCandidates": len(cands), "loopVerified": verified, "loopKept": len(kept), "loopPruned": len(active) - len(kept),
                "loopDropped": len(dropped), "loopRejected": rejected, "loopImuRejected": rejected["imu"], "passes": passes,
                "edgesBefore": len(odometry) + verified, "edgesAfter": len(odometry) + len(kept),

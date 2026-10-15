@@ -143,6 +143,11 @@ class Params:
     odo_max_t: float = 0.15
     odo_max_r: float = 5.0
     prior_info_scale: float = 1.0  # prior (device / input track) odometry information = scale × median ICP information
+    # Odometry source. "auto": estimate the per-pair noise of the input track (from the verified loops)
+    # and of frame-to-frame ICP (from the consecutive corrections); if ICP is the noisier one, chain every
+    # pair by the input track's motion (a VIO track), else use ICP where it verifies (COLMAP / RGB-D
+    # odometry inputs). "icp" / "prior" force one.
+    odometry_weighting: str = "auto"
     companion_info_scale: float = 0.0  # pairs ICP verified ALSO keep the input track's motion, at this × prior information (0 = off)
     # Loop closures: the ICP transform may differ from the input track's relative pose by at most the
     # drift the track can have accumulated between the two frames (grows with the path walked).

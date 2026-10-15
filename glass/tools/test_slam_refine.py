@@ -20,7 +20,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import slam_refine_core as core  # noqa: E402
 from slam_drift_metric import drift_report  # noqa: E402
-from slam_refine import optimize_track, refine_track, gate  # noqa: E402
+from slam_refine import optimize_track, refine_track, gate, _calibrate  # noqa: E402
 
 o3d = core.o3d
 K = {"fx": 120.0, "fy": 120.0, "cx": 80.0, "cy": 60.0, "width": 160, "height": 120}
@@ -324,6 +324,24 @@ class RobustLoopClosure(unittest.TestCase):
         self.assertLess(deg, 1.0)
         self.assertLess(m, 0.03)
         self.assertLess(ate(out, self.gt), 0.5 * ate(self.bad, self.gt))
+
+
+class OdometryNoise(unittest.TestCase):
+    def test_vio_track_beats_noisy_icp(self):
+        """The tank numbers: ARKit drifts ~0.2°/pair (loops: 2° over ~85 pairs), raw-LiDAR ICP is off by
+        ~0.9°/pair. ICP is the noisier source, so the graph must chain by the input track."""
+        ids = list(range(256))
+        loops = [{"i": i, "j": i + 85, "row": {"correctionM": 0.20, "correctionDeg": 1.9}} for i in (120, 150, 155)]
+        odo = [{"source": "icp", "correctionM": 0.043, "correctionDeg": 0.92} for _ in range(200)]
+        n = _calibrate(odo, loops, [None] * 256, ids, PARAMS)
+        self.assertAlmostEqual(n["priorDeg"], 1.9 / math.sqrt(85), places=6)
+        self.assertGreater(n["icpRad"], n["priorRad"])
+        # A drifting input (COLMAP / RGB-D odometry): ICP corrections are smaller than its per-pair drift.
+        loops = [{"i": i, "j": i + 12, "row": {"correctionM": 0.10, "correctionDeg": 1.2}} for i in (10, 20, 30)]
+        odo = [{"source": "icp", "correctionM": 0.011, "correctionDeg": 0.25} for _ in range(50)]
+        n = _calibrate(odo, loops, [None] * 56, list(range(56)), PARAMS)
+        self.assertLessEqual(n["icpRad"], n["priorRad"])
+        self.assertIsNone(_calibrate(odo, loops[:1], [None] * 56, list(range(56)), PARAMS))
 
 
 class Gate(unittest.TestCase):
