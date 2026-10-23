@@ -621,8 +621,9 @@ class DepthAnythingAdapter:
         require(profile in depth_runtime.MODELS, f"unsupported pinned Depth Anything modelId {profile!r}; choose da3-small")
         require(request.device in ("auto", "cpu", "cuda", "mps"), "pinned Depth Anything loader does not accept indexed devices")
         # The official transformer requires patch-size multiples; 512 becomes 504.
-        resolution = request.imgsz // 14 * 14
-        require(140 <= resolution <= 1008, "Depth Anything imgsz must round down to a multiple of 14 in [140,1008]")
+        # Larger requests (e.g. the shared 1024 px model-resolution choice) clamp to the 1008 ceiling.
+        resolution = min(request.imgsz, 1008) // 14 * 14
+        require(resolution >= 140, "Depth Anything imgsz must be at least 140 (a multiple of 14 up to 1008)")
         os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
         args = SimpleNamespace(repo=depth_runtime.parser().get_default("repo"), model=profile,
                                device=request.device, threads=2, offline=True)

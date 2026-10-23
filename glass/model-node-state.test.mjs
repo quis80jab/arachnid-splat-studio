@@ -73,3 +73,10 @@ test('RF-DETR adapter offers instance outputs for segmentation and boxes only fo
  const c={...config(),adapter:'rfdetr',modelId:'local/checkpoint_best_total.pth'};assert.equal(modelNodeProblem(c),'');assert.equal(modelNodeRequest(c).adapter,'rfdetr');
  assert.equal(modelNodeProblem({...c,modelId:''}),'Upload or select model weights.');
 });
+
+test('Depth Anything input size snaps to a multiple of 14 within 140..1008',()=>{
+ const base={...config(),adapter:'depth-anything',modelId:'da3-small'};
+ assert.equal(modelNodeRequest({...base,imgsz:1024}).imgsz,1008);
+ assert.equal(modelNodeRequest({...base,imgsz:512}).imgsz,504);
+ assert.equal(modelNodeRequest({...base,imgsz:140}).imgsz,140);
+});
