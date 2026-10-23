@@ -79,9 +79,9 @@ function cachedRecovery(id,topic){const capture=item(id),s=fs.statSync(capture.p
 }
 async function startRecovery(spec){
  if(lifecycle.stopping)throw Error('Server is shutting down');
- const capture=item(spec.id);if(capture.kind!=='mcap')throw Error('Choose an MCAP recording');
+ const capture=item(spec.id);if(!['mcap','bag'].includes(capture.kind))throw Error('Choose an MCAP or rosbag recording');
  const id=randomUUID(),dir=path.join(WORK,'recovery',id),job={id,state:'processing',stage:'Reading camera topic'};jobs.set(id,job);
- lifecycle.track((async()=>{try{const result=await recoverPose({file:capture.path,topic:spec.topic,dir,maxFrames:Number(spec.maxFrames)||32,onProgress:p=>Object.assign(job,p)});
+ lifecycle.track((async()=>{try{const result=await recoverPose({file:capture.path,kind:capture.kind,topic:spec.topic,dir,maxFrames:Number(spec.maxFrames)||32,onProgress:p=>Object.assign(job,p)});
   const output={id:'recovered-'+id,name:'recovered-poses.mcap',path:result.out,kind:'mcap',source:'COLMAP · unscaled recovered poses'};catalog.set(output.id,output);save();const s=fs.statSync(capture.path);Object.assign(job,{state:'done',stage:'verified',result,output:publicItem(output),sourceId:spec.id,sourceTopic:spec.topic,maxFrames:Number(spec.maxFrames)||32,sourceSignature:`${s.size}:${s.mtimeMs}`,finished:new Date().toISOString()});fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify(job,null,2));
  }catch(error){Object.assign(job,{state:'failed',error:error.message})}})());return job;
 }
@@ -608,7 +608,7 @@ async function handleRequest(req,res){try{
   sendFile(req,res,safeStudyArtifact(depthStudyDir(url.pathname.split('/')[4]),url.searchParams.get('path')));return;
  }
  if(url.pathname==='/api/reconstruction/prepare'&&req.method==='POST'){
-  const spec=await body(req),capture=item(spec.id);if(capture.kind!=='mcap')throw Error('Choose an MCAP recording');
+  const spec=await body(req),capture=item(spec.id);if(!['mcap','bag'].includes(capture.kind))throw Error('Choose an MCAP or rosbag recording');
   const recovery=cachedRecovery(capture.id,spec.topic);if(!recovery)throw Error('No current COLMAP recovery for this camera topic');
   const id=randomUUID(),outDir=path.join(WORK,'reconstruction',id),stat=fs.statSync(capture.path);
   return json(res,201,prepareRecoveredDataset({recoveryDir:path.dirname(recovery.result.out),outDir,mode:spec.mode,
