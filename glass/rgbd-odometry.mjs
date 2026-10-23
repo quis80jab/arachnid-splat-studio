@@ -19,6 +19,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {APP, openRecording} from './weave.mjs';
 import {runDepthCommand} from './depth-pipeline.mjs';
+import {defaultBagMcapCache, rgbdPair, convertedTopic} from './bag-to-mcap.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(path.join(APP, 'package.json'));
@@ -139,13 +140,40 @@ export async function writeRgbdPoseMcap(outFile, {poses, provenance = {}, signal
   }
 }
 
-/** Run the odometry producer. colorCapture/depthCapture: catalog items ({path, kind}). */
+/** Rosbag inputs → the converted MCAP (bag-to-mcap.mjs, one conversion per bag signature) and the
+ * topics the tool must read there. A colour/depth pair from a bag must be registered: identical
+ * recorded calibration, or the converter's depth-registered-onto-colour topic (D455). Otherwise the
+ * specific reason is thrown — the tool never invents an extrinsic. Pure apart from `mcapFor`. */
+export async function resolveRgbdInputs({colorCapture, depthCapture, request, mcapFor, signal, onProgress = () => {}}) {
+  const r = {...request}, notes = [];
+  for (const c of [colorCapture, depthCapture]) if (!c || !['mcap', 'bag'].includes(c.kind)) throw Error(`RGB-D odometry reads recordings (MCAP or rosbag); ${c?.name || 'this source'} is a ${c?.kind || 'non-recording'} source`);
+  if (colorCapture.kind !== 'bag' && depthCapture.kind !== 'bag') return {colorCapture, depthCapture, request: r, notes};
+  if (!mcapFor) throw Error('This server has no rosbag converter; RGB-D odometry cannot read the rosbag');
+  const progress = p => onProgress({stage: p.stage});
+  const color = colorCapture.kind === 'bag' ? await mcapFor(colorCapture, {signal, onProgress: progress}) : {capture: colorCapture, manifest: null};
+  const depth = depthCapture.kind === 'bag' ? (depthCapture.path === colorCapture.path ? color : await mcapFor(depthCapture, {signal, onProgress: progress})) : {capture: depthCapture, manifest: null};
+  if (color.manifest) convertedTopic(color.manifest, r.colorTopic, {role: 'color'});
+  if (depth.manifest) {
+    convertedTopic(depth.manifest, r.depthTopic, {role: 'depth'});
+    if (depth.manifest === color.manifest) {
+      const pair = rgbdPair(depth.manifest, r.colorTopic, r.depthTopic);
+      if (pair.aligned) { notes.push(`depth registered onto colour: ${pair.basis}`); r.depthTopic = pair.depthTopic; r.depthInfoTopic = pair.depthTopic + '/camera_info'; }
+      else notes.push(`depth registered to colour: ${pair.basis}`);
+    } else notes.push('colour and depth come from different recordings; rgbd_odometry.py checks their registration');
+  }
+  return {colorCapture: {...colorCapture, ...color.capture, id: colorCapture.id, name: colorCapture.name}, depthCapture: {...depthCapture, ...depth.capture, id: depthCapture.id, name: depthCapture.name}, request: r, notes};
+}
+
+/** Run the odometry producer. colorCapture/depthCapture: catalog items ({path, kind}); rosbags are
+ * converted through `mcapFor` (default: the server's bag→MCAP cache). */
 export async function runRgbdOdometry({colorCapture, depthCapture, request, outDir, signal, onProgress = () => {},
-  pythonPath = process.env.SPLAT_STUDIO_SLAM_REFINE_PYTHON || RGBD_PYTHON, command = runDepthCommand} = {}) {
-  const r = normalizeRgbdRequest(request);
-  for (const c of [colorCapture, depthCapture]) if (!c || c.kind !== 'mcap') throw Error('RGB-D odometry reads MCAP recordings (colour + metric depth); convert a rosbag first');
+  pythonPath = process.env.SPLAT_STUDIO_SLAM_REFINE_PYTHON || RGBD_PYTHON, command = runDepthCommand, mcapFor = defaultBagMcapCache()?.mcapFor} = {}) {
+  const normalized = normalizeRgbdRequest(request);
   if (!fs.existsSync(pythonPath)) throw Error(`RGB-D odometry runtime missing: ${pythonPath} (create ~/.venvs/slam-refine from tools/slam_refine_requirements.txt)`);
   if (fs.existsSync(outDir)) throw Error('RGB-D odometry output already exists');
+  const inputs = await resolveRgbdInputs({colorCapture, depthCapture, request: normalized, mcapFor, signal, onProgress});
+  ({colorCapture, depthCapture} = inputs);
+  const r = inputs.request;
   fs.mkdirSync(outDir, {recursive: true});
   const runDir = path.join(outDir, 'odometry');
   onProgress({stage: 'RGB-D odometry · pairing colour and metric depth'});
@@ -164,5 +192,5 @@ export async function runRgbdOdometry({colorCapture, depthCapture, request, outD
   const written = await writeRgbdPoseMcap(path.join(outDir, 'pose_rgbd.mcap'), {poses: report.poses, signal,
     provenance: {colorTopic: r.colorTopic, depthTopic: r.depthTopic, colorCaptureId: colorCapture.id ?? null, depthCaptureId: depthCapture.id ?? null,
       stride: r.stride, maxWidth: r.maxWidth, trajectoryLengthM: report.stats?.trajectoryLengthM ?? null, lost: report.stats?.lost ?? null}});
-  return {out: written.out, topic: written.topic, poses: written.poses, verified: written.verified, stats: report.stats, request: r};
+  return {out: written.out, topic: written.topic, poses: written.poses, verified: written.verified, stats: report.stats, request: r, notes: inputs.notes};
 }

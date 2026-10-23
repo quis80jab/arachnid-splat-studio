@@ -219,11 +219,12 @@ def select_frames(color_mcap, color_topic, depth_mcap, depth_topic, *, stride=1,
     if not len(depth_times):
         raise Refusal(f"No depth frames on {depth_topic}")
     t0 = int(min(color_times[0], depth_times[0]))
-    pairs = []
+    pairs, nearest_ms = [], None
     for t in depth_times:
         i = int(np.searchsorted(color_times, t))
         best = min((c for c in (i - 1, i) if 0 <= c < len(color_times)), key=lambda c: abs(int(color_times[c]) - int(t)))
         dt = abs(int(color_times[best]) - int(t)) / 1e6
+        nearest_ms = dt if nearest_ms is None else min(nearest_ms, dt)
         if dt > max_delta_ms:
             continue
         rel = (int(t) - t0) / 1e9
@@ -239,7 +240,8 @@ def select_frames(color_mcap, color_topic, depth_mcap, depth_topic, *, stride=1,
             unique.append(p)
     unique = unique[:: max(1, int(stride))][: max(2, int(max_frames))]
     if len(unique) < 2:
-        raise Refusal(f"Fewer than two colour+depth pairs within {max_delta_ms} ms")
+        closest = f"; the closest colour/depth frames are {nearest_ms:.1f} ms apart (not captured together)" if nearest_ms is not None and nearest_ms > max_delta_ms else ""
+        raise Refusal(f"Fewer than two colour+depth pairs within {max_delta_ms} ms{closest}")
     return unique
 
 

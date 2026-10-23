@@ -45,6 +45,7 @@ import {createWorkspaceStore} from './workspace-store.mjs';
 import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.js';
 import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs';
 import {createCustomNodeStore,createCustomNodeRunner,dryRunCustomNode,draftAdapterWithClaude,claudeDraftStatus,adapterTemplate,pythonFor,ADAPTER_CONTRACT,CUSTOM_LABEL} from './custom-nodes.mjs';
+import {createBagMcapCache,setDefaultBagMcapCache,rgbdPair,convertedTopic} from './bag-to-mcap.mjs';
 import {withThermalChannel,withThermalChannelAligned,isThermalChannel,readThermalMessage,attachThermalSidecar,stageBagForWeave} from './thermal-sidecar.mjs';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace'),PORT=Number(process.env.PORT)||8798;
 const buildIdRoute=createBuildIdRoute(ROOT);
@@ -73,6 +74,11 @@ const native='/Users/ben/Library/Application Support/arachnid-splat-studio-app/s
 if(fs.existsSync(native))catalog.set('orin-jun13',{id:'orin-jun13',name:'orin-2026-06-13T00-24-52Z.mcap',path:native,kind:'mcap',source:'Orin rig · cached recording',scanId:'orin-2026-06-13T00-24-52Z',siteId:'drone-orin-01'});
 const jobs=new Map();const save=()=>fs.writeFileSync(catalogFile,JSON.stringify([...catalog],null,2));
 const saveLibrary=()=>fs.writeFileSync(libraryFile,JSON.stringify(library,null,2));
+// ROSBAG → MCAP (bag-to-mcap.mjs): every MCAP-only feature (RGB-D odometry, SLAM drift/refine/optimise
+// feeds, recorded-pose tracks, the metric dataset) reads a .bag through ONE cached conversion per bag
+// signature under WORK/bag-mcap, registered as a hidden derived catalog item bagmcap-<captureId>.
+const bagMcap=createBagMcapCache({root:path.join(WORK,'bag-mcap'),fileSignature,register:entry=>{const prev=catalog.get(entry.id);if(!prev||prev.path!==entry.path||prev.fileSignature!==entry.fileSignature){catalog.set(entry.id,entry);save()}return catalog.get(entry.id)}});
+setDefaultBagMcapCache(bagMcap);
 function cachedRecovery(id,topic){const capture=item(id),s=fs.statSync(capture.path),root=path.join(WORK,'recovery');if(!fs.existsSync(root))return null;
  const matches=[];for(const name of fs.readdirSync(root)){try{const j=JSON.parse(fs.readFileSync(path.join(root,name,'result.json')));if(j.state==='done'&&j.sourceId===id&&j.sourceTopic===topic&&j.sourceSignature===`${s.size}:${s.mtimeMs}`&&(!j.fileSignature||j.fileSignature===fileSignature(capture.path))&&fs.existsSync(j.result.out))matches.push(j)}catch{}}
  return matches.sort((a,b)=>(b.finished||'').localeCompare(a.finished||''))[0]||null;
@@ -171,9 +177,16 @@ function startSlamViewerDataset(spec){
  jobs.set(id,job);slamDatasetControllers.set(id,controller);
  const task=Promise.resolve().then(async()=>{try{
    const derived={id:colorCapture.id,name:colorCapture.name,path:colorCapture.path,bytes:fs.statSync(colorCapture.path).size,mtimeMs:fs.statSync(colorCapture.path).mtimeMs,format:colorCapture.kind==='bag'?'bag':'mcap'};
+   // Rosbag colour / depth are read from the shared conversion; bag sensor depth must be registered to
+   // the colour camera (identical calibration, or the converter's depth-onto-colour topic).
+   const conv={signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage}};
+   const color=await bagMcap.mcapFor(colorCapture,conv),depth=depthCapture.path===colorCapture.path?color:await bagMcap.mcapFor(depthCapture,conv);
+   let readDepthTopic=depthTopic;
+   if(color.manifest)convertedTopic(color.manifest,colorTopic,{role:'color'});
+   if(depth.manifest){if(depth.manifest!==color.manifest)throw Error('Rosbag sensor depth must come from the same recording as the colour feed (its registration to colour is recorded there)');readDepthTopic=rgbdPair(depth.manifest,colorTopic,depthTopic).depthTopic}
    const result=await prepareSlamViewerDataset({
-     colorCapture:{path:colorCapture.path,kind:colorCapture.kind,id:colorCapture.id,name:colorCapture.name},colorTopic,
-     depthCapture:{path:depthCapture.path},depthTopic,
+     colorCapture:{path:color.capture.path,kind:'mcap',id:colorCapture.id,name:colorCapture.name},colorTopic,
+     depthCapture:{path:depth.capture.path},depthTopic:readDepthTopic,
      poseCapture:{path:poseCapture.path,kind:poseCapture.kind},poseTopic,poseMode:poseSpec.mode||'vio',poseMetric:!!poseSpec.metric,poseConvention:poseSpec.convention==='arkit'?'arkit':'optical',
      outDir,maxFrames,seedStride,maxSeedDepthM,source:derived,signal:controller.signal,
      onProgress:p=>{if(p.stage)job.stage=p.stage}});
@@ -186,7 +199,7 @@ function startSlamViewerDataset(spec){
 }
 // SLAM drift tools (drift check / frame-to-map ICP / pose-graph loop closure) → metric pose MCAPs
 // registered as catalog captures the SLAM viewer consumes as a pose feed. See slam-refine.mjs.
-const slamRefine=createSlamRefineService({workRoot:WORK,jobs,getCapture:item,catalog,save,publicItem,fileSignature,lifecycle:{get stopping(){return lifecycle.stopping},track:t=>lifecycle.track(t)}});
+const slamRefine=createSlamRefineService({workRoot:WORK,jobs,getCapture:item,catalog,save,publicItem,fileSignature,mcapFor:bagMcap.mcapFor,lifecycle:{get stopping(){return lifecycle.stopping},track:t=>lifecycle.track(t)}});
 // RGB-D odometry pose source (SLAM node "RGB-D odometry (metric)"): colour + METRIC depth →
 // tools/rgbd_odometry.py (Open3D) → a verified /arachnid/pose_rgbd MCAP in metres, registered as a
 // catalog capture the SLAM viewer consumes like a device VIO track. Mirrors startDepthGround.
@@ -200,15 +213,15 @@ function startRgbdOdometry(spec){
  jobs.set(id,job);rgbdControllers.set(id,controller);
  const task=Promise.resolve().then(async()=>{try{
    const result=await runRgbdOdometry({colorCapture,depthCapture,request,outDir,signal:controller.signal,
-     onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null){job.completed=p.completed;job.total=p.total;job.stage=`RGB-D odometry · frame ${p.completed}/${p.total}`}}});
+     mcapFor:bagMcap.mcapFor,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null){job.completed=p.completed;job.total=p.total;job.stage=`RGB-D odometry · frame ${p.completed}/${p.total}`}}});
    controller.signal.throwIfAborted();
    if(fileSignature(colorCapture.path)!==sig.color||fileSignature(depthCapture.path)!==sig.depth)throw Error('A source recording changed during RGB-D odometry');
    const len=result.stats?.trajectoryLengthM,base=path.basename(colorCapture.name,path.extname(colorCapture.name));
    const output={id:'rgbd-'+id,name:`${base}-rgbd-poses.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),
-     source:`${RGBD_POSE_LABEL} · ${request.colorTopic} + ${request.depthTopic} · ${result.poses} poses${Number.isFinite(len)?` · ${len.toFixed(2)} m`:''}`,
+     source:`${RGBD_POSE_LABEL} · ${result.request.colorTopic} + ${result.request.depthTopic} · ${result.poses} poses${Number.isFinite(len)?` · ${len.toFixed(2)} m`:''}`,
      sourceCaptureId:colorCapture.id,depthCaptureId:depthCapture.id,poseTopic:result.topic};
    catalog.set(output.id,output);save();
-   Object.assign(job,{state:'done',stage:`Metric poses ready · ${result.poses} poses`,output:publicItem(output),topic:result.topic,poses:result.poses,stats:result.stats,verified:result.verified,finished:new Date().toISOString()});
+   Object.assign(job,{state:'done',stage:`Metric poses ready · ${result.poses} poses`,output:publicItem(output),topic:result.topic,poses:result.poses,stats:result.stats,verified:result.verified,notes:result.notes,usedTopics:{color:result.request.colorTopic,depth:result.request.depthTopic},finished:new Date().toISOString()});
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{rgbdControllers.delete(id);rgbdTasks.delete(id)}});
  rgbdTasks.set(id,task);task.catch(error=>console.error('Could not persist RGB-D odometry job:',error.message));return job;
@@ -366,7 +379,7 @@ async function startJob(spec){if(lifecycle.stopping)throw Error('Server is shutt
     // THERMAL SIDECAR: rosbag sources are staged into an indexed MCAP first (ROS bytes and
     // clocks unchanged, thermal.bin as /thermal/image), then woven by the unchanged weaver.
     if(c.kind==='bag'){job.stage='staging rosbag';const staged=await stageBagForWeave({capture:c,topics:s.topics,dir,onProgress:p=>Object.assign(job,p)});sources.push({...s,path:staged.path,name:c.name});continue}
-    if(c.kind!=='mcap')throw Error('Topic weaving needs MCAP recordings');sources.push({...s,path:c.path,name:c.name})}
+    if(c.kind!=='mcap')throw Error(`Topic weaving reads MCAP or rosbag recordings; ${c.name} is a ${c.kind} source`);sources.push({...s,path:c.path,name:c.name})}
    result=await weaveTopics({sources,out,startSec:Number(spec.startSec)||0,durationSec:Number(spec.durationSec)||0,onProgress:p=>Object.assign(job,p)});
   }
   const output={id:'woven-'+id,name:'woven.mcap',path:out,kind:'mcap',source:'Woven output · verified'};catalog.set(output.id,output);save();Object.assign(job,{state:'done',stage:'verified',result,output:publicItem(output)});
@@ -425,7 +438,7 @@ async function handleRequest(req,res){try{
  if(/^\/api\/segmentation\/runs\/[a-f0-9-]+\/[^/]+$/.test(url.pathname)&&req.method==='GET'){sendFile(req,res,segmentationFrames.artifact(url.pathname.split('/')[4],url.pathname.split('/')[5]));return}
  if(url.pathname==='/WORKER-V2-INTEGRATION.md'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(FRONTEND,'WORKER-V2-INTEGRATION.md')));return}
  if(url.pathname==='/api/build-id'&&req.method==='GET')return json(res,200,buildIdRoute());
- if(url.pathname==='/api/catalog')return json(res,200,{items:[...catalog.values()].filter(i=>fs.existsSync(i.path)).map(publicItem),defaultId:null});
+ if(url.pathname==='/api/catalog')return json(res,200,{items:[...catalog.values()].filter(i=>!i.hidden&&fs.existsSync(i.path)).map(publicItem),defaultId:null});
  if(url.pathname==='/api/library'&&req.method==='GET')return json(res,200,library);
  if(url.pathname==='/api/library'&&req.method==='PUT'){library=normalizeLibrary(await body(req));saveLibrary();return json(res,200,library)}
  if(url.pathname==='/api/s3-check')return json(res,200,await probeS3({fresh:true}));

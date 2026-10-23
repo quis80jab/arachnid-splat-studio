@@ -86,7 +86,7 @@ async function readDecodedTopic(file, topic, each, {stride = 1} = {}) {
   try {
     const ch = [...opened.reader.channelsById.values()].find(c => c.topic === topic);
     if (!ch) throw Error(`${path.basename(file)} has no ${topic} topic`);
-    if (ch.messageEncoding === 'ros1') throw Error(`${topic} is ROS1-encoded; convert the rosbag to an arachnid MCAP first`);
+    if (ch.messageEncoding === 'ros1') throw Error(`${topic} is ROS1-encoded inside this MCAP (a staged / woven rosbag); feed the original .bag instead — the Studio converts it`);
     const schema = opened.reader.schemasById.get(ch.schemaId)?.name || '';
     let k = 0;
     for await (const m of opened.reader.readMessages({topics: [topic]})) { if (k++ % stride) continue; await each(decodeArachnidPayload(schema, ch.messageEncoding, m.data), m); }

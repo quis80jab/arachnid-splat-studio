@@ -105,8 +105,10 @@ test('readPoseTrack decodes ros1 geometry_msgs/PoseStamped', async t => {
   for (let k = 0; k < 3; k++) assert.ok(close(track.poses[0].C[k], POSES[0].C[k]));
 });
 
-test('readPoseTrack refuses bag pose sources and non-pose topics', async t => {
-  await assert.rejects(() => readPoseTrack({file: '/x', kind: 'bag', topic: '/pose'}), e => e.status === 422 && /Bag pose sources/.test(e.message));
+test('readPoseTrack needs the rosbag converter for bag sources and refuses non-pose topics', async t => {
+  await assert.rejects(() => readPoseTrack({file: '/x', kind: 'bag', topic: '/pose', mcapFor: null}), e => e.status === 422 && /no rosbag converter/.test(e.message));
+  await assert.rejects(() => readPoseTrack({file: '/x', kind: 'bag', topic: '/pose', mcapFor: async () => ({capture: {path: '/x.mcap'}, manifest: {topics: [], skipped: [{topic: '/pose', reason: 'single static transform (sensor extrinsic), not a pose track'}]}})}),
+    e => e.status === 422 && /static transform/.test(e.message));
   const dir = tmp(t), file = path.join(dir, 'notpose.mcap');
   await writePoseMcap(file, {schema: 'sensor_msgs/Image', encoding: 'ros1', messages: [{t: 1n, data: Buffer.alloc(4)}]});
   await assert.rejects(() => readPoseTrack({file, kind: 'mcap', topic: '/pose'}), e => e.status === 422 && /not a pose topic/.test(e.message));

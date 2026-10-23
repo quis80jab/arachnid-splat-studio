@@ -70,7 +70,10 @@ export async function driftDepthInput(depth, api) {
   if (depth.pending) throw Error('Depth Enhance is still running; drift tools need its metric output (or wire the source DEPTH port straight into SLAM)');
   if (depth.feed?.type !== 'topic') throw Error('Drift tools need metric depth: wire the source DEPTH port (recorded sensor depth) or Depth Enhance into SLAM — Depth Anything alone is relative');
   const record = api.record(depth.feed.captureId);
-  if (record && record.item.kind !== 'mcap') throw Error(`Drift tools read MCAP recordings; ${record.item.name} is a ${record.item.kind || 'non-MCAP'} source (convert it first, or use Depth Enhance)`);
+  if (record && !['mcap', 'bag'].includes(record.item.kind)) throw Error(`Drift tools read MCAP or rosbag recordings; ${record.item.name} is a ${record.item.kind || 'non-recording'} source (use Depth Enhance)`);
+  // A rosbag's depth units live outside the image message (librealsense Depth_Units / per-frame
+  // depth_units): the server converts the bag once and refuses with the specific reason if it has none.
+  if (record?.item.kind === 'bag') return {id: depth.feed.captureId, topic: depth.feed.topic, kind: 'sensor'};
   const m = await probeMetricDepth(api, depth.feed.captureId, depth.feed.topic);
   if (!m.metric) throw Error(`${depth.feed.topic} is not metric depth: ${m.reason}. Wire Depth Enhance into SLAM instead`);
   return {id: depth.feed.captureId, topic: depth.feed.topic, kind: 'sensor', encoding: m.encoding};
@@ -102,7 +105,7 @@ async function jobInputs(n, ctx, mode) {
   const current = () => {
     if (pose.metric && pose.feed) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, label: DRIFT_LABELS[pose.metric]};
     if (pose.mode === 'colmap' && pose.feed) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: false, scale: viewerScale, label: 'COLMAP'};
-    if (pose.feed && /\.mcap$/i.test(ctx.api.record(pose.feed.captureId)?.item.name || '')) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, convention: 'arkit', label: n.settings.pose === 'rgbd' ? 'RGB-D odometry' : 'recorded'};
+    if (pose.feed && /\.(mcap|bag)$/i.test(ctx.api.record(pose.feed.captureId)?.item.name || '')) return {id: pose.feed.captureId, topic: pose.feed.topic, metric: true, convention: 'arkit', label: n.settings.pose === 'rgbd' ? 'RGB-D odometry' : 'recorded'};
     return null;
   };
   // A recorded device track (iPad ARKit) IS /arkit/pose: comparing it with itself as a rotation prior

@@ -49,7 +49,7 @@ export function mountWeave({onOpen,onChoose,onSourceDrop,onDisconnectTopic=()=>{
     async addModel(job,{mode,source}){
      if(job?.state!=='done'||!job.output)throw Error('Run this model node before connecting its output');
      if(mode!=='replace'){await add(job.output,[],{quiet:true});const output=sources.find(s=>s.id===job.output.id);output.ownerRunId=job.id;output.modelTopics=output.topics.map(t=>t.topic);project();render();return}
-     if(source.kind!=='mcap')throw Error('Bag outputs can be added as new MCAP topics. Source-topic replacement requires an MCAP.');
+     if(source.kind!=='mcap'&&source.kind!=='bag')throw Error('Source-topic replacement needs an MCAP or rosbag source recording.');
      if(job.request.outputTopic!==job.request.topic)throw Error('Choose Replace source topic in model settings and run the node again');
      await add(source,[],{quiet:true});
      const existing=replacements.find(r=>r.sourceId===source.id&&r.sourceTopic===job.request.topic);if(existing&&existing.runId!==job.id)document.dispatchEvent(new CustomEvent('weave-model-disconnected',{detail:existing.runId}));

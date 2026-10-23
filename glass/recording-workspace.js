@@ -262,7 +262,7 @@ export function mountRecordingWorkspace(sections,{viewers,reconstruction}={}){
     const list=el('div','rw-group');const colorSel=el('select');colorSel.setAttribute('aria-label','COLMAP colour topic');
     const frames=el('input');frames.type='number';frames.min='8';frames.max='400';frames.value='32';frames.setAttribute('aria-label','COLMAP frames');
     const recover=btn('Recover poses · COLMAP','Reconstruct camera poses from this MCAP colour topic (relative scale until anchored)','btn primary'),status=statusLine(),result=el('div','rw-group');
-    const colmap=el('div','rw-group');colmap.append(el('h4','','COLMAP recovery from the MCAP'),row(labelled('Colour topic',colorSel),labelled('Frames',frames)),row(recover),status,result);
+    const colmap=el('div','rw-group');colmap.append(el('h4','','COLMAP recovery from the recording'),row(labelled('Colour topic',colorSel),labelled('Frames',frames)),row(recover),status,result);
     P.body.append(list,colmap);
     function refresh(){
       const r=recordNow(),a=api();if(!r||!a){noRecording(list);return}
@@ -271,8 +271,8 @@ export function mountRecordingWorkspace(sections,{viewers,reconstruction}={}){
       add('Recorded',t.pose.length?t.pose.map(p=>`${p.topic} (${p.count})`).join(', '):'none in this recording',t.pose.length?'':'warn');
       add('VIO (metric)',vio?vio.topic:'no ARKit/VIO/T265 pose stream',vio?'':'warn');
       const rec=a.recoveryState(r.item.id);add('COLMAP',rec?.state==='done'?`recovered · ${rec.gate||''}`:rec?.state==='processing'?`running · ${rec.stage||''}`:rec?.state==='failed'?`failed · ${rec.error}`:'not run',rec?.state==='failed'?'error':'');
-      fillSelect(colorSel,t.rgb.concat(t.thermal),{empty:'No colour topic'});recover.disabled=!t.rgb.length&&!t.thermal.length||r.item.kind!=='mcap';
-      if(r.item.kind!=='mcap')setStatus(status,'COLMAP recovery runs on MCAP recordings.','warn');
+      fillSelect(colorSel,t.rgb.concat(t.thermal),{empty:'No colour topic'});const recording=r.item.kind==='mcap'||r.item.kind==='bag';recover.disabled=!t.rgb.length&&!t.thermal.length||!recording;
+      if(!recording)setStatus(status,'COLMAP recovery runs on MCAP or rosbag recordings.','warn');
     }
     recover.onclick=async()=>{
       const r=recordNow();if(!r)return;recover.disabled=true;setStatus(status,'Submitting COLMAP pose recovery…','processing');

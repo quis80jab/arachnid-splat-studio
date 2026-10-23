@@ -304,7 +304,14 @@ test('indexed rosbag preserves duplicate record clocks, exact header stamp and o
   const output = await messages(f.service.artifact(job.id, 'output.mcap'));
   assert.deepEqual(output.map(m => m.sequence), [100, 101, 102]); assert.deepEqual(output.map(m => String(m.publishTime)), source.map(m => m.publishTime));
   assert.deepEqual(job.result.frames.map(f => f.sourceOrdinal), [0, 1, 2]);
-  await assert.rejects(f.service.resolveReplacements({sources: [{id: 'capture', topics: ['/image']}], replacements: [{runId: job.id, sourceId: 'capture', sourceTopic: '/image'}]}), /cannot replace a rosbag/);
+});
+
+test('a rosbag source topic can be replaced by its verified model output in WEAVE', async t => {
+  const f = await setup(t, {kind: 'bag'}); fs.writeFileSync(f.file, indexedBagImageFixture());
+  const job = await f.finish(f.submit({outputTopic: '/image'})); assert.equal(job.state, 'done', job.error);
+  // The bag keeps nothing else here, so only the model output remains, on the replaced topic.
+  const resolved = await f.service.resolveReplacements({sources: [{id: 'capture', topics: ['/image']}], replacements: [{runId: job.id, sourceId: 'capture', sourceTopic: '/image'}]});
+  assert.deepEqual(resolved.map(s => [s.id, s.topics]), [[job.output.id, ['/image']]]);
 });
 
 for (const codec of ['lz4', 'bz2']) test(`indexed ${codec} rosbag decompression retains exact records and clocks`, async t => {

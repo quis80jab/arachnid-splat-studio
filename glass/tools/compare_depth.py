@@ -111,7 +111,9 @@ def robust_affine(x, y, min_pixels=256):
 
 def validate_pair(sample_report, sample, prediction, sample_root, prediction_root):
     registration = sample_report.get("registration", {})
-    if not registration.get("registered") or registration.get("clockDomain") not in ("Global Time", "System Time"):
+    # "Shared Capture Stamps": colour resampled onto the depth grid at capture (iPad ARKit bags) — every
+    # paired colour/depth frame carries the IDENTICAL header stamp (rig_bag_sample.mjs verifies it).
+    if not registration.get("registered") or registration.get("clockDomain") not in ("Global Time", "System Time", "Shared Capture Stamps"):
         raise Refusal("sensor registration/common capture clock is not verified")
     if not sample.get("depthRegistered") or not sample.get("sensorDepth"):
         raise Refusal("sample has no registered sensor depth")

@@ -74,8 +74,13 @@ async function readGroundedDepth(file, depthTopic, {signal} = {}) {
   } finally { await rec.close(); }
 }
 
-/** Decode the sampled colour frames (keyed by grounded-depth logTime) to packed pixels. */
-async function readColorFrames(file, colorTopic, wantedLogs, {signal} = {}) {
+/** Decode the sampled colour frames (keyed by grounded-depth logTime) to packed pixels.
+ * A colour message matches a depth key by its logTime, or by its exact header stamp (the first u64 of a
+ * cdr payload): grounded depth made from a rosbag is stamped with the colour HEADER clock, while the
+ * converted rosbag (bag-to-mcap.mjs) keeps the bag RECORD clock as logTime. Rosbag sensor depth is on
+ * its own record clock, so the nearest colour within `nearestMs` is accepted as a last resort.
+ * Each match carries the colour message's own logTime (`recordLogTime`) for pose pairing. */
+async function readColorFrames(file, colorTopic, wantedLogs, {signal, nearestMs = 20} = {}) {
   const rec = await openRecording(file); const out = new Map(); let camera = null;
   try {
     const channels = [...rec.reader.channelsById.values()];
@@ -85,11 +90,20 @@ async function readColorFrames(file, colorTopic, wantedLogs, {signal} = {}) {
     const infoTopic = /\/image$/.test(colorTopic) ? colorTopic.replace(/\/image$/, '/camera_info') : colorTopic + '/camera_info';
     const info = channels.find(c => c.topic === infoTopic && topicRole({topic: c.topic, schema: schemaName(c)}) === 'calibration');
     if (info) for await (const m of rec.reader.readMessages({topics: [info.topic]})) { camera = decodeArachnidPayload(schemaName(info), info.messageEncoding, m.data); break; }
+    const wanted = [...wantedLogs].map(BigInt).sort((a, b) => a < b ? -1 : a > b ? 1 : 0), tol = BigInt(Math.round(nearestMs * 1e6)), near = new Map();
+    const nearest = t => { let lo = 0, hi = wanted.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (wanted[mid] < t) lo = mid + 1; else hi = mid; }
+      let best = null, gap = null; for (const i of [lo - 1, lo]) if (i >= 0 && i < wanted.length) { const d = wanted[i] > t ? wanted[i] - t : t - wanted[i]; if (gap == null || d < gap) { best = wanted[i]; gap = d; } } return {best, gap}; };
     for await (const m of rec.reader.readMessages({topics: [colorTopic]})) {
       signal?.throwIfAborted();
-      const key = String(m.logTime); if (!wantedLogs.has(key) || out.has(key)) continue;
-      out.set(key, decodeArachnidPayload(schemaName(ch), ch.messageEncoding, m.data));
+      let key = String(m.logTime);
+      if (!wantedLogs.has(key) && ch.messageEncoding === 'cdr' && m.data.byteLength >= 8) { const stamp = String(Buffer.from(m.data.buffer, m.data.byteOffset, 8).readBigUInt64LE(0)); if (wantedLogs.has(stamp)) key = stamp; }
+      if (wantedLogs.has(key)) { if (!out.has(key)) out.set(key, {...decodeArachnidPayload(schemaName(ch), ch.messageEncoding, m.data), recordLogTime: m.logTime}); continue; }
+      if (!wanted.length) continue;
+      const {best, gap} = nearest(m.logTime), k = best == null ? null : String(best);
+      if (k == null || gap > tol || out.has(k) || (near.has(k) && near.get(k).gap <= gap)) continue;
+      near.set(k, {gap, frame: {...decodeArachnidPayload(schemaName(ch), ch.messageEncoding, m.data), recordLogTime: m.logTime}});
     }
+    for (const [k, v] of near) if (!out.has(k)) out.set(k, v.frame);
     return {colors: out, camera};
   } finally { await rec.close(); }
 }
@@ -149,8 +163,11 @@ export async function prepareSlamViewerDataset({
     for (const df of depthFrames) {
       signal?.throwIfAborted();
       const color = colors.get(df.logTimeNs);
-      const pose = poses.length ? nearestPose(poses, poseTimes, df.logTime) : null;
-      const poseDelta = pose ? (pose.tNs > df.logTime ? pose.tNs - df.logTime : df.logTime - pose.tNs) : null;
+      // Pair the pose on the colour message's own clock (the converted-rosbag record clock when the
+      // grounded depth is header-stamped); identical to the depth logTime for native MCAPs.
+      const tPose = color?.recordLogTime ?? df.logTime;
+      const pose = poses.length ? nearestPose(poses, poseTimes, tPose) : null;
+      const poseDelta = pose ? (pose.tNs > tPose ? pose.tNs - tPose : tPose - pose.tNs) : null;
       if (!color) { skipped++; warnings.push(`${df.logTimeNs}: no colour frame at this grounded-depth time`); continue; }
       if (!pose || poseDelta > tolNs) { skipped++; warnings.push(`${df.logTimeNs}: no metric pose within ${poseToleranceMs} ms`); continue; }
       if (color.width !== intr.width || color.height !== intr.height) { skipped++; warnings.push(`${df.logTimeNs}: colour ${color.width}x${color.height} != calibration ${intr.width}x${intr.height}`); continue; }

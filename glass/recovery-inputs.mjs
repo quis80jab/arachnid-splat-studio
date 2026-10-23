@@ -64,7 +64,9 @@ export async function openRecoverySource({file,kind,topic,signal}){
       if([d.width,d.height,d.fx,d.fy,d.cx,d.cy].every(Number.isFinite)&&d.fx>0&&d.fy>0)
         camera={width:d.width,height:d.height,fx:d.fx,fy:d.fy,cx:d.cx,cy:d.cy,distortion_model:d.distortion_model||'unknown',D:Array.isArray(d.D)?d.D:null,topic:info.topic};
     }
-    const timelines=new Map(index.timelines),poseTopics=index.channels.filter(c=>POSE_SCHEMA.test(index.schemas.find(s=>s.id===c.schemaId)?.name||'')&&(timelines.get(c.id)||[]).length>=8).map(c=>c.topic);
+    // A geometry_msgs/Transform TRACK (the iPad's Pose_0) is a pose source too: readPoseTrack reads it
+    // through the shared bag→MCAP conversion. Single static tfs never reach 8 messages.
+    const timelines=new Map(index.timelines),poseTopics=index.channels.filter(c=>(POSE_SCHEMA.test(index.schemas.find(s=>s.id===c.schemaId)?.name||'')||/^geometry_msgs\/(?:msg\/)?Transform$/.test(index.schemas.find(s=>s.id===c.schemaId)?.name||''))&&(timelines.get(c.id)||[]).length>=8).map(c=>c.topic);
     return {count:timeline.length,camera,poseTopics,close:async()=>{},async *selected(ordinals){
       for(const ordinal of ordinals){
         signal?.throwIfAborted();

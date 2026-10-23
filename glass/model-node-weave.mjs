@@ -230,7 +230,9 @@ export function createModelNodeReplacementResolver({getJob, getCapture, validate
       const matches = selected.filter(s => s.id === sourceId && s.topics.includes(sourceTopic));
       if (matches.length !== 1) throw modelNodeError('Replacement must name exactly one selected source ID and topic', 409);
       const selection = matches[0], job = runs.get(runId);
-      if (captures.get(sourceId)?.kind === 'bag') throw modelNodeError('WEAVE cannot replace a rosbag source yet; add the model-node MCAP output as a separate source', 409);
+      // A rosbag source is staged into an MCAP for WEAVE (thermal-sidecar.mjs stageBagForWeave) with its
+      // record clock as logTime — the same clock the model node's bag frames keep — so the replaced
+      // topic is simply left out of the staged bag and the verified model output takes its place.
       if (job?.state !== 'done' || !job.output || !job._proof) throw modelNodeError('Replacement requires a completed, verified model-node run', 409);
       if (job.request.target && job.request.target !== 'local') throw modelNodeError('A full-res Run on max result comes from a different recording; add it to WEAVE as its own topic instead of replacing the proxy topic', 409);
       await validateJob(runId);

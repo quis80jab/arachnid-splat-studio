@@ -37,7 +37,9 @@ function exactImage(bytes){
   const enc=rosString(bytes,frame.next+8),bigEndian=bytes[enc.next]===1;
   const declared=bytes.readUInt32LE(enc.next+5);
   if(image.data.length!==declared||image.data.length<image.height*image.step)throw Error('truncated image pixels');
-  return {...image,timestampNs:String(rosTimeExact(bytes,4)),sequence:bytes.readUInt32LE(0),frameId:frame.value,bigEndian};
+  // librealsense / the iPad software device append the frame's float32 depth units after the array.
+  const end=enc.next+9+declared,depthUnits=bytes.length-end===4?bytes.readFloatLE(end):null;
+  return {...image,timestampNs:String(rosTimeExact(bytes,4)),sequence:bytes.readUInt32LE(0),frameId:frame.value,bigEndian,depthUnits};
 }
 export function cameraInfo(bytes){
   const frame=rosString(bytes,12);let offset=frame.next;
@@ -127,7 +129,7 @@ function gray16(values,width,height,scale=1){const data=Buffer.alloc(values.leng
 /** Reuse the app's index, framing and decompression, but preserve raw ROS u32
  * seconds/nanoseconds here: its preview readChunkMessages converts to Number.
  */
-async function exactMessages(src,pos){
+export async function exactMessages(src,pos){
   const f=await bag.readRecordFrame(src,pos);if(!f||f.op!==bag.OP.CHUNK)throw Error(`invalid chunk at ${pos}`);
   const size=f.fields.size?.readUInt32LE(0);if(f.dataLength>bag.MAX_CHUNK_BYTES||size>bag.MAX_CHUNK_BYTES)throw Error('bag chunk exceeds sample limit');
   const compression=f.fields.compression?.toString('ascii')||'none',raw=await src.read(f.dataOffset,f.dataLength);
@@ -201,7 +203,7 @@ export async function sampleRigBag({file,outDir,maxFrames=8,coverage=null,onProg
       abort(signal);const chunk=index.chunks[i];
       for(const m of await exactMessages(src,chunk.pos)){
         const conn=connections.get(m.conn);if(!conn)throw Error(`missing connection ${m.conn}`);const t=conn.topic;
-        if(t===color.topic||t===depth?.topic){const d=exactImage(m.data),target=t===color.topic?colorFrames:depthFrames;target.push({topic:t,chunkPos:chunk.pos,recordOffset:m.recordOffset,logTimeNs:m.logTimeNs,timestampNs:d.timestampNs,sequence:d.sequence,width:d.width,height:d.height,encoding:d.encoding,step:d.step,bigEndian:d.bigEndian,frameId:d.frameId,pixelSha256:hash(d.data)});}
+        if(t===color.topic||t===depth?.topic){const d=exactImage(m.data),target=t===color.topic?colorFrames:depthFrames;target.push({topic:t,chunkPos:chunk.pos,recordOffset:m.recordOffset,logTimeNs:m.logTimeNs,timestampNs:d.timestampNs,sequence:d.sequence,width:d.width,height:d.height,encoding:d.encoding,step:d.step,bigEndian:d.bigEndian,frameId:d.frameId,pixelSha256:hash(d.data),...(t===depth?.topic&&d.depthUnits!=null?{depthUnits:d.depthUnits}:{})});}
         else if(wantedInfo.has(t)||(/\/tf\/\d+$/.test(t)&&[streamRoot(color.topic),depth&&streamRoot(depth.topic)].some(root=>root&&t.startsWith(root+'/')))||/\/option\/Depth_Units\/value$/.test(t)){
           const entry={topic:t,type:conn.type,logTimeNs:m.logTimeNs,payloadSha256:hash(m.data),data:Buffer.from(m.data)};
           if(metadata.has(t)&&metadata.get(t).payloadSha256!==entry.payloadSha256)throw Error(`changing calibration requires per-frame handling: ${t}`);metadata.set(t,entry);
@@ -233,15 +235,29 @@ export async function sampleRigBag({file,outDir,maxFrames=8,coverage=null,onProg
       const cr=streamRoot(color.topic),dr=streamRoot(depth.topic),ci=metadata.get(cr+'/info/camera_info'),di=metadata.get(dr+'/info/camera_info');
       if(!ci||!di)throw Error('CameraInfo is missing');
       const ct=[...metadata.values()].filter(m=>m.topic.startsWith(cr+'/tf/')),dt=[...metadata.values()].filter(m=>m.topic.startsWith(dr+'/tf/'));
-      if(ct.length!==1||dt.length!==1||ct[0].topic.split('/').at(-1)!==dt[0].topic.split('/').at(-1))throw Error('extrinsics do not share one reference group');
-      const units=[...metadata.values()].find(m=>m.topic===dr.replace(/\/Depth_[^/]+$/,'')+'/option/Depth_Units/value');
-      if(!units||units.data.length!==4)throw Error('recorded Depth_Units option is missing');unitM=units.data.readFloatLE(0);if(!Number.isFinite(unitM)||unitM<=0)throw Error('invalid recorded depth units');
       const colorCamera=cameraInfo(ci.data),depthCamera=cameraInfo(di.data);supportedCamera(colorCamera);supportedCamera(depthCamera,true);
-      const colorTf=decodeTransform(ct[0].data),depthTf=decodeTransform(dt[0].data),transform=depthToColor(depthTf,colorTf);
-      calibration={color:colorCamera,depth:depthCamera,colorTf,depthTf,depthToColor:transform,depthUnitM:unitM,evidence:[ci,di,ct[0],dt[0],units].map(({data,...rest})=>rest)};
+      // The iPad ARKit recorder resamples colour onto the sceneDepth grid: identical recorded pinhole
+      // calibration and identity tfs, but in separate reference groups. That grid IS the registration.
+      const sameGrid=['width','height','fx','fy','cx','cy'].every(k=>colorCamera[k]===depthCamera[k])&&colorCamera.D.every(v=>v===0)&&depthCamera.D.every(v=>v===0);
+      const identityTf=m=>{const t=decodeTransform(m.data);return Math.hypot(...t.translation)<1e-6&&Math.abs(t.R[0]+t.R[4]+t.R[8]-3)<1e-9};
+      if(ct.length!==1||dt.length!==1)throw Error('extrinsics do not share one reference group');
+      const sharedGroup=ct[0].topic.split('/').at(-1)===dt[0].topic.split('/').at(-1);
+      if(!sharedGroup&&!(sameGrid&&identityTf(ct[0])&&identityTf(dt[0])))throw Error('extrinsics do not share one reference group');
+      const units=[...metadata.values()].find(m=>m.topic===dr.replace(/\/Depth_[^/]+$/,'')+'/option/Depth_Units/value');
+      const frameUnits=[...new Set(depthFrames.map(f=>f.depthUnits).filter(u=>u!=null))];
+      if(units&&units.data.length===4)unitM=units.data.readFloatLE(0);
+      else if(frameUnits.length===1&&depthFrames.every(f=>f.depthUnits!=null))unitM=frameUnits[0];
+      else throw Error(frameUnits.length>1?'per-frame depth units change during the recording':'recorded Depth_Units option is missing');
+      if(!Number.isFinite(unitM)||unitM<=0)throw Error('invalid recorded depth units');
+      const colorTf=decodeTransform(ct[0].data),depthTf=decodeTransform(dt[0].data),transform=sharedGroup?depthToColor(depthTf,colorTf):{R:[1,0,0,0,1,0,0,0,1],translation:[0,0,0]};
+      calibration={color:colorCamera,depth:depthCamera,colorTf,depthTf,depthToColor:transform,depthUnitM:unitM,unitsSource:units?'Depth_Units option':'per-frame depth_units after each depth image',sharedGrid:!sharedGroup,evidence:[ci,di,ct[0],dt[0],...(units?[units]:[])].map(({data,...rest})=>rest)};
       const cd=[...(clockDomains.get(cr+'/image/metadata')||[])],dd=[...(clockDomains.get(dr+'/image/metadata')||[])];
-      if(cd.length!==1||dd.length!==1||cd[0]!==dd[0]||!/global|system/i.test(cd[0]))throw Error(`unverified common capture clock: color=${cd.join(',')} depth=${dd.join(',')}`);
-      registration={registered:true,reason:'Recorded extrinsics and distortion-aware projection into color camera',method:'depth pixel centers -> color projection -> nearest pixel with nearest-Z occlusion test; no hole fill',depthDefinition:'color camera axial Z in metres',clockDomain:cd[0],maxDeltaMs,metricSource:'recorded D455 depth units',
+      // One capture per frame on a shared grid: every synchronized colour frame has a depth frame with
+      // the IDENTICAL header stamp, which proves the common clock without a Global/System domain tag.
+      const sameStamps=!sharedGroup&&!clockOffset.applied&&eligible.length>0&&eligible.every(f=>nearestDepth(f,alignedDepth,maxDeltaMs)?.deltaNs==='0');
+      if(!sameStamps&&(cd.length!==1||dd.length!==1||cd[0]!==dd[0]||!/global|system/i.test(cd[0])))throw Error(`unverified common capture clock: color=${cd.join(',')} depth=${dd.join(',')}`);
+      if(sameStamps){cd.length=0;cd.push('Shared Capture Stamps')}   // compare_depth.py SHARED_CAPTURE: identical per-frame colour/depth header stamps
+      registration={registered:true,reason:sharedGroup?'Recorded extrinsics and distortion-aware projection into color camera':'Identical recorded pinhole calibration and identity tfs: colour shares the depth grid (identity registration)',method:'depth pixel centers -> color projection -> nearest pixel with nearest-Z occlusion test; no hole fill',depthDefinition:'color camera axial Z in metres',clockDomain:cd[0],maxDeltaMs,metricSource:units?'recorded D455 depth units':'recorded per-frame depth_units',
         clockOffsetMs:Number(clockOffset.offsetNs)/1e6,clockOffsetNs:String(clockOffset.offsetNs),clockOffsetApplied:clockOffset.applied,residualMedianMs:clockOffset.medianResidualNs!=null?Number(clockOffset.medianResidualNs)/1e6:null,
         clockNote:clockOffset.applied?'depth.timestampNs is expressed in the colour capture clock (constant offset applied); deltas are post-offset residuals within maxDeltaMs; raw depth clock retained as rawTimestampNs':'colour and depth are co-timestamped on a common clock; no offset applied',
         accuracyClaim:'Calibration establishes correspondence; sensor noise and temporal motion remain. This is not ground truth.'};

@@ -144,7 +144,7 @@ test('the job service registers the output capture, reports progress and cancels
         const out = path.join(outDir, 'pose_icp.mcap'); fs.writeFileSync(out, 'x');
         return {mode, out, topic: ICP_POSE_TOPIC, poses: 10, gate: {passed: false, worse: ['x'], better: []}, before: {}, after: {}};
       }});
-    assert.throws(() => svc.start({mode: 'refine', depth: {id: 'b', topic: '/d'}, pose: {id: 'p', topic: '/p'}}), /must be an MCAP/);
+    assert.throws(() => svc.start({mode: 'refine', depth: {id: 'b', topic: '/d'}, pose: {id: 'p', topic: '/p'}}), /rosbag and this server has no rosbag converter/);
     assert.throws(() => svc.start({mode: 'bogus'}), /mode must be/);
     const job = svc.start({mode: 'refine', depth: {id: 'd', topic: '/arachnid/depth_grounded'}, pose: {id: 'p', topic: '/arachnid/pose_refined', scale: .275}});
     await new Promise(r => setTimeout(r, 10));
@@ -222,4 +222,26 @@ test('arkitToOptical equals R_arkit · diag(1,-1,-1) (ARKit camera axes → opti
     const want = R(q).map(r => [r[0], -r[1], -r[2]]).flat(), got = R(arkitToOptical(q)).flat();
     for (let i = 0; i < 9; i++) assert.ok(Math.abs(want[i] - got[i]) < 1e-12, `element ${i}`);
   }
+});
+
+test('rosbag feeds are read from the shared bag→MCAP conversion; an unusable bag topic fails with its reason', async () => {
+  const dir = tmp();
+  try {
+    fs.writeFileSync(path.join(dir, 'scan.bag'), 'bag'); fs.writeFileSync(path.join(dir, 'conv.mcap'), 'mcap');
+    const catalog = new Map([['b', {id: 'b', name: 'scan.bag', path: path.join(dir, 'scan.bag'), kind: 'bag'}]]);
+    const manifest = {topics: [{topic: '/depth', role: 'depth'}, {topic: '/pose', role: 'pose'}], skipped: [{topic: '/raw', reason: 'no metric depth scale: Depth_Units is not recorded'}], registration: []};
+    const converted = []; const seen = [];
+    const svc = createSlamRefineService({workRoot: dir, jobs: new Map(), catalog, save: () => {}, getCapture: id => catalog.get(id),
+      publicItem: i => i, fileSignature: f => String(fs.statSync(f).size),
+      mcapFor: async (capture, {onProgress}) => { converted.push(capture.id); onProgress({stage: 'Converting rosbag to MCAP · 1/1'}); return {capture: {id: 'bagmcap-b', kind: 'mcap', path: path.join(dir, 'conv.mcap')}, manifest}; },
+      run: async ({depth, pose, outDir}) => { fs.mkdirSync(outDir, {recursive: true}); seen.push(depth, pose); return {mode: 'drift', report: {summary: {}}}; }});
+    const job = svc.start({mode: 'drift', depth: {id: 'b', topic: '/depth'}, pose: {id: 'b', topic: '/pose', metric: true, convention: 'arkit'}});
+    for (let i = 0; i < 50 && job.state === 'processing'; i++) await new Promise(r => setTimeout(r, 5));
+    assert.equal(job.state, 'done', job.error);
+    assert.deepEqual(seen.map(s => [s.path, s.topic]), [[path.join(dir, 'conv.mcap'), '/depth'], [path.join(dir, 'conv.mcap'), '/pose']]);
+    assert.deepEqual(converted, ['b', 'b']);
+    const bad = svc.start({mode: 'drift', depth: {id: 'b', topic: '/raw'}, pose: {id: 'b', topic: '/pose', metric: true}});
+    for (let i = 0; i < 50 && bad.state === 'processing'; i++) await new Promise(r => setTimeout(r, 5));
+    assert.equal(bad.state, 'failed'); assert.match(bad.error, /\/raw could not be read from the rosbag: no metric depth scale/);
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });

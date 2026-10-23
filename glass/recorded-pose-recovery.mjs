@@ -13,7 +13,8 @@
  * Pose sources: MCAP recordings/topics whose role is 'pose'
  *   - arachnid.geometry.PoseStamped (json): {translation:{x,y,z}, rotation:{x,y,z,w}, pose_source?, scale_source?}
  *   - ros1 geometry_msgs/PoseStamped, geometry_msgs/PoseWithCovarianceStamped, nav_msgs/Odometry
- * Bag pose sources are refused for now (use an MCAP pose recording).
+ * Rosbag pose sources (geometry_msgs/Transform tracks such as the iPad's Pose_0, PoseStamped,
+ * Odometry …) are read through the shared bag→MCAP conversion (bag-to-mcap.mjs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +25,7 @@ import {FRONTEND} from './reconstruction.mjs';
 import {openRecoverySource, recoveryImage} from './recovery-inputs.mjs';
 import {sampleIndices, recoveryGate} from './recover-pose.mjs';
 import {runDepthCommand} from './depth-pipeline.mjs';
+import {defaultBagMcapCache, convertedTopic} from './bag-to-mcap.mjs';
 
 const colmapBin = await import(pathToFileURL(path.join(FRONTEND, 'main/poses/colmap-bin.mjs')));
 const {readImagesBin, readPoints3DBin} = colmapBin;
@@ -57,9 +59,14 @@ function decodeJsonPose(bytes) {
 const finite = a => a.every(Number.isFinite);
 
 /** Read a pose track {poses:[{tNs,C,q}], pose_source, scale_source} from an MCAP. */
-export async function readPoseTrack({file, kind, topic, signal} = {}) {
-  if (kind === 'bag') throw Object.assign(Error('Bag pose sources are not supported yet; use an MCAP pose recording (e.g. a recovered-poses.mcap)'), {status: 422});
-  if (kind !== 'mcap') throw Object.assign(Error('Choose an MCAP pose recording'), {status: 400});
+export async function readPoseTrack({file, kind, topic, signal, onProgress, mcapFor = defaultBagMcapCache()?.mcapFor} = {}) {
+  if (kind === 'bag') {
+    if (!mcapFor) throw Object.assign(Error('This server has no rosbag converter; the rosbag pose track cannot be read'), {status: 422});
+    const {capture, manifest} = await mcapFor({path: file, kind: 'bag'}, {signal, onProgress});
+    try { convertedTopic(manifest, topic, {role: 'pose'}); } catch (e) { throw Object.assign(e, {status: 422}); }
+    file = capture.path; kind = 'mcap';
+  }
+  if (kind !== 'mcap') throw Object.assign(Error(`A pose track must come from a recording (MCAP or rosbag), not a ${kind || 'non-recording'} source`), {status: 400});
   const recording = await openRecording(file);
   try {
     const {reader} = recording, channel = [...reader.channelsById.values()].find(c => c.topic === topic);
@@ -67,6 +74,8 @@ export async function readPoseTrack({file, kind, topic, signal} = {}) {
     const schema = reader.schemasById.get(channel.schemaId)?.name || '';
     if (!POSE_SCHEMAS.test(schema)) throw Object.assign(Error(`Topic ${topic} is not a pose topic (schema ${schema || 'unknown'})`), {status: 422});
     const isRos = channel.messageEncoding === 'ros1';
+    // Camera axes of the track when the producer recorded them (converted iPad bags: ARKit).
+    const convention = /^arkit/.test(channel.metadata?.get?.('camera_convention') || '') ? 'arkit' : null;
     const poses = []; let poseSource = null, scaleSource = null;
     for await (const m of reader.readMessages({topics: [topic]})) {
       signal?.throwIfAborted();
@@ -80,7 +89,7 @@ export async function readPoseTrack({file, kind, topic, signal} = {}) {
     }
     if (poses.length < 8) throw Object.assign(Error(`Pose topic ${topic} has too few poses (${poses.length}); at least 8 are needed`), {status: 422});
     poses.sort((a, b) => a.tNs < b.tNs ? -1 : a.tNs > b.tNs ? 1 : 0);
-    return {poses, pose_source: poseSource || (isRos ? 'odometry' : 'slam'), scale_source: scaleSource || 'none'};
+    return {poses, pose_source: poseSource || (isRos ? 'odometry' : 'slam'), scale_source: scaleSource || 'none', convention};
   } finally { await recording.close(); }
 }
 
@@ -201,7 +210,10 @@ export async function recoverWithExistingPoses({file, kind, topic, dir, maxFrame
   const source = await openRecoverySource({file, kind, topic, signal}), manifest = [];
   const camera = source.camera;
   try {
-    if (!camera || ![camera.fx, camera.fy, camera.cx, camera.cy, camera.width, camera.height].every(Number.isFinite) || camera.distortion_model !== 'none')
+    // Pinhole = no distortion model, or one whose recorded coefficients are all zero (librealsense
+    // writes "None"/"Brown Conrady" with D = 0 for the iPad sceneDepth grid and D455 depth).
+    const pinhole = camera && (/^none$/i.test(camera.distortion_model || '') || (Array.isArray(camera.D) && camera.D.length > 0 && camera.D.every(v => v === 0)));
+    if (!camera || ![camera.fx, camera.fy, camera.cx, camera.cy, camera.width, camera.height].every(Number.isFinite) || !pinhole)
       throw Object.assign(Error('Existing-pose preparation needs recorded pinhole intrinsics (a camera_info topic with no distortion). Use "Recover with COLMAP" for this recording.'), {status: 422});
     const selected = sampleIndices(source.count, maxFrames);
     for await (const {decoded, ...identity} of source.selected(selected)) {
@@ -215,7 +227,10 @@ export async function recoverWithExistingPoses({file, kind, topic, dir, maxFrame
   if (manifest.length < 8) throw Object.assign(Error('Not enough decoded color frames'), {status: 422});
 
   onProgress({stage: 'Reading recorded poses'});
-  const track = await readPoseTrack({file: poseSource.file, kind: poseSource.kind, topic: poseSource.topic, signal});
+  const track = await readPoseTrack({file: poseSource.file, kind: poseSource.kind, topic: poseSource.topic, signal, onProgress});
+  // An ARKit-axes track (x right, y up, z back) → the optical camera axes COLMAP uses:
+  // q_opt = q_arkit ⊗ (1,0,0,0), as slam-viewer-dataset.mjs does. Positions are unchanged.
+  if (track.convention === 'arkit') for (const p of track.poses) { const [x, y, z, w] = p.q; p.q = [w, z, -y, -x]; }
   const paired = pairFramesToPoses(manifest, track.poses, {toleranceNs: DEFAULT_PAIR_TOLERANCE_NS});
   signal?.throwIfAborted();
 

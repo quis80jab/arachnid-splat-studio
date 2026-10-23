@@ -110,11 +110,29 @@ test('runRgbdOdometry passes the request to rgbd_odometry.py and wraps its repor
     assert.ok(fs.existsSync(result.out));
     assert.ok(stages.some(s => /verifying metric pose MCAP/.test(s)));
     await assert.rejects(runRgbdOdometry({colorCapture: {...capture, kind: 'bag'}, depthCapture: capture, request: {id: 'cap', colorTopic: '/c', depthTopic: '/d'},
-      outDir: path.join(dir, 'o2'), pythonPath: fakePython}), /MCAP/);
+      outDir: path.join(dir, 'o2'), pythonPath: fakePython, mcapFor: null}), /no rosbag converter/);
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 
 test('rgbd_odometry_test.py: synthetic RGB-D trajectory recovered in metres', {skip: !fs.existsSync(PYTHON) ? 'no slam-refine venv' : false, timeout: 600000}, () => {
   const run = spawnSync(PYTHON, ['-m', 'unittest', 'rgbd_odometry_test.py'], {cwd: path.join(ROOT, 'tools'), encoding: 'utf8', timeout: 600000});
   assert.equal(run.status, 0, run.stderr.slice(-3000));
+});
+
+test('rosbag inputs resolve through the bag→MCAP conversion and refuse unregistered depth with its reason', async () => {
+  const {resolveRgbdInputs} = await import('./rgbd-odometry.mjs');
+  const C = '/device_0/sensor_1/Color_0/image/data', D = '/device_0/sensor_0/Depth_0/image/data';
+  const manifest = registration => ({topics: [{topic: C, role: 'color'}, {topic: D, role: 'depth'}, {topic: D + '/aligned_to_color', role: 'depth'}], skipped: [], registration: [{colorTopic: C, depthTopic: D, ...registration}]});
+  const bag = {id: 'b', name: 'scan.bag', path: '/x/scan.bag', kind: 'bag'};
+  const request = {colorTopic: C, depthTopic: D};
+  let calls = 0;
+  const mcapFor = m => async () => { calls++; return {capture: {id: 'bagmcap-b', kind: 'mcap', path: '/x/conv.mcap'}, manifest: m}; };
+  const same = await resolveRgbdInputs({colorCapture: bag, depthCapture: bag, request, mcapFor: mcapFor(manifest({registered: true, basis: 'identical recorded pinhole calibration'}))});
+  assert.equal(calls, 1); assert.equal(same.colorCapture.path, '/x/conv.mcap'); assert.equal(same.colorCapture.id, 'b'); assert.equal(same.request.depthTopic, D);
+  const aligned = await resolveRgbdInputs({colorCapture: bag, depthCapture: bag, request, mcapFor: mcapFor(manifest({registered: false, reason: 'different cameras', alignedTopic: D + '/aligned_to_color', alignment: 'registerDepth'}))});
+  assert.equal(aligned.request.depthTopic, D + '/aligned_to_color'); assert.equal(aligned.request.depthInfoTopic, D + '/aligned_to_color/camera_info');
+  await assert.rejects(resolveRgbdInputs({colorCapture: bag, depthCapture: bag, request, mcapFor: mcapFor(manifest({registered: false, reason: 'depth 848x480 and colour 1280x720 are different cameras; no shared recorded extrinsic'}))}),
+    /Depth is not registered to colour: depth 848x480 and colour 1280x720 are different cameras/);
+  await assert.rejects(resolveRgbdInputs({colorCapture: bag, depthCapture: bag, request, mcapFor: null}), /no rosbag converter/);
+  await assert.rejects(resolveRgbdInputs({colorCapture: {kind: 'video', name: 'a.mp4'}, depthCapture: bag, request, mcapFor: null}), /a.mp4 is a video source/);
 });
