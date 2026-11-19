@@ -30,6 +30,8 @@ import {NODE_TYPES,PALETTE,DTYPES,connectionProblem,outputSpec,classifySourceTop
   OVERLAY_MODES,hexToRgb,maskOverlayPixels,frameCountRows,summaryFrameFor,clampAggression,aggressionLabel,DA_SIZES,SLAM_POSE_MODES,viewerPoseMode,
   serializeGraph,normalizeSavedGraph,placeNewNode,revealScroll,feedsInto} from './studio-sketch-state.js';
 import {RGBD_POSE_MODE,resolveRgbdPose,runRgbdOdometry,mountRgbdControls,shouldAutoRunRgbd} from './studio-rgbd-pose.js';
+import {ROS2_POSE_MODE,resolveRos2Pose,convertRos2Pose,mountRos2Controls,odometryTopics} from './studio-ros2-pose.js';
+import {recordingHasDepth,noDepthReason} from './ros2-odometry.js';
 
 const api=window.studioWorkspaceApi;
 const STORE='studio-sketch-graph-v1',GROUNDED='/arachnid/depth_grounded';
@@ -324,7 +326,7 @@ function paintNode(n){
     if(n.backing.groundedCaptureId&&job?.state==='done'){done(deReady(n));set(`Metric depth · ${job.frames||''} frames${job.coverage?.mode==='dense'?` · every ${job.coverage.stride}`:' · quick check'} · aggression ${job.aggression??n.settings.aggression}${deReady(n)?'':' · settings changed'}`);return}
     set(miss.length?`Wire ${miss.map(p=>p==='da'?'Depth Anything':'sensor depth').join(' + ')}`:`Ready · ${n.settings.coverage==='quick'?'quick check':`every ${n.settings.stride||3} frames`} · aggression ${clampAggression(n.settings.aggression).toFixed(2)}`,miss.length?'warn':'');return;
   }
-  if(n.type==='slam'){const has=['color','depth','thermal','pose'].filter(p=>inputEdge(n,p));set(has.length?`Feeds: ${has.join(' · ')} · ${({colmap:'COLMAP',icp:'Refined (ICP)',optimized:'Optimised',rgbd:'RGB-D odometry'})[n.settings.pose]||'recorded'} poses`:'Wire depth (+ colour, pose)',has.includes('depth')?'':'warn');return}
+  if(n.type==='slam'){const has=['color','depth','thermal','pose'].filter(p=>inputEdge(n,p));set(has.length?`Feeds: ${has.join(' · ')} · ${({colmap:'COLMAP',icp:'Refined (ICP)',optimized:'Optimised',rgbd:'RGB-D odometry',ros2odom:'ROS 2 odometry'})[n.settings.pose]||'recorded'} poses`:'Wire depth (+ colour, pose)',has.includes('depth')?'':'warn');return}
   if(n.type==='custom'){const d=n.backing.customNodeId?api.custom.describe(n.backing.customNodeId):null;busy(d?.busy);done(d?.done);err(d?.state==='failed');set(d?`${d.name} · ${d.state}${d.error?' · '+d.error:''}`:n.settings.typeId?'Wire an image topic':'Choose a custom node type in Details','warn');return}
 }
 function refreshAll(){for(const n of nodes.values())paintNode(n);redraw()}
@@ -469,7 +471,7 @@ async function runEnhance(n){
 
 // ---- SLAM inputs: depth (enhanced metric when ready, else sensor while it runs), colour, pose ----
 function depthFeedFor(n){
-  const u=upstream(n,'depth');if(!u?.node)throw Error('Wire a depth feed into SLAM (sensor depth, Depth Anything or Depth Enhance)');const s=u.node;
+  const u=upstream(n,'depth');if(!u?.node){const b=sourceNodeOf(n),r=b&&liveRecord(b);if(r?.source&&!recordingHasDepth([...r.source.channels.values()].map(c=>({topic:c.topic,schema:r.source.schemas?.get(c.schemaId)?.name||''}))))throw Error(noDepthReason(r.item.name));throw Error('Wire a depth feed into SLAM (sensor depth, Depth Anything or Depth Enhance)')}const s=u.node;
   if(s.type==='source')return {feed:{type:'topic',captureId:s.captureId,topic:s.settings.topics[u.port]},label:'sensor depth (metric)'};
   if(s.type==='depth-anything'){if(!s.backing.modelNodeId)throw Error('The Depth Anything node has no input yet');if(s.settings.enabled===false){const ref=api.nn.config(s.backing.modelNodeId);return {feed:ref?.depthSourceTopic?{type:'topic',captureId:ref.captureId,topic:ref.depthSourceTopic}:null,label:'sensor depth (Depth Anything off)'}}return {feed:{type:'model',modelNodeId:s.backing.modelNodeId,nnEnabled:true},label:'Depth Anything (relative, not metric)'}}
   if(s.type==='depth-enhance'){
@@ -494,6 +496,7 @@ function imuStatus(record){
  *  automatic fallback — IMU VIO (not available here, said so) → COLMAP recovery (queued, then reopen). */
 async function resolvePose(n,base){
   if(n.settings.pose==='rgbd')return resolveRgbdPose(n,rgbdCtx);
+  if(n.settings.pose==='ros2odom'){const p=resolveRos2Pose(n,ros2Ctx);if(p.convert)convertRos2Pose(n,ros2Ctx).then(()=>{if(active&&selected===n)openSlam(n,{quiet:true})}).catch(()=>{});return p}
   const drift=await driftPoseFeed(n,api);if(drift)return drift;   // Refined (ICP) / Optimised (loop closure) tracks
   if(n.settings.pose==='colmap'){
     if(n.backing.colmap&&api.record(n.backing.colmap.captureId))return {feed:{type:'topic',captureId:n.backing.colmap.captureId,topic:n.backing.colmap.topic},mode:'colmap',label:'COLMAP (unscaled)'};
@@ -501,6 +504,12 @@ async function resolvePose(n,base){
   }
   const up=upstream(n,'pose');let topic=up?.node?.type==='source'?up.node.settings.topics[up.port]:null,record=up?.node?.type==='source'?liveRecord(up.node):null,auto=false;
   if(!topic&&base?.settings.topics.pose){topic=base.settings.topics.pose;record=liveRecord(base);auto=true}   // pose shown by default: pick the source's own pose topic
+  // A ROS 2 nav_msgs/Odometry topic is ROS body axes (FLU), not Studio's ARKit axes: route it through the
+  // ROS 2 odometry conversion instead of reading it raw as a recorded track.
+  if(topic&&record&&/^nav_msgs\/(msg\/)?Odometry$/.test(record.source.schemas?.get([...record.source.channels.values()].find(c=>c.topic===topic)?.schemaId)?.name||'')){
+    if(n.settings.ros2Topic!==topic){n.settings.ros2Topic=topic;n.ros2Failed=null}
+    const p=resolveRos2Pose(n,ros2Ctx);if(p.convert)convertRos2Pose(n,ros2Ctx).then(()=>{if(active&&selected===n)openSlam(n,{quiet:true})}).catch(()=>{});return {...p,label:p.label+(auto?' (auto)':'')};
+  }
   if(topic&&record){
     const h=await poseHealthFor(record,topic);
     if(h.valid)return {feed:{type:'topic',captureId:record.item.id,topic},mode:'vio',label:`${topic}${auto?' (auto)':''} · ${h.kept}/${h.total} valid`,health:h};
@@ -521,6 +530,8 @@ async function recoverColmap(n){
     n.backing.colmap={captureId:job.output.id,topic:'/arachnid/pose_refined'};save();return job}finally{n.recovering=null;n.recoverStage=''}});
   return n.recovering;
 }
+// ROS 2 odometry (cuVSLAM) pose source: studio-ros2-pose.js converts + imports the track.
+const ros2Ctx={get api(){return api},sourceNodeOf,liveRecord,save:()=>save(),onStage:n=>{paintNode(n);if(selected===n)updateLiveDetails()}};
 // RGB-D odometry (metric) pose source: studio-rgbd-pose.js owns the job + controls; it borrows these helpers.
 const rgbdCtx={api,upstream,sourceTopic,sourceNodeOf,liveRecord,depthFeedFor,queued,save:()=>save(),
   onStage:n=>{document.dispatchEvent(new CustomEvent('studio-enhance-progress',{detail:n.id}));paintNode(n);if(selected===n)updateLiveDetails()}};
@@ -718,12 +729,13 @@ function detSLAM(n){
   const s=section('Feeds');const lbl=p=>{const u=upstream(n,p);return u?`${u.node.type==='source'?u.node.settings.topics[u.port]:NODE_TYPES[u.node.type].title}`:'—'};
   for(const p of ['color','depth','thermal','pose'])s.append(el('div','sk-kv',`${p}: ${lbl(p)}`));
   if(upstream(n,'color')&&upstream(n,'thermal'))s.append(field('Colour points from',segmented([['rgb','RGB'],['thermal','Thermal']],n.settings.colour||'rgb',v=>{n.settings.colour=v;save()},'Point colour source')));
-  const p=section('Poses');p.append(field('Pose source',segmented([...SLAM_POSE_MODES,RGBD_POSE_MODE,...DRIFT_POSE_MODES],n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);autoRunRgbd(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP. RGB-D odometry is metric from sensor depth; Refined / Optimised correct drift.'));
+  const p=section('Poses');p.append(field('Pose source',segmented([...SLAM_POSE_MODES,RGBD_POSE_MODE,...(odometryTopics((()=>{const b=sourceNodeOf(n);return b&&liveRecord(b)})()).length||n.settings.pose==='ros2odom'?[ROS2_POSE_MODE]:[]),...DRIFT_POSE_MODES],n.settings.pose||'recorded',v=>{n.settings.pose=v;save();paintNode(n);autoRunRgbd(n);renderDetails();if(selected===n)openSlam(n,{quiet:true})},'Pose source'),'Recorded = the wired pose topic, or the source’s own pose topic automatically. Unusable tracks (null / rotation-only) fall back to COLMAP. RGB-D odometry is metric from sensor depth; Refined / Optimised correct drift.'));
   const health=el('p','sk-status');p.append(health);
   const c=n.backing.colmap,rec=btn(c?'Re-run COLMAP pose recovery':'Recover COLMAP poses','COLMAP pose recovery from the colour topic (global SfM, recorded intrinsics)'),st=el('p','sk-status',c?`COLMAP poses · ${c.topic} (unscaled)`:'');
   rec.onclick=async()=>{rec.disabled=true;n.recoverFailed=null;n.backing.colmap=null;st.textContent='Recovering poses…';try{await recoverColmap(n);st.textContent='COLMAP poses ready';paintNode(n);if(selected===n)openSlam(n,{quiet:true})}catch(e){st.textContent='Failed · '+e.message}finally{rec.disabled=false}};
   p.append(rec,st);
   if(n.settings.pose==='rgbd')liveUpdate=mountRgbdControls(p,n,rgbdCtx,{el,btn,field,segmented,onDone:()=>{paintNode(n);if(selected===n)openSlam(n,{quiet:true})}});
+  if(n.settings.pose==='ros2odom')liveUpdate=mountRos2Controls(p,n,ros2Ctx,{el,field,onChange:()=>{paintNode(n);updateLiveDetails();if(selected===n)openSlam(n,{quiet:true})}});
   mountDriftSection(n,{section,el,btn,api,queued,toast,save,slamEntry,reopen:()=>{if(selected===n){renderDetails();openSlam(n,{quiet:true})}}});
   (async()=>{const base=sourceNodeOf(n),up=upstream(n,'pose'),topic=up?.node?.type==='source'?up.node.settings.topics[up.port]:base?.settings.topics.pose;const rec2=up?.node?.type==='source'?liveRecord(up.node):base&&liveRecord(base);
     if(!topic||!rec2){health.textContent='No recorded pose topic · '+(n.backing.colmap?'using COLMAP':'COLMAP recovery available');return}

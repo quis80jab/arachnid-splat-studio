@@ -16,6 +16,7 @@ import {uploadCaptureFile} from './capture-upload.js';
 import {importCloudCapture,mountImportProgress} from './import-progress.js';
 import {sourceKey,normalizeLibrary,rememberItems,toggleFavorite,createFolder,moveItems,itemsInCollection,selectionAfterClick} from './library-state.js';
 import {renderSourceThumbnail} from './source-thumbnail.js';
+import {recordingHasDepth,noDepthReason} from './ros2-odometry.js';
 const space=document.querySelector('#space'),plane=document.querySelector('#graph-plane');
 mountReconstructionWorkerIndicator(document.querySelector('header'));
 const edges=document.createElementNS('http://www.w3.org/2000/svg','svg');edges.id='edges';plane.prepend(edges);
@@ -94,7 +95,7 @@ function detectVioPose(record){
 }
 function resolveSlamViewerDetail(entry){
  const base=entry.record?.item;if(!base)throw Error('This viewer has no base recording');
- const depth=resolveSlamFeed(entry.feeds.depth,'depth');if(!depth)throw Error('Connect a depth feed (sensor topic, grounded stream, or NN output)');
+ const depth=resolveSlamFeed(entry.feeds.depth,'depth');if(!depth){const src=entry.record?.source;if(src&&!recordingHasDepth([...src.channels.values()].map(c=>({topic:c.topic,schema:src.schemas?.get(c.schemaId)?.name||''}))))throw Error(noDepthReason(base.name));throw Error('Connect a depth feed (sensor topic, grounded stream, or NN output)')}
  const color=resolveSlamFeed(entry.feeds.color,'color');
  const anchor=resolveSlamFeed(entry.feeds.pose,'pose');
  const fill=entry.poseFill?(()=>{const it=recordItem(entry.poseFill.captureId);return it?{ref:{url:it.url,kind:it.kind,id:it.id,name:it.name},topic:entry.poseFill.topic}:null})():null;
@@ -196,6 +197,11 @@ function updateSlamViewer(entry){
  fillSel.replaceChildren(new Option('iPad fill…',''));
  for(const r of imports.records.values()){if(!r.source)continue;for(const [,c] of r.source.channels){const schema=r.source.schemas.get(c.schemaId)?.name||'';if(/PoseStamped$/.test(schema)||/pose_refined|(?:^|\/)pose(?:$|\/)/i.test(c.topic))fillSel.append(new Option(`${r.item.name} · ${c.topic}`,`${r.item.id}::${c.topic}`))}}
  fillSel.value=[...fillSel.options].some(o=>o.value===prev)?prev:'';fillSel.hidden=entry.poseMode==='colmap';
+ // ROS 2 recordings: each nav_msgs/Odometry track (cuVSLAM run) is a metric pose source, converted once
+ // on the server to Studio axes (ros2-recording.mjs) and attached as the VIO pose feed.
+ const odomSel=q('[data-ros2-odom]'),odomPrev=entry.ros2Odom?`${entry.ros2Odom.captureId}::${entry.ros2Odom.topic}`:'';odomSel.replaceChildren(new Option('ROS 2 odometry…',''));
+ for(const r of imports.records.values()){if(!r.source)continue;for(const [,c] of r.source.channels)if(/^nav_msgs\/(msg\/)?Odometry$/.test(r.source.schemas.get(c.schemaId)?.name||''))odomSel.append(new Option(`${r.item.name} · ${c.topic}`,`${r.item.id}::${c.topic}`))}
+ odomSel.hidden=odomSel.options.length<2;odomSel.value=[...odomSel.options].some(o=>o.value===odomPrev)?odomPrev:'';
  q('[data-pose-mode]').value=entry.poseMode;q('[data-open]').disabled=!entry.feeds.depth;
  // Showing/hiding the iPad-fill selector, the Ground / Make-dataset buttons and the feed labels
  // changes the node height, which moves the %-anchored input ports. Repaint the connectors now so
@@ -208,7 +214,7 @@ function addSlamViewer(record,saved=null){
  node.dataset.slamViewerId=id;node.classList.add('slam-viewer','slam-preview');node.style.width='300px';node.style.minHeight='170px';
  node.querySelector('.body').innerHTML=`<span class="slam-viewer-badge">ADVANCED SLAM</span>
   <div class="slam-feed"><small data-feed="depth">Depth: not connected</small><span class="slam-feed-actions"><button class="btn" data-ground hidden>Ground depth</button><button class="btn" data-make-dataset hidden>Make LichtFeld dataset</button><button class="btn" data-nn="depth" hidden>NN off</button></span></div>
-  <div class="slam-feed"><small data-feed="pose">Pose: not connected</small><span class="slam-feed-actions"><select data-pose-mode aria-label="Pose source mode"><option value="colmap">COLMAP</option><option value="ipad">iPad / native</option><option value="vio">VIO (metric)</option><option value="fused">Fused</option></select><select data-pose-fill aria-label="iPad fill track"><option value="">iPad fill…</option></select></span></div>
+  <div class="slam-feed"><small data-feed="pose">Pose: not connected</small><span class="slam-feed-actions"><select data-pose-mode aria-label="Pose source mode"><option value="colmap">COLMAP</option><option value="ipad">iPad / native</option><option value="vio">VIO (metric)</option><option value="fused">Fused</option></select><select data-pose-fill aria-label="iPad fill track"><option value="">iPad fill…</option></select><select data-ros2-odom aria-label="ROS 2 odometry pose source" hidden><option value="">ROS 2 odometry…</option></select></span></div>
   <div class="slam-feed"><small data-feed="color">Colour: not connected</small><span class="slam-feed-actions"><button class="btn" data-nn="color" hidden>NN off</button></span></div>
   <p data-slam-status class="node-note">Connect depth, pose and colour feeds, then open the viewer.</p>
   <div class="slam-viewer-actions"><button class="btn primary" data-open disabled>Open advanced SLAM</button></div>`;
@@ -221,6 +227,14 @@ function addSlamViewer(record,saved=null){
  node.querySelector('[data-ground]').onclick=()=>groundDepth(entry);
  node.querySelector('[data-make-dataset]').onclick=()=>makeDataset(entry);
  node.querySelector('[data-pose-mode]').onchange=e=>{entry.poseMode=e.target.value;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))};
+ node.querySelector('[data-ros2-odom]').onchange=async e=>{const v=e.target.value;if(!v)return;const captureId=v.split('::')[0],topic=v.split('::').slice(1).join('::');
+  setSlamStatus(entry,`Converting ${topic} to a metric pose source…`);
+  try{const r=await fetch('/api/ros2/odometry-pose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:captureId,topic})});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||`HTTP ${r.status}`);
+   const rec=[...imports.records.values()].find(x=>x.item.id===d.output.id&&x.state==='ready')||await openCapture(d.output);
+   if(!rec||rec.state==='error')throw rec?.error||Error('The converted pose capture did not open');
+   entry.ros2Odom={captureId,topic};entry.poseMode='vio';attachSlamFeed(entry,rec,d.topic,'pose');
+   setSlamStatus(entry,`Pose: ${topic} · metric · ${d.convention.toUpperCase()} child axes → Studio ARKit axes · ${d.stats?.poses||''} poses${entry.feeds.depth?'':' · '+(entry.record?.item.id===captureId?'no depth topic in this recording — connect depth to open the map':'connect depth')}`);
+  }catch(err){setSlamStatus(entry,'ROS 2 odometry failed · '+err.message);window.toast(err.message)}};
  node.querySelector('[data-pose-fill]').onchange=e=>{const v=e.target.value;entry.poseFill=v?{captureId:v.split('::')[0],topic:v.split('::').slice(1).join('::')}:null;document.dispatchEvent(new Event('workspace-change'))};
  for(const port of ['depth','color'])node.querySelector(`[data-nn="${port}"]`).onclick=()=>{const f=entry.feeds[port];if(f?.type==='model'){f.nnEnabled=!f.nnEnabled;updateSlamViewer(entry);document.dispatchEvent(new Event('workspace-change'))}};
  node.querySelector('.head button').onclick=()=>{disconnectNode(node);node.remove();slamViewerNodes.delete(id);document.dispatchEvent(new Event('workspace-change'))};
@@ -418,7 +432,11 @@ const imports=createWorkspaceImports({
   if(item.kind==='bag'){const {BagSource}=await import('./bag-source.js');return BagSource.open(item,{fetchImpl:(url,options={})=>fetch(url,{...options,signal})})}
   if(item.kind!=='mcap')throw Error('Choose an MCAP or rosbag recording');
   const source=await IndexedMcapSource.open(item.url,{fetchImpl:(url,options={})=>fetch(url,{...options,signal})});
-  if(!source)throw Error('This recording has no usable MCAP chunk index');return source;
+  if(!source)throw Error('This recording has no usable MCAP chunk index');
+  // ROS 2 (ros2 bag) recordings: the GPS / dead-reckoned track comes from the server's cached sparse
+  // summary instead of reading every chunk of a camera recording through the browser.
+  if([...source.channels.values()].some(c=>c.messageEncoding==='cdr'&&/^[\w]+\/msg\/[\w]+$/.test(source.schemas.get(c.schemaId)?.name||''))){source.ros2=true;source.recordingTrack=async()=>{const r=await fetch('/api/ros2/summary?id='+encodeURIComponent(item.id));let s=null;try{s=await r.json()}catch{}if(!r.ok)throw Error(s?.error||`ROS 2 summary → HTTP ${r.status}`);return s.track||{frames:[],source:'No GPS track'}}}
+  return source;
  },
  async ready(record){
   const {source:src,item}=record;const node=record.node;node.classList.remove('busy');node.classList.add('complete');node.dataset.captureId=item.id;node.title=item.source||item.name;

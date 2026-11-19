@@ -17,6 +17,7 @@ import {prepareSlamViewerDataset} from './slam-viewer-dataset.mjs';
 import {createSlamRefineService} from './slam-refine-service.mjs';
 import {createBuildIdRoute} from './studio-build-id.mjs';
 import {runRgbdOdometry,normalizeRgbdRequest,RGBD_POSE_TOPIC,RGBD_POSE_LABEL,RGBD_PYTHON} from './rgbd-odometry.mjs';
+import {createRos2Cache,writeOdometryPoseMcap,ROS2_POSE_TOPIC} from './ros2-recording.mjs';
 import {viewerSettings,adaptViewerTemplate} from './lichtfeld-viewer.mjs';
 import {createLocalLichtfeld} from './local-lichtfeld.mjs';
 import {ingestVideoToMcap} from './video-ingest.mjs';
@@ -225,6 +226,28 @@ function startRgbdOdometry(spec){
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{rgbdControllers.delete(id);rgbdTasks.delete(id)}});
  rgbdTasks.set(id,task);task.catch(error=>console.error('Could not persist RGB-D odometry job:',error.message));return job;
+}
+// ROS 2 recordings (ros2 bag MCAPs): cached summary (topics, /tf, odometry conventions, GPS /
+// dead-reckoned reference, track comparison) and nav_msgs/Odometry → metric pose-source captures
+// (cuVSLAM). Sparse index reads only — the camera topics are never streamed. See ros2-recording.mjs.
+const ros2Cache=createRos2Cache({workRoot:WORK,fileSignature});
+async function ros2OdometryPose(spec){
+ const capture=item(spec?.id),topic=spec?.topic;
+ if(capture.kind!=='mcap')throw Error('ROS 2 odometry pose sources read MCAP recordings');
+ if(typeof topic!=='string'||!topic.startsWith('/'))throw Error('Choose a nav_msgs/Odometry topic');
+ const summary=await ros2Cache.summary(capture),odom=summary.odometry.find(o=>o.topic===topic);
+ if(!odom)throw Error(`${topic} is not a nav_msgs/Odometry topic in ${capture.name}`);
+ const sig=createHash('sha256').update(JSON.stringify([capture.id,fileSignature(capture.path),topic,odom.convention,summary.version])).digest('hex').slice(0,20);
+ const id='ros2odom-'+sig,existing=catalog.get(id);
+ const label=`${odom.run||topic} · ROS 2 odometry (metric) · ${odom.convention.toUpperCase()} child axes`;
+ if(existing&&fs.existsSync(existing.path))return {output:publicItem(existing),topic:ROS2_POSE_TOPIC,convention:odom.convention,evidence:odom.evidence,extrinsicNote:odom.extrinsicNote,stats:odom.stats,cached:true};
+ const poses=await ros2Cache.poses(capture,topic),out=path.join(WORK,'ros2-odometry',sig,'pose_ros2odom.mcap');
+ const written=await writeOdometryPoseMcap(out,{poses,convention:odom.convention,extrinsic:odom.colorExtrinsic,provenance:{topic,frame:odom.frame,child:odom.child,tfChild:odom.tfChild,sourceCaptureId:capture.id,convention:odom.convention}});
+ const base=path.basename(capture.name,path.extname(capture.name));
+ const output={id,name:`${base}-${(odom.run||'odometry').replace(/[^\w.-]+/g,'_')}-poses.mcap`,path:written.out,kind:'mcap',fileSignature:fileSignature(written.out),
+  source:`${label} · ${written.poses} poses · ${odom.stats.lengthM.toFixed(2)} m`,sourceCaptureId:capture.id,poseTopic:ROS2_POSE_TOPIC,odometryTopic:topic};
+ catalog.set(id,output);save();
+ return {output:publicItem(output),topic:ROS2_POSE_TOPIC,convention:odom.convention,evidence:odom.evidence,extrinsicNote:odom.extrinsicNote,stats:odom.stats,poses:written.poses,cached:false};
 }
 const trainedRoot=path.join(WORK,'lichtfeld-test');
 const viewerRoot=process.env.SPLAT_STUDIO_LICHTFELD_VIEWER||path.join(os.homedir(),'dev','arachnid-lichtfeld','src','visualizer','gui','resources','viewer');
@@ -606,6 +629,8 @@ async function handleRequest(req,res){try{
  if(/^\/api\/depth\/ground\/studies\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST'){
   const id=url.pathname.split('/')[5],controller=groundControllers.get(id);if(!controller)return json(res,409,{error:'This grounding is not processing'});controller.abort();return json(res,202,{id,state:'cancelling'});
  }
+ if(url.pathname==='/api/ros2/summary'&&req.method==='GET'){const capture=item(url.searchParams.get('id'));if(capture.kind!=='mcap')return json(res,200,{ros2:false});return json(res,200,{ros2:true,...await ros2Cache.summary(capture)})}
+ if(url.pathname==='/api/ros2/odometry-pose'&&req.method==='POST')return json(res,200,await ros2OdometryPose(await body(req)));
  if(url.pathname==='/api/slam/rgbd-odometry'&&req.method==='GET'){const python=process.env.SPLAT_STUDIO_SLAM_REFINE_PYTHON||RGBD_PYTHON;return json(res,200,{label:RGBD_POSE_LABEL,topic:RGBD_POSE_TOPIC,python,runtimeReady:fs.existsSync(python)&&fs.existsSync(path.join(ROOT,'tools','rgbd_odometry.py'))})}
  if(url.pathname==='/api/slam/rgbd-odometry/run'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});

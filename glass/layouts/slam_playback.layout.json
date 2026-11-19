@@ -1,0 +1,115 @@
+{
+  "configById": {
+    "3D!slam": {
+      "followTf": "slam_odom",
+      "followMode": "follow-none",
+      "scene": {},
+      "transforms": {},
+      "topics": {
+        "/slam/cuvslam15_stereo/track": {
+          "visible": true
+        },
+        "/slam/cuvslam17_stereo/track": {
+          "visible": true
+        },
+        "/slam/cuvslam17_stereo/map": {
+          "visible": true
+        },
+        "/slam/cuvslam17_stereo/visible": {
+          "visible": true
+        },
+        "/slam/cuvslam17_vio/track": {
+          "visible": false
+        },
+        "/slam/cuvslam17_vio/map": {
+          "visible": false
+        },
+        "/slam/cuvslam17_vio/visible": {
+          "visible": false
+        },
+        "/slam/cuvslam15_stereo/path": {
+          "visible": false
+        },
+        "/slam/cuvslam17_stereo/path": {
+          "visible": false
+        },
+        "/slam/cuvslam17_vio/path": {
+          "visible": false
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "layerId": "foxglove.Grid",
+          "frameLocked": true,
+          "size": 60,
+          "divisions": 60,
+          "lineWidth": 1,
+          "color": "#248eff40"
+        }
+      },
+      "cameraState": {
+        "distance": 35,
+        "perspective": true,
+        "phi": 55,
+        "thetaOffset": 45,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      }
+    },
+    "Image!color": {
+      "imageMode": {
+        "imageTopic": "/playback/color/compressed"
+      },
+      "cameraTopic": "/playback/color/compressed"
+    },
+    "Image!ir": {
+      "imageMode": {
+        "imageTopic": "/playback/ir_left/compressed"
+      },
+      "cameraTopic": "/playback/ir_left/compressed"
+    },
+    "map!gps": {
+      "layer": "map",
+      "disabledTopics": [],
+      "topicColors": {}
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "first": "3D!slam",
+    "second": {
+      "first": "Image!color",
+      "second": {
+        "first": "Image!ir",
+        "second": "map!gps",
+        "direction": "column"
+      },
+      "direction": "column",
+      "splitPercentage": 34
+    },
+    "direction": "row",
+    "splitPercentage": 62
+  }
+}

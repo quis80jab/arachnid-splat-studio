@@ -1,10 +1,13 @@
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
 import {wgs84ToEnu, enuToWgs84} from './reused/geo-frame.js';
+import {isRos2Channel, decodeRos2Message} from './ros2-cdr.js';
 
 export function decodeMessage(source, channel, message) {
   if (message.decoded) return message.decoded;
-  const ch = source.channels.get(channel), schema = source.schemas.get(ch.schemaId)?.name;
+  const ch = source.channels.get(channel), sch = source.schemas.get(ch.schemaId), schema = sch?.name;
   if (ch.messageEncoding === 'ros1') return decodeRos1Preview(schema, message.data);
+  // ROS 2 recordings (ros2 bag / Foxglove): CDR decoded from the channel's own ros2msg schema.
+  if (isRos2Channel(schema, ch.messageEncoding, sch?.encoding)) return decodeRos2Message(sch, message.data);
   return decodeArachnidPayload(schema, ch.messageEncoding, message.data);
 }
 
@@ -128,7 +131,63 @@ export function telemetryTrack(samples) {
   return {origin, frames, source: 'MCAP · SRT GPS', altitudeModel: 'relative to the first fix', count: frames.length};
 }
 
+const schemaOf = (source, c) => String(source.schemas?.get(c.schemaId)?.name || '').replace('/msg/', '/');
+/** sensor_msgs/NavSatFix samples → a georeferenced track (fixes only: status ≥ 0, not 0/0). */
+export function navSatTrack(samples, topic = 'NavSatFix') {
+  const fixes = samples.filter(s => s.data?.fix);
+  if (!fixes.length) return {origin: null, frames: [], source: `${topic} · no GPS fix in ${samples.length} messages (NavSatStatus ${[...new Set(samples.map(s => s.data?.status))].join('/')})`, noFix: true, count: 0};
+  const track = telemetryTrack(fixes.map(s => ({timeSec: s.timeSec, data: {lat: s.data.lat, lon: s.data.lon, alt: s.data.alt - fixes[0].data.alt}})));
+  return {...track, source: `${topic} · ROS 2 NavSatFix`, altitudeModel: 'GNSS altitude relative to the first fix'};
+}
+/** Ground-frame velocity (geometry_msgs/Vector3Stamped in an *enu frame) integrated to a local ENU
+ *  track, with an optional height topic for Up. A dead-reckoned stand-in when GPS has no fix. */
+export function velocityTrack(samples, heights = [], label = 'velocity') {
+  if (samples.length < 2) return {origin: null, frames: [], source: 'No velocity samples'};
+  let p = [0, 0, 0], h = 0; const frames = [];
+  const heightAt = t => { if (!heights.length) return null; while (h + 1 < heights.length && heights[h + 1].timeSec <= t) h++; return heights[h].value - heights[0].value; };
+  for (let i = 0; i < samples.length; i++) {
+    if (i) { const dt = samples[i].timeSec - samples[i - 1].timeSec, v = samples[i - 1].v; if (dt > 0 && dt < 2) p = [p[0] + v[0] * dt, p[1] + v[1] * dt, p[2] + v[2] * dt]; }
+    const up = heightAt(samples[i].timeSec);
+    frames.push({name: String(i), t: samples[i].timeSec, enu: [p[0], p[1], up ?? p[2]]});
+  }
+  return {origin: null, local: true, units: 'm', frames, deadReckoned: true, source: `Dead-reckoned from ${label} (no GPS fix)`,
+    altitudeModel: heights.length ? 'Up = height above takeoff' : 'Up = integrated vertical velocity', count: frames.length};
+}
+async function readAll(source, channel, fn, {stride = 1} = {}) {
+  const tl = source.chanTimeline.get(channel) || [], out = [];
+  for (let i = 0; i < tl.length; i += stride) { const m = await indexedMessage(source, channel, i); out.push(fn(decodeMessage(source, channel, m), m)); }
+  return out;
+}
+/** ROS 2 GPS: NavSatFix fixes, else the dead-reckoned ground velocity track. Null when neither exists. */
+export async function ros2GpsTrack(source) {
+  const chans = [...source.channels];
+  const gps = chans.find(([, c]) => schemaOf(source, c) === 'sensor_msgs/NavSatFix' && (source.chanTimeline.get(c.id ?? 0)?.length ?? 1));
+  let noFix = null;
+  if (gps) {
+    const samples = await readAll(source, gps[0], (d, m) => ({timeSec: m.timeMs / 1000, data: d}), {stride: Math.max(1, Math.floor((source.chanTimeline.get(gps[0])?.length || 0) / 4000))});
+    const track = navSatTrack(samples, gps[1].topic);
+    if (track.frames.length) return track;
+    noFix = track.source;
+  }
+  const vel = chans.find(([, c]) => schemaOf(source, c) === 'geometry_msgs/Vector3Stamped' && /velocity/i.test(c.topic));
+  if (vel) {
+    const first = decodeMessage(source, vel[0], await indexedMessage(source, vel[0], 0));
+    if (/enu/i.test(first.frame_id || '')) {
+      const n = source.chanTimeline.get(vel[0])?.length || 0, stride = Math.max(1, Math.floor(n / 4000));
+      const samples = await readAll(source, vel[0], (d, m) => ({timeSec: m.timeMs / 1000, v: [d.vector.x, d.vector.y, d.vector.z]}), {stride});
+      const hc = chans.find(([, c]) => /height/i.test(c.topic) && /Float(32|64)$/.test(schemaOf(source, c)));
+      const heights = hc ? await readAll(source, hc[0], (d, m) => ({timeSec: m.timeMs / 1000, value: d.msg.data}), {stride: Math.max(1, Math.floor((source.chanTimeline.get(hc[0])?.length || 0) / 4000))}) : [];
+      const track = velocityTrack(samples, heights, `${vel[1].topic} (${first.frame_id})${hc ? ' + ' + hc[1].topic : ''}`);
+      if (noFix) track.source = `${noFix} · ${track.source}`;
+      return track;
+    }
+  }
+  return noFix ? {origin: null, frames: [], source: noFix} : null;
+}
+
 export async function recordingTrack(source) {
+  const ros2 = [...source.channels].some(([, c]) => /^(sensor_msgs\/NavSatFix|geometry_msgs\/Vector3Stamped)$/.test(schemaOf(source, c)));
+  if (ros2) { const t = await ros2GpsTrack(source); if (t) return t; }
   const telemetry = [...source.channels].find(([,c]) => /telemetry/.test(c.topic));
   const pose = [...source.channels].find(([,c]) => /pose_refined/.test(c.topic))||[...source.channels].find(([,c]) => /pose/.test(c.topic));
   const relay = [...source.channels].find(([,c]) => /relay_info/.test(c.topic));

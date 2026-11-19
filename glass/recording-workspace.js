@@ -127,7 +127,10 @@ export function mountRecordingWorkspace(sections,{viewers,reconstruction}={}){
       const crow=[...t.rgb,...t.thermal].map(c=>({label:`${/thermal/i.test(c.topic)?'Thermal':'RGB'} · ${c.topic}`,value:JSON.stringify({type:'topic',captureId:r.item.id,topic:c.topic})}));
       for(const n of a.modelNodes(r.item.id).filter(n=>n.output!=='depth'))crow.push({label:`NN · ${n.name}`,value:JSON.stringify({type:'model',modelNodeId:n.id,nnEnabled:true})});
       const hadColor=cSel.options.length>0;fillSelect(cSel,[{label:'None · depth colours',value:''},...crow]);if(!hadColor&&crow.length)cSel.value=crow[0].value;
-      const poses=[];for(const rec of a.records())for(const p of classifyTopics(rec.source).pose)poses.push({label:`${rec.item.name} · ${p.topic}`,value:JSON.stringify({captureId:rec.item.id,topic:p.topic})});
+      // ROS 2 nav_msgs/Odometry tracks (cuVSLAM runs) are ROS body axes: offered as converted metric
+      // pose sources (server: ros2-recording.mjs → /arachnid/pose_ros2odom in Studio ARKit axes).
+      const isOdom=(rec,topic)=>{const c=[...rec.source.channels.values()].find(x=>x.topic===topic);return /^nav_msgs\/(msg\/)?Odometry$/.test(rec.source.schemas?.get(c?.schemaId)?.name||'')};
+      const poses=[];for(const rec of a.records())for(const p of classifyTopics(rec.source).pose)poses.push(isOdom(rec,p.topic)?{label:`${rec.item.name} · ${p.topic} · ROS 2 odometry (metric, converted)`,value:JSON.stringify({captureId:rec.item.id,topic:p.topic,ros2odom:true})}:{label:`${rec.item.name} · ${p.topic}`,value:JSON.stringify({captureId:rec.item.id,topic:p.topic})});
       fillSelect(pAnchor,[{label:'None',value:''},...poses]);fillSelect(pFill,[{label:'Auto (recording VIO)',value:''},...poses]);
       const vio=a.detectVio(r.item.id);setStatus(advStatus,vio?`Recording VIO track: ${vio.topic}`:'No metric VIO/ARKit pose topic in this recording.');
     }
@@ -137,8 +140,18 @@ export function mountRecordingWorkspace(sections,{viewers,reconstruction}={}){
     const parse=v=>{try{return v?JSON.parse(v):null}catch{return null}};
     V.advancedEntry=()=>{const r=recordNow();if(!r)throw Error('Select a recording first');const anchor=parse(pAnchor.value),fill=parse(pFill.value);
       return {record:r,feeds:{depth:parse(dSel.value),color:parse(cSel.value),pose:anchor?{type:'topic',...anchor}:null},poseMode:pMode.value,poseFill:fill}};
-    openAdv.onclick=()=>{try{const detail=api().resolveAdvanced(V.advancedEntry());setStatus(advStatus,`Opening advanced SLAM · depth ${detail.depth.mode} · pose ${detail.pose.mode}`);document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail,bubbles:true}))}catch(e){setStatus(advStatus,e.message,'error')}};
+    async function ros2Anchor(entry){
+      const a=parse(pAnchor.value);if(!a?.ros2odom)return entry;
+      setStatus(advStatus,`Converting ${a.topic} to a metric pose source…`,'processing');
+      const r=await fetch('/api/ros2/odometry-pose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:a.captureId,topic:a.topic})});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||`HTTP ${r.status}`);
+      if(!api().record(d.output.id))await api().openCapture(d.output);
+      pMode.value='vio';setStatus(advStatus,`Pose: ${a.topic} · metric · ${d.convention.toUpperCase()} child axes → Studio ARKit axes · ${d.stats?.poses||''} poses`);
+      return {...entry,feeds:{...entry.feeds,pose:{type:'topic',captureId:d.output.id,topic:d.topic}},poseMode:'vio'};
+    }
+    openAdv.onclick=async()=>{let entry;try{entry=await ros2Anchor(V.advancedEntry())}catch(e){return setStatus(advStatus,e.message,'error')}
+      try{const detail=api().resolveAdvanced(entry);setStatus(advStatus,`Opening advanced SLAM · depth ${detail.depth.mode} · pose ${detail.pose.mode}`);document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail,bubbles:true}))}catch(e){setStatus(advStatus,(advStatus.textContent&&/^Pose: /.test(advStatus.textContent)?advStatus.textContent+' — ':'')+e.message,'error')}};
     openPlain.onclick=()=>{if(!current)return;document.dispatchEvent(new CustomEvent('studio-slam-preview',{detail:{capture:current.capture,source:current.source,topic:depth.value||current.topic||''},bubbles:true}))};
+    V.advancedEntryResolved=async()=>ros2Anchor(V.advancedEntry());
     V.selectDepthFeed=value=>{refreshAdvancedOptions();if([...dSel.options].some(o=>o.value===value))dSel.value=value};
   }
 
@@ -297,7 +310,7 @@ export function mountRecordingWorkspace(sections,{viewers,reconstruction}={}){
     const trainBtn=btn('Load training controls','Worker status, datasets, local Apple GPU + CUDA runs (network calls start here)','btn');train.append(el('h4','','Train · local or CUDA'),trainBtn);
     resultsHost.append(el('h4','','Trained results'));reconstruction?.mountResults?.(resultsHost);
     R.body.append(accHost,dataset,nnBox,train,resultsHost);
-    makeDs.onclick=async()=>{try{const entry=sections.get('viewers').advancedEntry();makeDs.disabled=true;setStatus(dsStatus,'Preparing metric LichtFeld dataset…','processing');
+    makeDs.onclick=async()=>{try{const v=sections.get('viewers'),entry=v.advancedEntryResolved?await v.advancedEntryResolved():v.advancedEntry();makeDs.disabled=true;setStatus(dsStatus,'Preparing metric LichtFeld dataset…','processing');
       const job=await api().makeDataset(entry,{onStage:s=>setStatus(dsStatus,'Dataset · '+s,'processing')});
       setStatus(dsStatus,`Metric LichtFeld dataset ready · ${job.datasetId} · ${job.dataset?.frames||''} frames · ${job.dataset?.points3D||''} seeds (${job.dataset?.scaleSource||'vio'})`,'ready')}
       catch(e){setStatus(dsStatus,e.message,'error')}finally{makeDs.disabled=false}};

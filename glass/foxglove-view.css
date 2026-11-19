@@ -1,0 +1,34 @@
+/* Layout page (foxglove-view.js): a Foxglove layout's panes between the header and the playback rail. */
+body.foxlayout-mode :is(#space, #weave-view, #source-browser, #viewer-rail, #transport, .studio-pane-separator, .studio-pane-workspace-button, .studio-pane-restore, .hint, .zoom, #map-expand, #viewer-rail-toggle, #sketch-root) { display: none !important; }
+body.foxlayout-mode #playback-rail, body.foxlayout-mode #playback-rail[data-studio-pane-hidden] {
+  display: grid !important; position: fixed !important; left: 8px !important; right: 8px !important; top: auto !important;
+  bottom: calc(var(--studio-footer-height, 22px) + 8px) !important; max-height: 40vh !important; z-index: 21; }
+#foxlayout-root { position: fixed; z-index: 20; left: 8px; right: 8px; top: calc(var(--studio-header-height, 56px) + 8px);
+  bottom: calc(var(--studio-footer-height, 22px) + var(--fx-rail-h, 96px) + 16px); display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+#foxlayout-root[hidden] { display: none !important; }
+#foxlayout-tab[aria-pressed="true"] { background: #3a4558; color: #f3f6ff; }
+#foxlayout-root .fx-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 4px; min-width: 0; flex-wrap: wrap; }
+#foxlayout-root .fx-bar b { font: 600 11px system-ui; letter-spacing: .14em; color: #c9d3e2; }
+#foxlayout-root .fx-bar select { max-width: 260px; }
+#foxlayout-root .fx-status { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted, #8b97a8); font-size: 11px; }
+#foxlayout-root .fx-host { position: relative; flex: 1 1 auto; min-height: 0; }
+#foxlayout-root .fx-empty { color: var(--muted, #8b97a8); padding: 16px; font-size: 12px; }
+#foxlayout-root .fx-pane { position: absolute; display: flex; flex-direction: column; border-radius: 4px; overflow: hidden; min-width: 0; min-height: 0; box-sizing: border-box; }
+#foxlayout-root .fx-pane-head { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; font-size: 11px; color: #9fb0c6; flex: 0 0 auto; min-width: 0; }
+#foxlayout-root .fx-pane-head b { font-size: 10px; letter-spacing: .12em; color: #c9d3e2; }
+#foxlayout-root .fx-pane-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#foxlayout-root .fx-pane-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#foxlayout-root .fx-image { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; background: #0c0e12; }
+#foxlayout-root .fx-caption { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: #c9d3e2; background: #000a; padding: 1px 5px; border-radius: 2px; }
+#foxlayout-root .fx-3d { position: absolute; inset: 0; }
+#foxlayout-root .fx-3d canvas { display: block; }
+#foxlayout-root .fx-topics { position: absolute; top: 6px; right: 6px; max-width: min(380px, 80%); max-height: calc(100% - 12px); overflow: auto; background: #10141bdd; border: 1px solid #344052; border-radius: 3px; padding: 4px 8px; font-size: 11px; z-index: 2; }
+#foxlayout-root .fx-topics summary { cursor: pointer; color: #c9d3e2; }
+#foxlayout-root .fx-toggle { display: grid; grid-template-columns: auto 1fr; gap: 0 6px; align-items: center; padding: 2px 0; }
+#foxlayout-root .fx-toggle small { grid-column: 2; color: #7d8a9c; font-size: 10px; }
+#foxlayout-root .fx-toggle.fx-missing span { color: #e9a453; }
+#foxlayout-root .fx-map { position: absolute; inset: 0; }
+#foxlayout-root .fx-map #map-canvas { position: absolute; inset: 0; }
+#foxlayout-root .fx-unsupported { margin: auto; padding: 16px; color: #e9a453; text-align: center; font-size: 12px; max-width: 360px; }
+#foxlayout-root .fx-map #map-info { font-size: 10px; max-width: 62%; padding: 4px 8px; }
+#foxlayout-root .fx-map #map-controls { transform: scale(.85); transform-origin: top left; }
