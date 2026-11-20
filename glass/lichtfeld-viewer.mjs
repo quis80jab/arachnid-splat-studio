@@ -15,6 +15,17 @@ export function colmapViewerCamera(image,camera,points=[],{coordinateFrame}={}){
   const fy=['PINHOLE','OPENCV','FULL_OPENCV','OPENCV_FISHEYE'].includes(camera.model)?camera.params[1]:camera.params[0];
   return {position:flip(c),target:flip(c.map((v,i)=>v+forward[i]*distance)),fov:2*Math.atan(camera.height/(2*fy))*180/Math.PI,startAnim:'none'};
 }
+// Which world axis is "up", read from the cameras: the mean of each camera's up (-Y optical) in
+// world. A Y-up world (ARKit / VIO / metric SLAM datasets, whatever their label says) must not get
+// the COLMAP-style Z180 flip, or the splat shows upside down. '+y' / '-y' / null (ambiguous).
+export function worldUpFromCameras(images){
+  let sum=[0,0,0];
+  for(const im of images){const [w,x,y,z]=im.qvec;
+    // camera->world rotation is R_w2c^T; its column for -Y (camera up) = -(row 1 of R_w2c).
+    const r1=[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)];sum=sum.map((v,i)=>v-r1[i])}
+  const n=Math.hypot(...sum)||1,up=sum.map(v=>v/n);
+  return up[1]>0.7?'+y':up[1]<-0.7?'-y':null;
+}
 export function pickViewerImage(images,imageName){
   const image=imageName?images.find(i=>i.name===imageName):images.find(i=>i.name==='0027.jpg')||images[0];
   if(!image)throw Error('Requested viewer camera is not in the trained model');return image;
@@ -24,7 +35,8 @@ export function viewerSettings(dataset,{imageName}={}){
   const image=pickViewerImage(images,imageName),camera=cameras.find(c=>c.cameraId===image.cameraId);
   if(!camera)throw Error('Viewer camera calibration missing');
   const geoPath=path.join(dataset,'meta','geo.json');
-  const coordinateFrame=fs.existsSync(geoPath)?JSON.parse(fs.readFileSync(geoPath,'utf8')).coordinateFrame:null;
+  const declared=fs.existsSync(geoPath)?JSON.parse(fs.readFileSync(geoPath,'utf8')).coordinateFrame:null;
+  const coordinateFrame=declared==='arkit_world'?declared:(worldUpFromCameras(images)==='+y'?'arkit_world':declared);
   return {camera:colmapViewerCamera(image,camera,points,{coordinateFrame}),background:{color:[0.025,0.035,0.045]},animTracks:[],arachnid:{coordinateFrame:coordinateFrame==='arkit_world'?'arkit_world':'lichtfeld-default',imageName:image.name}};
 }
 
