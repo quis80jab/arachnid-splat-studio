@@ -304,7 +304,8 @@ async function verifyMcapFrames(file,core){
   const native=await openRecording(file),kind=core.dataset.initialization.kind,frames=core.dataset.frames,expected=core.expectedSource;
   let matched=0,colors=0;const colorMatches=new Map(),depthMatches=new Map(),poseMatches=new Map();
   try{
-    const channels=[...native.reader.channelsById.values()],topic=kind==='rgb-sfm'?(expected.topic||'/d455/color'):'/d455/color';
+    // slam-metric datasets name their colour topic in meta/frames.json (a derived recording need not use /d455/color).
+    const channels=[...native.reader.channelsById.values()],topic=kind==='rgb-sfm'?(expected.topic||'/d455/color'):kind==='slam-metric'?(core.frameMeta?.colorTopic||'/d455/color'):'/d455/color';
     const color=channels.find(c=>c.topic===topic);if(!color)fail('Capture has no prepared color topic');
     const wanted=kind==='rgb-sfm'?new Map(frames.map(f=>[f.sourceOrdinal,f])):new Map(frames.map(f=>[f.timestamp_ns,f]));
     if(wanted.size!==frames.length)fail('Ambiguous source clocks');

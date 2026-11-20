@@ -84,3 +84,76 @@ possible. The stand-in is the dead-reckoned `/m210/velocity` (ground ENU) plus h
 relative error about 0.22 m. **Verdict: cuvslam17_vio is the best track.** It closes the loop
 best and follows the measured height best. The two stereo runs agree with each other to 6 cm but
 overstate the vertical motion by about 1.7×.
+
+## Depth for a pose-only recording (wag5a3, 2026-11-20)
+The recording has no depth topic and no camera_info, so the metric map, drift tools and the
+metric dataset refused it. A derived recording now supplies them: catalog item `wag5a3-depth`,
+`workspace/derived/wag5a3-depth/wag5a3_depth.mcap` (1.03 GB).
+
+| topic | content |
+| --- | --- |
+| `/arachnid/color/image` (+ `/camera_info`) | all 3237 colour frames, undistorted to pinhole, JPEG q95, exact source clocks |
+| `/arachnid/depth_grounded` (+ `/camera_info`) | 976 frames (colour 56–1031, the moving part, 4–68 s), Z16 mm on the colour grid |
+| `/arachnid/pose_color/cuvslam17_vio` | VIO track converted to the colour camera, ARKit camera→world, at colour clocks |
+| `/arachnid/pose_color/colmap` | COLMAP colour poses (976), metric by the hand-eye scale, Kabsch-aligned to the VIO track |
+| `/arachnid/pose_color/cuvslam1{7,5}_stereo` | stereo runs with their own hand-eye |
+
+After about 68 s the rig lies still on a bed for 148 s. Those frames are in the colour topic but
+have no depth.
+
+**Tracked camera = left IR.** The cuVSLAM `/visible` landmarks are projected through the odometry
+pose (FLU→optical) and scored by the image corner response at the projected pixels. The response
+is 11.6× the image mean on IR (`fx 386.8, cx 314.8, cy 244.9`) and at most 5× on colour.
+
+**Colour intrinsics.** COLMAP OPENCV self-calibration on 242 frames, exhaustive matching, 0.58 px:
+fx 383.90, fy 384.22, cx 322.95, cy 243.62, k1 −0.0426, k2 0.0354. Registering all 976 frames and
+running BA changes fx by 0.13 % (0.52 px). D455 nominal: colour 90° HFOV at 1280×800 gives
+fx ≈ 640, and the 0.6× 640×480 mode gives ≈ 384. The estimate agrees.
+
+**Colour↔IR extrinsic.** Relative-motion hand-eye (AX = XB) on COLMAP pairs 1–3 frames apart
+(2922 pairs) against cuvslam17_vio. Result: t = (6.15 ± 0.25 cm, 0, 0), rotation (−0.32, 0.89,
+−0.40)°, clock offset dt +13.6 ms, COLMAP→metres scale 0.9685. Residuals are 0.15° and 4.9 mm
+(median). The data do not constrain y or z: a free fit moves y to 4.8 cm with no change in the
+residual, so both are fixed at 0. The stereo runs give t_x 6.8–7.1 cm, dt −2.7 ms and scale 0.953.
+
+**Depth** (`tools/pose_depth_ground.py`, generic). DA3-SMALL, window 4, runs on the distorted
+frames. The depth is then undistorted. Anchors are the cuvslam17_vio `/visible` landmarks within
+±50 ms (about 250 per frame), put through the colour pose. The fit uses one robust log-scale per
+DA3 window. Windows share one scale, but their scales are independent: |Δlog a| is 1.2 % inside a
+window and 6 % across a boundary. Each frame gets a correction that is shrunk toward the window
+scale and limited to ±3 % (median 0.13 %).
+
+Results:
+- Held-out landmarks: 7.4 % median, 27.7 % p90 (0.20 m / 0.95 m).
+- Independent COLMAP points: 6.7 % / 22 %.
+- The landmarks and the COLMAP points disagree by 6.1 % / 24 % at the same pixel, so most of the
+  error is in the anchors themselves.
+
+**Map coherence** (`tools/oneoff/wag5a3/mapcheck.py`). Depth of one frame is reprojected into
+another frame:
+- Adjacent frames: 1.2 % median for both pose tracks.
+- Revisit pairs (more than 15 s apart): VIO 17 % (p90 56 %), COLMAP 5.2 % (p90 8.7 %).
+- The VIO colour track differs from COLMAP by 16 cm and 1.7° (median) and has one 6 m/s jump
+  near 25 s. Use the COLMAP track for splats.
+
+**Code.** `pose-depth-mcap.mjs` and `pose_depth_ground.py` work for any recording with colour,
+metric poses and sparse metric points. The anchor builder, hand-eye and COLMAP steps are
+one-off scripts in `tools/oneoff/wag5a3/`. No server route was added.
+
+`reconstruct-request.mjs` used to verify slam-metric datasets only against `/d455/color`. It now
+uses the colour topic recorded in the dataset's `meta/frames.json`.
+
+**Studio checks** (clone on :8911). SLAM node wired to colour + depth + `cuvslam17_vio` pose:
+976/976 frames accumulate. Drift check on the VIO track: revisit drift 29.7 cm / 2.20° (58/60),
+frame-to-frame 2.6 cm / 0.41°, loop gap 31.2 cm / 2.21° over 33.8 m. This agrees with the offline
+revisit test: the VIO track is locally good and globally off by about 30 cm.
+
+**Splats** (scanstation2, LichtFeld 0.5.3, mrnf, 7000 it, 500k, depth loss off, seedStride 30 for
+about 180k seeds, 512 of 976 frames, test every 8th):
+| poses | dataset | PSNR | SSIM |
+| --- | --- | --- | --- |
+| cuvslam17_vio (colour) | prepared:8f25a7ae… (509 frames) | 24.79 | 0.828 |
+| COLMAP (metric) | prepared:109a47b8… (512 frames) | **29.16** | **0.919** |
+The held-out renders made with the VIO poses are shifted against the real frames, which is the
+pose error and not a depth error. The COLMAP renders line up. The comparison image is
+`~/work/studio-sketch-shots/wag5a3-splat-eval.png`.
