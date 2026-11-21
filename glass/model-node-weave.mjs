@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {APP, openRecording} from './weave.mjs';
 import {fileSignature, sameFileSignature} from './server-history.mjs';
 import {readBagIndex} from './bag-review.mjs';
-import {decodeArachnidPayload} from './reader/scan-viewer.js';
+import {decodeCaptureImage, decodeRos1Image} from './capture-image-decode.mjs';
 import {runDepthCommand} from './depth-pipeline.mjs';
 import {thermalRecordingExtension} from './thermal-sidecar.mjs';
 
@@ -54,33 +54,7 @@ function rosClock(bytes) {
   if (bytes?.length !== 8 || bytes.readUInt32LE(4) >= 1e9) throw modelNodeError('Invalid exact ROS timestamp');
   return BigInt(bytes.readUInt32LE(0)) * 1_000_000_000n + BigInt(bytes.readUInt32LE(4));
 }
-function stringEnd(bytes, offset) {
-  if (offset + 4 > bytes.length) throw modelNodeError('Truncated ROS string');
-  const end = offset + 4 + bytes.readUInt32LE(offset);
-  if (end > bytes.length) throw modelNodeError('Truncated ROS string data');
-  return end;
-}
-function decodeRos(type, bytes) {
-  const canonical = type.replace('/msg/', '/');
-  if (!['sensor_msgs/Image', 'sensor_msgs/CompressedImage'].includes(canonical)) throw modelNodeError('Selected ROS topic is not an image');
-  if (bytes.length < 16) throw modelNodeError('Truncated ROS image header');
-  const headerEnd = stringEnd(bytes, 12);
-  if (canonical === 'sensor_msgs/CompressedImage') {
-    const offset = stringEnd(bytes, headerEnd);
-    if (offset + 4 > bytes.length || offset + 4 + bytes.readUInt32LE(offset) !== bytes.length) throw modelNodeError('Truncated ROS compressed image');
-    const image = ros.decodeRosCompressedImage(bytes);
-    const encoding = /compressedDepth/i.test(image.format) ? null : /jpe?g/i.test(image.format) ? 'jpeg' : /png/i.test(image.format) ? 'png' : null;
-    if (!encoding) throw modelNodeError('Unsupported ROS compressed image format');
-    return {encoding, data: image.data, compressed: true};
-  }
-  const offset = stringEnd(bytes, headerEnd + 8);
-  if (offset + 9 > bytes.length || bytes[offset] > 1) throw modelNodeError('Truncated or invalid ROS image layout');
-  const length = bytes.readUInt32LE(offset + 5);
-  if (offset + 9 + length > bytes.length) throw modelNodeError('Truncated ROS image data');
-  const image = ros.decodeRosImage(bytes);
-  if (image.step * image.height > length) throw modelNodeError('Incomplete ROS image rows');
-  return {...image, is_bigendian: bytes[offset]};
-}
+const decodeRos = (type, bytes) => decodeRos1Image(type, bytes);
 
 async function boundedBzip2(bytes, size, signal) {
   // The shared bag bzip2 helper has no timeout/abort/output bound. Own a
@@ -124,7 +98,7 @@ export async function openModelRecording(capture) {
               sourcePayloadSha256: digestBytes(m.data)};
             const shouldDecode = typeof decode === 'function' ? decode(source) : decode;
             let decoded;
-            if (shouldDecode) decoded = ch.messageEncoding === 'ros1' ? decodeRos(schema, Buffer.from(m.data)) : decodeArachnidPayload(schema, ch.messageEncoding, m.data);
+            if (shouldDecode) decoded = decodeCaptureImage(reader.schemasById.get(ch.schemaId) || {name: schema}, ch.messageEncoding, m.data);
             yield {...source, ...(shouldDecode ? {decoded} : {})};
           }
           if (ordinal !== count(topic)) throw modelNodeError('MCAP index count differs from actual source messages');
