@@ -74,7 +74,7 @@ async function withFile(file, operation) {
   if (isPath) {
     const stat = fs.statSync(key, {bigint: true});
     if (!stat.isFile()) throw fail('Bag source must be a regular file');
-    signature = [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':');
+    signature = [stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':'); // no st_dev: macOS renumbers it across reboots
   } else if (!file || typeof file.read !== 'function' || !Number.isSafeInteger(file.size)) {
     throw fail('Expected a bag path or random-access byte source', 'BAG_ARGUMENT', 400);
   }

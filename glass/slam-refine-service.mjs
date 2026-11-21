@@ -12,6 +12,7 @@ import {randomUUID} from 'node:crypto';
 import {runSlamRefine as defaultRun, SLAM_REFINE_MODES, ICP_POSE_TOPIC, OPTIMIZED_POSE_TOPIC} from './slam-refine.mjs';
 import {convertedTopic, colorClockPairs, clockDomainOf, reclockPoseTopic} from './bag-to-mcap.mjs';
 import {openRecording} from './weave.mjs';
+import {sameFileSignature} from './server-history.mjs';
 
 async function firstLogTimes(file, topic, n = 16) {
   const opened = await openRecording(file), out = [];
@@ -91,7 +92,7 @@ export function createSlamRefineService({workRoot, jobs, getCapture, catalog, sa
           pose: {path: poseIn.path, topic: spec.pose.topic, metric: !!spec.pose.metric, scale: spec.pose.scale, label: spec.pose.label || spec.pose.topic, convention: spec.pose.convention === 'arkit' ? 'arkit' : 'optical'},
           onProgress: p => { if (p.stage) job.stage = p.stage; if (p.completed != null) job.completed = p.completed; if (p.total != null) job.total = p.total; }});
         controller.signal.throwIfAborted();
-        if (fileSignature(depthCapture.path) !== sig.depth || fileSignature(poseCapture.path) !== sig.pose) throw Error('An input recording changed during the SLAM job');
+        if (!sameFileSignature(fileSignature(depthCapture.path),sig.depth) || !sameFileSignature(fileSignature(poseCapture.path),sig.pose)) throw Error('An input recording changed during the SLAM job');
         let output = null;
         if (result.out) {
           const base = path.basename(depthCapture.name || 'scan', path.extname(depthCapture.name || '')).replace(/-grounded$/, '');

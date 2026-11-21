@@ -197,9 +197,17 @@ function referenceTrack(reference, gpsNote) {
 }
 
 /** Cached analysis (WORK/ros2-cache/<sig>.json + per-track pose JSON). */
-export function createRos2Cache({workRoot, fileSignature}) {
+export function createRos2Cache({workRoot, fileSignature, legacyFileSignature = null}) {
   const dir = path.join(workRoot, 'ros2-cache'); const inflight = new Map();
-  const keyOf = capture => createHash('sha256').update(JSON.stringify([SUMMARY_VERSION, capture.path, fileSignature(capture.path)])).digest('hex').slice(0, 24);
+  const hashKey = (capture, signature) => createHash('sha256').update(JSON.stringify([SUMMARY_VERSION, capture.path, signature])).digest('hex').slice(0, 24);
+  // Entries written before dev-free (v2) file signatures were keyed by the dev-prefixed
+  // form; reuse one written this boot (same dev) rather than re-analysing the recording.
+  const keyOf = capture => {
+    const key = hashKey(capture, fileSignature(capture.path));
+    if (!legacyFileSignature || fs.existsSync(path.join(dir, key + '.json'))) return key;
+    const legacy = hashKey(capture, legacyFileSignature(capture.path));
+    return fs.existsSync(path.join(dir, legacy + '.json')) && fs.existsSync(path.join(dir, legacy + '.poses.json')) ? legacy : key;
+  };
   async function summary(capture, opts) {
     const key = keyOf(capture), file = path.join(dir, key + '.json');
     if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));

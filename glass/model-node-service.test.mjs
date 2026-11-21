@@ -409,3 +409,18 @@ test('a runtime that ignores the requested tiling is refused; bad tiling is refu
     assert.throws(() => f.submit({tiling}), e => e.status === 400, JSON.stringify(tiling));
   assert.throws(() => f.submit({adapter: 'depth-anything', modelId: 'da3-small', output: 'depth', tiling: {grid: [2, 2]}}), /not Depth Anything/);
 });
+
+test('completed jobs whose proofs were sealed before a reboot (legacy dev-prefixed signatures) stay valid', async t => {
+  const f = await setup(t, {source: {count: 1}}), job = await f.finish(f.submit()); assert.equal(job.state, 'done', job.error);
+  const file = path.join(f.root, 'model-node-runs', job.id, 'job.json'), stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const toLegacy = sig => typeof sig === 'string' && sig.startsWith('v2:') ? '16777231' + sig.slice(2) : sig;
+  let converted = 0;
+  const walk = value => { if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) {
+    if (k === 'fileSignature' && typeof v === 'string' && v.startsWith('v2:')) { value[k] = toLegacy(v); converted++; } else walk(v); } };
+  walk(stored._proof); assert.ok(converted >= 3, 'capture, weights and artifact signatures were converted');
+  fs.writeFileSync(file, JSON.stringify(stored));
+  const restored = createModelNodeService(f.options);
+  assert.equal(restored.get(job.id).state, 'done', restored.get(job.id).error);
+  fs.appendFileSync(f.file, 'changed');
+  assert.equal(createModelNodeService(f.options).get(job.id).state, 'failed');
+});

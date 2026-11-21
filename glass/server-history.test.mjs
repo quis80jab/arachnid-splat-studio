@@ -165,3 +165,10 @@ test('artifact hash cache is bounded and detects mutation during validation',t=>
   const mutating=createArtifactVerifier({onHash:file=>fs.writeFileSync(file,gaussianPly({value:2}))});
   assert.throws(()=>mutating(run.file,run.report.artifacts[0]),/changed during validation/);
 });
+test('training history recorded before a reboot (legacy dev-prefixed signature) still validates',t=>{
+  const f=fixture(t),s=fs.statSync(f.capture.path,{bigint:true});
+  f.source.fileSignature=[s.dev+7n,s.ino,s.mode,s.size,s.mtimeNs,s.ctimeNs].join(':');
+  const run=training(f);
+  assert.equal(f.reader.validatedTraining(run.id).splat.path,'train/scene.ply');assert.equal(f.reader.trainedRuns(f.capture).length,1);
+  fs.appendFileSync(f.capture.path,'x');assert.throws(()=>f.reader.validatedTraining(run.id),/capture/);
+});

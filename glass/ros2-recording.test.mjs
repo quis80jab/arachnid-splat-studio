@@ -120,3 +120,13 @@ test('real recording: three cuVSLAM runs are FLU, metric; VIO closes the loop be
   assert.ok(gap.cuvslam17_vio < gap.cuvslam17_stereo && gap.cuvslam17_vio < gap.cuvslam15_stereo);
   assert.equal(s.tf.length, 3);
 });
+
+test('ros2 cache reuses an analysis keyed by the pre-v2 (dev-prefixed) signature from this boot', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ros2-legacy-')); t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const file = path.join(dir, 'rec.mcap'); fs.writeFileSync(file, 'x');
+  const capture = {path: file}, v2 = () => 'v2:sig', legacy = () => '16777234:sig';
+  const old = createRos2Cache({workRoot: dir, fileSignature: legacy}), key = old.keyOf(capture);
+  fs.mkdirSync(old.dir, {recursive: true}); fs.writeFileSync(path.join(old.dir, key + '.json'), '{}'); fs.writeFileSync(path.join(old.dir, key + '.poses.json'), '{}');
+  assert.equal(createRos2Cache({workRoot: dir, fileSignature: v2, legacyFileSignature: legacy}).keyOf(capture), key);
+  assert.notEqual(createRos2Cache({workRoot: dir, fileSignature: v2}).keyOf(capture), key);
+});

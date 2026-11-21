@@ -4,14 +4,41 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 
 // ctime catches an in-place rewrite even when a caller restores size and mtime;
-// inode/device catches replacement. Nanosecond fields avoid rounded cache keys.
+// the inode catches replacement. Nanosecond fields avoid rounded cache keys.
+// st_dev is deliberately NOT part of the signature: macOS renumbers APFS
+// device ids across reboots, which made every untouched file look "changed".
+// Format v2 is explicit: `v2:<ino>:<mode>:<size>:<mtimeNs>:<ctimeNs>`.
+// Signatures stored before v2 are `<dev>:<ino>:<mode>:<size>:<mtimeNs>:<ctimeNs>`;
+// compare through sameFileSignature(), never with ===, so both forms match.
+export const FILE_SIGNATURE_VERSION='v2';
+export const statSignature=s=>[FILE_SIGNATURE_VERSION,s.ino,s.mode,s.size,s.mtimeNs,s.ctimeNs].join(':');
 export function fileSignature(file) {
+  const s=fs.statSync(file,{bigint:true});
+  if(!s.isFile())throw Error('Expected a regular artifact file');
+  return statSignature(s);
+}
+// The pre-v2 (dev-prefixed) form for the current boot's device id. Only used to
+// find caches that were keyed by a legacy signature hash before this change.
+export function legacyFileSignature(file) {
   const s=fs.statSync(file,{bigint:true});
   if(!s.isFile())throw Error('Expected a regular artifact file');
   return [s.dev,s.ino,s.mode,s.size,s.mtimeNs,s.ctimeNs].join(':');
 }
+const V2_SIGNATURE=/^v2:\d+:\d+:\d+:\d+:\d+$/,LEGACY_SIGNATURE=/^\d+:(\d+:\d+:\d+:\d+:\d+)$/;
+// Canonical (v2) form of a stored or fresh signature. Legacy 6-field values
+// drop their device field; anything else (non-stat identity strings such as a
+// pinned model revision, null, undefined) is returned unchanged so it still
+// only equals itself.
+export function normalizeFileSignature(signature) {
+  if(typeof signature!=='string'||V2_SIGNATURE.test(signature))return signature;
+  const legacy=LEGACY_SIGNATURE.exec(signature);
+  return legacy?`${FILE_SIGNATURE_VERSION}:${legacy[1]}`:signature;
+}
+export function sameFileSignature(stored,current) {
+  return normalizeFileSignature(stored)===normalizeFileSignature(current);
+}
 const readJSON=file=>JSON.parse(fs.readFileSync(file,'utf8'));
-const fingerprint=s=>[s.dev,s.ino,s.mode,s.size,s.mtimeNs,s.ctimeNs].join(':');
+const fingerprint=statSignature;
 function boundedSet(cache,key,value,limit) {
   cache.delete(key);cache.set(key,value);
   while(cache.size>limit)cache.delete(cache.keys().next().value);
@@ -20,7 +47,7 @@ export function matchesCapture(source,capture,idKey='id') {
   if(!source||!capture||source[idKey]!==capture.id)return false;
   const s=fs.statSync(capture.path);
   return s.isFile()&&source.bytes===s.size&&source.mtimeMs===s.mtimeMs&&
-    (!source.fileSignature||source.fileSignature===fileSignature(capture.path));
+    (!source.fileSignature||sameFileSignature(source.fileSignature,fileSignature(capture.path)));
 }
 
 // This small cache stores proof, never the 40+ MB body. Expected digest/length
@@ -31,20 +58,20 @@ export function createArtifactVerifier({limit=64,onHash=()=>{}}={}) {
     if(!Number.isSafeInteger(expected?.bytes)||expected.bytes<=0||!/^[a-f0-9]{64}$/i.test(expected.sha256||''))throw Error('Artifact report lacks a valid byte length and SHA256');
     const before=fileSignature(file),key=path.resolve(file),expect=`${expected.bytes}:${expected.sha256.toLowerCase()}`;
     const cached=cache.get(key);
-    if(cached?.signature===before&&cached.expect===expect)return cached.proof;
+    if(sameFileSignature(cached?.signature,before)&&cached.expect===expect)return cached.proof;
     cache.delete(key);
     let fd;
     try {
       fd=fs.openSync(file,'r');
       const opened=fs.fstatSync(fd,{bigint:true});
-      if(fingerprint(opened)!==before||opened.size!==BigInt(expected.bytes))throw Error('Artifact byte length changed or differs from its report');
+      if(!sameFileSignature(fingerprint(opened),before)||opened.size!==BigInt(expected.bytes))throw Error('Artifact byte length changed or differs from its report');
       const bytes=fs.readFileSync(fd);
       onHash(file);
       const sha256=createHash('sha256').update(bytes).digest('hex');
       if(bytes.length!==expected.bytes||sha256!==expected.sha256.toLowerCase())throw Error('Artifact SHA256 or byte length differs from its report');
       const proof={bytes:bytes.length,sha256};
       if(path.extname(file).toLowerCase()==='.ply')Object.assign(proof,validateGaussianPly(bytes));
-      if(fingerprint(fs.fstatSync(fd,{bigint:true}))!==before||fileSignature(file)!==before)throw Error('Artifact changed during validation');
+      if(!sameFileSignature(fingerprint(fs.fstatSync(fd,{bigint:true})),before)||!sameFileSignature(fileSignature(file),before))throw Error('Artifact changed during validation');
       boundedSet(cache,key,{signature:before,expect,proof},limit);
       return proof;
     } finally {if(fd!==undefined)fs.closeSync(fd)}
@@ -88,7 +115,7 @@ export function createHistoryReader({depthRoot,trainedRoot,jobs=new Map(),getCap
     try {
       const predictionDir=path.join(root,'prediction'),imagesDir=path.join(root,'inputs','images');
       const reportPath=safeArtifact(predictionDir,'report.json'),reportSignature=fileSignature(reportPath),report=readJSON(reportPath);
-      if(fileSignature(reportPath)!==reportSignature)throw Error('Depth report changed while it was read');
+      if(!sameFileSignature(fileSignature(reportPath),reportSignature))throw Error('Depth report changed while it was read');
       if(record.report&&!isDeepStrictEqual(record.report,report))throw Error('Saved depth result differs from its current prediction report');
       const expectedModel=record.model||record.provenance?.model;
       const files=[reportPath,...fs.readdirSync(imagesDir).filter(n=>/\.(jpg|jpeg|png)$/i.test(n)).sort().map(n=>safeArtifact(imagesDir,n))];

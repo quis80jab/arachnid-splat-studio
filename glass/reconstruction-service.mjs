@@ -7,7 +7,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {PROFILES,inspectPreparedDataset,snapshotReconstructionRequest} from './reconstruct-request.mjs';
 import {FRONTEND} from './reconstruction.mjs';
 import {createDatasetRegistry} from './reconstruction-datasets.mjs';
-import {createArtifactVerifier,fileSignature} from './server-history.mjs';
+import {createArtifactVerifier,fileSignature,sameFileSignature} from './server-history.mjs';
 import {runWorkerProcess} from './reconstruction-process.mjs';
 import {inside,validateWorkerOutput} from './reconstruction-output.mjs';
 
@@ -84,7 +84,7 @@ export function createReconstructionService({workRoot=path.join(ROOT,'workspace'
   function verifyInputs(job){
     if(digest(job.requestPath)!==job.requestHash)throw Error('Immutable request changed during execution');
     const request=read(job.requestPath),capture=getCapture(job.captureId);
-    if(fileSignature(capture.path)!==job.sourceSignature)throw Error('Capture changed during execution');
+    if(!sameFileSignature(fileSignature(capture.path),job.sourceSignature))throw Error('Capture changed during execution');
     for(const item of request.dataset.inventory)verifyInput(inside(job.datasetDir,item.path),item);
     const config=inside(path.dirname(job.requestPath),request.trainer.optimizationConfigPath);
     if(digest(config)!==request.trainer.optimizationConfigSha256)throw Error('Pinned optimization configuration changed');

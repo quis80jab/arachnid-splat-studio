@@ -8,7 +8,7 @@ import {openRecording} from './weave.mjs';
 import {readBagIndex,readBagMessage} from './bag-review.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
 import {readImageDimensions} from './depth-pipeline.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature,sameFileSignature} from './server-history.mjs';
 
 const FRONTEND=process.env.SPLAT_STUDIO_FRONTEND||'/Users/ben/work/splatstudio-build/orin-drone/splatstudio';
 const {readCamerasBin,readImagesBin,readPoints3DBin,cameraCenter}=await import(pathToFileURL(path.join(FRONTEND,'main/poses/colmap-bin.mjs')));
@@ -55,6 +55,7 @@ function contained(root,relative,directory=false){
   for(let i=0;i<parts.length;i++){file=path.join(file,parts[i]);regular(file,i<parts.length-1||directory)}
   return file;
 }
+// In-process TOCTOU marker only (both sides taken during one snapshot, never stored), so st_dev is safe here.
 const signature=s=>`${s.dev}:${s.ino}:${s.size}:${s.mtimeNs}:${s.ctimeNs}`;
 function stableStat(file){regular(file);return signature(fs.statSync(file,{bigint:true}))}
 async function hashFile(file){
@@ -254,7 +255,7 @@ async function verifyCapture(capture,core){
     if(source.mtimeMs!=null&&Math.abs(source.mtimeMs-stat.mtimeMs)>.01)fail('Source mtime changed since preparation');
     if(source.fileSignature!=null){
       const legacy=typeof source.fileSignature==='string'&&/^\d+:\d+(?:\.\d+)?$/.test(source.fileSignature);
-      if(source.fileSignature!==(legacy?`${stat.size}:${stat.mtimeMs}`:fileSignature(file)))fail('Source file signature changed');
+      if(legacy?source.fileSignature!==`${stat.size}:${stat.mtimeMs}`:!sameFileSignature(source.fileSignature,fileSignature(file)))fail('Source file signature changed');
     }
   }
   const matched=format==='bag'?await verifyBagFrames(file,core):await verifyMcapFrames(file,core);

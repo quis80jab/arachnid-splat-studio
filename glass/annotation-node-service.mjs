@@ -15,7 +15,7 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {PNG} from 'pngjs';
 import {APP, openRecording} from './weave.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature, sameFileSignature} from './server-history.mjs';
 import {modelNodeError as fail, digestBytes} from './model-node-weave.mjs';
 import {
   normalizeAnnotationSettings, trainingClasses, instancesFromPrediction, instancesFromSemantic, filterInstances,
@@ -193,7 +193,7 @@ export function createAnnotationService({workRoot, modelNodes, registerOutput, l
     if (!job._proof?.artifacts) throw fail('Annotation export has no verification proof', 409);
     for (const [relative, expected] of Object.entries(job._proof.artifacts)) {
       const file = path.join(dir, relative);
-      if (!fs.existsSync(file) || fileSignature(file) !== expected.fileSignature) throw fail(`Exported file changed: ${relative}; export again`, 409);
+      if (!fs.existsSync(file) || !sameFileSignature(expected.fileSignature, fileSignature(file))) throw fail(`Exported file changed: ${relative}; export again`, 409);
     }
   }
   function getInternal(id) {
@@ -342,7 +342,7 @@ export function createAnnotationService({workRoot, modelNodes, registerOutput, l
         job.stage = 'Sealing export';
         const artifacts = {}, walk = rel => { for (const e of fs.readdirSync(path.join(dir, rel), {withFileTypes: true})) { const r = rel ? rel + '/' + e.name : e.name; if (e.isDirectory()) walk(r); else if (e.isFile() && r !== 'job.json') artifacts[r] = null; } };
         walk('');
-        for (const relative of Object.keys(artifacts)) { signal.throwIfAborted(); const file = path.join(dir, relative), before = fileSignature(file), sha256 = await hashFile(file, signal); if (before !== fileSignature(file)) throw fail('Export changed while sealing'); artifacts[relative] = {sha256, fileSignature: before, bytes: fs.statSync(file).size}; }
+        for (const relative of Object.keys(artifacts)) { signal.throwIfAborted(); const file = path.join(dir, relative), before = fileSignature(file), sha256 = await hashFile(file, signal); if (!sameFileSignature(before, fileSignature(file))) throw fail('Export changed while sealing'); artifacts[relative] = {sha256, fileSignature: before, bytes: fs.statSync(file).size}; }
         // The model run must still be the one we read from.
         const after = modelNodes.get(src.runId); if (after.state !== 'done' || after.finished !== src.job.finished) throw fail('Model-node run changed during export; export again', 409);
         job._proof.artifacts = artifacts;
@@ -392,7 +392,7 @@ export function createAnnotationService({workRoot, modelNodes, registerOutput, l
     for (const entry of archive.files) {
       await write(tarHeader(entry.name, entry.size, {directory: entry.directory, mtime: Date.now() / 1000}));
       if (entry.directory) continue;
-      if (fileSignature(entry.file) !== entry.fileSignature) throw fail('Exported file changed; export again', 409);
+      if (!sameFileSignature(entry.fileSignature, fileSignature(entry.file))) throw fail('Exported file changed; export again', 409);
       for await (const bytes of fs.createReadStream(entry.file)) await write(bytes);
       const pad = tarPadding(entry.size); if (pad) await write(Buffer.alloc(pad));
     }

@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {APP} from './weave.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature,sameFileSignature} from './server-history.mjs';
 import {readBagIndex} from './bag-review.mjs';
 import {readImageDimensions} from './depth-pipeline.mjs';
 
@@ -83,10 +83,10 @@ const described=new Map();
 /** Validated description of a sidecar file, cached by exact file signature. */
 export function describeThermalSidecar(sidecar){
   const signature=fileSignature(sidecar),cached=described.get(sidecar);
-  if(cached&&cached.fileSignature===signature)return cached;
+  if(cached&&sameFileSignature(cached.fileSignature,signature))return cached;
   const stat=fs.statSync(sidecar);if(stat.size>THERMAL_LIMITS.fileBytes)throw thermalError('Thermal sidecar exceeds the bounded size','THERMAL_LIMIT',413);
   const bytes=fs.readFileSync(sidecar),parsed=parseAth1(bytes);
-  if(fileSignature(sidecar)!==signature)throw thermalError('Thermal sidecar changed while it was read');
+  if(!sameFileSignature(fileSignature(sidecar),signature))throw thermalError('Thermal sidecar changed while it was read');
   let provenance=null;try{provenance=JSON.parse(fs.readFileSync(thermalProvenancePath(sidecar),'utf8'))}catch{}
   const value={path:sidecar,fileSignature:signature,bytes:bytes.length,sha256:sha256(bytes),frames:parsed.frames,width:parsed.width,height:parsed.height,
     firstNs:parsed.frames[0].ns,lastNs:parsed.frames.at(-1).ns,truncatedTail:parsed.truncatedTail,provenance,
@@ -123,7 +123,7 @@ const headerStampCache=new Map();
  * from two chunks only (bounded), cached per exact bag signature. */
 export async function readHeaderStamps(capture,index){
   const signature=fileSignature(capture.path),cached=headerStampCache.get(capture.path);
-  if(cached&&cached.signature===signature)return cached.value;
+  if(cached&&sameFileSignature(cached.signature,signature))return cached.value;
   const types=new Map(index.schemas.map(s=>[s.id,s.name])),timelines=new Map(index.timelines);
   const channel=index.channels.find(c=>!c.thermal&&/^sensor_msgs\/(msg\/)?(Image|CompressedImage)$/.test(types.get(c.schemaId)||'')&&timelines.get(c.id)?.length);
   let value=null;
@@ -184,7 +184,7 @@ export function readThermalMessage(capture,index){
   const description=describeThermalSidecar(sidecar),frame=description.frames[index];
   if(!Number.isSafeInteger(index)||index<0||!frame)throw thermalError('No thermal frame at this index','BAG_MESSAGE_MISSING',404);
   const bytes=readFrame(description,frame);
-  if(fileSignature(sidecar)!==description.fileSignature)throw thermalError('Thermal sidecar changed while it was read');
+  if(!sameFileSignature(fileSignature(sidecar),description.fileSignature))throw thermalError('Thermal sidecar changed while it was read');
   const ns=BigInt(frame.ns);
   return {timeMs:Number(ns/1_000_000n)+Number(ns%1_000_000n)/1e6,timeNs:frame.ns,
     decoded:{type:THERMAL_SCHEMA,encoding:'jpeg',format:'jpeg',compressed:true,width:frame.width,height:frame.height,data:bytes.toString('base64'),thermal:frameFacts(description,frame)}};
@@ -205,7 +205,7 @@ export function thermalRecordingExtension(capture,index){
         const shouldDecode=typeof decode==='function'?decode(identity):decode;
         yield {...identity,...(shouldDecode?{decoded:{encoding:'jpeg',data:bytes,width:frame.width,height:frame.height,thermal:frameFacts(description,frame)}}:{})};
       }
-      if(fileSignature(sidecar)!==description.fileSignature)throw thermalError('Thermal sidecar changed during the run');
+      if(!sameFileSignature(fileSignature(sidecar),description.fileSignature))throw thermalError('Thermal sidecar changed during the run');
     }};
 }
 /** Mapping record for a model-node job whose inputs came from the sidecar. */

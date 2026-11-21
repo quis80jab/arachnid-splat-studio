@@ -4,7 +4,7 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {createHash, randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature,sameFileSignature} from './server-history.mjs';
 import {captureAppleTrainingSource} from './apple-training-source-provenance.mjs';
 import {captureAppleTrainingRuntime} from './apple-training-runtime-provenance.mjs';
 import {acquireAppleTrainingLease} from './apple-training-launch-lease.mjs';
@@ -74,7 +74,7 @@ function jsonFile(root,name) {
   const file=owned(root,name),before=fileSignature(file);
   if(fs.statSync(file).size>16*1024*1024)throw fail('Oversized JSON artifact');
   const bytes=fs.readFileSync(file),value=JSON.parse(bytes);
-  if(fileSignature(file)!==before)throw fail('JSON artifact changed during read');
+  if(!sameFileSignature(fileSignature(file),before))throw fail('JSON artifact changed during read');
   return {file,bytes,value};
 }
 function inspect(file,{ply=false,checkpoint=false}={}) {
@@ -97,13 +97,13 @@ function inspect(file,{ply=false,checkpoint=false}={}) {
 async function proof(file,options) {
   const {before,artifact}=inspect(file,options);
   const hash=createHash('sha256');for await(const chunk of fs.createReadStream(file))hash.update(chunk);
-  if(before!==fileSignature(file))throw fail('Artifact changed during verification');
+  if(!sameFileSignature(before,fileSignature(file)))throw fail('Artifact changed during verification');
   const result={...artifact,sha256:hash.digest('hex')};proofSignatures.set(result,before);return result;
 }
 function proofSync(file,options) {
   const {before,artifact}=inspect(file,options),hash=createHash('sha256'),buffer=Buffer.alloc(256*1024),fd=fs.openSync(file,'r');
   try {let n;while((n=fs.readSync(fd,buffer,0,buffer.length,null)))hash.update(buffer.subarray(0,n))} finally {fs.closeSync(fd)}
-  if(before!==fileSignature(file))throw fail('Artifact changed during verification');
+  if(!sameFileSignature(before,fileSignature(file)))throw fail('Artifact changed during verification');
   const result={...artifact,sha256:hash.digest('hex')};proofSignatures.set(result,before);return result;
 }
 
@@ -134,7 +134,7 @@ function rememberDepthFile(auth,root,relative,expected,{bytes,maximum=64*1024*10
     const raw=fs.readFileSync(file),depth=fs.readFileSync(mask);
     for(let i=0;i<raw.length;i++)if(raw[i]!==0&&raw[i]!==1||Boolean(raw[i])!==(depth.readFloatLE(i*4)>0))throw fail('Depth validity mask mismatch');
   }
-  if(fileSignature(file)!==before)throw fail('Depth source changed during authentication');
+  if(!sameFileSignature(fileSignature(file),before))throw fail('Depth source changed during authentication');
   auth.files.set(file,{root:fs.realpathSync(root),relative,signature:before});return actual;
 }
 function authenticateDepthManifest(jobDir,manifest,dataset) {
@@ -165,7 +165,7 @@ function authenticateDepthManifest(jobDir,manifest,dataset) {
 function assertDepthUnchanged(auth) {
   if(!auth)return;
   for(const [file,entry] of auth.files){
-    if(owned(entry.root,entry.relative)!==file||fileSignature(file)!==entry.signature)throw fail('Authenticated depth source changed during preparation or training');
+    if(owned(entry.root,entry.relative)!==file||!sameFileSignature(fileSignature(file),entry.signature))throw fail('Authenticated depth source changed during preparation or training');
   }
   if(!isDeepStrictEqual(fs.readdirSync(path.join(auth.dataset,'images')).sort(),auth.imageNames))throw fail('Depth source image-name set changed or does not match the entire dataset');
 }
@@ -351,7 +351,7 @@ export function createAppleTraining({workRoot,validatedTraining,
     live(job);if(platform!=='darwin')throw fail('Apple GPU training requires macOS',503);
     const binary=executable(binaryPath),signature=fileSignature(binary);
     const r=await execute(binary,['--capabilities'],{job,timeout:probeTimeoutMs,collect:true});live(job);
-    if(r.code!==0||signature!==fileSignature(binary))throw fail('Native capability probe failed or binary changed',503);
+    if(r.code!==0||!sameFileSignature(signature,fileSignature(binary)))throw fail('Native capability probe failed or binary changed',503);
     let caps;try{caps=JSON.parse(r.stdout)}catch{throw fail('Native capabilities are not JSON',503)}
     if(caps.schemaVersion!==1||caps.backend!=='apple-vulkan-experimental'||caps.pinnedRevision!==PIN||!/^[a-f0-9]{64}$/.test(caps.buildIdentity||'')||caps.experimentalTraining!==true||caps.productionTraining!==false||caps.fullTrainingParity!==false||caps.cudaRuntimeRequired!==false||!Array.isArray(caps.strategies)||!caps.strategies.includes('fixed-count')||caps.strategies.some(s=>!strategies.includes(s))||!Array.isArray(caps.losses)||!caps.losses.includes('l1')||caps.losses.some(s=>!losses.includes(s)))throw fail('Native capabilities do not match the pinned experimental CLI',503);
     if(caps.strategies.includes('gradient-refine')&&(caps.refinementCheckpointFormat!=='apple-fp32-v2'||caps.checkpointFormat!=='apple-fp32-v1'||!Number.isInteger(caps.maxRefinementGaussians)||caps.maxRefinementGaussians<1||caps.maxRefinementGaussians>2000000))throw fail('Native refinement capability contract is incompatible',503);
@@ -380,7 +380,7 @@ export function createAppleTraining({workRoot,validatedTraining,
   function view(job) {
     directory(job);const result=structuredClone(job.state);
     // Recheck published artifact identities at serving/poll time, not just exit.
-    try{if(result.artifactVerified)assertDepthUnchanged(job.depthAuth);for(const a of Object.values(result.artifacts||{})){if(owned(job.dir,path.relative(job.dir,a.path))!==a.path||job.signatures[a.path]!==fileSignature(a.path))throw fail('Published Apple artifact changed')}}
+    try{if(result.artifactVerified)assertDepthUnchanged(job.depthAuth);for(const a of Object.values(result.artifacts||{})){if(owned(job.dir,path.relative(job.dir,a.path))!==a.path||!sameFileSignature(job.signatures[a.path],fileSignature(a.path)))throw fail('Published Apple artifact changed')}}
     catch(e){job.state.status='failed';job.state.error=e.message;job.state.artifactVerified=false;job.state.qualitySummary=null;delete job.state.artifacts;persist(job);return structuredClone(job.state)}
     return result;
   }
@@ -400,7 +400,7 @@ export function createAppleTraining({workRoot,validatedTraining,
       if(context.caps.runtimeFileInventory!==undefined){
         if(context.caps.runtimeFileInventory!=='apple-runtime-files-v1')throw fail('Native runtime inventory version is unsupported',503);
         const inventory=await execute(context.binary,['--runtime-files-json'],{job,timeout:probeTimeoutMs,collect:true});live(job);
-        if(inventory.code!==0||fileSignature(context.binary)!==context.signature)throw fail('Native runtime inventory failed or executable changed',503);
+        if(inventory.code!==0||!sameFileSignature(fileSignature(context.binary),context.signature))throw fail('Native runtime inventory failed or executable changed',503);
         let descriptor;try{descriptor=JSON.parse(inventory.stdout)}catch{throw fail('Native runtime inventory is not JSON',503)}
         job.runtimeProof=await captureAppleTrainingRuntime({descriptor,binary:fs.realpathSync(context.binary),buildIdentity:context.caps.buildIdentity,runId:job.state.runId,signal:job.controller.signal});live(job);
         directory(job);const runtimeFile=path.join(job.dir,'runtime-provenance.json');
@@ -434,7 +434,7 @@ export function createAppleTraining({workRoot,validatedTraining,
       directory(job);const dataset=jsonFile(job.dir,'prepared/dataset.json');
       if(dataset.value.kind!=='lichtfeld-apple-experimental-rgb'||dataset.value.schema_version!==1||fs.realpathSync(dataset.value.source)!==source.dataset)throw fail('Prepared dataset does not match approved source');
       if(job.depthAuth)authenticatePreparedDepth(job.depthAuth,dataset,maxFrames);
-      if((await resolveTraining(job.state.runId)).key!==source.key||fileSignature(context.binary)!==context.signature||fileSignature(seed)!==seedSignature)throw fail('Approved input or trainer changed during preparation');live(job);
+      if((await resolveTraining(job.state.runId)).key!==source.key||!sameFileSignature(fileSignature(context.binary),context.signature)||!sameFileSignature(fileSignature(seed),seedSignature))throw fail('Approved input or trainer changed during preparation');live(job);
       await job.sourceProof.revalidate({signal:job.controller.signal});live(job);
       await job.runtimeProof?.revalidate({signal:job.controller.signal});live(job);
       assertDepthUnchanged(job.depthAuth);
@@ -464,7 +464,7 @@ export function createAppleTraining({workRoot,validatedTraining,
       const checkpoint=await proof(owned(job.dir,'output/state.lfapple'),{checkpoint:true});
       verifyCounts(job,v,source.verified.gaussians,trainedPLY.gaussians);
       if((await resolveTraining(job.state.runId)).key!==source.key)throw fail('Approved history changed during training');live(job);
-      const reportProof=await proof(report.file);if(reportProof.sha256!==sha(report.bytes)||fileSignature(seed)!==seedSignature||fileSignature(context.binary)!==context.signature)throw fail('Trainer/input/report changed during verification');
+      const reportProof=await proof(report.file);if(reportProof.sha256!==sha(report.bytes)||!sameFileSignature(fileSignature(seed),seedSignature)||!sameFileSignature(fileSignature(context.binary),context.signature))throw fail('Trainer/input/report changed during verification');
       assertDepthUnchanged(job.depthAuth);
       live(job);job.progress={...job.progress,iteration:v.iteration,total:job.iterations};job.state.status='experimental-complete';job.state.artifactVerified=true;publish(job,{report:reportProof,trainedPLY,checkpoint});job.state.qualitySummary=qualitySummary(v);
     }catch(e){conclude(job,e)}
@@ -493,7 +493,7 @@ export function createAppleTraining({workRoot,validatedTraining,
     job.lease?.assertHeld();
     for(const a of Object.values(artifacts)){
       const signature=proofSignatures.get(a);
-      if(!signature||signature!==fileSignature(a.path))throw fail('Artifact changed after verification');
+      if(!signature||!sameFileSignature(signature,fileSignature(a.path)))throw fail('Artifact changed after verification');
     }
     job.state.artifacts={};job.signatures={};
     for(const [name,a] of Object.entries(artifacts)){job.signatures[a.path]=proofSignatures.get(a);job.state.artifacts[name]={...a,verified:true,url:`/api/lichtfeld/apple/jobs/${job.state.id}?artifact=${name}`}}
@@ -534,7 +534,7 @@ export function createAppleTraining({workRoot,validatedTraining,
     let runtime=null,runtimeCapture=null;
     if(context.caps.runtimeFileInventory==='apple-runtime-files-v1'){
       const inventory=await execute(context.binary,['--runtime-files-json'],{timeout:probeTimeoutMs,collect:true});live();
-      if(inventory.code!==0||fileSignature(context.binary)!==context.signature)throw fail('Native runtime inventory failed or executable changed',503);
+      if(inventory.code!==0||!sameFileSignature(fileSignature(context.binary),context.signature))throw fail('Native runtime inventory failed or executable changed',503);
       let descriptor;try{descriptor=JSON.parse(inventory.stdout)}catch{throw fail('Native runtime inventory is not JSON',503)}
       runtimeCapture=await captureAppleTrainingRuntime({descriptor,binary:real,buildIdentity:context.caps.buildIdentity,runId:state.runId});runtime=runtimeCapture.record;live();
     }
@@ -585,7 +585,7 @@ export function createAppleTraining({workRoot,validatedTraining,
       const stager=await createAppleResumeStager({plan,jobsRoot:a.root,originalScopes:scopes,assertLaunchLease:({plan:p,jobsRoot:r})=>r===lease.jobsRoot&&lease.isHeldFor(p.id)});
       const launch=await stager.stage({signal:job.controller.signal});
       lease.assertHeld();directory(job);
-      if(fileSignature(a.context.binary)!==a.context.signature)throw fail('Trainer changed after admission',503);
+      if(!sameFileSignature(fileSignature(a.context.binary),a.context.signature))throw fail('Trainer changed after admission',503);
       // Provenance for the new job: the fresh observations admission proved
       // identical to the parent's originals, so the resumed job is itself
       // describable/resumable. Written after staging validated the exact tree.
@@ -635,7 +635,7 @@ export function createAppleTraining({workRoot,validatedTraining,
       verifyCounts(job,v,checkpointState.initialGaussians,trainedPLY.gaussians);
       const current=await resolveTraining(job.state.runId);
       if(current.dataset!==job.sourceRoot||current.verified.sha256!==plan.identities.seedSha256)throw fail('Approved history changed during training');live(job);
-      const reportProof=await proof(report.file);if(reportProof.sha256!==sha(report.bytes)||fileSignature(invocation.file)!==job.context.signature)throw fail('Trainer/report changed during verification');
+      const reportProof=await proof(report.file);if(reportProof.sha256!==sha(report.bytes)||!sameFileSignature(fileSignature(invocation.file),job.context.signature))throw fail('Trainer/report changed during verification');
       live(job);job.progress={...job.progress,iteration:v.iteration,total:job.iterations};job.state.completedIterations=v.iteration;job.state.status='experimental-complete';job.state.artifactVerified=true;publish(job,{report:reportProof,trainedPLY,checkpoint});job.state.qualitySummary=qualitySummary(v);
     }catch(e){conclude(job,e)}
     finally{settle(job)}

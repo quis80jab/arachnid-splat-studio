@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {PNG} from 'pngjs';
 import {APP, openRecording} from './weave.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature, sameFileSignature} from './server-history.mjs';
 import {DEPTH_MODELS, DEPTH_MODEL_PROFILES, packedImage, readImageDimensions, readValidatedPng, runDepthCommand} from './depth-pipeline.mjs';
 import {
   modelNodeError as fail, digestBytes, captureRevision, sameCaptureRevision,
@@ -96,7 +96,7 @@ function modelRevision(models, id, adapter = 'auto') {
     fileSignature: fileSignature(real), probe: clone(entry.probe || {})};
 }
 function sameModel(a, b) {
-  return a?.id === b?.id && a?.path === b?.path && a?.bytes === b?.bytes && a?.mtime === b?.mtime && a?.fileSignature === b?.fileSignature;
+  return a?.id === b?.id && a?.path === b?.path && a?.bytes === b?.bytes && a?.mtime === b?.mtime && sameFileSignature(a?.fileSignature, b?.fileSignature);
 }
 async function hashFile(file, signal) {
   signal?.throwIfAborted();
@@ -274,7 +274,7 @@ async function writeVerifiedMcap(dir, job, validated, signal) {
       if (count !== frames.length) throw fail('Reopened MCAP is missing validated frames');
     } finally { await opened.close(); }
     signal.throwIfAborted();
-    if (fileSignature(temporary) !== beforeVerification) throw fail('MCAP changed while it was being verified');
+    if (!sameFileSignature(fileSignature(temporary), beforeVerification)) throw fail('MCAP changed while it was being verified');
     fs.renameSync(temporary, out);
     // verifyMcap includes rounded UI clocks. Report authoritative decimal clocks
     // separately and retain only its structural/count verdict here.
@@ -314,10 +314,10 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
       if (!proof.artifacts || !has(proof.artifacts, 'output.mcap') || !job.output || job.output.id !== 'model-' + job.id || !job.result?.verified?.payloadHashes) throw fail('Model-node output has no complete verification proof', 409);
       for (const [relative, expected] of Object.entries(proof.artifacts)) {
         const file = safePath(dirFor(job.id), relative);
-        if (fileSignature(file) !== expected.fileSignature) throw fail(`Verified artifact changed: ${relative}; rerun this model node`, 409);
+        if (!sameFileSignature(expected.fileSignature, fileSignature(file))) throw fail(`Verified artifact changed: ${relative}; rerun this model node`, 409);
       }
       const registered = captureRevision(getCapture(job.output.id), job.output.id);
-      if (registered.kind !== 'mcap' || registered.path !== safePath(dirFor(job.id), 'output.mcap') || registered.fileSignature !== proof.artifacts['output.mcap'].fileSignature) throw fail('Registered output capture identity changed; rerun this model node', 409);
+      if (registered.kind !== 'mcap' || registered.path !== safePath(dirFor(job.id), 'output.mcap') || !sameFileSignature(registered.fileSignature, proof.artifacts['output.mcap'].fileSignature)) throw fail('Registered output capture identity changed; rerun this model node', 409);
     }
   }
   function getInternal(id) {
@@ -542,13 +542,13 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
         for (const relative of relatives) {
           signal.throwIfAborted();
           const file = safePath(dir, relative), before = fileSignature(file), sha256 = await hashFile(file, signal);
-          if (before !== fileSignature(file)) throw fail('Artifact changed while sealing verification');
+          if (!sameFileSignature(before, fileSignature(file))) throw fail('Artifact changed while sealing verification');
           artifacts[relative] = {sha256, fileSignature: before};
         }
         // Compare sealed artifacts to the independently validated frame bytes.
         for (const frame of frames) if ((frame.input && artifacts[frame.input].sha256 !== frame.sha256) || artifacts[frame.data].sha256 !== frame.dataSha256 || artifacts[frame.preview].sha256 !== frame.previewSha256) throw fail('Frame artifact changed after MCAP verification');
         for (const sidecar of frames.flatMap(f => f.sidecars)) if (artifacts[sidecar.relative].sha256 !== sidecar.sha256) throw fail('Runtime sidecar changed after validation');
-        if (artifacts['output.mcap'].fileSignature !== signature || artifacts['prediction/result.json'].sha256 !== digestBytes(runtimeBytes)) throw fail('MCAP or runtime report changed after verification');
+        if (!sameFileSignature(artifacts['output.mcap'].fileSignature, signature) || artifacts['prediction/result.json'].sha256 !== digestBytes(runtimeBytes)) throw fail('MCAP or runtime report changed after verification');
         currentProof(job); signal.throwIfAborted();
         job._proof.artifacts = artifacts; job._proof.frames = frames; job._proof.plan = plan.logTimes;
         const output = await registerOutput({id: 'model-' + id, name: `${path.basename(capture.name, path.extname(capture.name))}${remoteProvenance ? '-fullres' : ''}-${spec.output}.mcap`,

@@ -6,7 +6,7 @@ import {execFile} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {PNG} from 'pngjs';
 import {APP} from './weave.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature, legacyFileSignature} from './server-history.mjs';
 
 const {OP, fileSource, indexBag, readRecordFrame, readChunkMessages, decodeRosImage, previewFromMessage} =
   await import(pathToFileURL(path.join(APP, 'lib/rosbag.mjs')));
@@ -440,7 +440,14 @@ export function createThumbnailService({dir, registry, getCapture = () => null, 
   function openCatalog(capture, budget) {
     const signature = fileSignature(capture.path);
     const src = createBudgetedFileSource(capture.path, budget);
-    return {src, size: src.size, etag: null, signature, key: thumbnailCacheKey({provider: 'catalog', id: capture.id, signature})};
+    // Thumbnails rendered before v2 signatures were keyed by the dev-prefixed
+    // form; reuse one rendered this boot (same dev) instead of re-rendering.
+    let key = thumbnailCacheKey({provider: 'catalog', id: capture.id, signature});
+    if (!fs.existsSync(sidecarFor(key))) {
+      const legacy = thumbnailCacheKey({provider: 'catalog', id: capture.id, signature: legacyFileSignature(capture.path)});
+      if (fs.existsSync(sidecarFor(legacy))) key = legacy;
+    }
+    return {src, size: src.size, etag: null, signature, key};
   }
 
   function writeOutput(key, image, meta) {

@@ -9,6 +9,7 @@ import {decodeArachnidPayload} from './reader/scan-viewer.js';
 import {convertBagToMcap, createBagMcapCache, rgbdPair, convertedTopic, colorClockPairs, clockDomainOf, reclockPoseTopic, ALIGNED_SUFFIX} from './bag-to-mcap.mjs';
 import {readPoseTrack} from './recorded-pose-recovery.mjs';
 import {sampleRigBag} from './tools/rig_bag_sample.mjs';
+import {fileSignature} from './server-history.mjs';
 
 const {field, record, connectionRecord, u8, u32le, u64le, rosTime} = await import(pathToFileURL(path.join(APP, 'test/fixtures/make-bag.mjs')));
 const {ROSBAG_MAGIC, OP} = await import(pathToFileURL(path.join(APP, 'lib/rosbag.mjs')));
@@ -228,4 +229,20 @@ test('rig_bag_sample registers an iPad-layout bag (shared grid, identical stamps
   fs.writeFileSync(bag, d455Bag());
   const d = await sampleRigBag({file: bag, outDir: path.join(dir, 'sample2'), maxFrames: 2, colorTopic: '/device_0/sensor_1/Color_0/image/data', depthTopic: '/device_0/sensor_0/Depth_0/image/data'});
   assert.equal(d.registration.registered, false); assert.match(d.registration.reason, /unverified common capture clock/);
+});
+
+test('a conversion cached before a reboot (legacy dev-prefixed manifest signatures) is reused, not re-converted', async t => {
+  const dir = tmp(t), bag = path.join(dir, 'scan.bag'); fs.writeFileSync(bag, ipadBag());
+  let conversions = 0;
+  const cache = createBagMcapCache({root: path.join(dir, 'bag-mcap'), fileSignature, convert: async args => { conversions++; return convertBagToMcap(args); }});
+  const capture = {id: 'cap1', name: 'scan.bag', path: bag, kind: 'bag'}, first = await cache.mcapFor(capture);
+  assert.equal(conversions, 1);
+  const [slot] = fs.readdirSync(path.join(dir, 'bag-mcap')), manifestFile = path.join(dir, 'bag-mcap', slot, 'manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')), legacy = sig => '16777231' + sig.slice(2);
+  assert.match(manifest.sourceSignature, /^v2:/);
+  fs.writeFileSync(manifestFile, JSON.stringify({...manifest, sourceSignature: legacy(manifest.sourceSignature), outputSignature: legacy(manifest.outputSignature)}));
+  const again = await cache.mcapFor(capture);
+  assert.equal(conversions, 1); assert.equal(again.cached, true); assert.equal(again.capture.path, first.capture.path);
+  fs.writeFileSync(bag, ipadBag(8));
+  await cache.mcapFor(capture); assert.equal(conversions, 2);
 });

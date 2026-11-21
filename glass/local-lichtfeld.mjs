@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {PNG} from 'pngjs';
 import {FRONTEND} from './reconstruction.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature,sameFileSignature} from './server-history.mjs';
 
 const {readImagesBin,readCamerasBin}=await import(pathToFileURL(path.join(FRONTEND,'main/poses/colmap-bin.mjs')));
 const RENDER_TIMEOUT_MS=45_000,JOB_LIMIT=8,LOG_LIMIT=1024*1024,READY_LINE='LFS_PREVIEW_READY';
@@ -59,7 +59,7 @@ function readModel(dataset) {
   if(fs.statSync(files[0]).size>1024*1024||fs.statSync(files[1]).size>128*1024*1024)throw fail('COLMAP camera model exceeds the local preview read limit');
   const cameraData=readCamerasBin(files[0]),imageData=readImagesBin(files[1]);
   if(cameraData.bytesRead!==fs.statSync(files[0]).size||imageData.bytesRead!==fs.statSync(files[1]).size)throw fail('Trailing COLMAP binary bytes');
-  if(files.some((f,i)=>fileSignature(f)!==signatures[i]))throw fail('COLMAP camera model changed while reading');
+  if(files.some((f,i)=>!sameFileSignature(fileSignature(f),signatures[i])))throw fail('COLMAP camera model changed while reading');
   const {cameras}=cameraData,{images}=imageData;
   if(!cameras.length||!images.length||images.length>100_000)throw fail('COLMAP model needs a bounded nonempty camera/image list');
   if(new Set(cameras.map(c=>c.cameraId)).size!==cameras.length||new Set(images.map(i=>i.imageId)).size!==images.length||new Set(images.map(i=>i.name)).size!==images.length)throw fail('Duplicate COLMAP camera/image identity');
@@ -265,7 +265,7 @@ export function createLocalLichtfeld({workRoot,validatedTraining,binaryPath=path
       if(cached) {
         try {
           const file=safeArtifact(cached.dir,'frame.png');
-          if(file!==cached.result.pngPath||fs.lstatSync(file).nlink!==1||fileSignature(file)!==cached.signature)throw Error('Cache output changed');
+          if(file!==cached.result.pngPath||fs.lstatSync(file).nlink!==1||!sameFileSignature(fileSignature(file),cached.signature))throw Error('Cache output changed');
           touch(cached.dir);return {...cached.result,cached:true};
         } catch {removeJob(cached.dir)}
       }

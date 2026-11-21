@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature,sameFileSignature} from './server-history.mjs';
 import {openRecording} from './weave.mjs';
 import {readBagIndex} from './bag-review.mjs';
 import {PNG} from 'pngjs';
@@ -93,7 +93,7 @@ export function createFrameInference({workRoot,models,getCapture,env=process.env
         await run(['infer','--weights',entry.path,'--image',path.join(dir,'input.png'),'--out',dir,'--conf',String(spec.confidence),'--imgsz',String(spec.imgsz)],{signal:controller.signal,env,onProgress:p=>{job.stage=p.stage||p.event||job.stage}});
         controller.signal.throwIfAborted();const after=fs.statSync(entry.path);
         if(before.size!==after.size||before.mtimeMs!==after.mtimeMs||await fileHash(entry.path)!==job.model.sha256)throw Error('Model changed while this frame was processing');
-        if(fileSignature(capture.path)!==captureSignature)throw Error('Capture changed while this frame was processing');
+        if(!sameFileSignature(fileSignature(capture.path),captureSignature))throw Error('Capture changed while this frame was processing');
         const report=JSON.parse(fs.readFileSync(path.join(dir,'result.json')));
         if(report.width!==dimensions.width||report.height!==dimensions.height)throw Error('Segmentation report has mismatched image dimensions');
         for(const name of ['overlay.png','mask.png','labels.png']){const shape=imageDimensions(fs.readFileSync(path.join(dir,name)));if(shape.width!==dimensions.width||shape.height!==dimensions.height)throw Error(`Segmentation ${name} does not match its source frame`)}

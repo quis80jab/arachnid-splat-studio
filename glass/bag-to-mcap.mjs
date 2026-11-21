@@ -38,6 +38,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {APP, openRecording} from './weave.mjs';
+import {sameFileSignature} from './server-history.mjs';
 import {exactMessages, rosTimeExact, cameraInfo as rosCameraInfo, decodeTransform, depthToColor, registerDepth} from './tools/rig_bag_sample.mjs';
 
 const ros = await import(pathToFileURL(path.join(APP, 'lib/rosbag.mjs')));
@@ -527,8 +528,8 @@ export function createBagMcapCache({root, fileSignature, register = () => null, 
   function readManifest(dir) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); } catch { return null; } }
   function finished(capture, dir, sig) {
     const manifest = readManifest(dir), out = path.join(dir, 'recording.mcap');
-    if (!manifest || manifest.version !== BAG_MCAP_VERSION || manifest.sourceSignature !== sig || !fs.existsSync(out)) return null;
-    try { if (manifest.outputSignature && fileSignature(out) !== manifest.outputSignature) return null; } catch { return null; }
+    if (!manifest || manifest.version !== BAG_MCAP_VERSION || !sameFileSignature(manifest.sourceSignature, sig) || !fs.existsSync(out)) return null;
+    try { if (manifest.outputSignature && !sameFileSignature(fileSignature(out),manifest.outputSignature)) return null; } catch { return null; }
     return manifest;
   }
   function derivedItem(capture, manifest) {
@@ -544,7 +545,7 @@ export function createBagMcapCache({root, fileSignature, register = () => null, 
     let manifest = finished(capture, dir, sig);
     if (manifest) return {capture: derivedItem(capture, manifest), manifest, converted: true, cached: true};
     let job = inflight.get(dir);
-    if (job && job.sig !== sig) { await job.promise.catch(() => {}); job = inflight.get(dir); }
+    if (job && !sameFileSignature(job.sig, sig)) { await job.promise.catch(() => {}); job = inflight.get(dir); }
     if (!job) {
       const controller = new AbortController(), listeners = new Set();
       job = {sig, listeners, controller, waiters: 0, last: null};
@@ -554,7 +555,7 @@ export function createBagMcapCache({root, fileSignature, register = () => null, 
         fs.mkdirSync(staging, {recursive: true});
         try {
           const result = await convert({file: capture.path, out: path.join(staging, 'recording.mcap'), signal: controller.signal, onProgress: p => { job.last = p; for (const l of listeners) try { l(p); } catch {} }});
-          if (fileSignature(capture.path) !== sig) throw Error('The rosbag changed during conversion');
+          if (!sameFileSignature(fileSignature(capture.path),sig)) throw Error('The rosbag changed during conversion');
           fs.rmSync(dir, {recursive: true, force: true});      // a previous signature of the same bag
           fs.renameSync(staging, dir);
           const out = path.join(dir, 'recording.mcap');

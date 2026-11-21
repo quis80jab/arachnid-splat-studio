@@ -5,7 +5,7 @@ import {recoverPose} from './recover-pose.mjs';
 import {recoverWithExistingPoses} from './recorded-pose-recovery.mjs';
 import {prepareRecoveredDataset} from './reconstruction.mjs';
 import {inspectPreparedDataset} from './reconstruct-request.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature,sameFileSignature} from './server-history.mjs';
 
 const active=new Set(['queued','preparing']);
 const failure=(message,status=400)=>Object.assign(Error(message),{status});
@@ -57,7 +57,7 @@ export function createPreparationService({workRoot,getCapture,getRecovery=()=>nu
     const job={id,captureId:capture.id,topic:spec.topic,maxFrames,poseSource,sourceSignature:signature,
       state:'queued',stage:'Dataset preparation queued',logTail:'',started:now()};
     jobs.set(id,job);controllers.set(id,controller);persist(job);
-    const signal=controller.signal,check=()=>{signal.throwIfAborted();if(fileSignature(capture.path)!==signature)throw Error('Capture changed during preparation; import it again and retry');if(poseCapture&&fileSignature(poseCapture.path)!==poseSignature)throw Error('Pose source changed during preparation; import it again and retry')};
+    const signal=controller.signal,check=()=>{signal.throwIfAborted();if(!sameFileSignature(fileSignature(capture.path),signature))throw Error('Capture changed during preparation; import it again and retry');if(poseCapture&&!sameFileSignature(fileSignature(poseCapture.path),poseSignature))throw Error('Pose source changed during preparation; import it again and retry')};
     const task=Promise.resolve().then(async()=>{
       const outDir=path.join(workRoot,'reconstruction',id);
       try{

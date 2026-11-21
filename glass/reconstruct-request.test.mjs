@@ -408,3 +408,10 @@ for(const real of realDatasets)test(`real ${real.id} preparation snapshots exact
   assert.equal(r.request.dataset.initialization.trainOnlySeed,!real.held);assert.equal(r.requestHash,sha(fs.readFileSync(r.requestPath)));
   assert.deepEqual(r.request.trainer.optimizationConfig.eval_steps,[20]);assert.deepEqual(r.request.trainer.optimizationConfig.save_steps,[20]);
 });
+test('a capture signature stored before a reboot (legacy dev-prefixed form) still authorizes the snapshot',async t=>{
+  const f=await fixture(t),s=fs.statSync(f.file,{bigint:true});
+  f.capture.fileSignature=[s.dev+5n,s.ino,s.mode,s.size,s.mtimeNs,s.ctimeNs].join(':');
+  const r=await f.snapshot();assert.equal(r.request.source.fileSignature,fileSignature(f.file));assert.match(r.request.source.fileSignature,/^v2:/);
+  const g=await fixture(t),u=fs.statSync(g.file,{bigint:true});
+  g.capture.fileSignature=[u.dev+5n,u.ino+1n,u.mode,u.size,u.mtimeNs,u.ctimeNs].join(':');await assert.rejects(g.snapshot(),/signature/);
+});

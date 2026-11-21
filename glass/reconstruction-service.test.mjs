@@ -122,3 +122,10 @@ test('failed jobs present the actual error while retaining progress in the separ
   const root=fixture(t),result={tail:'{"stage":"uploading","message":"Uploading"}\n{"stage":"failed","message":"Process identity mismatch"}'};
   assert.equal(workerFailure(result,root),'Process identity mismatch');json(path.join(root,'result.json'),{error:'Verified worker failure'});assert.equal(workerFailure(result,root),'Verified worker failure');
 });
+test('completed jobs recorded before a reboot (legacy dev-prefixed source signature) keep serving',async t=>{
+  const f=serviceFixture(t),job=await f.service.submit(f.spec);await f.drain();assert.equal(f.service.get(job.id).state,'completed');
+  const file=path.join(f.workRoot,'reconstruction-jobs',job.id,'job.json'),stored=JSON.parse(fs.readFileSync(file,'utf8'));
+  assert.match(stored.sourceSignature,/^v2:/);stored.sourceSignature='16777231'+stored.sourceSignature.slice(2);fs.writeFileSync(file,JSON.stringify(stored));
+  const reloaded=createReconstructionService(f.options);assert.equal(reloaded.get(job.id).state,'completed');assert.ok(reloaded.validateOutput(job.id));
+  fs.appendFileSync(f.capture.path,'changed');assert.throws(()=>createReconstructionService(f.options).validateOutput(job.id),/Capture changed/);
+});

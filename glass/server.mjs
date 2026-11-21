@@ -27,7 +27,7 @@ import {createAppleTrainingSnapshots} from './apple-training-snapshot.mjs';
 import {createAppleResumeControls} from './apple-training-resume-controls.mjs';
 import {createAppleTrainingBudget} from './apple-training-budget.mjs';
 import {handleAppleResumeRoute} from './apple-training-resume-launch.mjs';
-import {createHistoryReader,fileSignature} from './server-history.mjs';
+import {createHistoryReader,fileSignature,legacyFileSignature,sameFileSignature} from './server-history.mjs';
 import {createServerLifecycle} from './server-lifecycle.mjs';
 import {createReconstructionService} from './reconstruction-service.mjs';
 import {createPreparationService} from './reconstruction-prepare.mjs';
@@ -78,10 +78,10 @@ const saveLibrary=()=>fs.writeFileSync(libraryFile,JSON.stringify(library,null,2
 // ROSBAG → MCAP (bag-to-mcap.mjs): every MCAP-only feature (RGB-D odometry, SLAM drift/refine/optimise
 // feeds, recorded-pose tracks, the metric dataset) reads a .bag through ONE cached conversion per bag
 // signature under WORK/bag-mcap, registered as a hidden derived catalog item bagmcap-<captureId>.
-const bagMcap=createBagMcapCache({root:path.join(WORK,'bag-mcap'),fileSignature,register:entry=>{const prev=catalog.get(entry.id);if(!prev||prev.path!==entry.path||prev.fileSignature!==entry.fileSignature){catalog.set(entry.id,entry);save()}return catalog.get(entry.id)}});
+const bagMcap=createBagMcapCache({root:path.join(WORK,'bag-mcap'),fileSignature,register:entry=>{const prev=catalog.get(entry.id);if(!prev||prev.path!==entry.path||!sameFileSignature(prev.fileSignature,entry.fileSignature)){catalog.set(entry.id,entry);save()}return catalog.get(entry.id)}});
 setDefaultBagMcapCache(bagMcap);
 function cachedRecovery(id,topic){const capture=item(id),s=fs.statSync(capture.path),root=path.join(WORK,'recovery');if(!fs.existsSync(root))return null;
- const matches=[];for(const name of fs.readdirSync(root)){try{const j=JSON.parse(fs.readFileSync(path.join(root,name,'result.json')));if(j.state==='done'&&j.sourceId===id&&j.sourceTopic===topic&&j.sourceSignature===`${s.size}:${s.mtimeMs}`&&(!j.fileSignature||j.fileSignature===fileSignature(capture.path))&&fs.existsSync(j.result.out))matches.push(j)}catch{}}
+ const matches=[];for(const name of fs.readdirSync(root)){try{const j=JSON.parse(fs.readFileSync(path.join(root,name,'result.json')));if(j.state==='done'&&j.sourceId===id&&j.sourceTopic===topic&&j.sourceSignature===`${s.size}:${s.mtimeMs}`&&(!j.fileSignature||sameFileSignature(j.fileSignature,fileSignature(capture.path)))&&fs.existsSync(j.result.out))matches.push(j)}catch{}}
  return matches.sort((a,b)=>(b.finished||'').localeCompare(a.finished||''))[0]||null;
 }
 async function startRecovery(spec){
@@ -124,7 +124,7 @@ function startDepthStudy(spec){
  const sourceSignature=fileSignature(capture.path);
  const id=randomUUID(),dir=depthStudyDir(id),controller=new AbortController(),job={id,kind:'depth',state:'processing',stage:'Reading capture',started:new Date().toISOString()};
  jobs.set(id,job);depthControllers.set(id,controller);
- const task=Promise.resolve().then(async()=>{try{const result=await runDepthStudy({capture,topic:spec.topic,outDir:dir,model:spec.model,maxFrames:spec.maxFrames,signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total;if(p.message)job.detail=p.message}});controller.signal.throwIfAborted();if(fileSignature(capture.path)!==sourceSignature)throw Error('Capture changed during depth study');Object.assign(job,result,{provenance:{...result.provenance,fileSignature:sourceSignature}})}
+ const task=Promise.resolve().then(async()=>{try{const result=await runDepthStudy({capture,topic:spec.topic,outDir:dir,model:spec.model,maxFrames:spec.maxFrames,signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total;if(p.message)job.detail=p.message}});controller.signal.throwIfAborted();if(!sameFileSignature(fileSignature(capture.path),sourceSignature))throw Error('Capture changed during depth study');Object.assign(job,result,{provenance:{...result.provenance,fileSignature:sourceSignature}})}
  catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{try{if(fs.existsSync(dir)){const resultFile=path.join(dir,'result.json'),previous=fs.existsSync(resultFile)?JSON.parse(fs.readFileSync(resultFile)):{};fs.writeFileSync(resultFile+'.server-tmp',JSON.stringify({...previous,...job},null,2));fs.renameSync(resultFile+'.server-tmp',resultFile)}}finally{depthControllers.delete(id);depthTasks.delete(id)}}});
  depthTasks.set(id,task);task.catch(error=>console.error('Could not persist depth job:',error.message));return job;
@@ -148,9 +148,12 @@ function startDepthGround(spec){
  const id=randomUUID(),dir=groundStudyDir(id),controller=new AbortController(),job={id,kind:'depth-ground',...(aggression==null?{}:{aggression}),coverage,state:'processing',stage:'Reading capture',started:new Date().toISOString()};
  jobs.set(id,job);groundControllers.set(id,controller);
  const task=Promise.resolve().then(async()=>{try{
-   const studyKey=createHash('sha256').update(JSON.stringify([sourceSignature,spec.topic,depthTopic??null,model,coverageKey(coverage),maxDeltaMs,DEPTH_MODEL_PROFILES[model]?.checkpointSha256??null])).digest('hex').slice(0,32);
-   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,coverage,maxDeltaMs,aggression,studyCache:{dir:path.join(groundRoot,'study-cache',studyKey)},signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
-   controller.signal.throwIfAborted();if(fileSignature(capture.path)!==sourceSignature)throw Error('Capture changed during grounding');
+   const studyKeyFor=signature=>createHash('sha256').update(JSON.stringify([signature,spec.topic,depthTopic??null,model,coverageKey(coverage),maxDeltaMs,DEPTH_MODEL_PROFILES[model]?.checkpointSha256??null])).digest('hex').slice(0,32);
+   // Study caches written before v2 (dev-free) signatures were keyed by the dev-prefixed form; reuse one from this boot.
+   let studyDir=path.join(groundRoot,'study-cache',studyKeyFor(sourceSignature));
+   if(!fs.existsSync(studyDir)){const legacyDir=path.join(groundRoot,'study-cache',studyKeyFor(legacyFileSignature(capture.path)));if(fs.existsSync(legacyDir))studyDir=legacyDir}
+   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,coverage,maxDeltaMs,aggression,studyCache:{dir:studyDir},signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
+   controller.signal.throwIfAborted();if(!sameFileSignature(fileSignature(capture.path),sourceSignature))throw Error('Capture changed during grounding');
    const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:(aggression==null?`Metric-grounded depth · ${spec.topic}`:`Depth Enhance · aggression ${aggression} · ${spec.topic}`)+(coverage.mode==='dense'?` · every ${coverage.stride} frame(s) · ${result.frames} frames`:''),sourceCaptureId:capture.id,...(aggression==null?{}:{aggression}),coverage};
    catalog.set(output.id,output);save();
    Object.assign(job,{state:'done',stage:'Grounded metric depth ready',output:publicItem(output),depthTopic:result.depthTopic,infoTopic:result.infoTopic,frames:result.frames,verified:result.verified,counts:result.counts,depthSync:result.depthSync,provenance:{...result.provenance,fileSignature:sourceSignature},finished:new Date().toISOString()});
@@ -192,7 +195,7 @@ function startSlamViewerDataset(spec){
      outDir,maxFrames,seedStride,maxSeedDepthM,source:derived,signal:controller.signal,
      onProgress:p=>{if(p.stage)job.stage=p.stage}});
    controller.signal.throwIfAborted();
-   for(const [k,c] of [['colour',colorCapture],['grounded depth',depthCapture],['pose',poseCapture]])if(fileSignature(c.path)!==sig[k==='grounded depth'?'depth':k==='colour'?'color':'pose'])throw Error(`The ${k} recording changed during dataset preparation`);
+   for(const [k,c] of [['colour',colorCapture],['grounded depth',depthCapture],['pose',poseCapture]])if(!sameFileSignature(fileSignature(c.path),sig[k==='grounded depth'?'depth':k==='colour'?'color':'pose']))throw Error(`The ${k} recording changed during dataset preparation`);
    Object.assign(job,{state:'done',stage:'Metric SLAM dataset ready',datasetId:'prepared:'+id,dataset:{frames:result.summary.images,cameras:result.summary.cameras,points3D:result.summary.points3D,scaleSource:result.scale_source,mode:result.mode,metric:true,poseMode:result.poseMode,maxSelfProjectionResidualPx:result.maxSelfProjectionResidualPx,framesSkipped:result.framesSkipped},warnings:result.warnings,finished:new Date().toISOString()});
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{slamDatasetControllers.delete(id);slamDatasetTasks.delete(id)}});
@@ -216,7 +219,7 @@ function startRgbdOdometry(spec){
    const result=await runRgbdOdometry({colorCapture,depthCapture,request,outDir,signal:controller.signal,
      mcapFor:bagMcap.mcapFor,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null){job.completed=p.completed;job.total=p.total;job.stage=`RGB-D odometry · frame ${p.completed}/${p.total}`}}});
    controller.signal.throwIfAborted();
-   if(fileSignature(colorCapture.path)!==sig.color||fileSignature(depthCapture.path)!==sig.depth)throw Error('A source recording changed during RGB-D odometry');
+   if(!sameFileSignature(fileSignature(colorCapture.path),sig.color)||!sameFileSignature(fileSignature(depthCapture.path),sig.depth))throw Error('A source recording changed during RGB-D odometry');
    const len=result.stats?.trajectoryLengthM,base=path.basename(colorCapture.name,path.extname(colorCapture.name));
    const output={id:'rgbd-'+id,name:`${base}-rgbd-poses.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),
      source:`${RGBD_POSE_LABEL} · ${result.request.colorTopic} + ${result.request.depthTopic} · ${result.poses} poses${Number.isFinite(len)?` · ${len.toFixed(2)} m`:''}`,
@@ -230,14 +233,17 @@ function startRgbdOdometry(spec){
 // ROS 2 recordings (ros2 bag MCAPs): cached summary (topics, /tf, odometry conventions, GPS /
 // dead-reckoned reference, track comparison) and nav_msgs/Odometry → metric pose-source captures
 // (cuVSLAM). Sparse index reads only — the camera topics are never streamed. See ros2-recording.mjs.
-const ros2Cache=createRos2Cache({workRoot:WORK,fileSignature});
+const ros2Cache=createRos2Cache({workRoot:WORK,fileSignature,legacyFileSignature});
 async function ros2OdometryPose(spec){
  const capture=item(spec?.id),topic=spec?.topic;
  if(capture.kind!=='mcap')throw Error('ROS 2 odometry pose sources read MCAP recordings');
  if(typeof topic!=='string'||!topic.startsWith('/'))throw Error('Choose a nav_msgs/Odometry topic');
  const summary=await ros2Cache.summary(capture),odom=summary.odometry.find(o=>o.topic===topic);
  if(!odom)throw Error(`${topic} is not a nav_msgs/Odometry topic in ${capture.name}`);
- const sig=createHash('sha256').update(JSON.stringify([capture.id,fileSignature(capture.path),topic,odom.convention,summary.version])).digest('hex').slice(0,20);
+ const sigFor=signature=>createHash('sha256').update(JSON.stringify([capture.id,signature,topic,odom.convention,summary.version])).digest('hex').slice(0,20);
+ // Outputs made before v2 (dev-free) signatures were keyed by the dev-prefixed form; reuse one from this boot.
+ let sig=sigFor(fileSignature(capture.path));
+ if(!catalog.get('ros2odom-'+sig)){const legacy=sigFor(legacyFileSignature(capture.path)),prior=catalog.get('ros2odom-'+legacy);if(prior&&fs.existsSync(prior.path))sig=legacy}
  const id='ros2odom-'+sig,existing=catalog.get(id);
  const label=`${odom.run||topic} · ROS 2 odometry (metric) · ${odom.convention.toUpperCase()} child axes`;
  if(existing&&fs.existsSync(existing.path))return {output:publicItem(existing),topic:ROS2_POSE_TOPIC,convention:odom.convention,evidence:odom.evidence,extrinsicNote:odom.extrinsicNote,stats:odom.stats,cached:true};

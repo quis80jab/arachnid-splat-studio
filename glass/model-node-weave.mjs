@@ -4,7 +4,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {APP, openRecording} from './weave.mjs';
-import {fileSignature} from './server-history.mjs';
+import {fileSignature, sameFileSignature} from './server-history.mjs';
 import {readBagIndex} from './bag-review.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
 import {runDepthCommand} from './depth-pipeline.mjs';
@@ -47,7 +47,7 @@ export function captureRevision(capture, expectedId = capture?.id) {
     path: real, fileSignature: fileSignature(real), bytes: stat.size};
 }
 export function sameCaptureRevision(a, b) {
-  return a?.id === b?.id && a?.kind === b?.kind && a?.path === b?.path && a?.fileSignature === b?.fileSignature;
+  return a?.id === b?.id && a?.kind === b?.kind && a?.path === b?.path && sameFileSignature(a?.fileSignature, b?.fileSignature);
 }
 
 function rosClock(bytes) {
