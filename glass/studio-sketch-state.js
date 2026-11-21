@@ -6,7 +6,7 @@
 export const DTYPES = Object.freeze({
   image: 'RGB image', thermal: 'Thermal image', depth: 'Sensor depth (metric)', pose: 'Pose track',
   'nn-raw': 'NN annotated image', labels: 'Class labels', json: 'Predictions · JSON',
-  reldepth: 'Depth Anything · relative depth', metricdepth: 'Enhanced metric depth',
+  reldepth: 'Depth Anything · model depth (relative or metric)', metricdepth: 'Enhanced metric depth',
 });
 
 export const SOURCE_PORTS = Object.freeze([
@@ -21,9 +21,9 @@ export const NODE_TYPES = Object.freeze({
   nn: {title: 'NN', palette: 'NN', hint: 'Segmentation / detection model · overlay + per-frame counts',
     inputs: [{port: 'image', label: 'image', accepts: ['image', 'thermal']}],
     outputs: [{port: 'raw', label: 'RAW', dtype: 'nn-raw'}, {port: 'labels', label: 'LABELS', dtype: 'labels'}, {port: 'json', label: 'JSON', dtype: 'json'}]},
-  'depth-anything': {title: 'Depth Anything', palette: 'Depth Anything', hint: 'Relative depth from colour (DA3)',
+  'depth-anything': {title: 'Depth Anything', palette: 'Depth Anything', hint: 'Relative or metric depth from colour (DA3 / Depth Pro 2)',
     inputs: [{port: 'depth', label: 'depth', accepts: ['depth']}, {port: 'color', label: 'color', accepts: ['image']}],
-    outputs: [{port: 'depth', label: 'rel. depth', dtype: 'reldepth'}]},
+    outputs: [{port: 'depth', label: 'DA depth', dtype: 'reldepth'}]},
   'depth-enhance': {title: 'Depth Enhance', palette: 'Depth Enhance', hint: 'Sensor depth ⊕ Depth Anything · fill holes · colour resolution',
     inputs: [{port: 'sensor', label: 'sensor depth', accepts: ['depth']}, {port: 'da', label: 'DA depth', accepts: ['reldepth']}, {port: 'color', label: 'color', accepts: ['image']}],
     outputs: [{port: 'depth', label: 'metric depth', dtype: 'metricdepth'}]},

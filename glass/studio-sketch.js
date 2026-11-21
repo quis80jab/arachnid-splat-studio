@@ -332,7 +332,7 @@ function paintNode(n){
   const busy=s=>n.el.classList.toggle('busy',!!s),done=s=>n.el.classList.toggle('complete',!!s),err=s=>n.el.classList.toggle('error',!!s);
   busy(false);done(false);err(false);
   if(n.type==='nn'||n.type==='depth-anything'){
-    const x=nnInfo(n);if(!x?.cfg){set(n.type==='nn'?'Wire a colour / thermal topic into image':'Wire colour (and sensor depth) into this node','warn');return}
+    const x=nnInfo(n);if(!x?.cfg){set(n.type==='nn'?'Wire a colour / thermal topic into image':`Wire colour (and sensor depth) into this node · ${daInfo(n).label}${daInfo(n).researchOnly?' · Research use only':''}`,'warn');return}
     const st=x.status;busy(st?.busy);done(st?.done);err(st?.state==='failed');
     if(n.type==='depth-anything'&&n.settings.enabled===false){set('Off · downstream nodes use sensor depth');return}
     let text=st?.status||'';

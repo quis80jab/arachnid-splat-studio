@@ -210,7 +210,7 @@ async function showModelNodeResult(){
    // Draw the float32 prediction with the shared depth colormap, not the runtime's own preview PNG.
    const url=String(frame.preview).replace(/-preview\.png$/,'.bin');
    if(url!==frame.preview)try{const r=await fetch(url);if(!r.ok)throw Error(`HTTP ${r.status}`);const buf=await r.arrayBuffer();if(own!==token)return true;
-    const metric=job.output?.metric===true||job.request?.metric===true;depthViews.post={width:frame.width,height:frame.height,values:float32Depth(buf,frame.width,frame.height),metric,label:metric?'Depth Anything':'Depth Anything'};paintDepthSide('post',depthViews.post);drewDepth=true}
+    const metric=job.output?.metric===true||job.request?.metric===true||job.report?.output?.metric===true;depthViews.post={width:frame.width,height:frame.height,values:float32Depth(buf,frame.width,frame.height),metric,label:metric?'Depth Anything':'Depth Anything'};paintDepthSide('post',depthViews.post);drewDepth=true}
    catch(e){$('#post-caption').dataset.depthNote=`float32 depth unavailable (${e.message}); showing the runtime preview, whose colours are NOT the shared depth colormap`}
   }
   if(!drewDepth&&frame.preview){await drawUrl('post',frame.preview,own);if(own!==token)return true}
@@ -218,7 +218,7 @@ async function showModelNodeResult(){
   const bundled=job.result?.remote?.source?.kind==='bundle';
   const fullRes=job.result?.alignment&&bundled?` · frame ${frame.sourceOrdinal+1} · ${job.result.remote?.runtime?.gpu||'RTX 2080'}`:job.result?.alignment?` · full-res frame ${frame.sourceOrdinal+1} (${job.result.remote?.source?.name||'full scan'})${frame.nearest?' · nearest':''} · Δ${(Number(frame.displayGapNs||0)/1e6).toFixed(1)} ms`:'';
   $('#post-caption').textContent=`${job.model?.name||job.request.modelId} · ${job.request.output}${job.result?.alignment?'':` · frame ${frame.sourceOrdinal+1}`}${fullRes}${job.request.tiling?.grid?` · ${job.request.tiling.grid.join('×')} tiles`:''}${drewDepth?(depthViews.post.metric?' · metres':' · RELATIVE depth, not metres'):''}${!drewDepth&&$('#post-caption').dataset.depthNote?' · '+$('#post-caption').dataset.depthNote:''}`;delete $('#post-caption').dataset.depthNote;
-  $('#review-note').textContent=job.request.output==='depth'?'Depth Anything / model prediction · relative units, same colormap as sensor depth; ground it (Workspace → Depth) to compare in metres':'NN / Transformer output · matched source topic, frame and capture time';
+  $('#review-note').textContent=job.request.output==='depth'?(job.report?.output?.metric===true?`Metric depth model prediction · metres, same colormap as sensor depth${job.report?.model?.researchOnly?' · Research use only · non-commercial (Apple ML Research Model license)':''}`:'Depth Anything / model prediction · relative units, same colormap as sensor depth; ground it (Workspace → Depth) to compare in metres'):'NN / Transformer output · matched source topic, frame and capture time';
   resultLegend.replaceChildren();resultLegend.hidden=false;
   const report=document.createElement('a');report.href=`/api/model-nodes/runs/${job.id}/artifact?path=prediction/result.json`;report.target='_blank';report.rel='noopener';report.textContent='Model report';
   const mcap=document.createElement('a');mcap.href=job.output.url;mcap.download=job.output.name;mcap.textContent='Output MCAP';resultLegend.append(report,mcap);
