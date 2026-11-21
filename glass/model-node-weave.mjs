@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {APP, openRecording} from './weave.mjs';
 import {fileSignature, sameFileSignature} from './server-history.mjs';
 import {readBagIndex} from './bag-review.mjs';
-import {decodeArachnidPayload} from './reader/scan-viewer.js';
+import {decodeCaptureImage, decodeRos1Image} from './capture-image-decode.mjs';
 import {runDepthCommand} from './depth-pipeline.mjs';
 import {thermalRecordingExtension} from './thermal-sidecar.mjs';
 
@@ -54,33 +54,7 @@ function rosClock(bytes) {
   if (bytes?.length !== 8 || bytes.readUInt32LE(4) >= 1e9) throw modelNodeError('Invalid exact ROS timestamp');
   return BigInt(bytes.readUInt32LE(0)) * 1_000_000_000n + BigInt(bytes.readUInt32LE(4));
 }
-function stringEnd(bytes, offset) {
-  if (offset + 4 > bytes.length) throw modelNodeError('Truncated ROS string');
-  const end = offset + 4 + bytes.readUInt32LE(offset);
-  if (end > bytes.length) throw modelNodeError('Truncated ROS string data');
-  return end;
-}
-function decodeRos(type, bytes) {
-  const canonical = type.replace('/msg/', '/');
-  if (!['sensor_msgs/Image', 'sensor_msgs/CompressedImage'].includes(canonical)) throw modelNodeError('Selected ROS topic is not an image');
-  if (bytes.length < 16) throw modelNodeError('Truncated ROS image header');
-  const headerEnd = stringEnd(bytes, 12);
-  if (canonical === 'sensor_msgs/CompressedImage') {
-    const offset = stringEnd(bytes, headerEnd);
-    if (offset + 4 > bytes.length || offset + 4 + bytes.readUInt32LE(offset) !== bytes.length) throw modelNodeError('Truncated ROS compressed image');
-    const image = ros.decodeRosCompressedImage(bytes);
-    const encoding = /compressedDepth/i.test(image.format) ? null : /jpe?g/i.test(image.format) ? 'jpeg' : /png/i.test(image.format) ? 'png' : null;
-    if (!encoding) throw modelNodeError('Unsupported ROS compressed image format');
-    return {encoding, data: image.data, compressed: true};
-  }
-  const offset = stringEnd(bytes, headerEnd + 8);
-  if (offset + 9 > bytes.length || bytes[offset] > 1) throw modelNodeError('Truncated or invalid ROS image layout');
-  const length = bytes.readUInt32LE(offset + 5);
-  if (offset + 9 + length > bytes.length) throw modelNodeError('Truncated ROS image data');
-  const image = ros.decodeRosImage(bytes);
-  if (image.step * image.height > length) throw modelNodeError('Incomplete ROS image rows');
-  return {...image, is_bigendian: bytes[offset]};
-}
+const decodeRos = (type, bytes) => decodeRos1Image(type, bytes);
 
 async function boundedBzip2(bytes, size, signal) {
   // The shared bag bzip2 helper has no timeout/abort/output bound. Own a
@@ -124,7 +98,7 @@ export async function openModelRecording(capture) {
               sourcePayloadSha256: digestBytes(m.data)};
             const shouldDecode = typeof decode === 'function' ? decode(source) : decode;
             let decoded;
-            if (shouldDecode) decoded = ch.messageEncoding === 'ros1' ? decodeRos(schema, Buffer.from(m.data)) : decodeArachnidPayload(schema, ch.messageEncoding, m.data);
+            if (shouldDecode) decoded = decodeCaptureImage(reader.schemasById.get(ch.schemaId) || {name: schema}, ch.messageEncoding, m.data);
             yield {...source, ...(shouldDecode ? {decoded} : {})};
           }
           if (ordinal !== count(topic)) throw modelNodeError('MCAP index count differs from actual source messages');
@@ -234,7 +208,9 @@ export function createModelNodeReplacementResolver({getJob, getCapture, validate
       // record clock as logTime — the same clock the model node's bag frames keep — so the replaced
       // topic is simply left out of the staged bag and the verified model output takes its place.
       if (job?.state !== 'done' || !job.output || !job._proof) throw modelNodeError('Replacement requires a completed, verified model-node run', 409);
-      if (job.request.target && job.request.target !== 'local') throw modelNodeError('A full-res Run on max result comes from a different recording; add it to WEAVE as its own topic instead of replacing the proxy topic', 409);
+      // A Run-on-max result from a frame bundle came from THIS capture (same frames, same clocks); only a
+      // full-res result (a different recording) must be added as its own topic.
+      if (job.request.target && job.request.target !== 'local' && job._proof.remote?.source?.kind !== 'bundle') throw modelNodeError('A full-res Run on max result comes from a different recording; add it to WEAVE as its own topic instead of replacing the proxy topic', 409);
       await validateJob(runId);
       if (job.request.captureId !== sourceId || job.request.topic !== sourceTopic || job.request.outputTopic !== sourceTopic || !sameCaptureRevision(job._proof.capture, captures.get(sourceId))) {
         throw modelNodeError('Replacement source identity/topic or revision does not match the completed run; rerun this capture and use the original output topic', 409);

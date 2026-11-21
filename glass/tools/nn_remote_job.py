@@ -102,10 +102,17 @@ def atomic_json(path, value):
 
 def fetch_source(source, status):
     """Return (path, {bytes, sha256}). URL sources are cached under nn\\scans by key+size."""
-    if source["kind"] == "file":
+    if source["kind"] in ("file", "bundle"):
         path = Path(source["path"])
         if not path.is_file():
             raise JobError(f"staged source is missing: {path}")
+        if source.get("sha256"):
+            digest = hashlib.sha256()
+            with path.open("rb") as f:
+                while block := f.read(CHUNK):
+                    digest.update(block)
+            if digest.hexdigest() != source["sha256"]:
+                raise JobError(f"staged source {path.name} fails its sha256")
         return path, dict(bytes=path.stat().st_size, sha256=source.get("sha256"), cached=False)
     cache = Path(source["cache"])
     meta = cache.with_name(cache.name + ".json")
@@ -243,6 +250,59 @@ class McapSource:
         pass
 
 
+BUNDLE_MAGIC = b"ARFB1\n"
+
+
+def read_bundle_header(path):
+    """Frame bundle written by the Studio (glass/remote-frame-bundle.mjs): magic, u32 LE header length,
+    JSON header, then the selected frames' image payloads back to back."""
+    with open(path, "rb") as f:
+        if f.read(len(BUNDLE_MAGIC)) != BUNDLE_MAGIC:
+            raise JobError("frame bundle has the wrong magic")
+        (length,) = __import__("struct").unpack("<I", f.read(4))
+        if length > 64 * 1024 * 1024:
+            raise JobError("frame bundle header is too large")
+        header = json.loads(f.read(length))
+        base = len(BUNDLE_MAGIC) + 4 + length
+    if header.get("schema") != "arachnid.nn-frame-bundle/v1" or not isinstance(header.get("frames"), list) or not header["frames"]:
+        raise JobError("frame bundle header is malformed or empty")
+    size = Path(path).stat().st_size
+    for frame in header["frames"]:
+        if frame["offset"] < 0 or base + frame["offset"] + frame["length"] > size:
+            raise JobError("frame bundle payload runs past the end of the file")
+    return header, base
+
+
+class BundleSource:
+    """Only the selected frames, extracted on the Mac from the local capture with the Studio's own
+    decoder (ROS 2 CDR / ROS 1 / Arachnid) and selection, so a slow link carries kilobytes, not the scan."""
+
+    def __init__(self, path, topic):
+        self.path = path
+        self.header, self.base = read_bundle_header(path)
+        if self.header.get("topic") != topic:
+            raise JobError(f"frame bundle is for {self.header.get('topic')}, not {topic}")
+        self.frames = self.header["frames"]
+
+    def timeline(self):
+        return [int(f["logTime"]) for f in self.frames]
+
+    def read(self, ordinals):
+        with open(self.path, "rb") as f:
+            for index in sorted(set(ordinals)):
+                frame = self.frames[index]
+                f.seek(self.base + frame["offset"])
+                data = f.read(frame["length"])
+                if hashlib.sha256(data).hexdigest() != frame["sha256"]:
+                    raise JobError(f"frame bundle payload {index} fails its sha256")
+                identity = {k: frame[k] for k in ("sourceOrdinal", "channelId", "timestampNs", "logTime", "publishTime", "sequence", "sourcePayloadSha256")}
+                image = dict(encoding=frame["encoding"], width=frame.get("width"), height=frame.get("height"), step=frame.get("step"), data=data)
+                yield index, identity, image
+
+    def close(self):
+        pass
+
+
 def parse_ros1_image(raw, msgtype):
     """sensor_msgs/Image or CompressedImage straight from ROS1 wire bytes. Trailing bytes after
     the declared fields are ignored (iPad writers pad records; the Studio decoder does the same)."""
@@ -324,7 +384,9 @@ def select(times, selection):
                         maxFrames=cap, windowFrames=len(window))
 
 
-def open_source(path, topic):
+def open_source(path, topic, kind=None):
+    if kind == "bundle":
+        return BundleSource(path, topic)
     return McapSource(path, topic) if str(path).lower().endswith(".mcap") else BagSource(path, topic)
 
 
@@ -347,13 +409,47 @@ def gpu_provenance():
         info.update(nvidiaSmiGpu=name, driver=driver)
     except Exception as error:
         info["driverError"] = str(error)[:200]
-    for package in ("ultralytics", "transformers", "rfdetr", "numpy", "Pillow", "rosbags", "mcap"):
+    for package in ("ultralytics", "transformers", "rfdetr", "numpy", "Pillow", "rosbags", "mcap", "huggingface-hub", "safetensors", "opencv-python", "einops", "omegaconf", "e3nn"):
         try:
             import importlib.metadata as metadata
             info.setdefault("packages", {})[package] = metadata.version(package)
         except Exception:
             pass
     return info
+
+
+# ----------------------------------------------------------------------------- Depth Anything 3
+
+def prepare_depth_anything(spec, root, status):
+    """Unpack the staged, manifest-attested DA3 source tree once per tarball sha256, verify it, and
+    point the pinned loader at it and at the staged checkpoint (sha256-checked again by the loader)."""
+    if not spec:
+        return None
+    import tarfile
+    tar = Path(spec["sourceTar"])
+    tree = tar.parent / "tree"
+    ready = tar.parent / "READY"
+    if not ready.is_file():
+        status.update(force=True, detail="unpacking the pinned Depth Anything 3 source")
+        digest = hashlib.sha256(tar.read_bytes()).hexdigest()
+        if digest != spec["sourceSha256"]:
+            raise JobError(f"staged DA3 source tarball sha256 {digest[:12]} differs from {spec['sourceSha256'][:12]}")
+        scratch = tar.parent / f"tree.{os.getpid()}.tmp"
+        shutil.rmtree(scratch, ignore_errors=True)
+        with tarfile.open(tar) as archive:
+            archive.extractall(scratch, filter="data")
+        shutil.rmtree(tree, ignore_errors=True)
+        os.replace(scratch, tree)
+        import depth_anything_export as da3
+        da3.verify_source(tree)
+        replace_json(ready, dict(sha256=digest, codeRevision=da3.CODE_REVISION, unpacked=time.time()))
+    import depth_anything_export as da3
+    da3.verify_source(tree)  # every run: the cached tree still matches the pinned manifest
+    checkpoint = Path(spec["checkpoint"])
+    os.environ.update(DEPTH_ANYTHING_REPO=str(tree), DEPTH_ANYTHING_SNAPSHOT=str(checkpoint.parent),
+                      HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    return dict(sourceTree=str(tree), sourceSha256=spec["sourceSha256"], codeRevision=da3.CODE_REVISION,
+                checkpoint=str(checkpoint), checkpointSha256=spec.get("checkpointSha256"))
 
 
 # ----------------------------------------------------------------------------- main
@@ -368,15 +464,24 @@ def run_job(job_file):
     inputs_dir.mkdir(exist_ok=True)
     started = time.time()
     source_path, source_info = fetch_source(job["source"], status)
-    status.stage("indexing", detail="reading the topic index of the full-res scan")
-    recording = open_source(source_path, job["topic"])
+    bundled = job["source"]["kind"] == "bundle"
+    status.stage("indexing", detail="reading the frame bundle" if bundled else "reading the topic index of the full-res scan")
+    recording = open_source(source_path, job["topic"], job["source"]["kind"])
     try:
         times = recording.timeline()
-        ordinals, selection = select(times, job["selection"])
-        plan = dict(schema="arachnid.nn-remote-plan/v1", topic=job["topic"], totalFrames=len(times), selection=selection,
-                    frames=[dict(sourceOrdinal=o, logTime=str(times[o])) for o in ordinals])
+        if bundled:
+            # The Studio already selected these frames on the Mac (same window/stride/maxFrames rules).
+            ordinals = list(range(len(times)))
+            selection = dict(recording.header.get("selection") or {}, mode="bundle")
+            total_frames = int(recording.header.get("totalFrames") or len(times))
+            planned = [dict(sourceOrdinal=f["sourceOrdinal"], logTime=str(f["logTime"])) for f in recording.frames]
+        else:
+            ordinals, selection = select(times, job["selection"])
+            total_frames = len(times)
+            planned = [dict(sourceOrdinal=o, logTime=str(times[o])) for o in ordinals]
+        plan = dict(schema="arachnid.nn-remote-plan/v1", topic=job["topic"], totalFrames=total_frames, selection=selection, frames=planned)
         atomic_json(root / "plan.json", plan)
-        status.stage("extracting", completed=0, total=len(ordinals), detail=f"decoding {len(ordinals)} full-res frames")
+        status.stage("extracting", completed=0, total=len(ordinals), detail=f"decoding {len(ordinals)} {'bundled' if bundled else 'full-res'} frames")
         frames, order = [], {o: k for k, o in enumerate(ordinals)}
         for ordinal, identity, image in recording.read(ordinals):
             key = f"{order[ordinal] + 1:06d}"
@@ -391,6 +496,7 @@ def run_job(job_file):
             raise JobError(f"decoded {len(frames)} of {len(ordinals)} selected frames")
     finally:
         recording.close()
+    depth = prepare_depth_anything(job.get("depthAnything"), root, status)
     import model_node_runtime as runtime
     request = dict(job["request"], frames=[dict(key=f["key"], input=str(root / f["input"])) for f in frames], outDir=str(out / "prediction"))
     status.stage("running", completed=0, total=len(frames), detail="loading the model on the RTX 2080")
@@ -406,12 +512,13 @@ def run_job(job_file):
     status.stage("packaging", completed=len(frames), total=len(frames), detail="sealing results")
     if job.get("returnInputs"):
         shutil.copytree(inputs_dir, out / "inputs")
-    atomic_json(out / "inputs.json", dict(schema="arachnid.nn-remote-inputs/v1", topic=job["topic"], totalFrames=len(times), selection=selection, frames=frames,
+    atomic_json(out / "inputs.json", dict(schema="arachnid.nn-remote-inputs/v1", topic=job["topic"], totalFrames=total_frames, selection=selection, frames=frames,
                                           returnedInputs=bool(job.get("returnInputs"))))
     shutil.copy(root / "plan.json", out / "plan.json")
     provenance = dict(schema="arachnid.nn-remote-provenance/v1", runId=job["runId"], target="rtx2080", runtime=gpu_provenance(),
                       source=dict(key=job["source"].get("key"), name=job["source"].get("name"), kind=job["source"]["kind"], **source_info),
-                      tiling=job["request"].get("tiling"), seconds=round(time.time() - started, 3))
+                      tiling=job["request"].get("tiling"), seconds=round(time.time() - started, 3),
+                      **({"depthAnything": depth} if depth else {}))
     status.stage("done", state="done", completed=len(frames), total=len(frames), detail="results ready")
     provenance["timings"] = dict(status.timings)
     atomic_json(out / "provenance.json", provenance)

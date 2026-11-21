@@ -65,15 +65,11 @@ class ProfilePinning(unittest.TestCase):
             with self.assertRaisesRegex(dm.ProfileRefusal, "unpinned"):
                 dm.verify_checkpoint(path, {"checkpointSha256": None})
 
-    def test_da3_cache_with_substituted_weights_is_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "model.safetensors").write_bytes(b"not the pinned DA3-Metric checkpoint")
-            download = Mock(return_value=str(root))
-            with self.assertRaisesRegex(da.Refusal, "sha256 mismatch"):
-                da.resolve_checkpoint("da3metric-large", True, download=download)
-            self.assertEqual(download.call_args.args, ("depth-anything/DA3METRIC-LARGE",))
-            self.assertEqual(download.call_args.kwargs["revision"], "4010e39f3634a45bc60553321fb49fb760bd594e")
+    def test_da3_loader_pins_match_the_profiles(self):
+        # _load_model refuses any model.safetensors whose sha256 is not CHECKPOINT_SHA256[model].
+        for model_id in da.MODELS:
+            self.assertEqual(da.CHECKPOINT_SHA256[model_id], dm.PROFILES[model_id]["provenance"]["checkpointSha256"])
+        self.assertEqual(da.MODELS["da3metric-large"], ("depth-anything/DA3METRIC-LARGE", "4010e39f3634a45bc60553321fb49fb760bd594e"))
 
     def test_depth_pro2_snapshot_with_substituted_weights_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

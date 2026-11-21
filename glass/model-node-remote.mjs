@@ -19,10 +19,14 @@ import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {defaultRun,winJoin,toForwardSlash,parseWmic,buildKillCommand} from './cuda-trainer.mjs';
 import {rfdetrRemoteVenv,rfdetrInterpreterLine} from './rfdetr-interpreters.mjs';
-import {createResumableTransfer,fileSha256} from './remote-staging.mjs';
+import {createResumableTransfer,fileSha256,mb} from './remote-staging.mjs';
+import {buildFrameBundle} from './remote-frame-bundle.mjs';
+import {da3SourceTarball,localDa3Checkpoint} from './da3-remote-assets.mjs';
+import {DEPTH_MODEL_PROFILES} from './depth-pipeline.mjs';
 
 const ROOT=path.dirname(fileURLToPath(import.meta.url));
-export const RUNTIME_FILES=['model_node_runtime.py','segmentation_runtime.py','nn_tiling.py','nn_remote_job.py','nn_chunks.py'].map(name=>path.join(ROOT,'tools',name));
+// depth_models.py + depth_model_profiles.json + depth_node_adapters.py: pinned DA3 profiles (Mono/Metric Large) and the metric adapter.
+export const RUNTIME_FILES=['model_node_runtime.py','segmentation_runtime.py','nn_tiling.py','nn_remote_job.py','nn_chunks.py','depth_anything_export.py','depth_models.py','depth_model_profiles.json','depth_node_adapters.py'].map(name=>path.join(ROOT,'tools',name));
 export const TARGET={id:'rtx2080',label:'RTX 2080 · scanstation2'};
 export const REMOTE_DEFAULTS={
   host:'scanstation2',
@@ -43,9 +47,13 @@ export const REMOTE_DEFAULTS={
 export const remoteFail=(message,code='NN_REMOTE',statusCode=500)=>Object.assign(new Error(message),{code,statusCode,status:statusCode});
 const RUN_ID=/^[A-Za-z0-9_-]{1,120}$/;
 // `venv` = the default runtime; `venv-rfdetr-<line>` = an isolated rfdetr line (rfdetr-interpreters.mjs).
-const VENV=/^venv(-rfdetr-\d+\.\d+)?$/;
+const VENV=/^venv(-rfdetr-\d+\.\d+|-da3)?$/;
+// Depth Anything 3 runs in its own venv (tools/scanstation2/setup-venv-da3.cmd), installed on demand.
+export const DA3_VENV='venv-da3';
+export const DA3_SETUP=path.join(ROOT,'tools','scanstation2','setup-venv-da3.cmd');
 /** The scanstation2 venv a request runs in: RF-DETR checkpoints follow their recorded rfdetr_version. */
 export function remoteVenvFor(request,weights){
+  if(request?.adapter==='depth-anything')return DA3_VENV;
   const rfdetr=request?.adapter==='rfdetr'||weights?.probe?.framework==='rfdetr';
   return rfdetr?rfdetrRemoteVenv(weights?.probe?.version):'venv';
 }
@@ -115,7 +123,7 @@ export function buildWrapper(cfg,runId,venv='venv'){
 /** The job.json scanstation2 executes. Request fields are the node's own settings,
  * including `tiling`; frames/outDir are filled on the host after extraction. */
 export function buildRemoteJob({runId,source,topic,selection,request,returnInputs,remoteWeights}){
-  if(!source||!['url','file'].includes(source.kind))throw remoteFail('Remote source must be a presigned URL or a staged file','NN_REMOTE_SOURCE',400);
+  if(!source||!['url','file','bundle'].includes(source.kind))throw remoteFail('Remote source must be a presigned URL, a staged file or a frame bundle','NN_REMOTE_SOURCE',400);
   if(typeof topic!=='string'||!topic.startsWith('/'))throw remoteFail('Remote job needs an absolute topic','NN_REMOTE_TOPIC',400);
   const {frames,outDir,weights,...rest}=request;
   return {schema:'arachnid.nn-remote-job/v1',runId,topic,source,selection,returnInputs:!!returnInputs,
@@ -142,6 +150,31 @@ export function alignToProxy(frames,proxyTimeline){
     const gap=t-times[best];
     return {...frame,alignedOrdinal:proxyTimeline[best].sourceOrdinal,alignedGapNs:String(gap)};
   });
+}
+/** cmd: DA3 runtime state on the box. The installer is found by its command line; the WQL pattern
+ * uses [-] so the query (and the cmd wrapping it) never matches itself. */
+export function buildDa3StatusCommand(cfg){
+  const venv=winJoin(cfg.root,DA3_VENV),log=winJoin(cfg.root,'setup-venv-da3.log');
+  return `(if exist "${winJoin(venv,'DA3-READY')}" (echo __READY__& type "${winJoin(venv,'DA3-READY')}"))& echo __PROC__& (wmic process where "CommandLine like '%setup[-]venv[-]da3.cmd%'" get ProcessId 2>nul)& echo __EXIT__& (if exist "${log}" (findstr /b /c:"SETUP_EXIT" "${log}"))& echo __LOGBYTES__& (if exist "${log}" (for %F in ("${log}") do @echo %~zF))`;
+}
+/** → {state:'ready'|'installing'|'failed'|'missing', ready, detail, pid} */
+export function parseDa3Status(text){
+  const s=String(text||''),cut=(a,b)=>{const i=s.indexOf(a);if(i<0)return '';const j=b?s.indexOf(b,i+a.length):-1;return s.slice(i+a.length,j<0?undefined:j)};
+  const ready=cut('__READY__','__PROC__').trim(),proc=cut('__PROC__','__EXIT__'),exit=cut('__EXIT__','__LOGBYTES__'),logBytes=Number(cut('__LOGBYTES__').trim().split(/\s+/)[0]||0);
+  const pid=Number((proc.match(/^\s*(\d+)\s*$/m)||[])[1])||null;
+  if(s.includes('__READY__')&&/TORCH/.test(ready))return {state:'ready',ready:true,detail:ready.split(/\r?\n/)[0].trim()};
+  if(pid)return {state:'installing',ready:false,pid,logBytes};
+  const code=(exit.match(/SETUP_EXIT\s+(\d+)/)||[])[1];
+  if(code!=null&&code!=='0')return {state:'failed',ready:false,exitCode:Number(code),logBytes};
+  return {state:'missing',ready:false,logBytes};
+}
+export function da3RuntimeReason(status,cfg=REMOTE_DEFAULTS){
+  const venv=winJoin(cfg.root,DA3_VENV);
+  const reasons={ready:null,
+    installing:`DA3 runtime is being installed on ${cfg.host} (${venv}${status.logBytes?`, setup log ${Math.round(status.logBytes/1024)} kB`:''}); retry Run on max in a few minutes`,
+    failed:`DA3 runtime install on ${cfg.host} failed (setup exit ${status.exitCode}); see ${winJoin(cfg.root,'setup-venv-da3.log')}`,
+    missing:`DA3 runtime is not installed on ${cfg.host} (${venv})`};
+  return Object.hasOwn(reasons,status.state)?reasons[status.state]:`DA3 runtime state on ${cfg.host} is unknown`;
 }
 export function toolsDigest(files=RUNTIME_FILES){
   const h=createHash('sha256');for(const f of files){h.update(path.basename(f));h.update(fs.readFileSync(f))}return h.digest('hex').slice(0,16);
@@ -186,9 +219,12 @@ export function createRemoteNnExecutor(config={}){
   async function probe({signal}={}){
     const decision=await admission({signal});
     const r=remotePaths(cfg,'probe');
-    let runtime=false;
-    if(decision.code!=='NN_REMOTE_UNAVAILABLE'){const v=await ssh(`if exist "${r.python}" (echo __VENV__)`,{signal});runtime=/__VENV__/.test(text(v))}
-    return {...TARGET,host:cfg.host,available:decision.code!=='NN_REMOTE_UNAVAILABLE'&&runtime,admitted:decision.allowed,reason:decision.allowed?(runtime?null:`No NN runtime at ${r.python}`):decision.reason,gpu:decision.gpu||null};
+    let runtime=false,depthAnything=null;
+    if(decision.code!=='NN_REMOTE_UNAVAILABLE'){
+      const v=await ssh(`if exist "${r.python}" (echo __VENV__)`,{signal});runtime=/__VENV__/.test(text(v));
+      depthAnything=await da3Runtime({signal}).catch(error=>({state:'unknown',ready:false,reason:error.message}));
+    }
+    return {...TARGET,host:cfg.host,available:decision.code!=='NN_REMOTE_UNAVAILABLE'&&runtime,admitted:decision.allowed,reason:decision.allowed?(runtime?null:`No NN runtime at ${r.python}`):decision.reason,gpu:decision.gpu||null,depthAnything};
   }
   async function acquireBoxLock(owner,signal){
     // mkdir is the atomic acquire. The owner line is written by a SEPARATE command: cmd fails a
@@ -206,6 +242,27 @@ export function createRemoteNnExecutor(config={}){
   async function releaseBoxLock(owner){
     // Retried: a lock left behind by a link drop would block every later GPU job.
     await sshRetry(`findstr /b /c:"${owner}" "${cfg.boxLock}\\owner" >nul 2>&1 && rmdir /s /q "${cfg.boxLock}"`,{attempts:5}).catch(()=>{});
+  }
+  /** DA3 runtime state (read-only). */
+  async function da3Runtime({signal}={}){
+    const r=await sshRetry(buildDa3StatusCommand(cfg),{signal,attempts:3});
+    if(unreachable(r))return {state:'unknown',ready:false,reason:`${cfg.host} is unreachable over SSH`};
+    const status=parseDa3Status(text(r));
+    return {...status,venv:winJoin(cfg.root,DA3_VENV),reason:da3RuntimeReason(status,cfg)};
+  }
+  /** DA3 runtime ready, or start its installer (detached, no GPU, no system changes) and say so. */
+  async function ensureDa3Runtime({signal,onProgress}={}){
+    let status=await da3Runtime({signal});
+    if(status.state!=='missing'&&status.state!=='failed')return status;
+    if(status.state==='failed')return status; // never loop a broken install; the reason names the log
+    onProgress?.({phase:'staging',stage:`Installing the DA3 runtime on ${cfg.host} (${winJoin(cfg.root,DA3_VENV)})`});
+    await transfer.sendSmall({local:DA3_SETUP,remote:winJoin(cfg.root,'setup-venv-da3.cmd'),label:'DA3 setup script',signal});
+    const log=winJoin(cfg.root,'setup-venv-da3.log');
+    const launch=await ssh(`wmic process call create "cmd /c ${winJoin(cfg.root,'setup-venv-da3.cmd')} > ${log} 2>&1"`,{signal});
+    const w=parseWmic(text(launch));
+    if(launch.code!==0||w.returnValue!==0||!w.pid)throw remoteFail(`Could not start the DA3 runtime installer on ${cfg.host} (wmic returnValue=${w.returnValue})`,'NN_REMOTE_DA3_INSTALL',503);
+    status={state:'installing',ready:false,pid:w.pid,venv:winJoin(cfg.root,DA3_VENV),started:true};
+    return {...status,reason:`DA3 runtime is being installed on ${cfg.host} (just started, pid ${w.pid}); retry Run on max in a few minutes`};
   }
   async function stageRuntime(signal,onProgress){
     const digest=toolsDigest(files),dir=winJoin(cfg.root,'runtime',digest);
@@ -236,7 +293,7 @@ export function createRemoteNnExecutor(config={}){
   }
 
   /** Run one job. `job` is buildRemoteJob output minus weights; returns {provenance, plan, localOut}. */
-  async function execute({runId,job,weights,venv='venv',sourceFile=null,localOut,signal,onProgress=()=>{}}){
+  async function execute({runId,job,weights,venv='venv',sourceFile=null,bundle=null,depthAnything=null,localOut,signal,onProgress=()=>{}}){
     const r=remotePaths(cfg,runId,venv),owner=`studio-nn ${runId} pid${process.pid} ${os.hostname()}`;
     const emit=p=>{try{onProgress(p)}catch{}};
     const throwIfAborted=()=>{if(signal?.aborted)throw remoteFail('Run on max cancelled','NN_REMOTE_CANCELLED',499)};
@@ -253,11 +310,23 @@ export function createRemoteNnExecutor(config={}){
       if(!/__VENV__/.test(text(venvCheck)))throw remoteFail(r.venv==='venv'?`scanstation2 has no NN runtime at ${r.python}; run Q:\\lfs-ref\\nn\\setup.cmd`:`scanstation2 has no ${r.venv} runtime at ${r.python} (this checkpoint needs its own rfdetr line); run Q:\\lfs-ref\\nn\\setup-${r.venv}.cmd`,'NN_REMOTE_UNAVAILABLE',503);
       const runtimeDir=await stageRuntime(signal,emit);throwIfAborted();
       const staged=weights?await stageWeights(weights,signal,emit):null;throwIfAborted();
+      // Depth Anything 3: the pinned source tarball (once per sha256) and the pinned checkpoint (models\<sha>\model.safetensors).
+      let da3=null;
+      if(depthAnything){
+        const src=await transfer.upload({local:depthAnything.source.path,sha256:depthAnything.source.sha256,remoteDir:winJoin(cfg.root,'da3','src',depthAnything.source.sha256),name:'da3-src.tar',label:'DA3 source',signal,onProgress:emit});throwIfAborted();
+        const ckpt=await stageWeights({path:depthAnything.checkpoint.path,sha256:depthAnything.checkpoint.sha256,name:'model.safetensors'},signal,p=>emit({...p,stage:String(p.stage||'').replace(/\bmodel\b/,`${depthAnything.modelId} checkpoint`)}));throwIfAborted();
+        da3={job:{sourceTar:src.path,sourceSha256:depthAnything.source.sha256,checkpoint:ckpt.path,checkpointSha256:depthAnything.checkpoint.sha256},
+          staging:{source:{remotePath:src.path,cached:src.cached,bytesSent:src.bytesSent},checkpoint:{remotePath:ckpt.path,cached:ckpt.cached,bytesSent:ckpt.bytesSent,bytesResumed:ckpt.bytesResumed,transferRetries:ckpt.retries}}};
+      }
       const mk=await sshRetry(`(if not exist "${r.dir}" mkdir "${r.dir}") && xcopy /q /y /i "${runtimeDir}" "${winJoin(r.dir,'runtime')}" >nul`,{signal});
       if(mk.code!==0)throw remoteFail(`Could not create the remote run directory: ${text(mk).trim().slice(-300)}`,'NN_REMOTE_STAGE');
       dirMade=true;
-      const fullJob={...job,request:{...job.request,...(staged?{weights:staged.path}:{})}};
-      if(sourceFile){
+      const fullJob={...job,request:{...job.request,...(staged?{weights:staged.path}:{})},...(da3?{depthAnything:da3.job}:{})};
+      let bundleStaged=null;
+      if(bundle){
+        bundleStaged=await transfer.upload({local:bundle.path,sha256:bundle.sha256,remoteDir:winJoin(cfg.root,'inputs',bundle.sha256),name:'frames.arfb',label:`frame bundle (${bundle.frames} frames)`,signal,onProgress:emit});throwIfAborted();
+        fullJob.source={...fullJob.source,kind:'bundle',path:bundleStaged.path,sha256:bundle.sha256,bytes:bundle.bytes};
+      }else if(sourceFile){
         emit({phase:'staging',stage:'Sending the local capture (no S3 folder) to scanstation2'});
         const input=await stageInput(sourceFile,signal,emit);throwIfAborted();
         fullJob.source={...fullJob.source,kind:'file',path:input.path};
@@ -309,7 +378,9 @@ export function createRemoteNnExecutor(config={}){
       fs.rmSync(localTar,{force:true});
       const outDir=path.join(localOut,'out');
       const provenance=JSON.parse(fs.readFileSync(path.join(outDir,'provenance.json'),'utf8'));
-      provenance.weights=staged?{remotePath:staged.path,cached:staged.cached,bytesSent:staged.bytesSent,bytesResumed:staged.bytesResumed,transferRetries:staged.retries}:null;provenance.remotePid=remotePid;provenance.host=cfg.host;provenance.venv=r.venv;
+      provenance.weights=staged?{remotePath:staged.path,cached:staged.cached,bytesSent:staged.bytesSent,bytesResumed:staged.bytesResumed,transferRetries:staged.retries}:da3?da3.staging.checkpoint:null;
+      if(da3)provenance.depthAnythingStaging=da3.staging;
+      if(bundleStaged)provenance.bundle={remotePath:bundleStaged.path,cached:bundleStaged.cached,bytes:bundle.bytes,frames:bundle.frames,sha256:bundle.sha256};provenance.remotePid=remotePid;provenance.host=cfg.host;provenance.venv=r.venv;
       emit({phase:'returned',stage:'Results returned',completed:last?.total,total:last?.total,plan});
       return {outDir,provenance,plan:plan||JSON.parse(fs.readFileSync(path.join(outDir,'plan.json'),'utf8'))};
     }catch(error){
@@ -321,7 +392,7 @@ export function createRemoteNnExecutor(config={}){
       releaseMac?.();
     }
   }
-  return {config:cfg,admission,probe,execute,_internal:{ssh,scp}};
+  return {config:cfg,admission,probe,execute,da3Runtime,ensureDa3Runtime,_internal:{ssh,scp}};
 }
 
 // ---------------------------------------------------------------- service adapter
@@ -348,22 +419,45 @@ export function createFullScanResolver({discover,listS3,pickMax,presign}){
   };
 }
 /** The `remote` dependency of createModelNodeService. */
-export function createRemoteModelRunner({executor,resolveSource}){
+export function createRemoteModelRunner({executor,resolveSource,frameBundle=buildFrameBundle,da3Source=da3SourceTarball,da3Checkpoint=localDa3Checkpoint}){
   if(!executor||typeof resolveSource!=='function')throw remoteFail('Remote runner needs an executor and resolveSource',500);
-  return {target:TARGET,probe:options=>executor.probe(options),
+  return {target:TARGET,depthAnything:true,probe:options=>executor.probe(options),
     async run({runId,spec,capture,weights,selection,returnInputs,request,localOut,signal,onProgress=()=>{}}){
+      const isDepth=request.adapter==='depth-anything';
+      let depthAnything=null;
+      if(isDepth){
+        // Admission for DA3: the runtime must be ready on the box, and the pinned weights complete here.
+        onProgress({phase:'queued',stage:'Checking the DA3 runtime on scanstation2'});
+        const status=await executor.ensureDa3Runtime({signal,onProgress});
+        if(!status.ready)throw remoteFail(status.reason,status.state==='installing'?'NN_REMOTE_DA3_INSTALLING':'NN_REMOTE_DA3_UNAVAILABLE',503);
+        onProgress({phase:'queued',stage:`Verifying the pinned ${spec.modelId} checkpoint on this computer`});
+        const checkpoint=await da3Checkpoint(spec.modelId);
+        const profile=DEPTH_MODEL_PROFILES[spec.modelId];
+        if(checkpoint.sha256!==profile?.checkpointSha256||checkpoint.sha256!==weights.sha256)throw remoteFail('Local DA3 checkpoint differs from the pinned profile','NN_REMOTE_DA3_WEIGHTS',409);
+        depthAnything={modelId:spec.modelId,checkpoint,source:da3Source({profile}),runtime:status.detail};
+      }
       onProgress({phase:'finding',stage:'Finding the full-res scan'});
       const found=await resolveSource(capture,signal);
+      let bundle=null;
+      if(found.kind==='file'){
+        // A local capture: send only the selected frames (same selection as a local run), not the scan.
+        fs.mkdirSync(localOut,{recursive:true});
+        try{bundle=await frameBundle({capture,spec,out:path.join(localOut,'frames.arfb'),signal,onProgress})}
+        catch(error){if(error.code!=='NN_BUNDLE_UNSUPPORTED')throw error;onProgress({phase:'finding',stage:`Frame bundle unavailable (${error.message}); sending the whole capture`})}
+      }
       const source=found.kind==='url'
         ?{kind:'url',url:found.url,key:found.key,name:found.name,bytes:found.bytes,cache:winJoin(executor.config.root,'scans',scanCacheName(found.key,found.bytes))}
         :{kind:'file',key:null,name:found.name,bytes:found.bytes};
-      const publicSource={kind:found.kind,key:found.key,name:found.name,bytes:found.bytes,note:found.note};
-      onProgress({phase:'finding',stage:`Full-res source · ${found.note}`,source:publicSource});
+      const publicSource=bundle
+        ?{kind:'bundle',key:null,name:found.name,bytes:bundle.bytes,captureBytes:found.bytes,frames:bundle.frames,sha256:bundle.sha256,
+          note:`local capture ${found.name} (${mb(found.bytes)} MB) · sending only the ${bundle.frames} selected frame${bundle.frames===1?'':'s'} (${mb(bundle.bytes)} MB)`}
+        :{kind:found.kind,key:found.key,name:found.name,bytes:found.bytes,note:found.kind==='file'?`${found.note} · sending the whole capture (${mb(found.bytes)} MB)`:found.note};
+      onProgress({phase:'finding',stage:`${bundle?'Source':'Full-res source'} · ${publicSource.note}`,source:publicSource});
       const job=buildRemoteJob({runId,source,topic:spec.topic,selection,request,returnInputs});
       const venv=remoteVenvFor(request,weights);
-      if(venv!=='venv')onProgress({phase:'finding',stage:`RF-DETR ${weights.probe?.version} checkpoint · runs in ${venv} (rfdetr ${rfdetrInterpreterLine(weights.probe?.version)})`});
-      const result=await executor.execute({runId,job,venv,weights:weights.path?{path:weights.path,sha256:weights.sha256,name:path.basename(weights.path)}:null,
-        sourceFile:found.kind==='file'?found.localPath:null,localOut,signal,onProgress});
+      if(venv.startsWith('venv-rfdetr'))onProgress({phase:'finding',stage:`RF-DETR ${weights.probe?.version} checkpoint · runs in ${venv} (rfdetr ${rfdetrInterpreterLine(weights.probe?.version)})`});
+      const result=await executor.execute({runId,job,venv,weights:!isDepth&&weights.path?{path:weights.path,sha256:weights.sha256,name:path.basename(weights.path)}:null,
+        sourceFile:found.kind==='file'&&!bundle?found.localPath:null,bundle,depthAnything,localOut,signal,onProgress});
       return {...result,source:publicSource};
     }};
 }

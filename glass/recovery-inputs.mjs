@@ -7,7 +7,10 @@ import {pathToFileURL as toUrl} from 'node:url';
 import {APP as ROS_APP} from './weave.mjs';
 // ROS1-encoded topics (e.g. video imports stored as sensor_msgs/CompressedImage) use the app's rosbag decoders.
 const ros = await import(toUrl(path.join(ROS_APP, 'lib/rosbag.mjs')).href);
-export function decodeRecoveryPayload(schemaName, messageEncoding, data) {
+import {captureImageFamily, decodeCapturePayload} from './capture-image-decode.mjs';
+export function decodeRecoveryPayload(schemaName, messageEncoding, data, schemaRecord = null) {
+  // ROS 2 CDR (sensor_msgs/msg/*) goes through the shared capture decoder.
+  if (captureImageFamily(schemaRecord || {name: schemaName}, messageEncoding) === 'ros2') return decodeCapturePayload(schemaRecord || {name: schemaName}, messageEncoding, data);
   if (messageEncoding !== 'ros1') return decodeArachnidPayload(schemaName, messageEncoding, data);
   const bytes = Buffer.from(data.buffer, data.byteOffset, data.byteLength), schema = (schemaName || '').replace('/msg/', '/');
   if (schema === 'sensor_msgs/CompressedImage') {
@@ -92,7 +95,7 @@ export async function openRecoverySource({file,kind,topic,signal}){
       for await(const m of reader.readMessages({topics:[topic]})){
         signal?.throwIfAborted();
         if(!ordinals.has(ordinal++))continue;
-        yield {decoded:decodeRecoveryPayload(reader.schemasById.get(channel.schemaId)?.name,channel.messageEncoding,m.data),sourceOrdinal:ordinal-1,logTime:String(m.logTime),publishTime:String(m.publishTime),sequence:m.sequence};
+        yield {decoded:decodeRecoveryPayload(reader.schemasById.get(channel.schemaId)?.name,channel.messageEncoding,m.data,reader.schemasById.get(channel.schemaId)),sourceOrdinal:ordinal-1,logTime:String(m.logTime),publishTime:String(m.publishTime),sequence:m.sequence};
       }
     }};
   }catch(error){await recording.close();throw error}

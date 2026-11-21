@@ -25,13 +25,8 @@ class RuntimeAvailability(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        # Cache/network behaviour only: the fixture bytes are not the pinned checkpoint, so the
-        # sha256 gate (tested in depth_models_test.py) is stubbed here.
-        self.verify = patch.object(da.depth_models, "verify_checkpoint", return_value="fixture")
-        self.verify.start()
 
     def tearDown(self):
-        self.verify.stop()
         self.temp.cleanup()
 
     def test_complete_pinned_cache_never_contacts_network(self):

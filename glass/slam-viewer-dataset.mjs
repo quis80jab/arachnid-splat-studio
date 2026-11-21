@@ -17,6 +17,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {APP, openRecording} from './weave.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
+import {decodeCaptureImage} from './capture-image-decode.mjs';
 import {topicRole, FRONTEND} from './reconstruction.mjs';
 import {packedImage, runDepthCommand} from './depth-pipeline.mjs';
 import {GROUNDED_DEPTH_TOPIC, GROUNDED_INFO_TOPIC} from './depth-ground.mjs';
@@ -64,7 +65,7 @@ async function readGroundedDepth(file, depthTopic, {signal} = {}) {
     if (infoCh) for await (const m of rec.reader.readMessages({topics: [infoCh.topic]})) { camera = decodeArachnidPayload(schemaName(infoCh), infoCh.messageEncoding, m.data); break; }
     for await (const m of rec.reader.readMessages({topics: [depthCh.topic]})) {
       signal?.throwIfAborted();
-      const d = decodeArachnidPayload(schemaName(depthCh), depthCh.messageEncoding, m.data);
+      const d = decodeCaptureImage(rec.reader.schemasById.get(depthCh.schemaId), depthCh.messageEncoding, m.data);
       frames.push({logTime: m.logTime, logTimeNs: String(m.logTime), width: d.width, height: d.height,
         depth_scale_m: d.depth_scale_m ?? d.depthScaleM ?? 0.001, step: Number.isInteger(d.step) && d.step >= d.width * 2 ? d.step : d.width * 2,
         bigEndian: !!(d.is_bigendian || d.isBigEndian), data: toBuffer(d.data)});
@@ -97,11 +98,11 @@ async function readColorFrames(file, colorTopic, wantedLogs, {signal, nearestMs 
       signal?.throwIfAborted();
       let key = String(m.logTime);
       if (!wantedLogs.has(key) && ch.messageEncoding === 'cdr' && m.data.byteLength >= 8) { const stamp = String(Buffer.from(m.data.buffer, m.data.byteOffset, 8).readBigUInt64LE(0)); if (wantedLogs.has(stamp)) key = stamp; }
-      if (wantedLogs.has(key)) { if (!out.has(key)) out.set(key, {...decodeArachnidPayload(schemaName(ch), ch.messageEncoding, m.data), recordLogTime: m.logTime}); continue; }
+      if (wantedLogs.has(key)) { if (!out.has(key)) out.set(key, {...decodeCaptureImage(rec.reader.schemasById.get(ch.schemaId), ch.messageEncoding, m.data), recordLogTime: m.logTime}); continue; }
       if (!wanted.length) continue;
       const {best, gap} = nearest(m.logTime), k = best == null ? null : String(best);
       if (k == null || gap > tol || out.has(k) || (near.has(k) && near.get(k).gap <= gap)) continue;
-      near.set(k, {gap, frame: {...decodeArachnidPayload(schemaName(ch), ch.messageEncoding, m.data), recordLogTime: m.logTime}});
+      near.set(k, {gap, frame: {...decodeCaptureImage(rec.reader.schemasById.get(ch.schemaId), ch.messageEncoding, m.data), recordLogTime: m.logTime}});
     }
     for (const [k, v] of near) if (!out.has(k)) out.set(k, v.frame);
     return {colors: out, camera};

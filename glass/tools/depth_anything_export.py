@@ -79,6 +79,12 @@ def metric_from_network(model, net_depth, camera):
                    "focalSource": "camera_info", "cameraFx": float(camera.get("fx") or camera["K"][0]),
                    "cameraFy": float(camera.get("fy") or camera["K"][4]),
                    "cameraWidth": camera.get("width"), "cameraHeight": camera.get("height")}
+# Pinned model.safetensors sha256 per profile (depth_model_profiles.json). The loader refuses any other
+# checkpoint, locally and on the Run-on-max host.
+CHECKPOINT_SHA256 = {k: depth_models.profile(k, "da3")["provenance"]["checkpointSha256"] for k in MODELS}
+# A source tree without .git (the Run-on-max host has no git) carries this manifest, written by the
+# Studio from a clean checkout at CODE_REVISION: every tracked file under src/ with its sha256.
+SOURCE_MANIFEST = "ARACHNID-SOURCE.json"
 
 
 class Refusal(ValueError):
@@ -265,6 +271,8 @@ def write_frame(root, image, depth, conf=None, window_index=0, source_sha=None, 
 
 def verify_source(repo):
     repo = Path(repo).expanduser().resolve(strict=True)
+    if not (repo / ".git").exists() and (repo / SOURCE_MANIFEST).is_file():
+        return verify_source_manifest(repo)
     revision = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     if revision != CODE_REVISION:
         raise Refusal(f"DA3 code revision differs from pinned {CODE_REVISION}: {revision}")
@@ -274,11 +282,40 @@ def verify_source(repo):
     return repo
 
 
+def verify_source_manifest(repo):
+    """A staged (git-less) DA3 tree: the manifest's revision is the pinned one, every listed file
+    matches its sha256, and no unlisted Python module sits in the importable package."""
+    manifest = json.loads((repo / SOURCE_MANIFEST).read_text())
+    if manifest.get("schema") != "arachnid.da3-source/v1" or manifest.get("codeRevision") != CODE_REVISION:
+        raise Refusal(f"DA3 source manifest is not for the pinned revision {CODE_REVISION}")
+    files = manifest.get("files") or {}
+    if not files:
+        raise Refusal("DA3 source manifest lists no files")
+    for name, digest in files.items():
+        path = (repo / name).resolve()
+        if repo not in path.parents or not path.is_file():
+            raise Refusal(f"DA3 staged source is missing {name}")
+        if sha256_file(path) != digest:
+            raise Refusal(f"DA3 staged source {name} differs from the pinned revision")
+    listed = {Path(name).as_posix() for name in files}
+    for path in (repo / "src").rglob("*.py"):
+        if path.relative_to(repo).as_posix() not in listed:
+            raise Refusal(f"DA3 staged source has an unlisted module {path.relative_to(repo).as_posix()}")
+    return repo
+
+
 def resolve_checkpoint(model, offline, *, download=None):
     """Use the pinned local weights before attempting any Hub request."""
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError
 
+    staged = os.environ.get("DEPTH_ANYTHING_SNAPSHOT")
+    if staged:
+        # Run on max: the Studio staged the pinned model.safetensors (sha256-addressed); no Hub cache.
+        snapshot = Path(staged)
+        if not (snapshot / "model.safetensors").is_file():
+            raise Refusal(f"DEPTH_ANYTHING_SNAPSHOT {snapshot} has no model.safetensors")
+        return snapshot
     download = download or snapshot_download
     repo_id, revision = MODELS[model]
     options = dict(revision=revision, allow_patterns=["config.json", "model.safetensors", "README.md"])
@@ -288,22 +325,13 @@ def resolve_checkpoint(model, offline, *, download=None):
         snapshot = None
     # snapshot_download can return an existing but incomplete snapshot offline.
     if snapshot is not None and (snapshot / "model.safetensors").is_file():
-        return verified(model, snapshot)
+        return snapshot
     if offline:
         raise Refusal(f"Pinned {repo_id}@{revision} model.safetensors is not cached; "
                       "offline inference cannot download missing weights")
     snapshot = Path(download(repo_id, **options, local_files_only=False))
     if not (snapshot / "model.safetensors").is_file():
         raise Refusal(f"Pinned {repo_id}@{revision} snapshot has no model.safetensors")
-    return verified(model, snapshot)
-
-
-def verified(model, snapshot):
-    """Refuse a cached checkpoint whose bytes differ from the pinned sha256."""
-    try:
-        depth_models.verify_checkpoint(Path(snapshot) / "model.safetensors", depth_models.profile(model, "da3")["provenance"])
-    except depth_models.ProfileRefusal as error:
-        raise Refusal(str(error)) from error
     return snapshot
 
 
@@ -346,6 +374,10 @@ def _load_model(args):
     # HF mixin: shared auxiliary-head tensors are intentionally deduplicated.
     container = torch.nn.Module()
     container.model = model
+    checkpoint_sha256 = sha256_file(snapshot / "model.safetensors")
+    if checkpoint_sha256 != CHECKPOINT_SHA256[args.model]:
+        raise Refusal(f"{args.model} model.safetensors sha256 {checkpoint_sha256[:12]} differs from the pinned "
+                      f"{CHECKPOINT_SHA256[args.model][:12]}; refusing an unpinned checkpoint")
     load_safetensors_model(container, str(snapshot / "model.safetensors"), strict=True, device="cpu")
     model = model.to(device=device).eval()
     del container
@@ -371,8 +403,7 @@ def _load_model(args):
                "torch": torch.__version__, "numpy": np.__version__, "device": device,
                "precision": "float32", "adapter": "official-network-and-processors-depth-only",
                "sourcePath": str(repo), "checkpointPath": str(snapshot / "model.safetensors"),
-               # verified() already matched the file to the pinned hash.
-               "checkpointSha256": depth_models.profile(args.model, "da3")["provenance"]["checkpointSha256"],
+               "checkpointSha256": checkpoint_sha256,
                "xformers": False, "gaussianHead": False}
     return adapter, runtime
 

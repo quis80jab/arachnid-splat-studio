@@ -73,7 +73,7 @@ test('remote job carries the node request, tiling and frame selection; weights/f
   const whole = selectionFor({stride: 2, maxFrames: 0}, {window: {startNs: '5', endNs: null}});
   assert.deepEqual(whole, {startNs: '5', endNs: null, stride: 2, maxFrames: 0});
   assert.throws(() => selectionFor({frameIndex: 1}, {frameLogTime: null}), /Proxy frame clock/);
-  assert.throws(() => buildRemoteJob({runId: 'r', source: {kind: 'ftp'}, topic: '/x', request}), /presigned URL or a staged file/);
+  assert.throws(() => buildRemoteJob({runId: 'r', source: {kind: 'ftp'}, topic: '/x', request}), /presigned URL, a staged file or a frame bundle/);
   const wrapper = buildWrapper(REMOTE_DEFAULTS, 'r1');
   assert.match(wrapper, /Q:\\lfs-ref\\nn\\venv\\Scripts\\python\.exe" -B "Q:\\lfs-ref\\nn\\runs\\r1\\runtime\\nn_remote_job\.py" --job "Q:\\lfs-ref\\nn\\runs\\r1\\job\.json"/);
   assert.match(wrapper, /YOLO_CONFIG_DIR=Q:\\lfs-ref\\nn\\yolo-config/); assert.ok(wrapper.includes('\r\n'));

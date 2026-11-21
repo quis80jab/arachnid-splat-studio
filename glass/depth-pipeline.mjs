@@ -8,6 +8,7 @@ import {spawn} from 'node:child_process';
 import {inflateSync} from 'node:zlib';
 import {APP,openRecording} from './weave.mjs';
 import {decodeArachnidPayload} from './reader/scan-viewer.js';
+import {decodeCaptureImage} from './capture-image-decode.mjs';
 import {topicRole} from './reconstruction.mjs';
 import {normalizeCoverage,coverageSelector,nearestSortedIndex} from './depth-coverage.mjs';
 
@@ -165,7 +166,7 @@ export async function sampleMcapColor({file,topic,depthTopic,outDir,maxFrames=8,
     for await(const m of source.reader.readMessages({topics:[topic]})){
       signal?.throwIfAborted();allColorLogs.push(m.logTime);firstLog??=m.logTime;
       if(!select(ordinal++,Number(m.logTime-firstLog)/1e9))continue;
-      const decoded=decodeArachnidPayload(schemaName(ch),ch.messageEncoding,m.data),packed=packedImage(decoded),clock=mcapFrameClock(m);
+      const decoded=decodeCaptureImage(source.reader.schemasById.get(ch.schemaId),ch.messageEncoding,m.data),packed=packedImage(decoded),clock=mcapFrameClock(m);
       const name=String(frames.length+1).padStart(4,'0')+'.png';
       onProgress({stage:`Decoding color ${frames.length+1}${select.expected?'/'+select.expected:''}`,completed:frames.length,total:select.expected??undefined});
       await runDepthCommand(process.env.FFMPEG_BIN||'/opt/homebrew/bin/ffmpeg',['-v','error',...packed.args,'-frames:v','1','-threads','2',path.join(imagesDir,name)],{cwd:outDir,signal,input:packed.data,timeoutMs:60000});
@@ -200,7 +201,7 @@ export async function sampleMcapColor({file,topic,depthTopic,outDir,maxFrames=8,
           const done=new Set();
           for await(const m of source.reader.readMessages({topics:[depthChannel.topic]})){
             signal?.throwIfAborted();const key=String(m.logTime);if(!wanted.has(key)||done.has(key))continue;done.add(key);
-            const decoded=decodeSensorDepth(decodeArachnidPayload(schemaName(depthChannel),depthChannel.messageEncoding,m.data));
+            const decoded=decodeSensorDepth(decodeCaptureImage(source.reader.schemasById.get(depthChannel.schemaId),depthChannel.messageEncoding,m.data));
             for(const p of wanted.get(key))writeSensorDepthFrame(p,decoded,{outDir,depthTopic:depthChannel.topic,warnings});
             if(done.size%25===0)onProgress({stage:`Writing sensor depth ${done.size}/${wanted.size}`});
           }
