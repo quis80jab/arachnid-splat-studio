@@ -24,11 +24,15 @@ export async function readTopicCameraInfo(capture, topic, signal, open = openMod
   try {
     for (const candidate of cameraInfoCandidates(topic)) {
       if (candidate === topic || !recording.topics.includes(candidate) || !recording.count(candidate)) continue;
-      for await (const message of recording.messages(candidate, {signal, decode: true})) {
-        const camera = normalizeCameraInfo(message.decoded);
-        if (camera) return {...camera, topic: candidate};
-        break;
-      }
+      // 'payload' = the family's message decoder (CameraInfo), not the image decoder.
+      // An undecodable calibration topic is skipped, never fatal: no calibration -> null.
+      try {
+        for await (const message of recording.messages(candidate, {signal, decode: 'payload'})) {
+          const camera = normalizeCameraInfo(message.decoded);
+          if (camera) return {...camera, topic: candidate};
+          break;
+        }
+      } catch (error) { if (signal?.aborted) throw error; }
     }
     return null;
   } finally { await recording.close(); }

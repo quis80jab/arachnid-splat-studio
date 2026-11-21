@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {APP, openRecording} from './weave.mjs';
 import {fileSignature, sameFileSignature} from './server-history.mjs';
 import {readBagIndex} from './bag-review.mjs';
-import {decodeCaptureImage, decodeRos1Image} from './capture-image-decode.mjs';
+import {decodeCaptureImage, decodeCapturePayload, decodeRos1Image} from './capture-image-decode.mjs';
 import {runDepthCommand} from './depth-pipeline.mjs';
 import {thermalRecordingExtension} from './thermal-sidecar.mjs';
 
@@ -98,7 +98,7 @@ export async function openModelRecording(capture) {
               sourcePayloadSha256: digestBytes(m.data)};
             const shouldDecode = typeof decode === 'function' ? decode(source) : decode;
             let decoded;
-            if (shouldDecode) decoded = decodeCaptureImage(reader.schemasById.get(ch.schemaId) || {name: schema}, ch.messageEncoding, m.data);
+            if (shouldDecode) decoded = (decode === 'payload' ? decodeCapturePayload : decodeCaptureImage)(reader.schemasById.get(ch.schemaId) || {name: schema}, ch.messageEncoding, m.data);
             yield {...source, ...(shouldDecode ? {decoded} : {})};
           }
           if (ordinal !== count(topic)) throw modelNodeError('MCAP index count differs from actual source messages');
@@ -156,7 +156,7 @@ export async function openModelRecording(capture) {
           publishTime: String(rosClock(bytes.subarray(4, 12))), sequence: bytes.readUInt32LE(0),
           sourcePayloadSha256: digestBytes(bytes)};
         const shouldDecode = typeof decode === 'function' ? decode(identity) : decode;
-        yield {...identity, ...(shouldDecode ? {decoded: decodeRos(schemas.get(entry.ch.schemaId), bytes)} : {})};
+        yield {...identity, ...(shouldDecode ? {decoded: decode === 'payload' ? decodeCapturePayload({name: schemas.get(entry.ch.schemaId)}, 'ros1', bytes) : decodeRos(schemas.get(entry.ch.schemaId), bytes)} : {})};
       }
     }, close: async () => { inner = null; src.close(); }};
 }
