@@ -10,6 +10,7 @@ import {createDatasetRegistry} from './reconstruction-datasets.mjs';
 import {createArtifactVerifier,fileSignature,sameFileSignature} from './server-history.mjs';
 import {runWorkerProcess} from './reconstruction-process.mjs';
 import {inside,validateWorkerOutput} from './reconstruction-output.mjs';
+import {readDatasetLicense} from './depth-model-registry.mjs';
 
 const {runGatedStage}=await import(pathToFileURL(path.join(FRONTEND,'main/poses/gate.mjs')));
 const ROOT=path.dirname(fileURLToPath(import.meta.url));
@@ -165,7 +166,9 @@ export function createReconstructionService({workRoot=path.join(ROOT,'workspace'
     const capture=getCapture(spec.id),dataset=await registry.resolve(capture,spec.datasetId);
     if(stopping)fail('Server is shutting down',503);
     if(blocked())fail('Another reconstruction started while the dataset was being checked',409);
-    const id='v2-'+randomUUID(),job={id,captureId:capture.id,captureName:capture.name,datasetId:spec.datasetId,targetId:spec.targetId,profileId:spec.profileId,options,
+    // A prepared dataset built from research-only depth keeps that licence on the run (depth-license.json beside dataset/).
+    const datasetLicense=typeof dataset?.datasetDir==='string'?readDatasetLicense(path.dirname(dataset.datasetDir)):null;
+    const id='v2-'+randomUUID(),job={id,captureId:capture.id,captureName:capture.name,datasetId:spec.datasetId,targetId:spec.targetId,profileId:spec.profileId,options,...(datasetLicense||{}),
       orchestrationSources:['reconstruction-service.mjs','reconstruction-output.mjs','reconstruction-process.mjs','reconstruct-request.mjs','tools/reconstruct_v2_worker.py','tools/reconstruct_v2_remote.ps1','tools/reconstruct_v2_job.cs'].map(name=>({path:name,sha256:digest(path.join(ROOT,name))})),
       state:'queued',stage:'Request queued',progress:null,logTail:'',cleanupPending:false,sourceSignature:fileSignature(capture.path),started:now()};
     for(const source of job.orchestrationSources){

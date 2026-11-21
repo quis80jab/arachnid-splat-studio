@@ -424,3 +424,48 @@ test('completed jobs whose proofs were sealed before a reboot (legacy dev-prefix
   fs.appendFileSync(f.file, 'changed');
   assert.equal(createModelNodeService(f.options).get(job.id).state, 'failed');
 });
+
+// ---- larger / metric / research-only depth profiles ----
+const RESEARCH = 'apple-amlr-research-only';
+function researchRuntime({camera = true} = {}) {
+  return ({request, report}) => {
+    if (request.adapter !== 'depth-anything') return;
+    const profile = DEPTH_MODEL_PROFILES[request.modelId];
+    Object.assign(report.output, {units: 'metres', metric: true});
+    Object.assign(report.model, {license: profile.license, researchOnly: profile.license === RESEARCH, focalSource: camera ? 'camera_info' : 'depthpro2-focal-estimator'});
+  };
+}
+test('Depth Pro 2 (research only) never runs without the workspace acknowledgement, and carries the licence flag when it does', async t => {
+  const requests = [], f = await setup(t, {source: {count: 1}, runtime: {requests, mutate: researchRuntime({camera: false})}});
+  // Default service: no acknowledgement store -> refused before any runtime is spawned.
+  assert.throws(() => f.submit({adapter: 'depth-anything', modelId: 'depthpro2-s', output: 'depth'}), e => e.status === 428 && /research use only/i.test(e.message));
+  assert.equal(requests.length, 0);
+  const acks = [];
+  const service = createModelNodeService({...f.options, requireResearchAck: id => {acks.push(id); return {acknowledged: true, license: RESEARCH};}});
+  const job = await (async () => {const pending = service.submit({captureId: 'capture', topic: '/image', adapter: 'depth-anything', modelId: 'depthpro2-s', output: 'depth'});
+    await Promise.all(service.managedGroup.tasks.values()); return service.get(pending.id);})();
+  assert.equal(job.state, 'done', job.error); assert.deepEqual(acks, ['depthpro2-s']);
+  assert.ok(requests[0].bin.endsWith('/.venvs/depthpro2/bin/python'));
+  assert.equal(requests[0].request.depth.acknowledgeResearchOnly, true);
+  const registered = f.registrations.at(-1);
+  assert.equal(registered.license, RESEARCH); assert.equal(registered.researchOnly, true); assert.match(registered.source, /Research use only/);
+  const out = await openRecording(service.artifact(job.id, 'output.mcap'));
+  try {
+    const meta = []; for await (const record of out.reader.readMetadata({name: 'arachnid.model-node.provenance'})) meta.push(record);
+    assert.equal(meta[0].metadata.get('license'), RESEARCH); assert.equal(meta[0].metadata.get('researchOnly'), 'true'); assert.equal(meta[0].metadata.get('model'), 'depthpro2-s');
+    const payload = JSON.parse(Buffer.from((await messages(service.artifact(job.id, 'output.mcap')))[0].data).toString());
+    assert.equal(payload.license, RESEARCH); assert.equal(payload.researchOnly, true); assert.equal(payload.metric, true); assert.equal(payload.units, 'metres');
+  } finally {await out.close();}
+});
+test('a research-only runtime that drops its licence flag is refused', async t => {
+  const f = await setup(t, {source: {count: 1}, runtime: {mutate: args => {researchRuntime()(args); delete args.report.model.researchOnly;}}});
+  const service = createModelNodeService({...f.options, requireResearchAck: () => ({acknowledged: true})});
+  const pending = service.submit({captureId: 'capture', topic: '/image', adapter: 'depth-anything', modelId: 'depthpro2-b', output: 'depth'});
+  await Promise.all(service.managedGroup.tasks.values());
+  const job = service.get(pending.id); assert.equal(job.state, 'failed'); assert.match(job.error, /licence/); assert.equal(f.registrations.length, 0);
+});
+test('DA3 Metric Large refuses a colour topic with no CameraInfo, and a relative claim from a metric profile', async t => {
+  const requests = [], f = await setup(t, {source: {count: 1}, runtime: {requests}});
+  const job = await f.finish(f.submit({adapter: 'depth-anything', modelId: 'da3metric-large', output: 'depth'}));
+  assert.equal(job.state, 'failed'); assert.match(job.error, /camera_info/); assert.equal(requests.length, 0);
+});

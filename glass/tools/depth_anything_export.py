@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Pinned DA3 relative-depth producer; see depth_anything_contract.md.
+"""Pinned DA3 depth producer; see depth_anything_contract.md.
 
-No metric claim or pipeline sentinel is made here. Native float predictions and
-explicit PNG decoding affines are kept separate from metric poses/depth trees.
+Relative profiles (da3-small/base, da3mono-large) make no metric claim. The metric profile
+(da3metric-large) converts the network output to metres with focal_px * net / 300, using the
+recorded CameraInfo focal scaled to the network grid (--camera-json); it refuses without one.
+Every checkpoint is verified against its pinned sha256 before it loads (depth_models.py).
+Native float predictions and explicit PNG decoding affines are kept separate from metric
+poses/depth trees.
 """
 from __future__ import annotations
 
@@ -23,13 +27,58 @@ import time
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import depth_models  # noqa: E402  (stdlib-only pinned profile registry)
+
 CODE_REPOSITORY = "https://github.com/ByteDance-Seed/Depth-Anything-3"
 CODE_REVISION = "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4"
 MODEL_REPOSITORY = "depth-anything/DA3-SMALL"
 MODEL_REVISION = "e08cab65ca0ec38e7826075418411ab90cab4da3"
-MODELS = {"da3-small": (MODEL_REPOSITORY, MODEL_REVISION),
-          # Next size up, same Apache-2.0 licence (DA3 Large/Giant are CC BY-NC). 541,518,028-byte checkpoint.
-          "da3-base": ("depth-anything/DA3-BASE", "f4a6c9b3c95e41c82048423d3493a81ec3fa810e")}
+# Apache-2.0 DA3 profiles only (DA3-LARGE/GIANT are CC BY-NC and are not offered).
+# da3-small, da3-base, da3mono-large (relative) and da3metric-large (metric); pins live in
+# depth_model_profiles.json, shared with depth-pipeline.mjs.
+MODELS = depth_models.models_for("da3")
+assert MODELS["da3-small"] == (MODEL_REPOSITORY, MODEL_REVISION)
+
+
+def is_metric_model(model):
+    return bool(depth_models.profile(model, "da3")["metric"])
+
+
+def read_camera(path):
+    """A recorded CameraInfo dict, or a sample report ({"camera": {...}}) carrying one."""
+    if not path:
+        return None
+    data = json.loads(Path(path).expanduser().read_text())
+    camera = data.get("camera") if isinstance(data, dict) and "camera" in data else data
+    if not isinstance(camera, dict):
+        raise Refusal(f"--camera-json has no camera object: {path}")
+    return camera
+
+
+def metric_from_network(model, net_depth, camera):
+    """da3metric-large: metres = focal_px * net / 300, focal at the network output grid.
+
+    Returns (depth_m, conversion). Relative profiles return the input unchanged and None."""
+    if not is_metric_model(model):
+        return net_depth, None
+    net = np.asarray(net_depth, dtype=np.float32)
+    if net.ndim != 2:
+        raise Refusal("metric conversion needs one HxW network output")
+    if camera is None:
+        raise Refusal(f"{model} produces metric depth only with the recording's CameraInfo focal length; "
+                      "this topic has no camera_info (pass --camera-json)")
+    try:
+        fx, fy = depth_models.camera_focal(camera, net.shape[1], net.shape[0])
+    except depth_models.ProfileRefusal as error:
+        raise Refusal(str(error)) from error
+    focal = (fx + fy) / 2
+    depth = depth_models.da3_metric_depth(net, focal).astype(np.float32)
+    return depth, {"formula": "metric_depth_m = focal_px * net_output / 300", "canonicalFocalPx": 300.0,
+                   "focalPx": focal, "focalGrid": [int(net.shape[1]), int(net.shape[0])],
+                   "focalSource": "camera_info", "cameraFx": float(camera.get("fx") or camera["K"][0]),
+                   "cameraFy": float(camera.get("fy") or camera["K"][4]),
+                   "cameraWidth": camera.get("width"), "cameraHeight": camera.get("height")}
 
 
 class Refusal(ValueError):
@@ -89,7 +138,7 @@ def measure_depth(depth):
             "std": float(values.std(dtype=np.float64)) if values.size else None}
 
 
-def quantize_depth(depth):
+def quantize_depth(depth, units="relative"):
     """All valid values fit 1..65534; no clipping at a guessed metric range."""
     values = np.asarray(depth, dtype=np.float32)
     stats = measure_depth(values)
@@ -102,9 +151,11 @@ def quantize_depth(depth):
     offset = stats["min"] - scale
     out = np.zeros(values.shape, dtype=np.uint16)
     out[valid] = np.rint((values[valid].astype(np.float64) - offset) / scale).clip(1, 65534).astype(np.uint16)
-    enc = {"type": "uint16-affine-relative-depth", "units": "relative", "invalid": 0,
+    metric = units == "metres"
+    enc = {"type": "uint16-affine-metric-depth" if metric else "uint16-affine-relative-depth",
+           "units": "metres" if metric else "relative", "invalid": 0,
            "reserved": 65535, "validCodeMin": 1, "validCodeMax": 65534,
-           "decode": "relative_depth = code * scale + offset; code 0 is invalid",
+           "decode": ("depth_m" if metric else "relative_depth") + " = code * scale + offset; code 0 is invalid",
            "scale": scale, "offset": offset, "maxQuantizationError": scale / 2,
            "clippedPixels": 0, "reservedCodePixels": int((out == 65535).sum()),
            "codeStd": float(out[valid].std(dtype=np.float64))}
@@ -150,7 +201,7 @@ def confidence_rank(confidence, valid):
                     "constant": bool(scores[0] == scores[-1])}
 
 
-def make_preview(depth):
+def make_preview(depth, units="relative"):
     """Scientific false-colour preview, 2nd..98th percentiles; raw arrays unaffected."""
     valid = np.isfinite(depth) & (depth > 0)
     values = depth[valid]
@@ -163,24 +214,24 @@ def make_preview(depth):
     rgba = np.stack([np.interp(t, np.linspace(0, 1, len(anchors)), anchors[:, c]) for c in range(3)], -1)
     rgba[~valid] = 0
     return rgba.astype(np.uint8), {"near": float(lo), "far": float(hi),
-                                    "units": "relative", "invalid": "black"}
+                                    "units": units, "invalid": "black"}
 
 
-def write_frame(root, image, depth, conf=None, window_index=0, source_sha=None):
+def write_frame(root, image, depth, conf=None, window_index=0, source_sha=None, units="relative"):
     image = Path(image)
     with Image.open(image) as rgb:
         width, height = rgb.size
     native = np.asarray(depth, dtype=np.float32)
     predicted_height, predicted_width = native.shape
     full = resize_prediction(native, width, height)
-    codes, encoding, stats = quantize_depth(full)
+    codes, encoding, stats = quantize_depth(full, units)
     paths = {"depthPath": f"depth/{image.stem}.png", "rawDepthPath": f"raw/{image.stem}.npy",
              "previewPath": f"preview/{image.stem}.png"}
     for rel in paths.values():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(codes).save(root / paths["depthPath"])
     np.save(root / paths["rawDepthPath"], full, allow_pickle=False)
-    preview, preview_encoding = make_preview(full)
+    preview, preview_encoding = make_preview(full, units)
     Image.fromarray(preview).save(root / paths["previewPath"])
     # Reopen outputs before reporting success, including exact sample dimensions.
     with Image.open(root / paths["depthPath"]) as png:
@@ -237,13 +288,22 @@ def resolve_checkpoint(model, offline, *, download=None):
         snapshot = None
     # snapshot_download can return an existing but incomplete snapshot offline.
     if snapshot is not None and (snapshot / "model.safetensors").is_file():
-        return snapshot
+        return verified(model, snapshot)
     if offline:
         raise Refusal(f"Pinned {repo_id}@{revision} model.safetensors is not cached; "
                       "offline inference cannot download missing weights")
     snapshot = Path(download(repo_id, **options, local_files_only=False))
     if not (snapshot / "model.safetensors").is_file():
         raise Refusal(f"Pinned {repo_id}@{revision} snapshot has no model.safetensors")
+    return verified(model, snapshot)
+
+
+def verified(model, snapshot):
+    """Refuse a cached checkpoint whose bytes differ from the pinned sha256."""
+    try:
+        depth_models.verify_checkpoint(Path(snapshot) / "model.safetensors", depth_models.profile(model, "da3")["provenance"])
+    except depth_models.ProfileRefusal as error:
+        raise Refusal(str(error)) from error
     return snapshot
 
 
@@ -281,7 +341,7 @@ def _load_model(args):
     # Same network and processors as api.py, but skip its eager, unused exporter
     # imports. In particular pycolmap + torch load conflicting libomp copies on Mac.
     # This adapter performs only the no-input-poses branch of api.py inference().
-    model = create_object(load_config(MODEL_REGISTRY[args.model]))
+    model = create_object(load_config(MODEL_REGISTRY[depth_models.profile(args.model, "da3")["config"]]))
     # Match api.py's `model.` prefix and use the same safetensors loader as the
     # HF mixin: shared auxiliary-head tensors are intentionally deduplicated.
     container = torch.nn.Module()
@@ -311,7 +371,8 @@ def _load_model(args):
                "torch": torch.__version__, "numpy": np.__version__, "device": device,
                "precision": "float32", "adapter": "official-network-and-processors-depth-only",
                "sourcePath": str(repo), "checkpointPath": str(snapshot / "model.safetensors"),
-               "checkpointSha256": sha256_file(snapshot / "model.safetensors"),
+               # verified() already matched the file to the pinned hash.
+               "checkpointSha256": depth_models.profile(args.model, "da3")["provenance"]["checkpointSha256"],
                "xformers": False, "gaussianHead": False}
     return adapter, runtime
 
@@ -330,7 +391,9 @@ def probe(args, model_loader=load_model):
     return {"stage": "runtime", "status": "complete", "ready": True,
             "model": args.model, "modelRepository": MODELS[args.model][0],
             "modelRevision": MODELS[args.model][1], "codeRevision": CODE_REVISION,
-            "units": "relative", "isMetric": False, "runtime": runtime,
+            "units": "metres" if is_metric_model(args.model) else "relative",
+            "isMetric": is_metric_model(args.model), "runtime": runtime,
+            "license": depth_models.profile(args.model, "da3")["provenance"]["license"],
             "check": "checkpoint-loaded", "inferenceVerified": False}
 
 
@@ -344,6 +407,11 @@ def run(args, model_loader=load_model):
         raise Refusal("--threads must be between 1 and 16")
     if not 0 < args.min_valid_fraction <= 1:
         raise Refusal("--min-valid-fraction must be above 0 and at most 1")
+    metric = is_metric_model(args.model)
+    camera = read_camera(getattr(args, "camera_json", None))
+    if metric and camera is None:
+        raise Refusal(f"{args.model} produces metric depth only with the recording's CameraInfo (--camera-json)")
+    units = "metres" if metric else "relative"
     target = Path(args.out).expanduser().absolute()
     if target.exists() or target.is_symlink():
         raise Refusal("--out already exists; choose a new staging directory")
@@ -381,16 +449,20 @@ def run(args, model_loader=load_model):
             if prediction.conf is not None and len(prediction.conf) != len(window):
                 raise Refusal("model returned a different confidence frame count")
             if bool(prediction.is_metric):
-                raise Refusal("unexpected metric output from a relative-only model profile")
+                raise Refusal("unexpected metric flag from the network; DA3 metric conversion is applied here")
             elapsed = time.monotonic() - begin
             windows.append({"index": window_index, "names": [p.name for p in window],
-                            "inferenceSeconds": elapsed, "scale": "relative-independent-window"})
+                            "inferenceSeconds": elapsed,
+                            "scale": "metric-focal-conversion" if metric else "relative-independent-window"})
             for index, image in enumerate(window):
                 if sha256_file(image) != original_hashes[image.name]:
                     raise Refusal(f"source image changed during inference: {image.name}")
-                row = write_frame(staging, image, prediction.depth[index],
+                depth, conversion = metric_from_network(args.model, prediction.depth[index], camera)
+                row = write_frame(staging, image, depth,
                     prediction.conf[index] if prediction.conf is not None else None,
-                    window_index, original_hashes[image.name])
+                    window_index, original_hashes[image.name], units)
+                if conversion:
+                    row["metricConversion"] = conversion
                 if row["validFraction"] < args.min_valid_fraction:
                     raise Refusal(f"insufficient valid depth for {image.name}: "
                                   f"{row['validFraction']:.3f} < {args.min_valid_fraction:.3f}")
@@ -402,10 +474,14 @@ def run(args, model_loader=load_model):
         repo_id, revision = MODELS[args.model]
         if any(sha256_file(p) != original_hashes[p.name] for p in images):
             raise Refusal("source image changed before output installation")
+        pin = depth_models.profile(args.model, "da3")
         report = {"schema": "arachnid.depth-producer/v1", "producer": "depth-anything-3",
                   "model": args.model, "modelRepository": repo_id, "modelRevision": revision,
                   "codeRepository": CODE_REPOSITORY, "codeRevision": CODE_REVISION,
-                  "representation": "depth", "units": "relative", "isMetric": False,
+                  "representation": "depth", "units": units, "isMetric": metric,
+                  "license": pin["provenance"]["license"], "researchOnly": False,
+                  "focalSource": "camera_info" if metric else None,
+                  "metricConversion": pin.get("metricConversion") if metric else None,
                   "lichtfeldDepthMode": "ssi-depth", "runtime": runtime,
                   "checkpointSha256": runtime["checkpointSha256"],
                   "imagesDirectory": str(Path(args.images).expanduser().resolve()),
@@ -419,9 +495,12 @@ def run(args, model_loader=load_model):
                   "quality": {"verdict": "prediction-produced", "metricScaleVerified": False,
                               "sensorAlignmentVerified": False, "reconstructionImproved": None,
                               "minValidFraction": min(f["validFraction"] for f in frames),
-                              "warnings": ["Relative depth PNGs are not millimetres.",
-                                           "Separate windows have independent relative scales.",
-                                           "Confidence rank is not calibrated probability.",
+                              "warnings": (["Metric depth is a monocular estimate scaled by the recorded focal "
+                                            "length; it is not measured depth.",
+                                            "Depth PNG codes decode to metres via the per-frame affine."] if metric else
+                                           ["Relative depth PNGs are not millimetres.",
+                                            "Separate windows have independent relative scales."]) +
+                                          ["Confidence rank is not calibrated probability.",
                                            "Full-resolution output is resized from lower-resolution inference."]}}
         (staging / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
         if target.exists() or target.is_symlink():
@@ -449,6 +528,8 @@ def parser():
     p.add_argument("--device", choices=("auto", "mps", "cpu", "cuda"), default="auto")
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--min-valid-fraction", type=float, default=0.5)
+    p.add_argument("--camera-json", help="recorded CameraInfo (or a sample report with .camera); "
+                   "required by da3metric-large for focal_px * net / 300")
     p.add_argument("--repo", default=os.environ.get("DEPTH_ANYTHING_REPO", str(Path.home() / "dev/depth-anything-3")))
     p.add_argument("--offline", action="store_true")
     return p

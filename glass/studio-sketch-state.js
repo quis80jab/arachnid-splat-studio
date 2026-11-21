@@ -161,11 +161,22 @@ export function aggressionLabel(value) {
   const a = clampAggression(value);
   return a === 0 ? '0 · keep sensor wherever valid, fill holes only' : a === 1 ? '1 · trust Depth Anything fully' : `${a.toFixed(2)} · sensor ${Math.round((1 - a) * 100)}% / model ${Math.round(a * 100)}% where sensor is valid`;
 }
-// Depth Anything sizes offered on the node. Only the pinned DA3 Small checkpoint exists on this host.
+// Depth Anything node model choices. Pins/licences: tools/depth_model_profiles.json (server-verified).
+// Depth Pro 2 is RESEARCH USE ONLY (Apple ML Research Model license): never the default, never a
+// fallback, and it needs the workspace's one-time explicit acknowledgement before it runs.
+export const RESEARCH_ONLY_NOTICE = 'Research use only · non-commercial (Apple ML Research Model license)';
 export const DA_SIZES = Object.freeze([
-  {id: 'mini', label: 'Mini', modelId: 'da3-small', available: true, note: 'Depth Anything 3 · Small (pinned)'},
-  {id: 'med', label: 'Med', modelId: 'da3-base', available: true, note: 'Depth Anything 3 · Base (pinned; first run downloads the 542 MB checkpoint)'},
-]);
+  {id: 'mini', label: 'Mini', modelId: 'da3-small', available: true, metric: false, researchOnly: false, note: 'Depth Anything 3 · Small · relative · Apache-2.0'},
+  {id: 'med', label: 'Med', modelId: 'da3-base', available: true, metric: false, researchOnly: false, note: 'Depth Anything 3 · Base · relative · Apache-2.0'},
+  {id: 'large', label: 'Large', modelId: 'da3mono-large', available: true, metric: false, researchOnly: false, note: 'Depth Anything 3 · Mono Large (0.35B) · relative · Apache-2.0'},
+  {id: 'metric-large', label: 'Metric Large', modelId: 'da3metric-large', available: true, metric: true, researchOnly: false, note: 'Depth Anything 3 · Metric Large (0.35B) · metres from the recorded CameraInfo focal · Apache-2.0 · recommended for Depth Enhance'},
+  {id: 'dp2-s', label: 'Depth Pro 2 · S', modelId: 'depthpro2-s', available: true, metric: true, researchOnly: true, note: `Apple Depth Pro 2 · S (24M) · metres · ${RESEARCH_ONLY_NOTICE}`},
+  {id: 'dp2-b', label: 'Depth Pro 2 · B', modelId: 'depthpro2-b', available: true, metric: true, researchOnly: true, note: `Apple Depth Pro 2 · B (97M) · metres · ${RESEARCH_ONLY_NOTICE}`},
+  {id: 'dp2-l', label: 'Depth Pro 2 · L', modelId: 'depthpro2-l', available: true, metric: true, researchOnly: true, note: `Apple Depth Pro 2 · L (334M) · metres · ${RESEARCH_ONLY_NOTICE}`},
+].map(Object.freeze));
+export const DEFAULT_DA_SIZE = 'mini';
+/** The size the user picked, or the default; an unknown id never maps to a research-only model. */
+export function daSize(id) { return DA_SIZES.find(z => z.id === id && z.available) || DA_SIZES.find(z => z.id === DEFAULT_DA_SIZE); }
 export const SLAM_POSE_MODES = Object.freeze([['recorded', 'Recorded poses'], ['colmap', 'COLMAP']]);
 /** Map the SLAM node's pose choice onto the Advanced SLAM viewer's poseMode. */
 export function viewerPoseMode(choice, {hasRecordedPose = false} = {}) { return choice === 'colmap' ? 'colmap' : hasRecordedPose ? 'vio' : 'colmap'; }

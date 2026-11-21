@@ -48,6 +48,8 @@ import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs
 import {createCustomNodeStore,createCustomNodeRunner,dryRunCustomNode,draftAdapterWithClaude,claudeDraftStatus,adapterTemplate,pythonFor,ADAPTER_CONTRACT,CUSTOM_LABEL} from './custom-nodes.mjs';
 import {createBagMcapCache,setDefaultBagMcapCache,rgbdPair,convertedTopic} from './bag-to-mcap.mjs';
 import {withThermalChannel,withThermalChannelAligned,isThermalChannel,readThermalMessage,attachThermalSidecar,stageBagForWeave} from './thermal-sidecar.mjs';
+import {createResearchAckStore,depthLicenseFields,requireDepthModel,datasetLicenseFor,writeDatasetLicense,readDatasetLicense,RESEARCH_LICENSE,RESEARCH_NOTICE} from './depth-model-registry.mjs';
+const readDatasetLicenseOrNull=dir=>readDatasetLicense(dir)||{};
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),WORK=path.join(ROOT,'workspace'),PORT=Number(process.env.PORT)||8798;
 const buildIdRoute=createBuildIdRoute(ROOT);
 fs.mkdirSync(WORK,{recursive:true});
@@ -111,20 +113,24 @@ const nnRemote=createRemoteModelRunner({executor:nnRemoteExecutor,resolveSource:
  discover:id=>modelNodeMax.discover(id),listS3:async prefix=>{const out=await registry.list('s3',{prefix});return out.items||out},pickMax:pickMaxSibling,presign:presignS3})});
 let nnRemoteProbe=null;
 async function nnRemoteStatus({fresh=false}={}){if(!fresh&&nnRemoteProbe&&Date.now()-nnRemoteProbe.at<20000)return nnRemoteProbe.value;const value=await nnRemote.probe().catch(error=>({id:'rtx2080',label:'RTX 2080 · scanstation2',available:false,reason:error.message}));nnRemoteProbe={at:Date.now(),value};return value}
-const modelNodeJobs=createModelNodeService({workRoot:WORK,models:customRunner.models,run:customRunner.run,getCapture:item,env:sourceEnv,remote:nnRemote,registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
+const modelNodeJobs=createModelNodeService({workRoot:WORK,models:customRunner.models,run:customRunner.run,getCapture:item,env:sourceEnv,remote:nnRemote,requireResearchAck:id=>researchAcks.require(id),registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
 // Annotation node: overlays + per-frame counts + colored/masked/JSON training exports
 // from a verified model-node JSON run. Exports register in the catalog like model-node outputs.
 const annotationJobs=createAnnotationService({workRoot:WORK,modelNodes:modelNodeJobs,listModelRuns:captureId=>modelNodeJobs.list(captureId),registerOutput:output=>{catalog.set(output.id,output);save();return publicItem(output)}});
 
+// Research-only depth weights (Depth Pro 2) need this workspace's explicit acknowledgement.
+const researchAcks=createResearchAckStore(WORK);
+const researchAckResponse=(res,error)=>{if(error?.code!=='RESEARCH_ACK_REQUIRED')return false;json(res,428,{error:error.message,code:error.code,license:error.license,notice:error.notice});return true};
 const depthRoot=path.join(WORK,'depth-studies'),depthControllers=new Map(),depthTasks=new Map();
 function depthStudyDir(id){if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Invalid study id');return path.join(depthRoot,id)}
 function startDepthStudy(spec){
  if(lifecycle.stopping)throw Error('Server is shutting down');
+ requireDepthModel(spec.model||'da3-small');researchAcks.require(spec.model||'da3-small');
  const capture=item(spec.id);if(!['mcap','bag'].includes(capture.kind))throw Error('Choose an MCAP or rosbag recording');
  const sourceSignature=fileSignature(capture.path);
  const id=randomUUID(),dir=depthStudyDir(id),controller=new AbortController(),job={id,kind:'depth',state:'processing',stage:'Reading capture',started:new Date().toISOString()};
  jobs.set(id,job);depthControllers.set(id,controller);
- const task=Promise.resolve().then(async()=>{try{const result=await runDepthStudy({capture,topic:spec.topic,outDir:dir,model:spec.model,maxFrames:spec.maxFrames,signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total;if(p.message)job.detail=p.message}});controller.signal.throwIfAborted();if(!sameFileSignature(fileSignature(capture.path),sourceSignature))throw Error('Capture changed during depth study');Object.assign(job,result,{provenance:{...result.provenance,fileSignature:sourceSignature}})}
+ const task=Promise.resolve().then(async()=>{try{const result=await runDepthStudy({capture,topic:spec.topic,outDir:dir,model:spec.model,maxFrames:spec.maxFrames,acknowledged:!!researchAcks.get(),signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total;if(p.message)job.detail=p.message}});controller.signal.throwIfAborted();if(!sameFileSignature(fileSignature(capture.path),sourceSignature))throw Error('Capture changed during depth study');Object.assign(job,result,{provenance:{...result.provenance,fileSignature:sourceSignature}})}
  catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{try{if(fs.existsSync(dir)){const resultFile=path.join(dir,'result.json'),previous=fs.existsSync(resultFile)?JSON.parse(fs.readFileSync(resultFile)):{};fs.writeFileSync(resultFile+'.server-tmp',JSON.stringify({...previous,...job},null,2));fs.renameSync(resultFile+'.server-tmp',resultFile)}}finally{depthControllers.delete(id);depthTasks.delete(id)}}});
  depthTasks.set(id,task);task.catch(error=>console.error('Could not persist depth job:',error.message));return job;
@@ -139,6 +145,8 @@ function startDepthGround(spec){
  const capture=item(spec.id);if(!['mcap','bag'].includes(capture.kind))throw Error('Choose an MCAP or rosbag recording');
  if(typeof spec.topic!=='string'||!spec.topic.startsWith('/'))throw Error('Choose a colour topic to ground');
  const maxFrames=Number(spec.maxFrames)||8,model=spec.model||'da3-small',sourceSignature=fileSignature(capture.path);
+ // Never a silent fallback: an unknown model is refused, a research-only one needs the workspace acknowledgement.
+ requireDepthModel(model);const acknowledged=!!researchAcks.require(model);
  const depthTopic=typeof spec.depthTopic==='string'&&spec.depthTopic.startsWith('/')?spec.depthTopic:undefined;
  const maxDeltaMs=Number.isFinite(Number(spec.maxDeltaMs))?Number(spec.maxDeltaMs):30;
  // Depth Enhance (Studio sketch page): optional 0..1 sensor⊕model blend; absent = plain grounding.
@@ -152,9 +160,10 @@ function startDepthGround(spec){
    // Study caches written before v2 (dev-free) signatures were keyed by the dev-prefixed form; reuse one from this boot.
    let studyDir=path.join(groundRoot,'study-cache',studyKeyFor(sourceSignature));
    if(!fs.existsSync(studyDir)){const legacyDir=path.join(groundRoot,'study-cache',studyKeyFor(legacyFileSignature(capture.path)));if(fs.existsSync(legacyDir))studyDir=legacyDir}
-   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,coverage,maxDeltaMs,aggression,studyCache:{dir:studyDir},signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
+   const result=await runDepthGround({capture,topic:spec.topic,depthTopic,outDir:dir,model,maxFrames,coverage,maxDeltaMs,aggression,acknowledged,studyCache:{dir:studyDir},signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage;if(p.completed!=null)job.completed=p.completed;if(p.total!=null)job.total=p.total}});
    controller.signal.throwIfAborted();if(!sameFileSignature(fileSignature(capture.path),sourceSignature))throw Error('Capture changed during grounding');
-   const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:(aggression==null?`Metric-grounded depth · ${spec.topic}`:`Depth Enhance · aggression ${aggression} · ${spec.topic}`)+(coverage.mode==='dense'?` · every ${coverage.stride} frame(s) · ${result.frames} frames`:''),sourceCaptureId:capture.id,...(aggression==null?{}:{aggression}),coverage};
+   const output={id:'grounded-'+id,name:`${path.basename(capture.name,path.extname(capture.name))}-grounded.mcap`,path:result.out,kind:'mcap',fileSignature:fileSignature(result.out),source:(aggression==null?`Metric-grounded depth · ${spec.topic}`:`Depth Enhance · aggression ${aggression} · ${spec.topic}`)+(coverage.mode==='dense'?` · every ${coverage.stride} frame(s) · ${result.frames} frames`:'')+` · ${model}`+(depthLicenseFields(model).researchOnly?` · ${RESEARCH_NOTICE}`:''),sourceCaptureId:capture.id,...(aggression==null?{}:{aggression}),coverage,
+     depthModel:model,...depthLicenseFields(model),...(result.provenance?.metricCorrection?{metricCorrection:result.provenance.metricCorrection}:{})};
    catalog.set(output.id,output);save();
    Object.assign(job,{state:'done',stage:'Grounded metric depth ready',output:publicItem(output),depthTopic:result.depthTopic,infoTopic:result.infoTopic,frames:result.frames,verified:result.verified,counts:result.counts,depthSync:result.depthSync,provenance:{...result.provenance,fileSignature:sourceSignature},finished:new Date().toISOString()});
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
@@ -196,7 +205,9 @@ function startSlamViewerDataset(spec){
      onProgress:p=>{if(p.stage)job.stage=p.stage}});
    controller.signal.throwIfAborted();
    for(const [k,c] of [['colour',colorCapture],['grounded depth',depthCapture],['pose',poseCapture]])if(!sameFileSignature(fileSignature(c.path),sig[k==='grounded depth'?'depth':k==='colour'?'color':'pose']))throw Error(`The ${k} recording changed during dataset preparation`);
-   Object.assign(job,{state:'done',stage:'Metric SLAM dataset ready',datasetId:'prepared:'+id,dataset:{frames:result.summary.images,cameras:result.summary.cameras,points3D:result.summary.points3D,scaleSource:result.scale_source,mode:result.mode,metric:true,poseMode:result.poseMode,maxSelfProjectionResidualPx:result.maxSelfProjectionResidualPx,framesSkipped:result.framesSkipped},warnings:result.warnings,finished:new Date().toISOString()});
+   // A dataset built from research-only depth stays research-only (sidecar read again by every run that trains on it).
+   const datasetLicense=datasetLicenseFor([colorCapture,depthCapture,poseCapture]);if(datasetLicense)writeDatasetLicense(outDir,datasetLicense);
+   Object.assign(job,{state:'done',stage:'Metric SLAM dataset ready',datasetId:'prepared:'+id,...(datasetLicense||{}),dataset:{...(datasetLicense||{}),frames:result.summary.images,cameras:result.summary.cameras,points3D:result.summary.points3D,scaleSource:result.scale_source,mode:result.mode,metric:true,poseMode:result.poseMode,maxSelfProjectionResidualPx:result.maxSelfProjectionResidualPx,framesSkipped:result.framesSkipped},warnings:result.warnings,finished:new Date().toISOString()});
  }catch(error){Object.assign(job,{state:controller.signal.aborted?'cancelled':'failed',error:error.message,finished:new Date().toISOString()})}
  finally{slamDatasetControllers.delete(id);slamDatasetTasks.delete(id)}});
  slamDatasetTasks.set(id,task);task.catch(error=>console.error('Could not persist SLAM dataset job:',error.message));return job;
@@ -274,7 +285,7 @@ const cudaReconstruction=createCudaReconstructionService({workRoot:WORK,resolveD
  if(!m)return null;
  const datasetDir=path.join(WORK,'reconstruction',m[1],'dataset');
  if(!fs.existsSync(datasetDir))return null;
- return {datasetDir,datasetId:'prepared:'+m[1],captureId:spec&&spec.id||null};
+ return {datasetDir,datasetId:'prepared:'+m[1],captureId:spec&&spec.id||null,...readDatasetLicenseOrNull(path.join(WORK,'reconstruction',m[1]))};
 }});
 let cudaRefCache=null;
 async function cudaRefTargets({fresh=false}={}){
@@ -539,7 +550,10 @@ async function handleRequest(req,res){try{
    try{const model=recoveredModel(path.dirname(job.result.out));return {topic:t.topic,ready:true,registered:model.images.length,points:model.points,meanReprojPx:model.meanReprojPx,scale_source:'none'}}catch(error){return {topic:t.topic,ready:false,reason:error.message}}});
   return json(res,200,audit);
  }
- if(url.pathname==='/api/depth/models')return json(res,200,{models:DEPTH_MODELS,runtimeReady:fs.existsSync(process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON||path.join(os.homedir(),'.venvs','depth-anything','bin','python'))&&fs.existsSync(path.join(ROOT,'tools','depth_anything_export.py'))});
+ if(url.pathname==='/api/depth/research-ack'&&req.method==='GET')return json(res,200,{license:RESEARCH_LICENSE,notice:RESEARCH_NOTICE,acknowledgement:researchAcks.get()});
+ if(url.pathname==='/api/depth/research-ack'&&req.method==='POST'){const b=await body(req);return json(res,200,{license:RESEARCH_LICENSE,notice:RESEARCH_NOTICE,acknowledgement:researchAcks.acknowledge({license:b?.license,notice:b?.notice})})}
+ if(url.pathname==='/api/depth/models')return json(res,200,{models:DEPTH_MODELS,researchAck:researchAcks.get(),researchNotice:RESEARCH_NOTICE,
+  runtimes:{da3:fs.existsSync(process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON||path.join(os.homedir(),'.venvs','depth-anything','bin','python')),depthpro2:fs.existsSync(process.env.SPLAT_STUDIO_DEPTH_PRO2_PYTHON||path.join(os.homedir(),'.venvs','depthpro2','bin','python'))},runtimeReady:fs.existsSync(process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON||path.join(os.homedir(),'.venvs','depth-anything','bin','python'))&&fs.existsSync(path.join(ROOT,'tools','depth_anything_export.py'))});
  if(url.pathname==='/api/reconstruction/prepare-jobs'&&req.method==='POST')return json(res,202,preparationJobs.submit(await body(req)));
  if(url.pathname==='/api/reconstruction/prepare-jobs'&&req.method==='GET'){const capture=item(url.searchParams.get('id'));return json(res,200,{jobs:preparationJobs.list(capture.id)})}
  if(/^\/api\/reconstruction\/prepare-jobs\/[^/]+$/.test(url.pathname)&&req.method==='GET')return json(res,200,preparationJobs.get(url.pathname.split('/')[4]));
@@ -621,7 +635,7 @@ async function handleRequest(req,res){try{
  if(url.pathname==='/api/depth'&&req.method==='GET')return json(res,200,{studies:previousDepthStudies(item(url.searchParams.get('id')))});
  if(url.pathname==='/api/depth/run'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
-  return json(res,202,startDepthStudy(await body(req)));
+  try{return json(res,202,startDepthStudy(await body(req)))}catch(error){if(!researchAckResponse(res,error))throw error;return}
  }
  if(url.pathname==='/api/slam-viewer/dataset'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
@@ -630,7 +644,7 @@ async function handleRequest(req,res){try{
  if(url.pathname.startsWith('/api/slam/refine/')&&await slamRefine.handle(req,res,url,{json,body,busy:()=>preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing')}))return;
  if(url.pathname==='/api/depth/ground/run'&&req.method==='POST'){
   if(preparationJobs.busy||[...jobs.values()].some(j=>j.state==='processing'))return json(res,409,{error:'Wait for the current processing job to finish'});
-  return json(res,202,startDepthGround(await body(req)));
+  try{return json(res,202,startDepthGround(await body(req)))}catch(error){if(!researchAckResponse(res,error))throw error;return}
  }
  if(/^\/api\/depth\/ground\/studies\/[^/]+\/cancel$/.test(url.pathname)&&req.method==='POST'){
   const id=url.pathname.split('/')[5],controller=groundControllers.get(id);if(!controller)return json(res,409,{error:'This grounding is not processing'});controller.abort();return json(res,202,{id,state:'cancelling'});

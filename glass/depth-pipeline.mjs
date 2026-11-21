@@ -14,23 +14,9 @@ import {normalizeCoverage,coverageSelector,nearestSortedIndex} from './depth-cov
 const ROOT=path.dirname(fileURLToPath(import.meta.url));
 const {indexBag}=await import(pathToFileURL(path.join(APP,'lib/rosbag.mjs')));
 const {unfilter}=await import(pathToFileURL(path.join(APP,'lib/png-gray.mjs')));
-export const DEPTH_MODELS=[{id:'da3-small',name:'Depth Anything 3 · Small',representation:'relative-depth',metric:false},
-  {id:'da3-base',name:'Depth Anything 3 · Base',representation:'relative-depth',metric:false}];
-// Reviewed producer/checkpoint identity, not an arbitrary name supplied by a tool.
-export const DEPTH_MODEL_PROFILES=Object.freeze({'da3-small':Object.freeze({
-  producer:'depth-anything-3',modelRepository:'depth-anything/DA3-SMALL',
-  modelRevision:'e08cab65ca0ec38e7826075418411ab90cab4da3',
-  codeRepository:'https://github.com/ByteDance-Seed/Depth-Anything-3',
-  codeRevision:'3d835ec1a5802d64a8b8b15f817a1ab54809bfe4',
-  checkpointSha256:'364492e38a3a06d221ac75da7f6621ada3f2361cd24fde11ba79091e9f40efcf'
-}),'da3-base':Object.freeze({
-  producer:'depth-anything-3',modelRepository:'depth-anything/DA3-BASE',
-  modelRevision:'f4a6c9b3c95e41c82048423d3493a81ec3fa810e',
-  codeRepository:'https://github.com/ByteDance-Seed/Depth-Anything-3',
-  codeRevision:'3d835ec1a5802d64a8b8b15f817a1ab54809bfe4',
-  // Hub LFS sha256 of model.safetensors at this revision (the same lookup reproduces da3-small's pinned hash).
-  checkpointSha256:'e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5'
-})});
+// Profiles (pins, licence, metric/relative) live in depth-model-registry.mjs / tools/depth_model_profiles.json.
+import {DEPTH_MODELS,DEPTH_MODEL_PROFILES,depthModel,depthProducerCommand} from './depth-model-registry.mjs';
+export {DEPTH_MODELS,DEPTH_MODEL_PROFILES};
 const readJSON=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const writeJSON=(file,value)=>fs.writeFileSync(file,JSON.stringify(value,null,2));
 
@@ -367,8 +353,11 @@ export function readDepthNpy(bytes){
 }
 
 export function validateDepthPrediction(predictionDir,imagesDir,report=readJSON(safeStudyArtifact(predictionDir,'report.json')),{expectedModel}={}){
-  if(report.representation!=='depth'||report.units!=='relative'||report.isMetric!==false||report.lichtfeldDepthMode!=='ssi-depth')throw Error('Unexpected depth representation or metric claim');
+  // Metric profiles (DA3-Metric, Depth Pro 2) must claim metres; relative profiles must not.
+  const metric=!!depthModel(report.model)?.metric;
+  if(report.representation!=='depth'||report.units!==(metric?'metres':'relative')||report.isMetric!==metric||report.lichtfeldDepthMode!=='ssi-depth')throw Error('Unexpected depth representation or metric claim');
   const profile=Object.hasOwn(DEPTH_MODEL_PROFILES,report.model??'')?DEPTH_MODEL_PROFILES[report.model]:null;
+  if(depthModel(report.model)?.researchOnly&&report.researchOnly!==true)throw Error('Research-only depth output lost its licence flag');
   if(report.schema!=='arachnid.depth-producer/v1'||!profile||(expectedModel&&report.model!==expectedModel)||Object.entries(profile).some(([k,v])=>report[k]!==v))throw Error('Unknown or mismatched pinned depth model/code/checkpoint provenance');
   if(!Array.isArray(report.frames)||!report.frames.length)throw Error('Depth model produced no per-frame report');
   const expected=fs.readdirSync(imagesDir).filter(n=>/\.(jpg|jpeg|png)$/i.test(n)).sort(),names=report.frames.map(f=>f.name).sort();
@@ -382,7 +371,7 @@ export function validateDepthPrediction(predictionDir,imagesDir,report=readJSON(
     if(png.bitDepth!==16||png.colorType!==0)throw Error('Depth PNG must be uint16 grayscale');
     if([sourceSize,preview,png,raw].some(p=>p.width!==frame.width||p.height!==frame.height))throw Error('Source, preview, depth PNG, NPY and report dimensions must match');
     const e=frame.encoding;
-    if(!e||e.type!=='uint16-affine-relative-depth'||e.units!=='relative'||e.invalid!==0||e.reserved!==65535||e.validCodeMin!==1||e.validCodeMax!==65534||!Number.isFinite(e.scale)||e.scale<=0||!Number.isFinite(e.offset)||!(e.scale+e.offset>0)||!Number.isFinite(65534*e.scale+e.offset))throw Error('Depth encoding must be a positive invertible relative affine with zero invalid');
+    if(!e||e.type!==(metric?'uint16-affine-metric-depth':'uint16-affine-relative-depth')||e.units!==(metric?'metres':'relative')||e.invalid!==0||e.reserved!==65535||e.validCodeMin!==1||e.validCodeMax!==65534||!Number.isFinite(e.scale)||e.scale<=0||!Number.isFinite(e.offset)||!(e.scale+e.offset>0)||!Number.isFinite(65534*e.scale+e.offset))throw Error('Depth encoding must be a positive invertible relative affine with zero invalid');
     const pixels=unfilter(png);let valid=0,min=Infinity,max=-Infinity,minCode=65535,maxCode=0;
     for(let i=0;i<raw.values.length;i++){
       const value=raw.values[i],q=pixels.readUInt16BE(i*2);
@@ -410,8 +399,9 @@ export function validateDepthStudyArtifacts(studyDir,result){
 
 // `coverage` (depth-coverage.mjs) is only accepted from the grounding producer (Depth Enhance);
 // the plain depth-study API keeps its 1–32 sampled-frame bound (maxFrames).
-export async function runDepthStudy({capture,topic,depthTopic,outDir,model='da3-small',maxFrames=8,coverage=null,maxDeltaMs=30,signal,onProgress=()=>{}}){
+export async function runDepthStudy({capture,topic,depthTopic,outDir,model='da3-small',maxFrames=8,coverage=null,maxDeltaMs=30,acknowledged=false,signal,onProgress=()=>{}}){
   if(!DEPTH_MODELS.some(m=>m.id===model))throw Error('Unsupported depth model');
+  const info=depthModel(model);
   const cover=normalizeCoverage(coverage,{legacyMaxFrames:maxFrames});if(cover.mode==='sampled')maxFrames=boundedFrameCount(cover.maxFrames);
   if(!Number.isFinite(maxDeltaMs)||maxDeltaMs<0||maxDeltaMs>1000)throw Error('maxDeltaMs must be in 0..1000');
   if(fs.existsSync(outDir))throw Error('Depth study output already exists');fs.mkdirSync(outDir,{recursive:true});
@@ -426,9 +416,12 @@ export async function runDepthStudy({capture,topic,depthTopic,outDir,model='da3-
     }else if(capture.kind==='mcap')samples=await sampleMcapColor({file:capture.path,topic,depthTopic,outDir:path.join(outDir,'inputs'),maxFrames,coverage:cover,maxDeltaMs,signal,onProgress});
     else throw Error('Depth studies need an MCAP or rosbag recording');
     const inputReport=readJSON(samples.reportPath);writeJSON(path.join(outDir,'inputs','inputs.json'),inputReport);
-    signal?.throwIfAborted();onProgress({stage:'Depth Anything 3 · inference'});
+    signal?.throwIfAborted();onProgress({stage:`${info.name} · inference${info.researchOnly?' · research use only':''}`});
     const predictionDir=path.join(outDir,'prediction');
-    const command=await runDepthCommand(process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON||path.join(os.homedir(),'.venvs','depth-anything','bin','python'),[path.join(ROOT,'tools','depth_anything_export.py'),'--images',samples.imagesDir,'--out',predictionDir,'--model',model,'--max-frames',String(cover.mode==='dense'?0:maxFrames)],{cwd:ROOT,signal,onProgress});
+    // Metric models take the recorded CameraInfo focal from the sample report; dense coverage is in time order.
+    const producer=depthProducerCommand({model,imagesDir:samples.imagesDir,outDir:predictionDir,maxFrames:cover.mode==='dense'?0:maxFrames,
+      cameraJson:inputReport.camera?path.join(outDir,'inputs','inputs.json'):null,ordered:cover.mode==='dense',acknowledged});
+    const command=await runDepthCommand(producer.python,producer.args,{cwd:ROOT,signal,onProgress});
     fs.writeFileSync(path.join(outDir,'inference.log'),command.tail);
     const report=validateDepthPrediction(predictionDir,samples.imagesDir,undefined,{expectedModel:model});
     let comparison={state:'not-run',reason:'No registered sensor samples are available for this study.'};
@@ -453,7 +446,8 @@ export async function runDepthStudy({capture,topic,depthTopic,outDir,model='da3-
       if(!registration?.registered)depthSync.reason=registration?.reason||(counts.depth?`colour↔depth clock skew > ${maxDeltaMs} ms and no constant offset aligns them; ${counts.synchronizedColor}/${counts.color} frames paired`:'no sensor-depth topic paired with this colour stream');
     }
     const result={state:'done',stage:'Depth prediction ready',model,provenance,report,inputs:inputReport,comparison,counts,registration,depthSync,
-      training:{enabled:false,reason:'Relative depth preview. A matching depth-supervised CUDA run and geometry comparison are still required.'},finished:new Date().toISOString()};
+      license:report.license??null,...(report.researchOnly?{researchOnly:true,licenseNotice:report.licenseNotice}:{}),
+      training:{enabled:false,reason:(info.metric?'Metric monocular depth preview.':'Relative depth preview.')+' A matching depth-supervised CUDA run and geometry comparison are still required.'},finished:new Date().toISOString()};
     writeJSON(path.join(outDir,'result.json'),result);return result;
   }catch(error){writeJSON(path.join(outDir,'result.json'),{state:signal?.aborted?'cancelled':'failed',error:error.message,provenance,finished:new Date().toISOString()});throw error}
 }

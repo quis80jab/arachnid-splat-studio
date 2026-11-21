@@ -16,6 +16,8 @@ import {thermalJobReport} from './thermal-sidecar.mjs';
 import {normalizeTiling} from './model-node-state.js';
 import {TARGET as REMOTE_TARGET, selectionFor, alignToProxy} from './model-node-remote.mjs';
 import {rfdetrPython} from './rfdetr-interpreters.mjs';
+import {depthModel, depthLicenseFields, depthNodeRuntime} from './depth-model-registry.mjs';
+import {readTopicCameraInfo} from './depth-node-camera.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TOOL = path.join(ROOT, 'tools/model_node_runtime.py');
@@ -149,7 +151,11 @@ function runtimeGate(dir, runtime, inputs, spec, revision) {
   const kinds = {overlay: ['image', 'overlay'], labels: ['labels'], confidence: ['confidence'], depth: ['depth'], json: ['json', 'prediction']};
   if (!output || !kinds[spec.output].includes(output.kind) || !has(output, 'units') || (output.units !== null && typeof output.units !== 'string') || typeof output.metric !== 'boolean') throw fail('Runtime output representation does not match the request');
   if (spec.output === 'depth') {
-    if (output.encoding !== '32FC1' || output.metric !== false || output.units !== 'relative') throw fail('Depth must be native float32LE 32FC1, relative, metric=false');
+    // Metric profiles (DA3-Metric, Depth Pro 2) must report metres; relative profiles must not.
+    const metric = !!(revision.builtin && depthModel(spec.modelId)?.metric);
+    if (output.encoding !== '32FC1' || output.metric !== metric || output.units !== (metric ? 'metres' : 'relative')) throw fail(`Depth must be native float32LE 32FC1, ${metric ? 'metres, metric=true' : 'relative, metric=false'}`);
+    if (revision.builtin && declared.license !== undefined && declared.license !== revision.profile.license) throw fail('Built-in depth runtime licence differs from the pinned profile');
+    if (revision.builtin && depthModel(spec.modelId)?.researchOnly && (declared.researchOnly !== true || declared.license !== revision.profile.license)) throw fail('Research-only depth runtime lost its licence flag');
   } else if (output.encoding !== (spec.output === 'json' ? 'json' : 'png')) throw fail('Runtime output has an unsupported encoding');
   if (!Array.isArray(runtime.frames) || runtime.frames.length !== inputs.length || !inputs.length) throw fail('Runtime output frame count differs from the selected source frames; missing frames are not allowed');
   const rows = new Map(), paths = new Set(), validated = [];
@@ -203,7 +209,7 @@ function runtimeGate(dir, runtime, inputs, spec, revision) {
         if (digestBytes(bytes) !== asset.sha256) throw fail('Runtime sidecar hash mismatch');
         if (asset.encoding === 'png') sameShape(pngShape(bytes), input, 'Runtime sidecar');
         else {
-          if (asset.byteOrder !== 'little' || asset.metric !== false || JSON.stringify(asset.shape) !== JSON.stringify([input.height, input.width]) || bytes.length !== input.width * input.height * 4) throw fail('Runtime float sidecar is not native float32LE');
+          if (asset.byteOrder !== 'little' || asset.metric !== !!(revision.builtin && asset === report.assets.depth && depthModel(spec.modelId)?.metric) || JSON.stringify(asset.shape) !== JSON.stringify([input.height, input.width]) || bytes.length !== input.width * input.height * 4) throw fail('Runtime float sidecar is not native float32LE');
           for (let offset = 0; offset < bytes.length; offset += 4) if (!Number.isFinite(bytes.readFloatLE(offset))) throw fail('Runtime sidecar contains nonfinite floats');
         }
         sidecars.push({relative, sha256: asset.sha256});
@@ -219,6 +225,7 @@ function payloadFor(frame, job, model, output, bytes) {
   return {width: frame.width, height: frame.height, encoding: output.encoding, data: bytes.toString('base64'), step: frame.step,
     representation: job.request.output, units: output.units, metric: output.metric,
     ...(job.request.output === 'depth' ? {isBigEndian: false, is_bigendian: 0} : {}), model,
+    ...(job._proof.weights?.builtin ? depthLicenseFields(job.request.modelId) : {}),
     source: {captureId: job.request.captureId, topic: job.request.topic, sourceOrdinal: frame.sourceOrdinal,
       channelId: frame.channelId, timestampNs: frame.timestampNs, logTime: frame.logTime, publishTime: frame.publishTime,
       sequence: frame.sequence, sourcePayloadSha256: frame.sourcePayloadSha256, inputSha256: frame.sha256,
@@ -253,6 +260,11 @@ async function writeVerifiedMcap(dir, job, validated, signal) {
     }
     await writer.addMetadata({name: 'arachnid.model-node.provenance', metadata: new Map([['runId', job.id], ['captureId', job.request.captureId], ['sourceTopic', job.request.topic], ['modelSha256', validated.model.sha256], ['clock', 'Original logTime, publishTime and sequence; sourceOrdinal disambiguates duplicate timestamps'],
       ['tiling', JSON.stringify(job.request.tiling ?? null)], ['target', job.request.target || 'local'],
+      // Built-in depth profiles: model, metric/relative, licence (research-only weights flagged) and focal source.
+      ...(job._proof.weights?.builtin ? Object.entries({model: job.request.modelId, metric: String(!!depthModel(job.request.modelId)?.metric),
+        modelRepository: job._proof.weights.profile?.modelRepository, modelRevision: job._proof.weights.profile?.modelRevision,
+        checkpointSha256: job._proof.weights.profile?.checkpointSha256, focalSource: validated.model.focalSource ?? null,
+        ...depthLicenseFields(job.request.modelId)}).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]) : []),
       ...(job._proof.remote ? [['fullResSource', JSON.stringify(job._proof.remote.source ?? null)], ['runtime', JSON.stringify(job._proof.remote.runtime ?? null)]] : [])])});
     await writer.end(); fs.closeSync(fd); fd = undefined;
     signal.throwIfAborted();
@@ -288,7 +300,9 @@ async function writeVerifiedMcap(dir, job, validated, signal) {
 
 /** `run(bin,args,options)` is the runDepthCommand contract. All inference inputs
  * are decoded from the indexed recording; no browser image is accepted. */
-export function createModelNodeService({workRoot, models, getCapture, registerOutput, env = process.env, run = runDepthCommand, remote = null}) {
+// requireResearchAck(modelId) must return the workspace acknowledgement or throw (default: always refuse).
+export function createModelNodeService({workRoot, models, getCapture, registerOutput, env = process.env, run = runDepthCommand, remote = null,
+  requireResearchAck = id => { throw fail(`${id} is research use only; this Studio has no acknowledgement store`, 428); }}) {
   if (!path.isAbsolute(workRoot) || typeof models?.resolveFile !== 'function' || typeof getCapture !== 'function' || typeof registerOutput !== 'function') throw fail('Model-node service needs an absolute workRoot, models.resolveFile, getCapture and registerOutput', 500);
   const root = path.join(workRoot, 'model-node-runs'), jobs = new Map(), tasks = new Map(), controllers = new Map();
   let accepting = true;
@@ -364,12 +378,14 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
     if (isRemote(spec) && !remote) throw fail('Run on max (RTX 2080) is not configured on this Studio', 503);
     const capture = captureRevision(getCapture(spec.captureId), spec.captureId), weights = modelRevision(models, spec.modelId, spec.adapter);
     if (isRemote(spec) && weights.builtin) throw fail('Depth Anything runs on this computer; Run on max supports checkpoint and ONNX model nodes', 400);
+    // Research-only depth weights (Depth Pro 2) need the workspace's explicit acknowledgement; never silently chosen.
+    const researchAck = weights.builtin && depthModel(spec.modelId)?.researchOnly ? requireResearchAck(spec.modelId) : null;
     const timeoutMs = Number(isRemote(spec) ? env.SPLAT_STUDIO_MODEL_NODE_REMOTE_TIMEOUT_MS ?? 6 * 3600 * 1000 : env.SPLAT_STUDIO_MODEL_NODE_TIMEOUT_MS ?? 30 * 60 * 1000);
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 24 * 60 * 60 * 1000) throw fail('Invalid model-node timeout configuration', 500);
     const id = randomUUID(), dir = dirFor(id), controller = new AbortController(), deadline = Date.now() + timeoutMs;
     fs.mkdirSync(path.join(dir, 'inputs'), {recursive: true}); fs.mkdirSync(path.join(dir, 'prediction'));
     const job = {id, state: 'processing', stage: isRemote(spec) ? 'Queued for the RTX 2080' : 'Reading selected topic', started: now(), request: spec,
-      ...(isRemote(spec) ? {remote: {...REMOTE_TARGET, phase: 'queued'}} : {}), _proof: {capture, weights, frames: []}};
+      ...(isRemote(spec) ? {remote: {...REMOTE_TARGET, phase: 'queued'}} : {}), _proof: {capture, weights, frames: [], ...(researchAck ? {researchAck} : {})}};
     jobs.set(id, job); controllers.set(id, controller); persist(job);
     const plan = {logTimes: [], source: 'proxy'};
     plans.set(id, plan);
@@ -427,14 +443,24 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
         topic: spec.topic, captureSignature: capture.fileSignature, window, totalFrames, windowFrames, frames: inputs});
       if (!weights.builtin) weights.sha256 = await hashFile(weights.path, signal);
       currentProof(job);
+      const depthRuntime = weights.builtin ? depthNodeRuntime(spec.modelId, env) : null;
+      let depthOptions;
+      if (depthRuntime) {
+        // Metric profiles need the colour camera's recorded focal (CameraInfo); Depth Pro 2 uses it when present.
+        job.stage = 'Reading CameraInfo';
+        const camera = await readTopicCameraInfo(capture, spec.topic, signal);
+        if (depthRuntime.requiresCamera && !camera) throw fail(`${depthRuntime.name} produces metric depth only with the colour topic's recorded camera_info; none found for ${spec.topic}`, 400);
+        depthOptions = {...(camera ? {camera} : {}), ...(depthRuntime.researchOnly ? {acknowledgeResearchOnly: !!job._proof.researchAck} : {})};
+      }
       const request = {adapter: weights.builtin ? 'depth-anything' : spec.adapter, modelId: spec.modelId, ...(weights.builtin ? {} : {weights: weights.path}), output: spec.output,
+        ...(depthOptions ? {depth: depthOptions} : {}),
         imgsz: spec.imgsz, confidence: spec.confidence, device: spec.device, tiling: spec.tiling,
         frames: inputs.map(frame => ({key: frame.key, input: path.join(dir, frame.input)})), outDir: path.join(dir, 'prediction'), onnx: spec.onnx};
       writeJson(path.join(dir, 'request.json'), request); persist(job);
       const isDepth = weights.builtin;
       // RF-DETR checkpoints (explicit adapter, or auto with a registry probe that recognized one) need their own interpreter.
       const isRfdetr = !isDepth && (spec.adapter === 'rfdetr' || weights.probe?.framework === 'rfdetr');
-      const python = isDepth ? env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs/depth-anything/bin/python') : isRfdetr ? rfdetrPython(weights.probe?.version, env) : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
+      const python = isDepth ? depthRuntime.python : isRfdetr ? rfdetrPython(weights.probe?.version, env) : env.SPLAT_STUDIO_SEGMENT_PYTHON || path.join(os.homedir(), '.venvs/crackseg/bin/python');
       job.stage = 'Running model'; job.completed = 0; job.total = inputs.length;
       await command(python, [TOOL, '--request', path.join(dir, 'request.json')]).catch(error => {
         if (typeof error?.message === 'string') error.message = error.message.replace(/^Depth tool/, 'Model runtime').replace(/^Depth study/, 'Model runtime');
@@ -552,8 +578,9 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
         currentProof(job); signal.throwIfAborted();
         job._proof.artifacts = artifacts; job._proof.frames = frames; job._proof.plan = plan.logTimes;
         const output = await registerOutput({id: 'model-' + id, name: `${path.basename(capture.name, path.extname(capture.name))}${remoteProvenance ? '-fullres' : ''}-${spec.output}.mcap`,
-          kind: 'mcap', path: out, source: `Model node · ${weights.name} · ${spec.topic}${remoteProvenance ? ` · ${REMOTE_TARGET.label} · full-res ${remoteProvenance.source?.name || ''}` : ''}${spec.tiling ? ` · ${spec.tiling.grid.join('×')} tiles` : ''}`, runId: id,
+          kind: 'mcap', path: out, source: `Model node · ${weights.name}${weights.builtin && depthModel(spec.modelId)?.researchOnly ? ' · ' + depthLicenseFields(spec.modelId).licenseNotice : ''} · ${spec.topic}${remoteProvenance ? ` · ${REMOTE_TARGET.label} · full-res ${remoteProvenance.source?.name || ''}` : ''}${spec.tiling ? ` · ${spec.tiling.grid.join('×')} tiles` : ''}`, runId: id,
           sourceCaptureId: spec.captureId, sourceTopic: spec.topic, modelId: spec.modelId, modelSha256: weights.sha256,
+          ...(weights.builtin ? {depthModel: spec.modelId, metric: !!depthModel(spec.modelId)?.metric, ...depthLicenseFields(spec.modelId)} : {}),
           frameCount: frames.length, coverage: result.coverage, topics: result.topics});
         signal.throwIfAborted(); currentProof(job);
         if (!output || output.id !== 'model-' + id || output.kind !== 'mcap') throw fail('registerOutput must return the model-node MCAP catalog public item');

@@ -27,7 +27,7 @@ import {DRIFT_POSE_MODES,driftPoseFeed,mountDriftSection} from './studio-slam-dr
 import {getSourceRotation,setSourceRotation,getRotationInfo,setDetectedRotation,detectRotation} from './source-rotation.js';
 import {indexedMessage,decodeMessage} from './review-data.js';
 import {NODE_TYPES,PALETTE,DTYPES,connectionProblem,outputSpec,classifySourceTopics,sourcePortsFor,mergeSourceResults,isRecording,providerLabel,
-  OVERLAY_MODES,hexToRgb,maskOverlayPixels,frameCountRows,summaryFrameFor,clampAggression,aggressionLabel,DA_SIZES,SLAM_POSE_MODES,viewerPoseMode,
+  OVERLAY_MODES,hexToRgb,maskOverlayPixels,frameCountRows,summaryFrameFor,clampAggression,aggressionLabel,DA_SIZES,RESEARCH_ONLY_NOTICE,daSize,SLAM_POSE_MODES,viewerPoseMode,
   serializeGraph,normalizeSavedGraph,placeNewNode,revealScroll,feedsInto} from './studio-sketch-state.js';
 import {RGBD_POSE_MODE,resolveRgbdPose,runRgbdOdometry,mountRgbdControls,shouldAutoRunRgbd} from './studio-rgbd-pose.js';
 import {ROS2_POSE_MODE,resolveRos2Pose,convertRos2Pose,mountRos2Controls,odometryTopics} from './studio-ros2-pose.js';
@@ -303,7 +303,28 @@ scroll.addEventListener('drop',e=>{const type=e.dataTransfer.getData('applicatio
   const n=addNode(type,{x:Math.max(0,(e.clientX-r.left)/zoom-100),y:Math.max(0,(e.clientY-r.top)/zoom-20)});select(n);save()});
 
 // ============================== node status ==============================
-function daModelId(n){return DA_SIZES.find(z=>z.id===(n.settings?.size||'mini')&&z.available)?.modelId||'da3-small'}
+function daModelId(n){return daSize(n.settings?.size).modelId}
+const daInfo=n=>daSize(n.settings?.size);
+// ---- research-only weights (Depth Pro 2): one explicit acknowledgement per workspace, kept server-side ----
+let researchAck=null;
+async function researchAcknowledged(){if(researchAck)return true;try{const r=await getJson('/api/depth/research-ack');researchAck=r.acknowledgement||null}catch{researchAck=null}return !!researchAck}
+function researchAckDialog(name){return new Promise(resolve=>{
+  const d=el('dialog','sk-research-dialog');d.setAttribute('aria-labelledby','sk-research-title');
+  const h=el('h3','','Research use only');h.id='sk-research-title';
+  const ok=btn('I acknowledge · research use only','Remembered for this workspace','btn primary'),no=btn('Cancel');
+  const row=el('div','sk-row');row.append(no,ok);
+  d.append(h,el('p','sk-research',RESEARCH_ONLY_NOTICE),
+    el('p','',`${name} weights are released by Apple under the Apple Machine Learning Research Model license: for non-commercial scientific research and academic development only. They may not be used for product development or in a commercial product or service.`),
+    el('p','sk-muted','Everything this model produces (depth topics, Depth Enhance outputs, datasets and splat runs built from them) is tagged license: apple-amlr-research-only. This acknowledgement is stored with this workspace.'),row);
+  const done=v=>{d.close();d.remove();resolve(v)};ok.onclick=()=>done(true);no.onclick=()=>done(false);d.addEventListener('cancel',e=>{e.preventDefault();done(false)});
+  document.body.append(d);d.showModal();no.focus()})}
+/** True when the model may run: Apache-2.0 models always; research-only only after the explicit acknowledgement. */
+async function ensureResearchAck(modelId,name){
+  const z=DA_SIZES.find(x=>x.modelId===modelId);if(!z?.researchOnly)return true;
+  if(await researchAcknowledged())return true;
+  if(!await researchAckDialog(name||z.label))return false;
+  const r=await getJson('/api/depth/research-ack',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({license:'apple-amlr-research-only',notice:RESEARCH_ONLY_NOTICE})});
+  researchAck=r.acknowledgement||null;return !!researchAck}
 function nnInfo(n){const id=n.backing.modelNodeId;return id?{cfg:api.nn.config(id),info:api.nn.describe(id),status:api.nn.status(id)}:null}
 function deState(n){return n.backing.job||null}
 function paintNode(n){
@@ -315,6 +336,7 @@ function paintNode(n){
     const st=x.status;busy(st?.busy);done(st?.done);err(st?.state==='failed');
     if(n.type==='depth-anything'&&n.settings.enabled===false){set('Off · downstream nodes use sensor depth');return}
     let text=st?.status||'';
+    if(n.type==='depth-anything'){const z=daInfo(n);text=`${z.label} · ${z.metric?'metric':'relative'}${text?' · '+text:''}${z.researchOnly?' · Research use only':''}`}
     if(n.type==='nn'&&n.backing.annotationId){const a=api.annotations.get(n.backing.annotationId);if(a?.summary)text=`${a.summary.total} detections in ${a.summary.framesWithDetections}/${a.summary.frames.length} frames · ${x.info?.name||''}`}
     set(text,st?.state==='failed'?'error':'');return;
   }
@@ -367,7 +389,7 @@ function showView(n){
   }
   if(n.type==='depth-anything'){
     const x=nnInfo(n);if(!x?.cfg){setView('pre','Depth Anything · wire colour + depth');return}
-    if(x.status?.done&&n.settings.enabled!==false){own(()=>api.nn.view(n.backing.modelNodeId));setView('post','Depth Anything · relative depth · shared depth colormap');return}
+    if(x.status?.done&&n.settings.enabled!==false){const z=daInfo(n);own(()=>api.nn.view(n.backing.modelNodeId));setView('post',`Depth Anything · ${z.label} · ${z.metric?'metric depth (m)':'relative depth'} · shared depth colormap${z.researchOnly?' · '+RESEARCH_ONLY_NOTICE:''}`);return}
     focus(recordOf(x.cfg.captureId),x.cfg.depthSourceTopic||x.cfg.topic);setView('pre',`Depth Anything input · ${x.cfg.depthSourceTopic||x.cfg.topic}${n.settings.enabled===false?' · node off':' · run it to see relative depth'}`);return;
   }
   if(n.type==='depth-enhance'){
@@ -455,13 +477,15 @@ async function runEnhance(n){
   const sensor=sourceTopic(n,'sensor'),color=sourceTopic(n,'color'),da=upstream(n,'da');
   if(!sensor)throw Error('Wire a source DEPTH port into “sensor depth”');if(!da)throw Error('Wire a Depth Anything node into “DA depth”');
   const key=deSettingsKey(n),coverage=deCoverage(n),aggression=clampAggression(n.settings.aggression);
+  const model=daModelId(da.node);if(!await ensureResearchAck(model,daInfo(da.node).label))throw Error('Research-only use was not acknowledged; choose another Depth Anything model');
   n.backing.job={state:'processing',stage:'Queued',aggression,coverage};paintNode(n);redraw();updateLiveDetails();
   n.running=queued(async()=>{
-    try{const g=await api.groundDepth({captureId:sensor.captureId,topic:color?.topic,depthTopic:sensor.topic,model:daModelId(da.node),coverage,aggression,
+    try{const g=await api.groundDepth({captureId:sensor.captureId,topic:color?.topic,depthTopic:sensor.topic,model,coverage,aggression,
         onJob:job=>{n.backing.job={...n.backing.job,id:job.id,stage:'Submitted'}},onStage:stage=>{n.backing.job={...n.backing.job,stage};paintNode(n);redraw();updateLiveDetails();document.dispatchEvent(new CustomEvent('studio-enhance-progress',{detail:n.id}))}});
       if(!g)return null;
       n.backing.groundedCaptureId=g.grounded.id;n.backing.outputKey=key;
-      n.backing.job={state:'done',id:g.job.id,frames:g.frames,aggression:g.job.aggression??aggression,coverage,output:g.grounded};
+      n.backing.job={state:'done',id:g.job.id,frames:g.frames,aggression:g.job.aggression??aggression,coverage,output:g.grounded,model,
+        license:g.grounded.license??null,researchOnly:!!g.grounded.researchOnly,metricCorrection:g.grounded.metricCorrection??null};
       n.view=null;save();toast(`Depth Enhance ready · ${g.frames} metric frames`);return g;
     }catch(e){n.backing.job={...n.backing.job,state:'failed',error:e.message};throw e}
     finally{n.running=null;paintNode(n);redraw();save();updateLiveDetails();document.dispatchEvent(new CustomEvent('studio-enhance-done',{detail:n.id}))}
@@ -633,7 +657,10 @@ function runButtons(n,{custom=false}={}){
   const prev=btn('Preview frame','Run the frame in view'),run=btn('Run topic','Run every frame of the input topic','btn primary'),max=btn(st?.maxLabel||'Run on max',st?.maxTitle||"Run the entire topic on scanstation2's RTX 2080 against the full-res scan"),fmax=btn('Frame on max','Run the frame in view on the RTX 2080'),cancel=btn('Cancel');
   const go=f=>async()=>{try{await f()}catch(e){toast(e.message)}finally{refreshAll();updateLiveDetails()}};
   if(custom){prev.onclick=go(()=>api.custom.run(id,{preview:true}));run.onclick=go(()=>api.custom.run(id));row.append(prev,run)}
-  else{prev.onclick=go(()=>api.nn.preview(id));run.onclick=go(()=>api.nn.run(id));max.onclick=go(()=>api.runOnMax(id));fmax.onclick=go(()=>api.runOnMax(id,{frame:true}));cancel.onclick=go(()=>api.nn.cancel(id));row.append(prev,run,max,fmax,cancel)}
+  // Research-only depth weights never run before the workspace acknowledged them (the server enforces it too).
+  const gated=f=>async()=>{if(n.type==='depth-anything'&&!await ensureResearchAck(daModelId(n),daInfo(n).label))throw Error('Research-only use was not acknowledged; choose another model');return f()};
+  if(!custom&&n.type==='depth-anything'){prev.onclick=go(gated(()=>api.nn.preview(id)));run.onclick=go(gated(()=>api.nn.run(id)));max.onclick=go(()=>api.runOnMax(id));fmax.onclick=go(()=>api.runOnMax(id,{frame:true}));cancel.onclick=go(()=>api.nn.cancel(id));row.append(prev,run,max,fmax,cancel)}
+  else if(!custom){prev.onclick=go(()=>api.nn.preview(id));run.onclick=go(()=>api.nn.run(id));max.onclick=go(()=>api.runOnMax(id));fmax.onclick=go(()=>api.runOnMax(id,{frame:true}));cancel.onclick=go(()=>api.nn.cancel(id));row.append(prev,run,max,fmax,cancel)}
   const status=el('p','sk-status');status.setAttribute('role','status');s.append(row,status);
   const paint=()=>{const now=custom?api.custom.describe(id):api.nn.status(id);const busy=!!now?.busy;for(const b of [prev,run,max,fmax])b.disabled=!id||busy;cancel.hidden=!busy;
     status.textContent=!id?'Wire an input first':custom?`${now?.state||'idle'}${now?.error?' · '+now.error:''}`:now?.maxError||now?.status||'';if(!custom&&now){max.textContent=now.maxLabel||max.textContent;max.title=now.maxTitle||max.title}};
@@ -685,7 +712,16 @@ function depthColormapSection(){
 function detDA(n){
   const x=nnInfo(n),on=n.settings.enabled!==false;
   const s=section('Node');s.append(toggle('On (off = downstream nodes use the sensor depth)',on,v=>{n.settings.enabled=v;save();paintNode(n);showView(n);renderDetails()}));
-  s.append(field('Model size',segmented(DA_SIZES.map(z=>[z.id,z.label+(z.available?'':' · n/a')]),n.settings.size||'mini',v=>{const z=DA_SIZES.find(d=>d.id===v);if(!z.available){toast(z.note);renderDetails();return}const id=n.backing.modelNodeId;if(id&&api.nn.config(id)){try{api.nn.update(id,{modelId:z.modelId})}catch(e){toast(e.message);renderDetails();return}}n.settings.size=v;save()},'Depth Anything model size'),DA_SIZES.map(z=>`${z.label}: ${z.note}`).join(' · ')));
+  // Model picker: DA3 Mini/Med/Large (relative), Metric Large (metres), Depth Pro 2 S/B/L (metres, research use only).
+  const cur=daInfo(n);
+  const pick=select_(DA_SIZES.map(z=>[z.id,`${z.label} · ${z.metric?'metric':'relative'}${z.researchOnly?' · research use only':''}`,!z.available]),cur.id,async v=>{
+    const z=DA_SIZES.find(d=>d.id===v);if(!z?.available){toast(z?.note||'Unavailable');renderDetails();return}
+    if(z.researchOnly&&!await ensureResearchAck(z.modelId,z.label)){toast('Not changed · research-only use was not acknowledged');renderDetails();return}
+    const id=n.backing.modelNodeId;if(id&&api.nn.config(id)){try{api.nn.update(id,{modelId:z.modelId})}catch(e){toast(e.message);renderDetails();return}}
+    n.settings.size=v;save();paintNode(n);renderDetails()},'Depth Anything model');
+  s.append(field('Model',pick,cur.note));
+  if(cur.researchOnly)s.append(el('p','sk-research',RESEARCH_ONLY_NOTICE+' · outputs are tagged license: apple-amlr-research-only'));
+  else if(cur.metric)s.append(el('p','sk-muted','Metric model: output is depth in metres from the recorded CameraInfo focal. Depth Enhance then only applies a light, bounded scale correction against the sensor.'));
   if(!x?.cfg){section('Input').append(el('p','sk-muted','Wire a source COLOR port (and the sensor DEPTH port as the reference) into this node.'));depthColormapSection();return}
   s.append(el('p','sk-muted',`Colour: ${x.cfg.inputConnected===false?'not connected':x.cfg.topic} · Depth reference: ${x.cfg.depthEnhancement?x.cfg.depthSourceTopic:'not connected'}`));
   const paintRun=runButtons(n);
@@ -699,7 +735,9 @@ function detDE(n){
   const out=el('output','',aggressionLabel(n.settings.aggression));
   s.append(field('Aggression',range(0,1,.05,clampAggression(n.settings.aggression),v=>{n.settings.aggression=clampAggression(v);out.textContent=aggressionLabel(v);save();paintNode(n)},'Depth Enhance aggression'),'0 = keep sensor wherever valid and only fill holes · 1 = trust Depth Anything fully'),out);
   const sensor=sourceTopic(n,'sensor'),color=sourceTopic(n,'color'),da=upstream(n,'da');
-  s.append(el('p','sk-muted',`Sensor: ${sensor?.topic||'not wired'} · Colour guide: ${color?.topic||'auto (same camera)'} · Depth Anything: ${da?'wired':'not wired'} · output: metric depth, Z16 mm`));
+  const daz=da?daInfo(da.node):null;
+  s.append(el('p','sk-muted',`Sensor: ${sensor?.topic||'not wired'} · Colour guide: ${color?.topic||'auto (same camera)'} · Depth Anything: ${daz?`${daz.label} (${daz.metric?'metric → light bounded scale correction':'relative → full affine fit'})`:'not wired'} · output: metric depth, Z16 mm`));
+  if(daz?.researchOnly)s.append(el('p','sk-research',RESEARCH_ONLY_NOTICE+' · the enhanced MCAP, datasets and splat runs built from it carry license: apple-amlr-research-only'));
   // Coverage: dense metric depth for SLAM (every Nth frame, whole recording or a window around the
   // playhead, capped server-side at 800 frames), or the 8-frame quick check.
   const cov=section('Coverage');
@@ -719,7 +757,7 @@ function detDE(n){
   const cmp=section('Compare');const seg=segmented([['out','Enhanced'],['sensor','Sensor input']],n.view==='sensor'?'sensor':'out',v=>{n.view=v==='sensor'?'sensor':null;showView(n)},'Main view');cmp.append(seg);
   run.onclick=async()=>{try{await runEnhance(n);if(selected===n)showView(n)}catch(e){toast(e.message)}};
   cancel.onclick=async()=>{const id=n.backing.job?.id;if(!id)return;try{await getJson(`/api/depth/ground/studies/${id}/cancel`,{method:'POST'})}catch(e){toast(e.message)}};
-  function paintStatus(){const j=n.backing.job;run.disabled=j?.state==='processing';cancel.hidden=j?.state!=='processing';status.textContent=j?(j.state==='processing'?j.stage||'Running…':j.state==='done'?`Done · ${j.frames} metric frames${j.coverage?.mode==='dense'?` (every ${j.coverage.stride})`:''} · aggression ${j.aggression}`:`Failed · ${j.error}`):'';paintEstimate()}
+  function paintStatus(){const j=n.backing.job;run.disabled=j?.state==='processing';cancel.hidden=j?.state!=='processing';const mc=j?.metricCorrection;status.textContent=j?(j.state==='processing'?j.stage||'Running…':j.state==='done'?`Done · ${j.frames} metric frames${j.coverage?.mode==='dense'?` (every ${j.coverage.stride})`:''} · aggression ${j.aggression}${mc?` · metric model needed ${mc.rawCorrectionPct.median.toFixed(1)}% median scale correction (p90 ${mc.rawCorrectionPct.p90.toFixed(1)}%, ${mc.verdict})`:''}${j.researchOnly?' · Research use only':''}`:`Failed · ${j.error}`):'';paintEstimate()}
   paintStatus();
   const e=section('Extra output');const g=n.backing.groundedCaptureId&&api.record(n.backing.groundedCaptureId);
   if(g){const a=el('a','btn','Enhanced depth MCAP');a.href=g.item.url;a.download=g.item.name;e.append(a,el('p','sk-muted',`${GROUNDED} · Z16 mm · metric · ${g.item.name}`))}else e.append(el('p','sk-muted','Run the node to export its enhanced metric-depth MCAP (/arachnid/depth_grounded + camera_info).'));

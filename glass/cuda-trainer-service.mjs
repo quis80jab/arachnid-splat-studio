@@ -43,6 +43,8 @@ export function createCudaReconstructionService({workRoot,
     if(!resolved||typeof resolved.datasetDir!=='string'||!path.isAbsolute(resolved.datasetDir))throw failure('Could not resolve a prepared dataset directory',404);
     const id='cuda-'+randomUUID(),outDir=path.join(outRoot,id),controller=new AbortController();
     const job={id,captureId:resolved.captureId??null,datasetId:resolved.datasetId??null,strategy,iterations,seed:spec.seed??null,
+      // Datasets built from research-only depth (Depth Pro 2) keep that licence on the splat run.
+      ...(resolved.license?{license:resolved.license,researchOnly:!!resolved.researchOnly,licenseNotice:resolved.licenseNotice??null,licenseSources:resolved.licenseSources??[]}:{}),
       state:'queued',stage:'CUDA reconstruction queued',progress:null,logTail:'',started:now()};
     jobs.set(id,job);controllers.set(id,controller);persist(job);
     const task=Promise.resolve().then(async()=>{
@@ -56,7 +58,7 @@ export function createCudaReconstructionService({workRoot,
             persist(job);
           }});
         job.state='completed';job.stage='Verified CUDA reconstruction ready · scene quality requires review';job.progress=1;
-        job.result={runId:id,splat:res.ply,projectLicht:res.projectLicht,metricsCsv:res.metricsCsv,metrics:res.metrics,
+        job.result={runId:id,...(job.license?{license:job.license,researchOnly:job.researchOnly}:{}),splat:res.ply,projectLicht:res.projectLicht,metricsCsv:res.metricsCsv,metrics:res.metrics,
           finalSplats:res.finalSplats,version:res.version,sourceCommit:res.sourceCommit,gpu:res.gpu,host:res.host,
           strategy,iterations,seed:job.seed,trainingSeconds:res.trainingSeconds,outDir:res.outDir};
         job.finished=now();persist(job);

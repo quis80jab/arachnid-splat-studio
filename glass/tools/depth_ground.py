@@ -17,6 +17,13 @@ sensor stays the metric anchor and the model only fills geometry the sensor is t
 Nothing is invented: a frame is refused if the relative depth does not agree with the sensor Z
 (nonpositive scale), or there are too few jointly-valid pixels.
 
+Metric predictions (DA3-Metric-Large, Depth Pro 2): the model output is already metres, so a
+full relative->metric fit is not needed. Instead a LIGHT correction is applied: one robust log-space
+scale per frame against the sensor (Cauchy IRLS, as pose_depth_ground.py), temporally smoothed by a
+running median over neighbouring frames and clipped to +/- --metric-bound (default 15 %). The
+report's metricCorrection block records how much correction was needed (raw and applied scale stats,
+clipped frames) as a quality signal for the model. Aggression semantics are unchanged.
+
 CLI: --sample-report FILE --prediction DIR --out NEW_DIR
 Emits <out>/report.json + <out>/z16/<stem>.z16 (little-endian uint16, H*W). No MCAP is written
 here; the Node service (depth-ground.mjs) wraps these frames into a verified
@@ -134,7 +141,74 @@ def ground_frame(relative, sensor, min_pixels=256, aggression=None):
     return fit, mm, metric.astype(np.float32)
 
 
-def ground(sample_report_path, prediction_dir, out_dir, aggression=None):
+METRIC_BOUND = 0.15        # max |applied log-scale| for a metric model (~ +/-15 %)
+METRIC_SMOOTH_FRAMES = 2   # running-median half window over neighbouring frames (in frame order)
+METRIC_MAX_SAMPLES = 200000
+
+
+def robust_log_scale(prediction, sensor, c=0.1, iters=30):
+    """Robust scale s minimising rho(log(sensor) - log(s*prediction)), Cauchy weights (c ~ 10 %).
+    Returns (s, n, mad) where mad is the robust spread of the log residual."""
+    ok = np.isfinite(prediction) & np.isfinite(sensor) & (prediction > 0) & (sensor > 0)
+    r = np.log(sensor[ok]) - np.log(prediction[ok])
+    if r.size < 256:
+        raise Refusal("too few jointly-valid sensor and prediction pixels to check the metric scale")
+    if r.size > METRIC_MAX_SAMPLES:
+        r = r[np.linspace(0, r.size - 1, METRIC_MAX_SAMPLES).astype(np.int64)]
+    m = float(np.median(r))
+    for _ in range(iters):
+        w = 1.0 / (1.0 + ((r - m) / c) ** 2)
+        m_new = float(np.sum(w * r) / np.sum(w))
+        if abs(m_new - m) < 1e-8:
+            m = m_new
+            break
+        m = m_new
+    return math.exp(m), int(r.size), float(1.4826 * np.median(np.abs(r - m)))
+
+
+def smooth_bound_scales(raw_log_scales, half_window=METRIC_SMOOTH_FRAMES, bound=METRIC_BOUND):
+    """Running median over +/- half_window neighbouring frames, then clip to +/- bound (log units)."""
+    raw = np.asarray(raw_log_scales, dtype=np.float64)
+    smoothed = np.array([np.median(raw[max(0, i - half_window): i + half_window + 1]) for i in range(raw.size)])
+    applied = np.clip(smoothed, -bound, bound)
+    return smoothed, applied
+
+
+def metric_correct_frame(prediction, sensor, log_scale, aggression=None):
+    """Apply a (bounded) scale to metric model depth, then the Depth Enhance blend; Z16 encode."""
+    aggression = check_aggression(aggression)
+    prediction = np.asarray(prediction, dtype=np.float64)
+    sensor = np.asarray(sensor, dtype=np.float64)
+    if prediction.shape != sensor.shape or prediction.ndim != 2:
+        raise Refusal("prediction and sensor shapes differ")
+    pred_valid = np.isfinite(prediction) & (prediction > 0)
+    metric = np.where(pred_valid, prediction * math.exp(log_scale), 0.0)
+    keep = pred_valid & np.isfinite(metric) & (metric > 0)
+    enhance = None
+    if aggression is not None:
+        metric, enhance = enhance_blend(metric, sensor, aggression)
+        keep = metric > 0
+    mm = np.clip(np.rint(metric * 1000.0), 0, Z16_MAX).astype(np.uint16)
+    mm[~keep] = 0
+    fit = {"a": math.exp(log_scale), "b": 0.0, "method": "metric model; bounded smoothed log-scale correction",
+           "denseValidFraction": float(np.count_nonzero(keep) / keep.size),
+           "sensorObservedFraction": float((np.isfinite(sensor) & (sensor > 0)).mean()),
+           "metricMinM": float(metric[keep].min()) if keep.any() else 0.0,
+           "metricMaxM": float(metric[keep].max()) if keep.any() else 0.0}
+    if enhance is not None:
+        fit["enhance"] = enhance
+        fit["method"] += f"; Depth Enhance blend aggression {aggression:g}"
+    return fit, mm, metric.astype(np.float32)
+
+
+def _stats(values):
+    v = np.asarray(values, dtype=np.float64)
+    return {"median": float(np.median(v)), "p10": float(np.percentile(v, 10)), "p90": float(np.percentile(v, 90)),
+            "min": float(v.min()), "max": float(v.max())}
+
+
+def ground(sample_report_path, prediction_dir, out_dir, aggression=None, metric_bound=METRIC_BOUND,
+           metric_smooth=METRIC_SMOOTH_FRAMES):
     sample_report_path = Path(sample_report_path).resolve()
     prediction_dir = Path(prediction_dir).resolve()
     target = Path(out_dir).resolve()
@@ -148,8 +222,12 @@ def ground(sample_report_path, prediction_dir, out_dir, aggression=None):
     if not registration.get("registered"):
         raise Refusal("sensor registration is not verified; a metric depth topic (LiDAR/D455) "
                       "registered to the colour camera is required to ground the relative depth")
-    if prediction_report.get("representation") != "depth" or prediction_report.get("units") != "relative":
-        raise Refusal("grounding requires relative axial-depth predictions from Depth Anything")
+    units = prediction_report.get("units")
+    metric_model = units == "metres" and prediction_report.get("isMetric") is True
+    if prediction_report.get("representation") != "depth" or not (units == "relative" or metric_model):
+        raise Refusal("grounding requires relative or metric axial-depth predictions")
+    if not 0 < metric_bound <= 1 or not 0 <= int(metric_smooth) <= 50:
+        raise Refusal("metric bound must be in (0, 1] and smoothing 0..50 frames")
     samples = sample_report.get("frames", [])
     predicted = prediction_report.get("frames", [])
     if not samples or not predicted:
@@ -163,15 +241,44 @@ def ground(sample_report_path, prediction_dir, out_dir, aggression=None):
     installed = False
     try:
         (staging / "z16").mkdir()
-        frames, skipped = [], []
+        frames, skipped, pairs = [], [], []
         for sample in samples:
             name = sample["name"]
             if name not in by_name or not sample.get("depthRegistered"):
                 skipped.append({"name": name, "reason": "no prediction or registered sensor depth"})
                 continue
+            pairs.append(sample)
+        correction = None
+        if metric_model and pairs:
+            # Pass 1: how far is the metric model from the sensor, frame by frame (in frame order)?
+            raw = []
+            for sample in pairs:
+                _, sensor, predicted = validate_pair(sample_report, sample, by_name[sample["name"]], sample_root, prediction_dir)
+                raw.append(robust_log_scale(predicted, sensor))
+            raw_log = [math.log(s) for s, _, _ in raw]
+            smoothed, applied = smooth_bound_scales(raw_log, int(metric_smooth), float(metric_bound))
+            clipped = int(np.count_nonzero(np.abs(smoothed) > metric_bound + 1e-12))
+            raw_pct = np.abs(np.expm1(np.asarray(raw_log))) * 100
+            correction = {"mode": "scale-only, log-space Cauchy IRLS per frame; running median over "
+                                  f"+/-{int(metric_smooth)} frames; clipped to +/-{metric_bound:g} log units",
+                          "bound": float(metric_bound), "smoothFrames": int(metric_smooth),
+                          "rawScale": _stats([s for s, _, _ in raw]),
+                          "appliedScale": _stats(np.exp(applied)),
+                          "rawCorrectionPct": {"median": float(np.median(raw_pct)), "p90": float(np.percentile(raw_pct, 90))},
+                          "logResidualSpread": _stats([m for _, _, m in raw]),
+                          "clippedFrames": clipped, "frames": len(pairs),
+                          "verdict": ("light" if np.median(raw_pct) <= 5 else "moderate" if np.median(raw_pct) <= 15
+                                      else "heavy (the metric model disagrees with the sensor; bound applied)")}
+        for index, sample in enumerate(pairs):
+            name = sample["name"]
             image_path, sensor, relative = validate_pair(
                 sample_report, sample, by_name[name], sample_root, prediction_dir)
-            fit, mm, _metric = ground_frame(relative, sensor, aggression=aggression)
+            if metric_model:
+                fit, mm, _metric = metric_correct_frame(relative, sensor, float(applied[index]), aggression=aggression)
+                fit.update(rawScale=raw[index][0], smoothedScale=math.exp(smoothed[index]), groundingPixels=raw[index][1],
+                           logResidualSpread=raw[index][2])
+            else:
+                fit, mm, _metric = ground_frame(relative, sensor, aggression=aggression)
             height, width = mm.shape
             rel = f"z16/{Path(name).stem}.z16"
             mm.astype("<u2").tofile(staging / rel)
@@ -200,15 +307,20 @@ def ground(sample_report_path, prediction_dir, out_dir, aggression=None):
             "predictionReport": str(prediction_dir / "report.json"),
             "predictionReportSha256": sha256_file(prediction_dir / "report.json"),
             "model": {k: prediction_report.get(k) for k in
-                      ["model", "modelRepository", "modelRevision", "checkpointSha256"]},
+                      ["model", "modelRepository", "modelRevision", "checkpointSha256", "license",
+                       "researchOnly", "isMetric", "units", "focalSource"]},
+            "license": prediction_report.get("license"),
             "registration": registration,
             "depthTopic": "/arachnid/depth_grounded",
             "cameraInfoTopic": "/arachnid/depth_grounded/camera_info",
             "encoding": "mono16", "depth_scale_m": DEPTH_SCALE_M, "isBigendian": False,
             "camera": camera,
-            "grounding": {"method": "per-frame robust affine on all valid sensor pixels",
+            "metricCorrection": correction,
+            "grounding": {"method": ("metric model: bounded, temporally smoothed scale correction" if metric_model
+                                     else "per-frame robust affine on all valid sensor pixels"),
                           "metricAnchor": "recorded sensor depth topic (LiDAR/D455)",
-                          "applied": "metric = relative*a + b over the full dense Depth-Anything frame"
+                          "applied": ("metric = model_metres * s (s bounded, smoothed) over the full dense frame" if metric_model
+                                      else "metric = relative*a + b over the full dense Depth-Anything frame")
                                      + ("" if aggression is None else
                                         f"; Depth Enhance: sensor-valid pixels lerp(sensor, grounded, {aggression:g}),"
                                         " sensor holes = grounded model depth"),
@@ -244,9 +356,14 @@ def main():
     p.add_argument("--aggression", type=float, default=None,
                    help="Depth Enhance 0..1: 0 keeps sensor depth wherever valid and only fills holes, "
                         "1 trusts the grounded model everywhere. Omit for plain grounding.")
+    p.add_argument("--metric-bound", type=float, default=METRIC_BOUND,
+                   help="metric models: max |log-scale correction| (0.15 ~ 15 %%)")
+    p.add_argument("--metric-smooth", type=int, default=METRIC_SMOOTH_FRAMES,
+                   help="metric models: running-median half window over neighbouring frames")
     args = p.parse_args()
     try:
-        report = ground(args.sample_report, args.prediction, args.out, aggression=args.aggression)
+        report = ground(args.sample_report, args.prediction, args.out, aggression=args.aggression,
+                        metric_bound=args.metric_bound, metric_smooth=args.metric_smooth)
         print(json.dumps({"stage": "grounding", "status": "complete",
                           "report": str(Path(args.out) / "report.json"),
                           "frames": len(report["frames"]), "skipped": len(report["skipped"])}))

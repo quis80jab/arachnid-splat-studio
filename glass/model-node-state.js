@@ -1,6 +1,6 @@
 export const MODEL_OUTPUTS = {
   auto: [['overlay','Annotated image'],['labels','Class labels'],['confidence','Confidence mask'],['json','Predictions · JSON']],
-  'depth-anything': [['depth','Relative depth · float32']],
+  'depth-anything': [['depth','Depth · float32 (relative, or metres for metric models)']],
   rfdetr: [['overlay','Annotated image'],['labels','Class labels'],['confidence','Confidence mask'],['json','Predictions · JSON']],
   onnx: [['overlay','Image / segmentation overlay'],['labels','Class labels'],['confidence','Confidence mask'],['depth','Relative depth · float32'],['json','Tensor / predictions · JSON']],
 };
@@ -75,10 +75,23 @@ export function modelNodeDefaults(captureId, topic, id) {
     confidence:0.25,imgsz:512,device:'auto',startSec:0,durationSec:0,stride:1,maxFrames:0,tiling:null,
     onnx:{task:'segmentation',layout:'NCHW',outputLayout:'NCHW',scale:1/255,mean:[0,0,0],std:[1,1,1],inputName:'',outputName:''}};
 }
+// Built-in depth profiles (tools/depth_model_profiles.json); depthpro2-* are research-only (server-gated).
+export const RESEARCH_ONLY_NOTICE='Research use only · non-commercial (Apple ML Research Model license)';
+export const DEPTH_NODE_MODELS=Object.freeze([
+  {id:'da3-small',name:'Depth Anything 3 · Small',metric:false,researchOnly:false},
+  {id:'da3-base',name:'Depth Anything 3 · Base',metric:false,researchOnly:false},
+  {id:'da3mono-large',name:'Depth Anything 3 · Mono Large',metric:false,researchOnly:false},
+  {id:'da3metric-large',name:'Depth Anything 3 · Metric Large',metric:true,researchOnly:false},
+  {id:'depthpro2-s',name:'Depth Pro 2 · S',metric:true,researchOnly:true},
+  {id:'depthpro2-b',name:'Depth Pro 2 · B',metric:true,researchOnly:true},
+  {id:'depthpro2-l',name:'Depth Pro 2 · L',metric:true,researchOnly:true}].map(Object.freeze));
+export const DEPTH_NODE_MODEL_IDS=Object.freeze(DEPTH_NODE_MODELS.map(m=>m.id));
+export const depthNodeModel=id=>DEPTH_NODE_MODELS.find(m=>m.id===id)||DEPTH_NODE_MODELS[0];
 export function modelNodeRequest(config, {preview=false, startSec, frameIndex}={}) {
   const request={...config,onnx:{...config.onnx},outputTopic:config.route==='replace'?config.topic:config.outputTopic};
   delete request.route;delete request.lastJobId;delete request.connected;delete request.x;delete request.y;
-  if(config.adapter==='depth-anything'){request.modelId=/^da3-(small|base)$/.test(config.modelId||'')?config.modelId:'da3-small';request.output='depth';request.imgsz=Math.min(1008,Math.max(140,Math.floor((Number(config.imgsz)||504)/14)*14))}
+  // Known pinned depth profiles keep their id; anything else falls back to the (Apache-2.0) default, never to research-only weights.
+  if(config.adapter==='depth-anything'){request.modelId=DEPTH_NODE_MODEL_IDS.includes(config.modelId)?config.modelId:'da3-small';request.output='depth';request.imgsz=Math.min(1008,Math.max(140,Math.floor((Number(config.imgsz)||504)/14)*14))}
   request.tiling=normalizeTiling(config.tiling??null).tiling;
   if(preview){request.maxFrames=1;request.stride=1;if(Number.isSafeInteger(frameIndex)&&frameIndex>=0)request.frameIndex=frameIndex;if(Number.isFinite(startSec))request.startSec=Math.max(0,startSec)}
   return request;

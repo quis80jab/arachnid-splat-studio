@@ -15,6 +15,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {APP, openRecording} from './weave.mjs';
 import {runDepthCommand, runDepthStudy} from './depth-pipeline.mjs';
 import {normalizeCoverage} from './depth-coverage.mjs';
+import {depthLicenseFields, depthModel} from './depth-model-registry.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(path.join(APP, 'package.json'));
@@ -56,7 +57,12 @@ export function groundedCameraInfo(camera, width, height) {
 /** Write and verify the grounded-depth MCAP. `frames` are the depth_ground.py per-frame records
  * (each with an absolute `z16File`, width/height and exact source clocks). Returns
  * {out, signature?, verified, depthTopic, infoTopic}. */
-export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSignature, aggression = null} = {}) {
+export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSignature, aggression = null, model = null, metricCorrection = null} = {}) {
+  // Every grounded MCAP names its model, pins and licence; research-only weights are flagged.
+  const profile = model ? depthModel(model) : null, lic = model ? depthLicenseFields(model) : {};
+  const modelMeta = model ? [['model', model], ['modelMetric', String(!!profile?.metric)], ['license', lic.license || ''],
+    ...(lic.researchOnly ? [['researchOnly', 'true'], ['licenseNotice', lic.licenseNotice]] : []),
+    ...(metricCorrection ? [['metricCorrection', JSON.stringify(metricCorrection)]] : [])] : [];
   if (!Array.isArray(frames) || !frames.length) throw Error('No grounded frames to write');
   const first = frames[0];
   const info = groundedCameraInfo(camera, first.width, first.height);
@@ -75,7 +81,8 @@ export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSi
     const infoChannel = await writer.registerChannel({topic: GROUNDED_INFO_TOPIC, schemaId: infoSchema, messageEncoding: 'json', metadata: new Map([['distortion_model', 'none']])});
     const depthChannel = await writer.registerChannel({topic: GROUNDED_DEPTH_TOPIC, schemaId: depthSchema, messageEncoding: 'json',
       metadata: new Map([['depth_scale_m', String(DEPTH_SCALE_M)], ['grounding', 'per-frame robust affine vs recorded metric depth topic'], ['metric', 'true'],
-        ...(aggression == null ? [] : [['depth_enhance_aggression', String(aggression)]])])});
+        ...(aggression == null ? [] : [['depth_enhance_aggression', String(aggression)]]),
+        ...(lic.license ? [['license', lic.license]] : []), ...(lic.researchOnly ? [['researchOnly', 'true']] : [])])});
     // One CameraInfo at the first frame's clock; the calibration is constant for the stream.
     await writer.addMessage({channelId: infoChannel, sequence: 0, logTime: u64(first.logTimeNs), publishTime: u64(first.publishTimeNs ?? first.logTimeNs),
       data: Buffer.from(JSON.stringify(info))});
@@ -87,15 +94,15 @@ export async function writeGroundedMcap(outFile, {frames, camera, signal, fileSi
       const payload = {width: frame.width, height: frame.height, encoding: 'mono16', is_bigendian: 0, isBigEndian: false,
         step: frame.width * 2, depth_scale_m: DEPTH_SCALE_M, depthScaleM: DEPTH_SCALE_M, metric: true, units: 'meters',
         timestamp_ns: String(frame.timestamp_ns ?? frame.logTimeNs), data: z16.toString('base64'),
-        source: {topic: frame.sourceTopic || null, name: frame.name, fit: frame.fit || null}};
+        source: {topic: frame.sourceTopic || null, name: frame.name, fit: frame.fit || null, ...(model ? {model, ...lic} : {})}};
       await writer.addMessage({channelId: depthChannel, sequence: Number(frame.sequence ?? 0) >>> 0,
         logTime: u64(frame.logTimeNs), publishTime: u64(frame.publishTimeNs ?? frame.logTimeNs), data: Buffer.from(JSON.stringify(payload))});
     }
     await writer.addMetadata({name: 'arachnid.depth_grounded.provenance', metadata: new Map([
       ['depthTopic', GROUNDED_DEPTH_TOPIC], ['cameraInfoTopic', GROUNDED_INFO_TOPIC],
       ['metricAnchor', 'recorded sensor depth topic (LiDAR/D455)'],
-      ['applied', 'metric = relative*a + b over the full dense Depth-Anything frame' + (aggression == null ? '' : `; Depth Enhance: sensor-valid pixels lerp(sensor, grounded, ${aggression}), sensor holes = grounded model depth`)],
-      ['depth_scale_m', String(DEPTH_SCALE_M)], ...(aggression == null ? [] : [['depthEnhanceAggression', String(aggression)]])])});
+      ['applied', (profile?.metric ? 'metric model depth * bounded smoothed scale correction' : 'metric = relative*a + b over the full dense Depth-Anything frame') + (aggression == null ? '' : `; Depth Enhance: sensor-valid pixels lerp(sensor, grounded, ${aggression}), sensor holes = grounded model depth`)],
+      ['depth_scale_m', String(DEPTH_SCALE_M)], ...(aggression == null ? [] : [['depthEnhanceAggression', String(aggression)]]), ...modelMeta])});
     await writer.end();
     fs.closeSync(fd); fd = undefined;
     signal?.throwIfAborted();
@@ -152,7 +159,7 @@ function storeStudy(dir, studyDir, study) {
   } catch (error) { fs.rmSync(tmp, {recursive: true, force: true}); console.error('Depth study cache not written:', error.message); }
 }
 
-export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, coverage = null, maxDeltaMs = 30, aggression = null,
+export async function runDepthGround({capture, topic, depthTopic, outDir, model = 'da3-small', maxFrames = 8, coverage = null, maxDeltaMs = 30, aggression = null, acknowledged = false,
   studyCache = null, signal, onProgress = () => {}, env = process.env,
   pythonPath = process.env.SPLAT_STUDIO_DEPTH_ANYTHING_PYTHON || path.join(os.homedir(), '.venvs', 'depth-anything', 'bin', 'python'),
   runStudy = runDepthStudy, command = runDepthCommand} = {}) {
@@ -169,8 +176,9 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
     studyDir = studyCache.dir;
     onProgress({stage: 'Reusing Depth Anything result for these frames'});
   } else {
-    onProgress({stage: 'Depth Anything 3 · relative depth at colour resolution'});
-    study = await runStudy({capture, topic, depthTopic, outDir: studyDir, model, maxFrames, coverage: cover, maxDeltaMs, signal, onProgress});
+    const info = depthModel(model);
+    onProgress({stage: `${info?.name || model} · ${info?.metric ? 'metric' : 'relative'} depth at colour resolution${info?.researchOnly ? ' · research use only' : ''}`});
+    study = await runStudy({capture, topic, depthTopic, outDir: studyDir, model, maxFrames, coverage: cover, maxDeltaMs, acknowledged, signal, onProgress});
     signal?.throwIfAborted();
     if (studyCache?.dir && study?.inputs?.registration?.registered) storeStudy(studyCache.dir, studyDir, study);
   }
@@ -196,9 +204,10 @@ export async function runDepthGround({capture, topic, depthTopic, outDir, model 
 
   onProgress({stage: 'Writing and verifying grounded metric-depth MCAP'});
   const mcapOut = path.join(outDir, 'depth_grounded.mcap');
-  const written = await writeGroundedMcap(mcapOut, {frames, camera: report.camera, signal, aggression});
+  const written = await writeGroundedMcap(mcapOut, {frames, camera: report.camera, signal, aggression, model, metricCorrection: report.metricCorrection || null});
   return {out: written.out, frames: frames.length, depthTopic: written.depthTopic, infoTopic: written.infoTopic,
     verified: written.verified, report, counts: study.counts || null, depthSync: study.depthSync || null,
     provenance: {captureId: capture.id, name: capture.name, topic, depthTopic: study.provenance?.depthTopic ?? depthTopic ?? null, model, maxFrames, coverage: cover, maxDeltaMs,
-      metricAnchor: 'recorded sensor depth topic', pose_source: null, scale_source: 'sensor-depth', aggression}};
+      metricAnchor: 'recorded sensor depth topic', pose_source: null, scale_source: 'sensor-depth', aggression,
+      modelMetric: !!depthModel(model)?.metric, metricCorrection: report.metricCorrection || null, ...depthLicenseFields(model)}};
 }

@@ -142,6 +142,7 @@ class Request:
     out_dir: Path
     onnx: dict
     tiling: dict | None = None
+    depth: dict | None = None  # depth profiles: {"camera": CameraInfo, "acknowledgeResearchOnly": bool}
 
 
 def validate_request(raw):
@@ -204,8 +205,11 @@ def validate_request(raw):
     except tiles.TilingRefusal as error:
         raise Refusal(str(error)) from error
     require(tiling is None or adapter != "depth-anything", "tiling applies to detection/segmentation models, not Depth Anything")
+    depth = raw.get("depth")
+    require(depth is None or (isinstance(depth, dict) and not depth.keys() - {"camera", "acknowledgeResearchOnly"}),
+            "depth options must be an object with camera / acknowledgeResearchOnly")
     return Request(adapter, model_id, weights, sha256(weights) if weights else None,
-                   kind, size, conf, device, tuple(frames), out_dir, options, tiling)
+                   kind, size, conf, device, tuple(frames), out_dir, options, tiling, depth)
 
 
 def validate_onnx_options(options):
@@ -1180,7 +1184,9 @@ def tiled_predict(adapter, frame, image, request):
 
 def load_adapter(request):
     if request.adapter == "depth-anything":
-        return DepthAnythingAdapter(request)
+        # Larger / metric / research-only depth profiles live in depth_node_adapters.py.
+        import depth_node_adapters
+        return depth_node_adapters.adapter_for(request, DepthAnythingAdapter, depth_product, require, finite_array)
     if request.adapter == "onnx":
         return OnnxAdapter(request)
     if request.adapter == "rfdetr":
@@ -1286,7 +1292,9 @@ def write_product(root, frame, product, request, model):
         writer(root / name, product[field], width, height)
         assets[field] = dict(data=name, encoding=encoding, sha256=sha256(root / name))
         if encoding == "32FC1":
-            assets[field].update(byteOrder="little", shape=[height, width], units="relative" if field == "depth" else "model-score", metric=False)
+            metric = field == "depth" and bool(model.get("metric"))
+            assets[field].update(byteOrder="little", shape=[height, width],
+                                 units=("metres" if metric else "relative") if field == "depth" else "model-score", metric=metric)
     if assets:
         report["assets"] = assets
     extension = "json" if kind == "json" else "bin" if kind == "depth" else "png"
@@ -1367,7 +1375,10 @@ def run(raw, *, emit=None, adapter_factory=None):
                     checkpointKey=adapter.info.get("checkpointKey", f"sha256:{checkpoint_hash}"), batchSize=1)
         info.setdefault("assumptions", [])
         info["assumptions"] = list(info["assumptions"]) + ["Output dimensions use encoded RGB orientation without EXIF transpose. Preprocessing is adapter-specific; image/depth outputs map back to native dimensions."]
-        result = dict(schema=SCHEMA, model=info, output=output_contract(request.output, info["task"]),
+        output = output_contract(request.output, info["task"])
+        if info["task"] == "depth" and info.get("metric") and output["units"] == "relative":
+            output.update(units="metres", metric=True)
+        result = dict(schema=SCHEMA, model=info, output=output,
                       frames=rows, seconds=round(time.monotonic() - start, 6))
         # No writes inside staging occur after the completion marker.
         with (staging / "result.json").open("xb") as stream:

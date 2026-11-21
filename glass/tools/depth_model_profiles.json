@@ -1,0 +1,90 @@
+{
+  "schema": "arachnid.depth-model-profiles/v1",
+  "note": "Reviewed monocular depth checkpoints. Every field under 'provenance' must equal the producer report's field of the same name. Revisions are Hugging Face commits; checkpointSha256 is the Hub LFS sha256 of model.safetensors at that revision, verified on disk before every load.",
+  "researchOnlyNotice": "Research use only · non-commercial (Apple ML Research Model license)",
+  "profiles": {
+    "da3-small": {
+      "name": "Depth Anything 3 · Small", "family": "da3", "config": "da3-small", "metric": false,
+      "params": "0.08B", "researchOnly": false,
+      "provenance": {"producer": "depth-anything-3", "modelRepository": "depth-anything/DA3-SMALL",
+        "modelRevision": "e08cab65ca0ec38e7826075418411ab90cab4da3",
+        "codeRepository": "https://github.com/ByteDance-Seed/Depth-Anything-3",
+        "codeRevision": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+        "checkpointSha256": "364492e38a3a06d221ac75da7f6621ada3f2361cd24fde11ba79091e9f40efcf",
+        "license": "apache-2.0"}
+    },
+    "da3-base": {
+      "name": "Depth Anything 3 · Base", "family": "da3", "config": "da3-base", "metric": false,
+      "params": "0.12B", "checkpointBytes": 541518028, "researchOnly": false,
+      "provenance": {"producer": "depth-anything-3", "modelRepository": "depth-anything/DA3-BASE",
+        "modelRevision": "f4a6c9b3c95e41c82048423d3493a81ec3fa810e",
+        "codeRepository": "https://github.com/ByteDance-Seed/Depth-Anything-3",
+        "codeRevision": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+        "checkpointSha256": "e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5",
+        "license": "apache-2.0"}
+    },
+    "da3mono-large": {
+      "name": "Depth Anything 3 · Mono Large", "family": "da3", "config": "da3mono-large", "metric": false,
+      "params": "0.35B", "checkpointBytes": 1336734448, "researchOnly": false,
+      "provenance": {"producer": "depth-anything-3", "modelRepository": "depth-anything/DA3MONO-LARGE",
+        "modelRevision": "f465978e618db8cc79c83b8bbf24964857db1875",
+        "codeRepository": "https://github.com/ByteDance-Seed/Depth-Anything-3",
+        "codeRevision": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+        "checkpointSha256": "7a799a7f95eb8d4c404c2ca8be3dc3276b350a417ddc4420db72ba850cc0e960",
+        "license": "apache-2.0"}
+    },
+    "da3metric-large": {
+      "name": "Depth Anything 3 · Metric Large", "family": "da3", "config": "da3metric-large", "metric": true,
+      "params": "0.35B", "checkpointBytes": 1336734448, "researchOnly": false,
+      "metricConversion": {"formula": "metric_depth_m = focal_px * net_output / 300", "canonicalFocalPx": 300,
+        "focal": "mean(fx, fy) of the recorded CameraInfo, scaled to the network input resolution",
+        "reference": "DA3 README FAQ; depth_anything_3.utils.alignment.apply_metric_scaling"},
+      "provenance": {"producer": "depth-anything-3", "modelRepository": "depth-anything/DA3METRIC-LARGE",
+        "modelRevision": "4010e39f3634a45bc60553321fb49fb760bd594e",
+        "codeRepository": "https://github.com/ByteDance-Seed/Depth-Anything-3",
+        "codeRevision": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+        "checkpointSha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+        "license": "apache-2.0"}
+    },
+    "depthpro2-s": {
+      "name": "Depth Pro 2 · S", "family": "depthpro2", "metric": true, "params": "24M",
+      "checkpointBytes": 97264508, "researchOnly": true,
+      "provenance": {"producer": "depth-pro-2", "modelRepository": "apple/DepthPro2-S",
+        "modelRevision": "903a1c1ade918831d138adcc4aedbcc8f4da0078",
+        "codeRepository": "https://github.com/apple-aiml-research/ml-depth-pro-2",
+        "codeRevision": "aa389cbb0b74341664ed663a0966c859905cd6c0",
+        "checkpointSha256": "583c4d630779fd231f969c738733624963ad34bd3c29f9c64088257e3436f97c",
+        "license": "apple-amlr-research-only"}
+    },
+    "depthpro2-b": {
+      "name": "Depth Pro 2 · B", "family": "depthpro2", "metric": true, "params": "97M",
+      "checkpointBytes": 386076596, "researchOnly": true,
+      "provenance": {"producer": "depth-pro-2", "modelRepository": "apple/DepthPro2-B",
+        "modelRevision": "85e67fdfb7f5b36a6f6c4495e6789d331b1d8a04",
+        "codeRepository": "https://github.com/apple-aiml-research/ml-depth-pro-2",
+        "codeRevision": "aa389cbb0b74341664ed663a0966c859905cd6c0",
+        "checkpointSha256": "244ff85e0d9bde6e0f985de1c61420abc4c2110265b495c974556225ac2b60ed",
+        "license": "apple-amlr-research-only"}
+    },
+    "depthpro2-l": {
+      "name": "Depth Pro 2 · L", "family": "depthpro2", "metric": true, "params": "334M",
+      "checkpointBytes": 1335873268, "researchOnly": true,
+      "provenance": {"producer": "depth-pro-2", "modelRepository": "apple/DepthPro2-L",
+        "modelRevision": "849dc5461267e0bc006ec63ab46920ea1ed98702",
+        "codeRepository": "https://github.com/apple-aiml-research/ml-depth-pro-2",
+        "codeRevision": "aa389cbb0b74341664ed663a0966c859905cd6c0",
+        "checkpointSha256": "d799d8a91f2e8dc91715f9b33a405a1ff0727212041d206ebbb04e6c1424ff9f",
+        "license": "apple-amlr-research-only"}
+    }
+  },
+  "focalEstimators": {
+    "depthpro2-focal": {
+      "name": "Depth Pro 2 · focal-length estimator", "params": "23.5M", "checkpointBytes": 93840880,
+      "researchOnly": true,
+      "provenance": {"modelRepository": "apple/DepthPro2-focal",
+        "modelRevision": "622659d44a2002cf9ae4333f2569afa938290d9a",
+        "checkpointSha256": "8f567d1c97ff916137288668f6bd306ce2094da2e2b852b0e4539dbb139c8c86",
+        "license": "apple-amlr-research-only"}
+    }
+  }
+}
