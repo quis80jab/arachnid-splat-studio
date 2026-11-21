@@ -12,3 +12,5 @@ einops==0.8.2
 omegaconf==2.3.1
 addict==2.4.0
 e3nn==0.6.0
+# depth_anything_3.utils.io imports imageio (found by the scanstation2 venv-da3 install).
+imageio==2.37.4

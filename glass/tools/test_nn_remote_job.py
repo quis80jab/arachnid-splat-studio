@@ -72,3 +72,110 @@ def test_status_replace_survives_a_reader_holding_the_file(tmp_path, monkeypatch
     status._last = 0
     status.update(completed=4)  # an unforced update gives up quietly and never fails the job
     assert not list(tmp_path.glob("*.tmp"))
+
+
+# ----------------------------------------------------------------------------- frame bundles + DA3 source
+
+def bundle_bytes(frames, payloads, topic="/cam", total=10):
+    """Same layout as glass/remote-frame-bundle.mjs packFrameBundle."""
+    import hashlib
+    import json
+    rows, offset = [], 0
+    for frame, data in zip(frames, payloads):
+        rows.append(dict(frame, offset=offset, length=len(data), sha256=hashlib.sha256(data).hexdigest()))
+        offset += len(data)
+    header = json.dumps(dict(schema="arachnid.nn-frame-bundle/v1", topic=topic, totalFrames=total,
+                             selection=dict(mode="window", stride=2, windowFrames=4), frames=rows)).encode()
+    return b"ARFB1\n" + struct.pack("<I", len(header)) + header + b"".join(payloads)
+
+
+def jpeg(colour):
+    out = io.BytesIO()
+    Image.new("RGB", (4, 2), colour).save(out, format="JPEG", quality=95)
+    return out.getvalue()
+
+
+def identity(ordinal):
+    return dict(sourceOrdinal=ordinal, channelId=5, timestampNs=str(100 + ordinal), logTime=str(100 + ordinal),
+                publishTime=str(99 + ordinal), sequence=ordinal, sourcePayloadSha256="e" * 64)
+
+
+def test_bundle_source_yields_original_identities_and_decodes_jpeg_and_raw(tmp_path):
+    raw = bytes([1, 2, 3, 4, 5, 6, 0, 0])  # 2x1 rgb8 with a 2-byte row pad
+    path = tmp_path / "frames.arfb"
+    path.write_bytes(bundle_bytes([dict(identity(4), encoding="jpeg"), dict(identity(6), encoding="rgb8", width=2, height=1, step=8)],
+                                  [jpeg((200, 10, 10)), raw]))
+    source = job.open_source(path, "/cam", "bundle")
+    assert source.timeline() == [104, 106]
+    rows = list(source.read([0, 1]))
+    assert [r[1]["sourceOrdinal"] for r in rows] == [4, 6]
+    assert rows[0][1]["publishTime"] == "103"
+    assert job.to_pil(rows[0][2]).size == (4, 2)
+    assert np.asarray(job.to_pil(rows[1][2])).tolist() == [[[1, 2, 3], [4, 5, 6]]]
+    with pytest.raises(job.JobError, match="not /other"):
+        job.BundleSource(path, "/other")
+
+
+def test_bundle_source_refuses_a_tampered_payload(tmp_path):
+    data = bytearray(bundle_bytes([dict(identity(1), encoding="jpeg")], [jpeg((1, 2, 3))]))
+    data[-3] ^= 0xFF
+    path = tmp_path / "bad.arfb"
+    path.write_bytes(bytes(data))
+    with pytest.raises(job.JobError, match="sha256"):
+        list(job.BundleSource(path, "/cam").read([0]))
+    (tmp_path / "magic.arfb").write_bytes(b"NOPE!!" + bytes(data[6:]))
+    with pytest.raises(job.JobError, match="magic"):
+        job.BundleSource(tmp_path / "magic.arfb", "/cam")
+
+
+def test_staged_source_is_hash_checked(tmp_path):
+    import hashlib
+    path = tmp_path / "frames.arfb"
+    path.write_bytes(b"abc")
+    status = job.Status(tmp_path)
+    got, info = job.fetch_source(dict(kind="bundle", path=str(path), sha256=hashlib.sha256(b"abc").hexdigest()), status)
+    assert got == path and info["bytes"] == 3
+    with pytest.raises(job.JobError, match="fails its sha256"):
+        job.fetch_source(dict(kind="bundle", path=str(path), sha256="0" * 64), status)
+
+
+def test_prepare_depth_anything_unpacks_once_verifies_the_manifest_and_points_the_loader(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import tarfile
+    import depth_anything_export as da3
+    files = {"src/depth_anything_3/__init__.py": b"", "src/depth_anything_3/api.py": b"X = 1\n"}
+    manifest = dict(schema="arachnid.da3-source/v1", codeRevision=da3.CODE_REVISION, files={k: hashlib.sha256(v).hexdigest() for k, v in files.items()})
+    cache = tmp_path / "da3" / "src" / "s"
+    cache.mkdir(parents=True)
+    tar_path = cache / "da3-src.tar"
+    with tarfile.open(tar_path, "w") as archive:
+        for name, data in [*files.items(), (da3.SOURCE_MANIFEST, json.dumps(manifest).encode())]:
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    digest = hashlib.sha256(tar_path.read_bytes()).hexdigest()
+    checkpoint = tmp_path / "models" / ("a" * 64) / "model.safetensors"
+    checkpoint.parent.mkdir(parents=True)
+    checkpoint.write_bytes(b"w")
+    for key in ("DEPTH_ANYTHING_REPO", "DEPTH_ANYTHING_SNAPSHOT"):
+        monkeypatch.delenv(key, raising=False)
+    spec = dict(sourceTar=str(tar_path), sourceSha256=digest, checkpoint=str(checkpoint), checkpointSha256="a" * 64)
+    info = job.prepare_depth_anything(spec, tmp_path, job.Status(tmp_path))
+    tree = cache / "tree"
+    assert info["sourceTree"] == str(tree) and (cache / "READY").is_file()
+    assert job.os.environ["DEPTH_ANYTHING_REPO"] == str(tree)
+    assert job.os.environ["DEPTH_ANYTHING_SNAPSHOT"] == str(checkpoint.parent)
+    assert da3.resolve_checkpoint("da3-small", True) == checkpoint.parent
+    # A cached tree that no longer matches the pinned manifest is refused on the next run.
+    (tree / "src/depth_anything_3/api.py").write_bytes(b"X = 2\n")
+    with pytest.raises(da3.Refusal, match="differs from the pinned revision"):
+        job.prepare_depth_anything(spec, tmp_path, job.Status(tmp_path))
+    (tree / "src/depth_anything_3/api.py").write_bytes(b"X = 1\n")
+    (tree / "src/depth_anything_3/extra.py").write_bytes(b"")
+    with pytest.raises(da3.Refusal, match="unlisted module"):
+        job.prepare_depth_anything(spec, tmp_path, job.Status(tmp_path))
+    # A tarball that is not the staged one is refused before unpacking.
+    (cache / "READY").unlink()
+    with pytest.raises(job.JobError, match="tarball sha256"):
+        job.prepare_depth_anything(dict(spec, sourceSha256="0" * 64), tmp_path, job.Status(tmp_path))

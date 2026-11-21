@@ -54,6 +54,48 @@ Branch `claude/nn-tiling`. Not deployed.
    full-res overlay itself. A full-res run cannot *replace* the proxy topic in WEAVE (it is
    a different recording); it is added as its own topic.
 
+## Local captures: frame bundles (no S3 folder)
+
+A capture with no S3 scan folder (e.g. an imported ROS 2 MCAP like `wag5a3_playback.mcap`, 910 MB)
+is no longer sent whole. `remote-frame-bundle.mjs buildFrameBundle` selects the node's frames on the
+Mac with the same rules as a local run (window / stride / maxFrames, or the exact `frameIndex`),
+decoding through `capture-image-decode.mjs` (Arachnid JSON/CDR, ROS 1, ROS 2 CDR), and writes
+`frames.arfb`: `ARFB1\n`, u32 LE header length, JSON header (identities + per-payload sha256), then
+the payloads (compressed frames keep their original JPEG/PNG bytes; raw frames their rows). It is
+staged to `Q:\lfs-ref\nn\inputs\<sha256>\frames.arfb` with the chunked transfer and read by
+`nn_remote_job.py BundleSource` (`source.kind = 'bundle'`). 20 wag5a3 frames are 0.9 MB instead of
+868 MB. This applies to every adapter (checkpoint, ONNX, Depth Anything). S3 sources are unchanged
+(the host downloads the full-res scan). Thermal sidecar topics and unsupported raw encodings fall
+back to sending the whole capture. Because a bundle run uses the capture's own frames and clocks,
+its payloads carry the same `source` fields as a local run (no `origin: 'full-res'`), the output is
+named `<capture>-rtx2080-<output>.mcap`, and it may replace the topic in WEAVE.
+
+Upload progress shows size, rate and time left: `Sending da3-small checkpoint 40/131 MB · 4.8 MB/s · ~19 s left`.
+
+## Depth Anything 3 on the RTX 2080
+
+Built-in Depth Anything nodes (da3-small, da3-base) run on the 2080 with the same adapter
+(`tools/model_node_runtime.py` `DepthAnythingAdapter` → `tools/depth_anything_export.py load_model`, CUDA, FP32):
+
+- **Venv** `Q:\lfs-ref\nn\venv-da3` from `tools/scanstation2/setup-venv-da3.cmd` (staged as
+  `Q:\lfs-ref\nn\setup-venv-da3.cmd`, log `setup-venv-da3.log`): Python 3.12 user install,
+  torch 2.11.0+cu128 / torchvision 0.26.0+cu128, numpy 1.26.4, pillow 12.3.0, opencv-python 4.11.0.86,
+  huggingface-hub 1.30.0, safetensors 0.8.0, einops 0.8.2, omegaconf 2.3.1, addict 2.4.0, e3nn 0.6.0,
+  rosbags, mcap. `DA3-READY` (the import/CUDA check line) is written last. A run on a box without it
+  stages the script and starts it detached, then refuses with "DA3 runtime is being installed on
+  scanstation2 …"; a failed install refuses naming the log. `GET /api/model-nodes/remote` reports
+  `depthAnything: {state, ready, reason}`; the node refuses before submitting while installing/failed.
+- **Source**: `da3-remote-assets.mjs da3SourceTarball` = `git archive` of the pinned commit
+  `3d835ec1…` (src/ only), re-packed as a deterministic ustar with `ARACHNID-SOURCE.json`
+  (revision + sha256 per file). Staged once per sha256 to `Q:\lfs-ref\nn\da3\src\<sha>\da3-src.tar`,
+  unpacked by the job to `tree\` and checked by `verify_source_manifest` on every run (the host has no git).
+- **Weights**: the local HF snapshot of the pinned revision, sha256-checked against the profile (an
+  incomplete local copy refuses with that reason), staged to `Q:\lfs-ref\nn\models\<sha>\model.safetensors`.
+  The job sets `DEPTH_ANYTHING_SNAPSHOT`; `load_model` refuses any checkpoint whose sha256 is not the
+  pinned one (locally too), and the Mac's runtime gate checks the reported hash, repository, revision
+  and code revision as for a local run.
+- Admission and locks are unchanged: one job on the 2080 at a time, Mac lock + box lock.
+
 ## Host runtime (installed by this work)
 
 `Q:\lfs-ref\nn\setup.cmd` (log `setup.log`) created an isolated venv

@@ -208,7 +208,9 @@ export function createModelNodeReplacementResolver({getJob, getCapture, validate
       // record clock as logTime — the same clock the model node's bag frames keep — so the replaced
       // topic is simply left out of the staged bag and the verified model output takes its place.
       if (job?.state !== 'done' || !job.output || !job._proof) throw modelNodeError('Replacement requires a completed, verified model-node run', 409);
-      if (job.request.target && job.request.target !== 'local') throw modelNodeError('A full-res Run on max result comes from a different recording; add it to WEAVE as its own topic instead of replacing the proxy topic', 409);
+      // A Run-on-max result from a frame bundle came from THIS capture (same frames, same clocks); only a
+      // full-res result (a different recording) must be added as its own topic.
+      if (job.request.target && job.request.target !== 'local' && job._proof.remote?.source?.kind !== 'bundle') throw modelNodeError('A full-res Run on max result comes from a different recording; add it to WEAVE as its own topic instead of replacing the proxy topic', 409);
       await validateJob(runId);
       if (job.request.captureId !== sourceId || job.request.topic !== sourceTopic || job.request.outputTopic !== sourceTopic || !sameCaptureRevision(job._proof.capture, captures.get(sourceId))) {
         throw modelNodeError('Replacement source identity/topic or revision does not match the completed run; rerun this capture and use the original output topic', 409);

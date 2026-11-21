@@ -215,13 +215,14 @@ async function showModelNodeResult(){
   }
   if(!drewDepth&&frame.preview){await drawUrl('post',frame.preview,own);if(own!==token)return true}
   else{$('#post-empty').textContent='Structured model output · open the report below'}
-  const fullRes=job.result?.alignment?` · full-res frame ${frame.sourceOrdinal+1} (${job.result.remote?.source?.name||'full scan'})${frame.nearest?' · nearest':''} · Δ${(Number(frame.displayGapNs||0)/1e6).toFixed(1)} ms`:'';
+  const bundled=job.result?.remote?.source?.kind==='bundle';
+  const fullRes=job.result?.alignment&&bundled?` · frame ${frame.sourceOrdinal+1} · ${job.result.remote?.runtime?.gpu||'RTX 2080'}`:job.result?.alignment?` · full-res frame ${frame.sourceOrdinal+1} (${job.result.remote?.source?.name||'full scan'})${frame.nearest?' · nearest':''} · Δ${(Number(frame.displayGapNs||0)/1e6).toFixed(1)} ms`:'';
   $('#post-caption').textContent=`${job.model?.name||job.request.modelId} · ${job.request.output}${job.result?.alignment?'':` · frame ${frame.sourceOrdinal+1}`}${fullRes}${job.request.tiling?.grid?` · ${job.request.tiling.grid.join('×')} tiles`:''}${drewDepth?(depthViews.post.metric?' · metres':' · RELATIVE depth, not metres'):''}${!drewDepth&&$('#post-caption').dataset.depthNote?' · '+$('#post-caption').dataset.depthNote:''}`;delete $('#post-caption').dataset.depthNote;
   $('#review-note').textContent=job.request.output==='depth'?'Depth Anything / model prediction · relative units, same colormap as sensor depth; ground it (Workspace → Depth) to compare in metres':'NN / Transformer output · matched source topic, frame and capture time';
   resultLegend.replaceChildren();resultLegend.hidden=false;
   const report=document.createElement('a');report.href=`/api/model-nodes/runs/${job.id}/artifact?path=prediction/result.json`;report.target='_blank';report.rel='noopener';report.textContent='Model report';
   const mcap=document.createElement('a');mcap.href=job.output.url;mcap.download=job.output.name;mcap.textContent='Output MCAP';resultLegend.append(report,mcap);
-  if(job.result?.alignment){const open=document.createElement('button');open.className='small-btn';open.textContent='Open full-res result';open.title='Play the full-res overlay itself as its own recording';open.onclick=()=>document.dispatchEvent(new CustomEvent('model-node-open-output',{detail:{job}}));resultLegend.append(open)}
+  if(job.result?.alignment){const open=document.createElement('button');open.className='small-btn';open.textContent=bundled?'Open RTX 2080 result':'Open full-res result';open.title=bundled?'Play the RTX 2080 output MCAP as its own recording':'Play the full-res overlay itself as its own recording';open.onclick=()=>document.dispatchEvent(new CustomEvent('model-node-open-output',{detail:{job}}));resultLegend.append(open)}
   status('Model node rendered','ready');return true;
  }catch(error){if(own===token){$('#post-empty').textContent=error.message;status('Model output unavailable','error')}return true}
 }
@@ -248,7 +249,7 @@ export function nnRunPercent(job){
  return localRunPercent(job);
 }
 function nnPhaseLabel(job){
- if(job.state==='done')return job.remote?`Done · ${job.result?.frameCount??job.total} full-res frame${(job.result?.frameCount??job.total)===1?'':'s'} · ${job.result?.remote?.runtime?.gpu||'RTX 2080'}`:`Done · ${job.result?.frameCount??job.total} frame${(job.result?.frameCount??job.total)===1?'':'s'}`;
+ if(job.state==='done')return job.remote?`Done · ${job.result?.frameCount??job.total} ${job.remote?.source?.kind==='bundle'?'':'full-res '}frame${(job.result?.frameCount??job.total)===1?'':'s'} · ${job.result?.remote?.runtime?.gpu||'RTX 2080'}`:`Done · ${job.result?.frameCount??job.total} frame${(job.result?.frameCount??job.total)===1?'':'s'}`;
  if(job.state==='failed')return (job.remote?.phase==='busy'?'RTX 2080 busy · ':'Error · ')+(job.error||'failed');
  if(job.state==='cancelled')return 'Cancelled';
  const phase=job.remote?PHASE_LABEL[job.remote.phase]||job.remote.phase:'';
@@ -279,10 +280,10 @@ function paintNnRun(){
  const bar=$('#nn-run-bar'),job=nnRun?.job;
  if(!job||nnDismissed===job.id){bar.hidden=true;return}
  bar.hidden=false;const active=['processing','cancelling'].includes(job.state);
- $('#nn-run-title').textContent=`${String(nnRun.name||'NN').replace(/\.(pt|pth|onnx)$/i,'')} · ${job.remote?'RTX 2080':'this computer'}${job.request?.tiling?.grid?` · ${job.request.tiling.grid.join('×')}`:''}`;$('#nn-run-title').title=`NN ${nnRun.name||''} · ${job.remote?'RTX 2080 · scanstation2 · full-res':'this computer'}${job.request?.tiling?.grid?` · ${job.request.tiling.grid.join('×')} tiles`:''}`;
+ $('#nn-run-title').textContent=`${String(nnRun.name||'NN').replace(/\.(pt|pth|onnx)$/i,'')} · ${job.remote?'RTX 2080':'this computer'}${job.request?.tiling?.grid?` · ${job.request.tiling.grid.join('×')}`:''}`;$('#nn-run-title').title=`NN ${nnRun.name||''} · ${job.remote?`RTX 2080 · scanstation2${job.remote.source?.kind==='bundle'?' · selected frames of this capture':' · full-res'}`:'this computer'}${job.request?.tiling?.grid?` · ${job.request.tiling.grid.join('×')} tiles`:''}`;
  $('#nn-run-stage').textContent=nnPhaseLabel(job);bar.dataset.state=job.state;
  const pct=nnRunPercent(job);$('#nn-run-pct').textContent=`${Math.round(pct)}%`;$('#nn-run-fill').style.width=pct+'%';
- $('#nn-run-cancel').hidden=!active;$('#nn-run-open').hidden=!(job.state==='done'&&job.remote&&job.output);
+ $('#nn-run-cancel').hidden=!active;$('#nn-run-open').hidden=!(job.state==='done'&&job.remote&&job.output);$('#nn-run-open').textContent=job.remote?.source?.kind==='bundle'?'Open RTX 2080 result':'Open full-res result';
  drawNnCoverage();void refreshNnPlan(!active);
 }
 document.addEventListener('model-node-job',e=>{const d=e.detail;if(!d?.job)return;if(nnRun?.job?.id!==d.job.id){nnPlan=null;nnPlanAt=0}nnRun=d;paintNnRun()});

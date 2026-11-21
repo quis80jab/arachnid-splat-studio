@@ -84,6 +84,14 @@ export function parseManifest(text){
   try{const v=JSON.parse(m[1]);return v&&SHA.test(v.sha256)&&Array.isArray(v.chunks)?v:null}catch{return null}
 }
 
+/** " · 2.4 MB/s · ~38 s left" from bytes actually sent (resumed chunks excluded) over elapsed ms. */
+export function rateText(sentBytes,elapsedMs,remainingBytes){
+  if(!(sentBytes>0)||!(elapsedMs>0))return '';
+  const rate=sentBytes/(elapsedMs/1000),left=remainingBytes/rate;
+  const eta=!(remainingBytes>0)?'':left<90?` · ~${Math.max(1,Math.round(left))} s left`:left<5400?` · ~${Math.round(left/60)} min left`:` · ~${(left/3600).toFixed(1)} h left`;
+  return ` · ${rate>=1048576?(rate/1048576).toFixed(1)+' MB/s':Math.round(rate/1024)+' kB/s'}${eta}`;
+}
+
 // ---------------------------------------------------------------- local hashing
 export function readChunk(file,{offset,length}){
   const fd=fs.openSync(file,'r');
@@ -160,6 +168,7 @@ export function createResumableTransfer({ssh,scp,host,sleep=ms=>new Promise(r=>s
     });
     const tmp=fs.mkdtempSync(path.join(tmpRoot,'nn-stage-'));
     let bytesDone=0,bytesSent=0,bytesResumed=0,chunksDone=0;
+    const sendStarted=Date.now();
     try{
       for(const chunk of plan){
         b.throwIfAborted();
@@ -184,7 +193,7 @@ export function createResumableTransfer({ssh,scp,host,sleep=ms=>new Promise(r=>s
         },staging({...progress,bytesDone,chunksDone}));
         fs.rmSync(file,{force:true});
         bytesDone+=chunk.length;chunksDone++;
-        b.emit(staging({stage:`Sending ${label} ${mb(bytesDone)}/${mb(total)} MB`,bytesDone,chunksDone,resumedBytes:bytesResumed}));
+        b.emit(staging({stage:`Sending ${label} ${mb(bytesDone)}/${mb(total)} MB${rateText(bytesSent,Date.now()-sendStarted,total-bytesDone)}`,bytesDone,chunksDone,resumedBytes:bytesResumed,rateBytesPerSec:bytesSent/Math.max(0.001,(Date.now()-sendStarted)/1000)}));
       }
     }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 
@@ -233,7 +242,7 @@ export function createResumableTransfer({ssh,scp,host,sleep=ms=>new Promise(r=>s
       return m;
     });
     const localParts=`${local}.parts`;fs.mkdirSync(localParts,{recursive:true});
-    const total=manifest.size;let bytesDone=0;
+    const total=manifest.size;let bytesDone=0,bytesFetched=0;const fetchStarted=Date.now();
     const progress=extra=>({phase:'returning',bytesDone,bytesTotal:total,chunksTotal:manifest.chunks.length,...extra});
     for(const chunk of manifest.chunks){
       b.throwIfAborted();
@@ -245,11 +254,11 @@ export function createResumableTransfer({ssh,scp,host,sleep=ms=>new Promise(r=>s
           if(!ok(dl))return {retry:`scp ${brief(dl)}`};
           const got=fs.existsSync(tmp)?sha256(fs.readFileSync(tmp)):null;
           if(got!==chunk.sha256)return {retry:`chunk ${chunk.index+1} sha256 mismatch, re-fetching`};
-          fs.renameSync(tmp,dest);return {done:true};
+          fs.renameSync(tmp,dest);bytesFetched+=chunk.length;return {done:true};
         },progress({stage:`Returning ${label} ${mb(bytesDone)}/${mb(total)} MB`}));
       }
       bytesDone+=chunk.length;
-      b.emit(progress({stage:`Returning ${label} ${mb(bytesDone)}/${mb(total)} MB`}));
+      b.emit(progress({stage:`Returning ${label} ${mb(bytesDone)}/${mb(total)} MB${rateText(bytesFetched,Date.now()-fetchStarted,total-bytesDone)}`}));
     }
     const out=fs.openSync(local,'w');
     try{for(const chunk of manifest.chunks)fs.writeSync(out,fs.readFileSync(path.join(localParts,chunk.name)))}finally{fs.closeSync(out)}

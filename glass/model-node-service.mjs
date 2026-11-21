@@ -224,7 +224,7 @@ function payloadFor(frame, job, model, output, bytes) {
       sequence: frame.sequence, sourcePayloadSha256: frame.sourcePayloadSha256, inputSha256: frame.sha256,
       fileSignature: job._proof.capture.fileSignature,
       // Run on max: the frame came from the full-res scan on the RTX 2080 host, not from captureId.
-      ...(job._proof.remote ? {origin: 'full-res', fullRes: {key: job._proof.remote.source?.key ?? null, name: job._proof.remote.source?.name ?? null,
+      ...(job._proof.remote && job._proof.remote.source?.kind !== 'bundle' ? {origin: 'full-res', fullRes: {key: job._proof.remote.source?.key ?? null, name: job._proof.remote.source?.name ?? null,
         sha256: job._proof.remote.source?.sha256 ?? null, target: job._proof.remote.target}} : {})}};
 }
 
@@ -363,7 +363,9 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
     if (running(spec.target)) throw fail(isRemote(spec) ? 'A Run on max job is already using the RTX 2080; wait or cancel it first' : 'A model node is already processing; wait or cancel it first', 409);
     if (isRemote(spec) && !remote) throw fail('Run on max (RTX 2080) is not configured on this Studio', 503);
     const capture = captureRevision(getCapture(spec.captureId), spec.captureId), weights = modelRevision(models, spec.modelId, spec.adapter);
-    if (isRemote(spec) && weights.builtin) throw fail('Depth Anything runs on this computer; Run on max supports checkpoint and ONNX model nodes', 400);
+    // Depth Anything on the RTX 2080 needs a runner that stages the pinned DA3 source + checkpoint; the
+    // runner itself refuses with the specific reason (runtime installing / missing, local weights incomplete).
+    if (isRemote(spec) && weights.builtin && !remote.depthAnything) throw fail('This Studio\'s Run on max runner cannot stage Depth Anything 3; run it on this computer', 400);
     const timeoutMs = Number(isRemote(spec) ? env.SPLAT_STUDIO_MODEL_NODE_REMOTE_TIMEOUT_MS ?? 6 * 3600 * 1000 : env.SPLAT_STUDIO_MODEL_NODE_TIMEOUT_MS ?? 30 * 60 * 1000);
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 24 * 60 * 60 * 1000) throw fail('Invalid model-node timeout configuration', 500);
     const id = randomUUID(), dir = dirFor(id), controller = new AbortController(), deadline = Date.now() + timeoutMs;
@@ -461,19 +463,22 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
       } finally { await recording.close(); }
       const selection = selectionFor(spec, {frameLogTime, window});
       if (spec.frameIndex != null) window = {...window, selection: 'nearest full-res frame to proxy ordinal', frameIndex: spec.frameIndex, targetNs: String(frameLogTime), rangeIgnored: true};
-      weights.sha256 = await hashFile(weights.path, signal);
+      // Built-in Depth Anything: weights.sha256 is the pinned profile hash; the runner verifies the local file against it.
+      if (!weights.builtin) weights.sha256 = await hashFile(weights.path, signal);
       currentProof(job);
       const returnInputs = spec.output === 'json';
       // The resolver needs the catalog record (siteId/scanId), not just the revision identity.
       const result = await remote.run({runId: id, spec, capture: {...getCapture(spec.captureId), ...capture}, weights, selection, returnInputs, localOut: path.join(dir, 'remote'), signal,
-        request: {adapter: spec.adapter, modelId: spec.modelId, output: spec.output, imgsz: spec.imgsz, confidence: spec.confidence, tiling: spec.tiling, onnx: spec.onnx},
+        request: {adapter: weights.builtin ? 'depth-anything' : spec.adapter, modelId: spec.modelId, output: spec.output, imgsz: spec.imgsz, confidence: spec.confidence, tiling: spec.tiling, onnx: spec.onnx},
         onProgress: p => {
           if (p.stage) job.stage = String(p.stage).slice(0, 300);
           if (Number.isSafeInteger(p.completed)) job.completed = p.completed;
           if (Number.isSafeInteger(p.total)) job.total = p.total;
+          // A new phase starts its own byte count: staging bytes must not show as "returning" progress.
+          if (p.phase && p.phase !== job.remote?.phase && !Number.isFinite(p.bytesTotal)) { const {bytesDone, bytesTotal, ...rest} = job.remote || {}; job.remote = rest; }
           job.remote = {...job.remote, ...(p.phase ? {phase: p.phase} : {}), ...(p.gpu ? {gpu: p.gpu} : {}), ...(p.source ? {source: p.source} : {}),
             ...(Number.isFinite(p.bytesDone) ? {bytesDone: p.bytesDone} : {}), ...(Number.isFinite(p.bytesTotal) ? {bytesTotal: p.bytesTotal} : {})};
-          if (p.plan?.frames && plan.source !== 'full-res') Object.assign(plan, {source: 'full-res', logTimes: p.plan.frames.map(f => String(f.logTime))});
+          if (p.plan?.frames && plan.source === 'proxy') Object.assign(plan, {source: job.remote?.source?.kind === 'bundle' ? 'capture' : 'full-res', logTimes: p.plan.frames.map(f => String(f.logTime))});
         }});
       signal.throwIfAborted();
       const out = result.outDir, remoteInputs = readJson(path.join(out, 'inputs.json'));
@@ -551,8 +556,9 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
         if (!sameFileSignature(artifacts['output.mcap'].fileSignature, signature) || artifacts['prediction/result.json'].sha256 !== digestBytes(runtimeBytes)) throw fail('MCAP or runtime report changed after verification');
         currentProof(job); signal.throwIfAborted();
         job._proof.artifacts = artifacts; job._proof.frames = frames; job._proof.plan = plan.logTimes;
-        const output = await registerOutput({id: 'model-' + id, name: `${path.basename(capture.name, path.extname(capture.name))}${remoteProvenance ? '-fullres' : ''}-${spec.output}.mcap`,
-          kind: 'mcap', path: out, source: `Model node · ${weights.name} · ${spec.topic}${remoteProvenance ? ` · ${REMOTE_TARGET.label} · full-res ${remoteProvenance.source?.name || ''}` : ''}${spec.tiling ? ` · ${spec.tiling.grid.join('×')} tiles` : ''}`, runId: id,
+        const bundled = remoteProvenance?.source?.kind === 'bundle';
+        const output = await registerOutput({id: 'model-' + id, name: `${path.basename(capture.name, path.extname(capture.name))}${remoteProvenance ? (bundled ? '-rtx2080' : '-fullres') : ''}-${spec.output}.mcap`,
+          kind: 'mcap', path: out, source: `Model node · ${weights.name} · ${spec.topic}${remoteProvenance ? ` · ${REMOTE_TARGET.label} · ${bundled ? 'same capture, selected frames' : 'full-res ' + (remoteProvenance.source?.name || '')}` : ''}${spec.tiling ? ` · ${spec.tiling.grid.join('×')} tiles` : ''}`, runId: id,
           sourceCaptureId: spec.captureId, sourceTopic: spec.topic, modelId: spec.modelId, modelSha256: weights.sha256,
           frameCount: frames.length, coverage: result.coverage, topics: result.topics});
         signal.throwIfAborted(); currentProof(job);
@@ -583,7 +589,7 @@ export function createModelNodeService({workRoot, models, getCapture, registerOu
   function planOf(id) {
     const job = getInternal(id), live = plans.get(id);
     const logTimes = live?.logTimes || job._proof?.plan || job._proof?.frames?.map(f => f.logTime) || [];
-    return {id, state: job.state, target: job.request.target || 'local', source: live?.source || (job.remote ? 'full-res' : 'proxy'),
+    return {id, state: job.state, target: job.request.target || 'local', source: live?.source || (job.remote ? (job.remote.source?.kind === 'bundle' ? 'capture' : 'full-res') : 'proxy'),
       completed: job.state === 'done' ? logTimes.length : job.completed ?? 0, total: job.state === 'done' ? logTimes.length : job.total ?? logTimes.length, logTimes};
   }
   function cancel(id) {
