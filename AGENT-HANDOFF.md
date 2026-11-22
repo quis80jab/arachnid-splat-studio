@@ -1,5 +1,7 @@
 # Continue ARACHNID Studio and Apple GPU training
 
+> **Latest Studio state (2026-11-22):** see `glass/STUDIO-HANDOFF-2026-11-22.md` for the Studio page, SLAM, depth models, Run on max, wag5a3 and the online relay. This file still covers the Apple-GPU parity programme.
+
 Prepared **2026-09-21** at Ben's request: “create a handoff that i can give to an
 agent to continue, push everything.” This is a preservation checkpoint, **not a
 full-parity release**. Begin here instead of reconstructing the task from the
