@@ -122,3 +122,18 @@ Training-request gotcha: `/api/reconstruction/run` options accept **only** `iter
   `glass/workspace/derived/`. Registering/moving those files into the live workspace is an open offer.
 - `~/work/studio-deploy-backups/`: rollback copies for every deploy.
 - `~/work/studio-wt-foxlayout/glass/workspace/inputs` (3.4 GB) is a stale duplicate; an automated rm of it was blocked, so Ben deletes it by hand if wanted.
+
+## 7. Update 2026-12-11
+
+- **Pose-convention guard shipped** (`a3c24c6`, deployed, pushed). `/api/slam-viewer/dataset` no longer
+  defaults to optical: the convention comes from the request or from the pose channel's
+  `camera_convention` metadata (`pose-convention.mjs`). They must agree, and with neither the request is
+  refused. Verified live: a request saying `optical` for the wag5a3 ARKit track is refused; omitting it
+  builds a dataset whose rotations match the known-good one exactly (max 0.0 deg). Open item 1 is closed.
+- **Metric Large at aggression 1**: Depth Enhance output `grounded-c68d12f7-fffa-4c32-8490-e20419da350c`
+  (325 frames, verified; same ×1.155 applied scale, 140 frames clipped). Dataset
+  `prepared:6ee77ff5-ba18-48a3-b2b6-b78ffe4f24ac` is built and checked. **Training it is blocked:
+  scanstation2 has been offline on the tailnet since ~2026-11-29** (job `v2-2c1f740d…` failed at SSH).
+  When the 2080 is back: `POST /api/reconstruction/run {"id":"wag5a3-depth","datasetId":"prepared:6ee77ff5-ba18-48a3-b2b6-b78ffe4f24ac","targetId":"scanstation2","profileId":"lichtfeld-v0.5.3-windows-cuda","options":{"iterations":7000,"maxGaussians":500000}}`
+  and compare with 28.60 (reference-depth seeds).
+- Studio was down again after a reboot; supervisor autostart (open item 3) is still the cheapest fix.
