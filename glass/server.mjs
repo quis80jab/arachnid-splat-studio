@@ -47,6 +47,7 @@ import {normalizeWorkspaceState,shareWorkspaceDocument} from './workspace-state.
 import {createThumbnailService,handleThumbnailRequest} from './bag-thumbnail.mjs';
 import {createCustomNodeStore,createCustomNodeRunner,dryRunCustomNode,draftAdapterWithClaude,claudeDraftStatus,adapterTemplate,pythonFor,ADAPTER_CONTRACT,CUSTOM_LABEL} from './custom-nodes.mjs';
 import {createBagMcapCache,setDefaultBagMcapCache,rgbdPair,convertedTopic} from './bag-to-mcap.mjs';
+import {requestedPoseConvention,recordedPoseConvention,resolvePoseConvention} from './pose-convention.mjs';
 import {withThermalChannel,withThermalChannelAligned,isThermalChannel,readThermalMessage,attachThermalSidecar,stageBagForWeave} from './thermal-sidecar.mjs';
 import {createResearchAckStore,depthLicenseFields,requireDepthModel,datasetLicenseFor,writeDatasetLicense,readDatasetLicense,RESEARCH_LICENSE,RESEARCH_NOTICE} from './depth-model-registry.mjs';
 const readDatasetLicenseOrNull=dir=>readDatasetLicense(dir)||{};
@@ -184,6 +185,7 @@ function startSlamViewerDataset(spec){
  const colorTopic=colorSpec.topic,depthTopic=depthSpec.topic||'/arachnid/depth_grounded',poseTopic=poseSpec.topic;
  if(typeof colorTopic!=='string'||!colorTopic.startsWith('/'))throw Error('Choose a colour topic');
  if(typeof poseTopic!=='string'||!poseTopic.startsWith('/'))throw Error('Choose a metric pose topic (VIO/ARKit)');
+ const requestedConvention=requestedPoseConvention(poseSpec.convention);
  if(!poseSpec.metric)throw Error('The advanced SLAM dataset must be anchored on a metric pose (VIO/ARKit). Set the pose mode to VIO/iPad, or supply a metric-rescaled COLMAP track.');
  const maxFrames=Number(spec.maxFrames)||32,seedStride=Number(spec.seedStride)||4,maxSeedDepthM=Number(spec.maxSeedDepthM)||20;
  const id=randomUUID(),outDir=path.join(WORK,'reconstruction',id),controller=new AbortController();
@@ -195,6 +197,7 @@ function startSlamViewerDataset(spec){
    // Rosbag colour / depth are read from the shared conversion; bag sensor depth must be registered to
    // the colour camera (identical calibration, or the converter's depth-onto-colour topic).
    const conv={signal:controller.signal,onProgress:p=>{if(p.stage)job.stage=p.stage}};
+   const poseConvention=resolvePoseConvention(requestedConvention,await recordedPoseConvention(poseCapture,poseTopic),poseTopic);
    const color=await bagMcap.mcapFor(colorCapture,conv),depth=depthCapture.path===colorCapture.path?color:await bagMcap.mcapFor(depthCapture,conv);
    let readDepthTopic=depthTopic;
    if(color.manifest)convertedTopic(color.manifest,colorTopic,{role:'color'});
@@ -202,7 +205,7 @@ function startSlamViewerDataset(spec){
    const result=await prepareSlamViewerDataset({
      colorCapture:{path:color.capture.path,kind:'mcap',id:colorCapture.id,name:colorCapture.name},colorTopic,
      depthCapture:{path:depth.capture.path},depthTopic:readDepthTopic,
-     poseCapture:{path:poseCapture.path,kind:poseCapture.kind},poseTopic,poseMode:poseSpec.mode||'vio',poseMetric:!!poseSpec.metric,poseConvention:poseSpec.convention==='arkit'?'arkit':'optical',
+     poseCapture:{path:poseCapture.path,kind:poseCapture.kind},poseTopic,poseMode:poseSpec.mode||'vio',poseMetric:!!poseSpec.metric,poseConvention,
      outDir,maxFrames,seedStride,maxSeedDepthM,source:derived,signal:controller.signal,
      onProgress:p=>{if(p.stage)job.stage=p.stage}});
    controller.signal.throwIfAborted();
